@@ -677,6 +677,8 @@ def install_scripts() -> None:
         "sync_assistente_offline_cache.py",
         "sync_hub_release_markers.py",
         "patch_github_pages_workflow.py",
+        "patch_document_viewer.py",
+        "test_pdf_viewer_patch.py",
         "enrich_document_metadata.py",
         "generate_assistente_offline_catalog.py",
         "verify_assistente_offline_catalog.py",
@@ -735,6 +737,7 @@ def main() -> None:
     install_home_shell()
     patch_home_runtime()
     patch_all_apps()
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "patch_document_viewer.py"), str(ROOT)], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts" / "patch_build_production_assets.py"), str(ROOT)], check=True)
     patch_site_validator()
     update_service_worker()

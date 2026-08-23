@@ -120,6 +120,34 @@ for marker in (
 for marker in ("feedback-reasons", "visual-card", "integrated-sources", "pdf-page-preview", "offline-banner"):
     assert f'.{marker}' in css, marker
 
+# Visualizador PDF: viewport real, contínuo por padrão, roda/trackpad, teclado e acessibilidade.
+viewer_path = root / "document-viewer.html"
+assert viewer_path.is_file(), "document-viewer.html ausente"
+pdf_viewer = viewer_path.read_text(encoding="utf-8")
+for marker in (
+    'height:100dvh',
+    'grid-template-rows:auto minmax(0,1fr)',
+    'tabindex="0" aria-label="Visualização do PDF"',
+    'let viewMode = "continuous";',
+    'safeGet(VIEW_MODE_KEY, "continuous")',
+    'explicitMode === "page" || explicitMode === "continuous"',
+    'stage.addEventListener("wheel", event => {',
+    '{ passive: false }',
+    'event.ctrlKey || event.metaKey',
+    'wheelPageAccumulator',
+    'wheelNavigationLockedUntil',
+    'performance.now() + 320',
+    'event.key === "PageDown"',
+    'event.key === "PageUp"',
+    'event.key === "Home"',
+    'event.key === "End"',
+    '.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom',
+):
+    assert marker in pdf_viewer, f"PDF viewer sem correção: {marker}"
+assert 'safeGet(VIEW_MODE_KEY, "page")' not in pdf_viewer, "modo página ainda é fallback padrão"
+assert 'let viewMode = "page";' not in pdf_viewer, "modo página ainda é estado inicial"
+subprocess.run([sys.executable, str(root / "scripts" / "test_pdf_viewer_patch.py")], check=True)
+
 # Sidebar canônica única em todo o HUB.
 sidebar = root / "sidebar"
 for name in ("sidebar.js", "sidebar.css", "hub-url-resolver.js", "hub-user-state.js", "hub-search.js", "hub-network.js", "hub-academic-search.json", "hub-registry.json", "apps-registry.json"):

@@ -64,10 +64,10 @@
     /* HUB REGISTRY FALLBACK START */
     {
       "schemaVersion": 2,
-      "version": "2.0.33",
-      "hubVersion": "0.3.9",
+      "version": "2.0.35",
+      "hubVersion": "0.3.10",
       "sourceOfTruth": true,
-      "generatedBy": "hub-assistente-v2.0.33",
+      "generatedBy": "hub-assistente-v2.0.35",
       "apps": [
         {
           "id": "app-assistente-hub",
