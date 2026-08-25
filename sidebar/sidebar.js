@@ -64,10 +64,10 @@
     /* HUB REGISTRY FALLBACK START */
     {
       "schemaVersion": 2,
-      "version": "2.0.35",
-      "hubVersion": "0.3.10",
+      "version": "2.0.49",
+      "hubVersion": "0.3.24",
       "sourceOfTruth": true,
-      "generatedBy": "hub-assistente-v2.0.35",
+      "generatedBy": "hub-assistente-v2.0.49",
       "apps": [
         {
           "id": "app-assistente-hub",
@@ -86,6 +86,26 @@
             "professores",
             "documentos",
             "IFBA"
+          ]
+        },
+        {
+          "id": "app-tccs-bsi",
+          "title": "TCCs BSI — RI-IFBA",
+          "description": "Busca TCCs de Sistemas de Informação no Repositório Institucional do IFBA por tema, aluno, orientador e ano.",
+          "url": "apps/tccs/",
+          "category": "Acadêmico",
+          "openMode": "new-tab",
+          "emoji": "🎓",
+          "icon": "🎓",
+          "tags": [
+            "tcc",
+            "bsi",
+            "sistemas de informação",
+            "ri-ifba",
+            "repositório institucional",
+            "orientador",
+            "aluno",
+            "pesquisa"
           ]
         },
         {
@@ -608,6 +628,41 @@
             "prova"
           ],
           "openMode": "new-tab"
+        },
+        {
+          "id": "link-tccs-ri-ifba-vca",
+          "title": "TCCs de Vitória da Conquista — RI-IFBA",
+          "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+          "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
+          "category": "Acadêmico",
+          "openMode": "new-tab",
+          "emoji": "🎓",
+          "icon": "🎓",
+          "tags": [
+            "tcc",
+            "bsi",
+            "sistemas de informação",
+            "ri-ifba",
+            "repositório institucional",
+            "vitória da conquista"
+          ]
+        },
+        {
+          "id": "link-pergamum-ifba",
+          "title": "Catálogo Pergamum — Biblioteca IFBA",
+          "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+          "url": "https://biblioteca.ifba.edu.br/biblioteca/index.php",
+          "category": "Biblioteca",
+          "openMode": "new-tab",
+          "emoji": "📚",
+          "icon": "📚",
+          "tags": [
+            "biblioteca",
+            "pergamum",
+            "tcc",
+            "acervo",
+            "ifba"
+          ]
         }
       ],
       "externalLinks": [
@@ -879,10 +934,35 @@
     applyTheme();
 
     const setCollapsed = value => { document.body.classList.toggle('sidebar-collapsed', value); write(PREF.collapsed, value ? '1' : '0'); };
+    let mobileFocusOrigin = null;
+    let mobileInertNodes = [];
+    const mobileFocusable = () => [...(document.getElementById('siteSidebar')?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])') || [])]
+      .filter(node => !node.hidden && node.getClientRects().length);
     const setMobileOpen = open => {
+      const sidebar = document.getElementById('siteSidebar');
+      const toggle = document.getElementById('mobileSidebarToggle');
       document.body.classList.toggle('mobile-sidebar-open', open);
-      document.getElementById('mobileSidebarToggle')?.setAttribute('aria-expanded', String(open));
+      toggle?.setAttribute('aria-expanded', String(open));
       document.getElementById('sidebarOverlay')?.setAttribute('aria-hidden', String(!open));
+      if (open) {
+        mobileFocusOrigin = document.activeElement instanceof HTMLElement ? document.activeElement : toggle;
+        mobileInertNodes = [...document.body.children].filter(node => node !== sidebar && node.id !== 'sidebarOverlay' && !node.contains(sidebar));
+        for (const node of mobileInertNodes) { try { node.inert = true; } catch {} }
+        const focusFirst = () => mobileFocusable()[0]?.focus({ preventScroll:true });
+        // O foco síncrono torna a abertura acessível imediatamente; o RAF é só
+        // um retry para browsers que recalculam a visibilidade após aplicar o drawer.
+        focusFirst();
+        requestAnimationFrame(() => { if (!document.activeElement?.closest?.('#siteSidebar')) focusFirst(); });
+      } else {
+        for (const node of mobileInertNodes) { try { node.inert = false; } catch {} }
+        mobileInertNodes = [];
+        const origin = mobileFocusOrigin; mobileFocusOrigin = null;
+        if (origin?.isConnected) {
+          const restoreFocus = () => origin.focus({ preventScroll:true });
+          restoreFocus();
+          requestAnimationFrame(() => { if (document.activeElement !== origin) restoreFocus(); });
+        }
+      }
     };
     document.getElementById('sidebarCollapseButton')?.addEventListener('click', () => setCollapsed(true));
     document.getElementById('sidebarReopenButton')?.addEventListener('click', () => setCollapsed(false));
@@ -890,7 +970,14 @@
     document.getElementById('mobileSidebarClose')?.addEventListener('click', () => setMobileOpen(false));
     document.getElementById('sidebarOverlay')?.addEventListener('click', () => setMobileOpen(false));
     document.getElementById('siteSidebar')?.addEventListener('click', event => { if (event.target.closest('a') && matchMedia('(max-width:920px)').matches) setMobileOpen(false); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') setMobileOpen(false); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && document.body.classList.contains('mobile-sidebar-open')) { event.preventDefault(); setMobileOpen(false); return; }
+      if (event.key !== 'Tab' || !document.body.classList.contains('mobile-sidebar-open')) return;
+      const focusable = mobileFocusable(); if (!focusable.length) return;
+      const first=focusable[0], last=focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
 
     const mobileThemeButton = document.getElementById('mobileThemeButton');
     const mobileThemeMenu = document.getElementById('mobileThemeMenu');

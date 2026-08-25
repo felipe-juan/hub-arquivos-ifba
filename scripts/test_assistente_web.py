@@ -4,6 +4,8 @@ from __future__ import annotations
 import ast
 import importlib.util
 import json
+import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +26,16 @@ html = (app / "index.html").read_text(encoding="utf-8")
 css = (app / "app.css").read_text(encoding="utf-8")
 app_js = (app / "app.js").read_text(encoding="utf-8")
 config_js = (app / "config.js").read_text(encoding="utf-8")
+tcc_app = root / "apps" / "tccs"
+for name in ("index.html", "app.css", "app.js"):
+    assert (tcc_app / name).is_file(), f"arquivo ausente: apps/tccs/{name}"
+tcc_html = (tcc_app / "index.html").read_text(encoding="utf-8")
+tcc_js = (tcc_app / "app.js").read_text(encoding="utf-8")
+tcc_css = (tcc_app / "app.css").read_text(encoding="utf-8")
+for marker in ("/api/assistant/tccs", "advisor", "author", "year", "BSI/VC confirmado", "Conferir curso"):
+    assert marker in tcc_js or marker in tcc_html, f"busca de TCC sem contrato: {marker}"
+assert "../assistente/config.js" in tcc_html, "app de TCC deve reutilizar a configuração canônica do Assistente"
+assert "fetch('https://repositorio.ifba.edu.br" not in tcc_js and 'fetch("https://repositorio.ifba.edu.br' not in tcc_js, "frontend não deve consultar RI diretamente"
 
 # Regressão principal: o fluxo funcional da v1.4.4 voltou a ser monolítico.
 legacy_split_modules = (
@@ -81,6 +93,11 @@ assert 'loadOfflineCatalog()' in app_js and 'offlineAnswer(text,' in app_js
 assert 'renderComponents(message)' in app_js and 'renderKnowledge(message)' in app_js
 assert "toolbarIcon('up')" in app_js and "toolbarIcon('down')" in app_js
 assert 'data-feedback="helpful"' in app_js and 'data-feedback="not-helpful"' in app_js
+assert "postFeedbackPayload(message, 'not-helpful')" in app_js, "thumbs down precisa ser enviado imediatamente"
+assert 'streamIdleTimeoutMs' in config_js and 'requestStartTimeoutMs' in config_js
+assert 'touchMessageRequest(active.id)' in app_js and 'onActivity?.()' in app_js
+assert 'data-continue-interrupted' not in app_js and 'Continuar resposta' not in app_js
+assert "transaction.onerror = () => reject" in app_js and "transaction.onabort = () => reject" in app_js
 assert 'data-feedback[^>]*>👍' not in app_js and 'data-feedback[^>]*>👎' not in app_js
 assert '.message-toolbar button.helpful.selected' in css
 assert '.message-toolbar button.negative.selected' in css
@@ -160,6 +177,7 @@ assert registry["apps"][0].get("emoji") == "🤖"
 expected_sidebar_emojis = {
     "app-assistente-hub": "🤖",
     "app-media-final": "🧮",
+    "app-tccs-bsi": "🎓",
     "barema": "🎓",
     "calendario": "📅",
     "fluxogramas": "🗺️",
@@ -185,6 +203,13 @@ assert "hub-registry.json" in sidebar_js
 assert "HUB REGISTRY FALLBACK START" in sidebar_js
 assert (sidebar / "hub-url-resolver.js").is_file() and (sidebar / "hub-user-state.js").is_file()
 assert (sidebar / "hub-search.js").is_file() and (sidebar / "hub-network.js").is_file() and (sidebar / "hub-academic-search.json").is_file()
+search_js=(sidebar / "hub-search.js").read_text(encoding="utf-8")
+for marker in ('indexPartial','lastLoadedAt','loadIndex({ force:true })','.finally(() => { loading = null; })'):
+    assert marker in search_js, marker
+for marker in ('mobileFocusOrigin','mobileInertNodes','node.inert = true',"event.key !== 'Tab'"):
+    assert marker in sidebar_js, marker
+sw=(root / 'service-worker.js').read_text(encoding='utf-8')
+assert re.search(r"\^apps\\/\([^)]*assistente[^)]*tccs[^)]*\)", sw), 'Assistente/TCCs ausentes do navigation fallback offline'
 
 home = (root / "index.html").read_text(encoding="utf-8")
 assert 'id="hubSidebarMount"' in home
@@ -252,6 +277,23 @@ assert "Sequência de inicialização da sidebar não reconhecida" not in instal
 assert "def sync_version" not in installer
 assert "text.replace(old_version, TARGET_VERSION)" not in installer
 assert "hub-assistente-release.json" in installer
+
+# A transação GitHub + Oracle pertence ao one-click (`instalar.sh`), não ao
+# patcher Python copiado para o HUB. Validar o arquivo responsável evita um
+# falso bloqueio quando o frontend está correto e o rollback existe na camada
+# de publicação. O one-click sempre fornece HUB_ONECLICK_ROOT ao executar este
+# gate; fora dele, a ausência do script apenas desativa esta verificação
+# específica sem fingir que a lógica mora em install_assistente_web.py.
+oneclick_root_raw = os.environ.get("HUB_ONECLICK_ROOT", "").strip()
+if oneclick_root_raw:
+    oneclick_root = Path(oneclick_root_raw).resolve()
+    deploy_script_path = oneclick_root / "instalar.sh"
+    assert deploy_script_path.is_file(), f"instalar.sh do one-click ausente: {deploy_script_path}"
+    deploy_script = deploy_script_path.read_text(encoding="utf-8")
+    for marker in ('rollback_github','GITHUB_PUSHED=1','--force-with-lease','GitHub e Oracle serão revertidos automaticamente'):
+        assert marker in deploy_script, marker
+    pages_pos = deploy_script.index('Aguardando o GitHub Pages')
+    assert pages_pos < deploy_script.index('TRANSACTION_COMMITTED=1', pages_pos)
 assert "sync_hub_release_markers.py" in installer
 assert (scripts / "sync_hub_release_markers.py").is_file()
 assert "isObsoleteApp" in sidebar_js and ".filter(item => !isObsoleteApp(item))" in sidebar_js
@@ -298,6 +340,8 @@ with tempfile.TemporaryDirectory(prefix="hub-sidebar-registry-") as temp_dir:
     emoji_by_id = {item["id"]: item["emoji"] for item in normalized_data["apps"]}
     assert emoji_by_id["app-assistente-hub"] == "🤖"
     assert emoji_by_id["app-media-final"] == "🧮"
+    assert emoji_by_id["app-tccs-bsi"] == "🎓"
+    assert next(item for item in normalized_data["apps"] if item["id"] == "app-tccs-bsi")["url"] == "apps/tccs/"
     assert emoji_by_id["barema"] == "🎓"
     assert emoji_by_id["calendario"] == "📅"
     assert emoji_by_id["fluxogramas"] == "🗺️"
@@ -328,6 +372,13 @@ with tempfile.TemporaryDirectory(prefix="hub-sidebar-registry-") as temp_dir:
         assert "xlsx" in {str(tag).casefold() for tag in barema_link.get("tags", [])}
     assert current_barema["url"] == installer_module.BAREMA_CURRENT_URL
     assert legacy_barema["url"] == installer_module.BAREMA_LEGACY_URL
+    tcc_link = next(item for item in generated_registry["links"] if item.get("id") == installer_module.TCC_RI_LINK_ID)
+    pergamum_link = next(item for item in generated_registry["links"] if item.get("id") == installer_module.PERGAMUM_LINK_ID)
+    assert tcc_link["url"] == installer_module.TCC_RI_URL
+    assert "Sistemas de Informação" in tcc_link["description"]
+    assert tcc_link["openMode"] == "new-tab"
+    assert pergamum_link["url"] == installer_module.PERGAMUM_URL
+    assert pergamum_link["openMode"] == "new-tab"
     pdf_link = next(item for item in generated_registry["links"] if item.get("id") == "documento-local")
     assert pdf_link["category"] == "Documento" and pdf_link["openMode"] == "new-tab"
     assert all(not str(item.get("url") or "").endswith(".xlsx") for item in generated_registry["apps"])
@@ -346,8 +397,11 @@ with tempfile.TemporaryDirectory(prefix="hub-sidebar-registry-") as temp_dir:
     installer_module.update_data_and_registry(generated_registry)
     registry_second = json.loads((fixture / "sidebar" / "hub-registry.json").read_text(encoding="utf-8"))
     assert "app-personalizado" in {item["id"] for item in registry_second["apps"]}
+    assert "app-tccs-bsi" in {item["id"] for item in registry_second["apps"]}
     assert "nao-importar" not in {item["id"] for item in registry_second["apps"]}
     assert next(item for item in registry_second["links"] if item.get("id") == installer_module.OFFICIAL_SCHEDULE_LINK_ID)["url"] == installer_module.OFFICIAL_SCHEDULE_URL_2026_2
+    assert next(item for item in registry_second["links"] if item.get("id") == installer_module.TCC_RI_LINK_ID)["url"] == installer_module.TCC_RI_URL
+    assert next(item for item in registry_second["links"] if item.get("id") == installer_module.PERGAMUM_LINK_ID)["url"] == installer_module.PERGAMUM_URL
 for name in ("normalize_document_manifests.py", "verify_document_generation.py", "build_and_validate_hub.py"):
     assert (scripts / name).is_file(), name
 verify_text = (scripts / "verify_document_generation.py").read_text(encoding="utf-8")
@@ -375,6 +429,7 @@ if build_script.is_file():
         "apps/app-shell.js", "apps/app-shell.css",
         "apps/assistente/app.js", "apps/assistente/app.css",
         "apps/assistente/config.js", "apps/assistente/offline-data.json",
+        "apps/tccs/app.js", "apps/tccs/app.css",
         "sidebar/sidebar.js", "sidebar/sidebar.css", "sidebar/hub-url-resolver.js", "sidebar/hub-user-state.js", "sidebar/hub-search.js", "sidebar/hub-network.js", "sidebar/hub-academic-search.json", "sidebar/hub-registry.json", "sidebar/apps-registry.json",
     }
     configured = []
@@ -395,6 +450,9 @@ for obsolete_ref in ("apps/onde-resolvo/", "apps/onde-resolvo-isso/", "apps/app-
     assert obsolete_ref not in sw, obsolete_ref
 for module in required_modules:
     assert f'"./apps/assistente/{module}?v={APP_VERSION}"' in sw, module
+for asset in ("index.html", "app.css", "app.js"):
+    assert f'./apps/tccs/{asset}' in sw, f"TCCs ausente do precache: {asset}"
+assert 'assistente' in sw and 'tccs' in sw, 'fallback de navegação precisa cobrir Assistente e TCCs'
 assert '"./sidebar/sidebar.js"' in sw
 assert '"./sidebar/hub-url-resolver.js"' in sw and '"./sidebar/hub-user-state.js"' in sw and '"./sidebar/hub-registry.json"' in sw
 assert '"./sidebar/hub-search.js"' in sw and '"./sidebar/hub-network.js"' in sw and '"./sidebar/hub-academic-search.json"' in sw

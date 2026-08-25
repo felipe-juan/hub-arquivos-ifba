@@ -2,7 +2,7 @@
   'use strict';
 
   const CONFIG = window.HUB_ASSISTANT_CONFIG || {};
-  const FRONTEND_RELEASE = '2.0.35-ux-offline-history-v2';
+  const FRONTEND_RELEASE = '2.0.49-ux-offline-history-v2';
   const STORAGE_KEY = 'hubAssistantStateV1';
   const SETTINGS_KEY = 'hubAssistantSettingsV1';
   const FAVORITES_KEY = 'hubFavoritesV2';
@@ -85,6 +85,7 @@
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        if (!value) historyStore.dbPromise = null;
         resolve(value || null);
       };
       const timer = setTimeout(() => finish(null), 1800);
@@ -130,14 +131,14 @@
     historyStore.queue = historyStore.queue.then(async () => {
       const database = await openHistoryDatabase();
       if (!database) { fallback?.(); return; }
-      await new Promise(resolve => {
+      await new Promise((resolve, reject) => {
         try {
           const transaction = database.transaction(DB_STORE, 'readwrite');
           operation(transaction.objectStore(DB_STORE));
           transaction.oncomplete = resolve;
-          transaction.onerror = resolve;
-          transaction.onabort = resolve;
-        } catch { fallback?.(); resolve(); }
+          transaction.onerror = () => reject(transaction.error || new Error('Falha ao gravar no IndexedDB'));
+          transaction.onabort = () => reject(transaction.error || new Error('Gravação IndexedDB abortada'));
+        } catch (error) { reject(error); }
       });
     }).catch(() => fallback?.());
     return historyStore.queue;
@@ -203,7 +204,7 @@
     historyStore.queue = historyStore.queue.then(async () => {
       const database = await openHistoryDatabase();
       if (!database) throw new Error('IndexedDB indisponível');
-      await new Promise(resolve => {
+      await new Promise((resolve, reject) => {
         try {
           const transaction = database.transaction([DB_STORE, DB_CONVERSATIONS, DB_MESSAGES], 'readwrite');
           const stateStore = transaction.objectStore(DB_STORE);
@@ -243,9 +244,9 @@
             for (const message of conversation.messages || []) messageStore.put({ ...message, conversationId:conversation.id });
           }
           transaction.oncomplete = () => { historyStore.structuredReady = true; resolve(); };
-          transaction.onerror = resolve;
-          transaction.onabort = resolve;
-        } catch { resolve(); }
+          transaction.onerror = () => reject(transaction.error || new Error('Falha ao persistir histórico'));
+          transaction.onabort = () => reject(transaction.error || new Error('Persistência de histórico abortada'));
+        } catch (error) { reject(error); }
       });
     }).catch(() => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
@@ -1354,7 +1355,7 @@
 
   function renderInterrupted(message) {
     if (!message.interrupted) return '';
-    return `<section class="interrupted-state"><strong>Resposta interrompida</strong><span>A conexão ou a geração terminou antes da resposta ser concluída.</span><div class="interrupted-actions"><button type="button" data-continue-interrupted="${escapeHtml(message.id)}">Continuar resposta</button><button type="button" data-retry-message="${escapeHtml(message.id)}">Tentar novamente</button></div></section>`;
+    return `<section class="interrupted-state"><strong>Resposta interrompida</strong><span>A conexão ou a geração terminou antes da resposta ser concluída.</span><div class="interrupted-actions"><button type="button" data-retry-message="${escapeHtml(message.id)}">Tentar novamente</button></div></section>`;
   }
 
   function patchStreamingMessage(message) {
@@ -1535,17 +1536,30 @@
     if (isNearBottom()) scrollToBottom(false);
   }
 
-  function beginMessageRequest(timeoutMs = Number(CONFIG.requestTimeoutMs || 25000)) {
+  function armMessageRequestTimeout(active, timeoutMs, reason = 'timeout') {
+    clearTimeout(active?.timer);
+    if (!active) return;
+    active.timer = setTimeout(() => {
+      if (state.activeRequest?.id !== active.id) return;
+      active.reason = reason;
+      active.controller.abort(reason);
+    }, Math.max(1000, Number(timeoutMs || 25000)));
+  }
+
+  function touchMessageRequest(id, timeoutMs = Number(CONFIG.streamIdleTimeoutMs || 30000)) {
+    const active = state.activeRequest;
+    if (!active || active.id !== id) return false;
+    armMessageRequestTimeout(active, timeoutMs, 'idle-timeout');
+    return true;
+  }
+
+  function beginMessageRequest(timeoutMs = Number(CONFIG.requestStartTimeoutMs || CONFIG.requestTimeoutMs || 20000)) {
     abortMessageRequest('superseded');
     const id = ++state.requestSerial;
     const controller = new AbortController();
     const active = { id, controller, reason: '', timer: 0 };
-    active.timer = setTimeout(() => {
-      if (state.activeRequest?.id !== id) return;
-      active.reason = 'timeout';
-      controller.abort('timeout');
-    }, Math.max(1000, Number(timeoutMs || 25000)));
     state.activeRequest = active;
+    armMessageRequestTimeout(active, timeoutMs, 'start-timeout');
     syncSendingUi();
     showTyping();
     return active;
@@ -1607,7 +1621,7 @@
     } finally { if (timer) clearTimeout(timer); }
   }
 
-  async function requestStream(path, payload, { signal, onEnvelope, onReplyStart, onDelta, onReplyEnd } = {}) {
+  async function requestStream(path, payload, { signal, onActivity, onEnvelope, onReplyStart, onDelta, onReplyEnd } = {}) {
     if (!CONFIG.apiBaseUrl) throw new Error('A API do Assistente não está configurada nesta versão.');
     const response = await fetch(apiUrl(path), {
       method:'POST',
@@ -1630,6 +1644,7 @@
     const consume = line => {
       if (!line.trim()) return;
       const event = JSON.parse(line);
+      onActivity?.();
       if (event.type === 'envelope') { envelope = event.payload || {}; onEnvelope?.(envelope); }
       else if (event.type === 'reply-start') onReplyStart?.(event.reply || {});
       else if (event.type === 'reply-delta') onDelta?.(String(event.id || ''), String(event.delta || ''));
@@ -1712,7 +1727,13 @@
     for (const professor of data.professors || []) {
       const aliases = [professor.identifier, professor.name, ...(data.professorAliases?.[professor.name] || [])]
         .map(normalizeOffline).filter(Boolean).sort((a,b) => b.length-a.length);
-      const matched = aliases.find(alias => containsNormalizedPhrase(query, alias));
+      const queryTokens = query.split(/\s+/u).filter(Boolean);
+      const professorCue = /\b(?:professor|professora|docente|sala|horario|horarios|aula|classroom|contato|email)\b/u.test(query);
+      const matched = aliases.find(alias => {
+        if (!containsNormalizedPhrase(query, alias)) return false;
+        if (alias.length <= 4 && queryTokens.length > 3 && !professorCue) return false;
+        return true;
+      });
       if (matched && (!best || matched.length > best.alias.length)) best = { professor, alias:matched };
     }
     return best?.professor || null;
@@ -2113,6 +2134,7 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
         senderName:state.settings.senderName
       }, {
         signal:active.controller.signal,
+        onActivity:() => touchMessageRequest(active.id),
         onEnvelope:data => { if (data.sessionId) conversation.sessionId = data.sessionId; },
         onReplyStart:reply => {
           if (state.activeRequest?.id !== active.id) return;
@@ -2178,15 +2200,6 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
     }
   }
 
-  async function continueInterruptedResponse(messageId) {
-    const message = messageById(messageId);
-    const prompt = safeText(message?.interruptedPrompt || priorUserText(messageId)).trim();
-    if (!prompt || state.sending) return;
-    message.interrupted = false;
-    saveState();
-    renderMessages();
-    await send(prompt, { appendUser:false, bypassLocal:true });
-  }
 
   function resizeInput() {
     ensureComposerAttached();
@@ -2285,28 +2298,32 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
     if (!nextValue) return;
     try {
       const knownReasonCode = Object.prototype.hasOwnProperty.call(FEEDBACK_REASONS, reason) ? reason : (String(reason || '').startsWith('Correção sugerida:') ? 'correction' : '');
-      await request(CONFIG.feedbackPath || '/api/assistant/feedback', {
-        sessionId: currentConversation().sessionId,
-        messageId: message.serverId || message.id,
-        value: nextValue,
-        reasonCode: knownReasonCode,
-        comment: reasonLabel
-      }, 8000);
+      await postFeedbackPayload(message, nextValue, knownReasonCode, reasonLabel);
     } catch {
       showToast('Feedback salvo neste dispositivo');
     }
   }
 
-  function toggleNegativeFeedbackMenu(messageId) {
+  async function postFeedbackPayload(message, value, reasonCode = '', comment = '') {
+    await request(CONFIG.feedbackPath || '/api/assistant/feedback', {
+      sessionId: currentConversation().sessionId,
+      messageId: message.serverId || message.id,
+      value,
+      reasonCode,
+      comment
+    }, 8000);
+  }
+
+  async function toggleNegativeFeedbackMenu(messageId) {
     const message = messageById(messageId);
     if (!message) return;
     const opening = state.feedbackMenuMessageId !== messageId;
     if (opening && message.feedback !== 'not-helpful') {
-      // O primeiro clique no thumbs down já representa a seleção visual.
-      // O motivo é um refinamento opcional e pode ser escolhido em seguida.
       message.feedback = 'not-helpful';
       message.feedbackReason = '';
       saveState();
+      try { await postFeedbackPayload(message, 'not-helpful'); }
+      catch { showToast('Feedback salvo neste dispositivo'); }
     }
     state.feedbackMenuMessageId = opening ? messageId : '';
     renderMessages();
@@ -2389,7 +2406,7 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
     saveState({ immediate: true });
     renderMessages();
     hideTyping();
-    showToast('Resposta interrompida. Você pode continuar ou tentar novamente.');
+    showToast('Resposta interrompida. Tente novamente quando quiser.');
     requestAnimationFrame(() => $('messageInput')?.focus({ preventScroll: true }));
     return true;
   }
@@ -2480,7 +2497,6 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
       const editSave = event.target.closest('[data-edit-save]');
       const editCancel = event.target.closest('[data-edit-cancel]');
       const loadEarlier = event.target.closest('[data-load-earlier]');
-      const continueInterrupted = event.target.closest('[data-continue-interrupted]');
       if (loadEarlier) {
         const viewport = $('messageScroll');
         const previousHeight = viewport?.scrollHeight || 0;
@@ -2489,7 +2505,7 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
         requestAnimationFrame(() => { if (viewport) viewport.scrollTop += viewport.scrollHeight - previousHeight; });
       } else if (option) {
         if (!state.sending && !openOrSendAction(option.dataset.optionValue)) send(option.dataset.optionValue);
-      } else if (continueInterrupted) continueInterruptedResponse(continueInterrupted.dataset.continueInterrupted);
+      }
       else if (copy) copyMessage(copy.dataset.copyMessage);
       else if (feedbackReason) sendFeedback(feedbackReason.dataset.message, 'not-helpful', feedbackReason.dataset.feedbackReason);
       else if (correction) sendCorrectionForMessage(correction.dataset.correctionMessage);

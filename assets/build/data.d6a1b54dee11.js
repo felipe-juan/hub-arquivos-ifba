@@ -401,6 +401,41 @@ window.HUB_DATA = {
         "prova"
       ],
       "openMode": "new-tab"
+    },
+    {
+      "id": "link-tccs-ri-ifba-vca",
+      "title": "TCCs de Vitória da Conquista — RI-IFBA",
+      "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+      "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
+      "category": "Acadêmico",
+      "openMode": "new-tab",
+      "emoji": "🎓",
+      "icon": "🎓",
+      "tags": [
+        "tcc",
+        "bsi",
+        "sistemas de informação",
+        "ri-ifba",
+        "repositório institucional",
+        "vitória da conquista"
+      ]
+    },
+    {
+      "id": "link-pergamum-ifba",
+      "title": "Catálogo Pergamum — Biblioteca IFBA",
+      "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+      "url": "https://biblioteca.ifba.edu.br/biblioteca/index.php",
+      "category": "Biblioteca",
+      "openMode": "new-tab",
+      "emoji": "📚",
+      "icon": "📚",
+      "tags": [
+        "biblioteca",
+        "pergamum",
+        "tcc",
+        "acervo",
+        "ifba"
+      ]
     }
   ],
   "apps": [
@@ -421,6 +456,26 @@ window.HUB_DATA = {
         "professores",
         "documentos",
         "IFBA"
+      ]
+    },
+    {
+      "id": "app-tccs-bsi",
+      "title": "TCCs BSI — RI-IFBA",
+      "description": "Busca TCCs de Sistemas de Informação no Repositório Institucional do IFBA por tema, aluno, orientador e ano.",
+      "url": "apps/tccs/",
+      "category": "Acadêmico",
+      "openMode": "new-tab",
+      "emoji": "🎓",
+      "icon": "🎓",
+      "tags": [
+        "tcc",
+        "bsi",
+        "sistemas de informação",
+        "ri-ifba",
+        "repositório institucional",
+        "orientador",
+        "aluno",
+        "pesquisa"
       ]
     },
     {

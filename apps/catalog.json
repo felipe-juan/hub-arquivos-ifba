@@ -6,12 +6,23 @@
       "id": "app-assistente-hub",
       "title": "Assistente do HUB",
       "url": "apps/assistente/",
-      "internalVersion": "2.0.35",
+      "internalVersion": "2.0.49",
       "sourceFiles": [],
       "status": "uses-independent-assistant-api",
       "reviewedAt": "2026-08-06",
       "emoji": "🤖",
       "icon": "🤖"
+    },
+    {
+      "id": "tccs-bsi",
+      "title": "TCCs BSI — RI-IFBA",
+      "url": "apps/tccs/",
+      "internalVersion": "2.0.49",
+      "sourceFiles": [],
+      "status": "uses-independent-assistant-api",
+      "reviewedAt": "2026-08-23",
+      "emoji": "🎓",
+      "icon": "🎓"
     },
     {
       "id": "barema",

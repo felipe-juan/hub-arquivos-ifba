@@ -22,6 +22,9 @@
   let index = [];
   let vocabulary = [];
   let loading = null;
+  let indexPartial = true;
+  let lastLoadedAt = 0;
+  let retryTimer = 0;
   let overlay = null;
   let overlayInput = null;
   let resultsRoot = null;
@@ -150,12 +153,13 @@
     return response.json();
   }
 
-  async function loadIndex() {
+  async function loadIndex({ force = false } = {}) {
+    const fresh = Date.now() - lastLoadedAt < 5 * 60 * 1000;
+    if (!force && index.length && fresh && !indexPartial) return index;
     if (loading) return loading;
     loading = (async () => {
-      const [registryResult, offlineResult, academicResult] = await Promise.allSettled([
-        loadJson(registryUrl), loadJson(offlineUrl), loadJson(academicUrl)
-      ]);
+      const results = await Promise.allSettled([loadJson(registryUrl), loadJson(offlineUrl), loadJson(academicUrl)]);
+      const [registryResult, offlineResult, academicResult] = results;
       const registry = registryResult.status === 'fulfilled' ? registryResult.value : {};
       const offline = offlineResult.status === 'fulfilled' ? offlineResult.value : {};
       const academic = academicResult.status === 'fulfilled' ? academicResult.value : {};
@@ -166,15 +170,21 @@
       for (const item of academic.items || []) collected.push(normalizeItem(item, item.kind));
       collected.push(...fallbackFromDom());
       index = dedupe(collected);
+      indexPartial = results.some(result => result.status !== 'fulfilled');
+      lastLoadedAt = Date.now();
       const frequencies = new Map(CORE_VOCABULARY.map(word => [word, 100]));
       for (const item of index) for (const word of item.words) frequencies.set(word, (frequencies.get(word) || 0) + 1);
       vocabulary = [...frequencies].filter(([word]) => word.length >= 4).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([word]) => word);
+      clearTimeout(retryTimer);
+      if (indexPartial && navigator.onLine !== false) retryTimer = setTimeout(() => { loadIndex({ force:true }).catch(() => {}); }, 4000);
       return index;
     })().catch(error => {
       console.warn('Busca global: índice local indisponível:', error);
-      index = dedupe(fallbackFromDom());
+      if (!index.length) index = dedupe(fallbackFromDom());
+      indexPartial = true;
+      lastLoadedAt = Date.now();
       return index;
-    });
+    }).finally(() => { loading = null; });
     return loading;
   }
 

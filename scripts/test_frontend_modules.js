@@ -11,6 +11,11 @@ const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 const config = fs.readFileSync(path.join(dir, 'config.js'), 'utf8');
 const release = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'hub-assistente-release.json'), 'utf8'));
 const appVersion = String(release.assistant);
+const tccDir = path.join(root, 'apps', 'tccs');
+const tccApp = fs.readFileSync(path.join(tccDir, 'app.js'), 'utf8');
+const tccHtml = fs.readFileSync(path.join(tccDir, 'index.html'), 'utf8');
+const registry = JSON.parse(fs.readFileSync(path.join(root, 'sidebar', 'hub-registry.json'), 'utf8'));
+const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 const search = fs.readFileSync(path.join(root, 'sidebar', 'hub-search.js'), 'utf8');
 const network = fs.readFileSync(path.join(root, 'sidebar', 'hub-network.js'), 'utf8');
@@ -75,7 +80,7 @@ for (const marker of [
   'function patchStreamingMessage(message)', 'data-assistant-text',
   'function renameConversation(', 'function deleteConversation(', 'conversationHistorySearch',
   'function localAcademicAnswer(', 'function syncLocalAnswerWithServer(',
-  'function renderInterrupted(message)', 'data-continue-interrupted',
+  'function renderInterrupted(message)', 'data-retry-message', 'Tentar novamente',
   'DB_CONVERSATIONS', 'DB_MESSAGES', "database.createObjectStore(DB_MESSAGES, { keyPath:'id' })",
   'function openAssistantDialog(', 'function askAssistantText(', 'function confirmAssistantAction(',
   'function smartConversationTitle(', 'popular-count-trend'
@@ -116,5 +121,13 @@ for (const marker of ['.conversation-history-head { grid-template-columns:1fr','
 assert.ok(html.includes('🔥 Mais perguntadas hoje'), 'Mais perguntadas deve manter emoji no título inicial');
 assert.ok(app.includes("'🔥 Mais perguntadas da semana'") && app.includes("'🔥 Mais perguntadas hoje'"), 'emoji deve persistir ao alternar Hoje/Semana');
 assert.equal(app.includes('class="saved-item conversation-history-row"'), false, 'Conversas não devem herdar o layout genérico de saved-item');
+
+for (const marker of ['/api/assistant/tccs', 'advisor', 'author', 'year', 'BSI/VC confirmado', 'Conferir curso']) {
+  assert.ok(tccApp.includes(marker) || tccHtml.includes(marker), `app TCCs sem contrato: ${marker}`);
+}
+assert.ok(tccHtml.includes('../assistente/config.js'), 'TCCs deve reutilizar config canônica do Assistente');
+assert.equal(/fetch\s*\(\s*['"]https:\/\/repositorio\.ifba\.edu\.br/u.test(tccApp), false, 'browser não pode depender de CORS do RI-IFBA');
+assert.ok(registry.apps.some(item => item.id === 'app-tccs-bsi' && item.url === 'apps/tccs/'), 'app TCCs ausente do registry');
+assert.ok(serviceWorker.includes('./apps/tccs/') && serviceWorker.includes('tccs'), 'TCCs ausente do offline/service worker');
 
 console.log('Frontend Assistente: busca global, estados de erro, offline visível e contratos conversacionais aprovados.');

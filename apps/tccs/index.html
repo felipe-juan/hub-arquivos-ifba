@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0f14">
+  <meta name="description" content="Busca de TCCs de Sistemas de Informação do IFBA Vitória da Conquista no Repositório Institucional do IFBA.">
+  <title>TCCs BSI — HUB Arquivos IFBA</title>
+  <link rel="icon" href="../../favicon.ico">
+  <script>(()=>{try{const m=localStorage.getItem('hubThemeMode')||'auto';const r=m==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=r;document.documentElement.dataset.themeMode=m;}catch{}})();</script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="app.css?v=2.0.49">
+  <link rel="stylesheet" href="../../sidebar/sidebar.css" />
+</head>
+<body>
+  <main class="tcc-app">
+    <header class="hero">
+      <div class="hero-icon" aria-hidden="true">🎓</div>
+      <div>
+        <span class="eyebrow">Fonte oficial · RI-IFBA</span>
+        <h1>TCCs de BSI</h1>
+        <p>Pesquise trabalhos do Repositório Institucional do IFBA por tema, aluno, orientador ou ano.</p>
+      </div>
+    </header>
+
+    <section class="search-panel" aria-labelledby="searchTitle">
+      <div class="panel-head">
+        <div><h2 id="searchTitle">Buscar TCCs</h2><p>A consulta é feita pelo backend do HUB diretamente no RI-IFBA.</p></div>
+        <span class="status" id="status" data-state="idle">Pronto</span>
+      </div>
+      <form id="searchForm" class="filters">
+        <label class="wide"><span>Tema ou palavra-chave</span><input id="query" name="q" type="search" autocomplete="off" placeholder="ex.: inteligência artificial, redes, acessibilidade"></label>
+        <label><span>Orientador</span><input id="advisor" name="advisor" type="search" autocomplete="off" placeholder="ex.: Pablo Matos"></label>
+        <label><span>Aluno</span><input id="author" name="author" type="search" autocomplete="off" placeholder="nome do aluno"></label>
+        <label><span>Ano</span><input id="year" name="year" type="number" min="2010" max="2099" inputmode="numeric" placeholder="2025"></label>
+        <div class="form-actions"><button type="submit" id="searchButton">Pesquisar</button><button type="button" class="secondary" id="clearButton">Limpar</button></div>
+      </form>
+    </section>
+
+    <section class="results-section" aria-live="polite" aria-busy="false" id="resultsSection">
+      <div class="results-head"><div><h2>Resultados</h2><p id="summary">Faça uma busca ou veja os resultados mais recentes.</p></div><a id="officialSearch" href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Abrir RI-IFBA ↗</a></div>
+      <div id="notice" class="notice">O RI-IFBA mistura cursos. O HUB marca “BSI/VC confirmado” somente quando o registro oficial traz evidência explícita; outros resultados compatíveis devem ser conferidos no registro ou PDF.</div>
+      <div id="results" class="result-grid"></div>
+      <div id="empty" class="empty" hidden><strong>Nenhum resultado encontrado.</strong><span>Tente menos palavras ou abra a busca oficial do RI-IFBA.</span></div>
+      <div id="error" class="error" hidden><strong>Não foi possível consultar o RI-IFBA agora.</strong><span>Você ainda pode usar os links oficiais abaixo.</span><div><a href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Coleção de TCCs — Vitória da Conquista</a><a href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum IFBA</a></div></div>
+    </section>
+
+    <footer class="source-note">Fonte: Repositório Institucional do IFBA. Este recurso do HUB é comunitário e não substitui a catalogação oficial do RI-IFBA.</footer>
+  </main>
+
+  <script src="../../data.js"></script>
+  <script src="../../js/design-system.js"></script>
+  <script src="../assistente/config.js?v=2.0.49"></script>
+  <script src="app.js?v=2.0.49"></script>
+  <script src="../../sidebar/hub-url-resolver.js"></script>
+  <script src="../../sidebar/hub-user-state.js"></script>
+  <script src="../../sidebar/sidebar.js"></script>
+  <script src="../../sidebar/hub-search.js"></script>
+  <script src="../../sidebar/hub-network.js"></script>
+</body>
+</html>

@@ -104,7 +104,7 @@ def main() -> None:
         assert first.count('stage.addEventListener("wheel", event => {') == 1
         assert 'showControls(); }' in first, "listener preexistente deve ser preservado"
         assert 'safeGet(VIEW_MODE_KEY, "continuous")' in first
-    print("PDF viewer patch v2.5.41: OK")
+    print("PDF viewer patch v2.5.55: OK")
 
 
 if __name__ == "__main__":

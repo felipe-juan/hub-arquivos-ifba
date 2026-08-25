@@ -70,6 +70,10 @@ BAREMA_CURRENT_LINK_ID = "link-barema-atual-planilha"
 BAREMA_CURRENT_URL = "apps/barema/docs/barema-ppc-2024.xlsx"
 BAREMA_LEGACY_LINK_ID = "link-barema-antigo-planilha"
 BAREMA_LEGACY_URL = "apps/barema/docs/barema-ppc-2010-2017.xlsx"
+TCC_RI_LINK_ID = "link-tccs-ri-ifba-vca"
+TCC_RI_URL = "https://repositorio.ifba.edu.br/jspui/handle/120/114"
+PERGAMUM_LINK_ID = "link-pergamum-ifba"
+PERGAMUM_URL = "https://biblioteca.ifba.edu.br/biblioteca/index.php"
 SPREADSHEET_SUFFIXES = (".xlsx", ".xls", ".ods", ".csv")
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx", ".ppt", ".pptx")
 MANAGED_CONCEPT_ALIASES = {
@@ -182,7 +186,7 @@ def build_external_links(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
 SW_START = "  // HUB ASSISTENTE MANAGED CACHE START"
 SW_END = "  // HUB ASSISTENTE MANAGED CACHE END"
 
-APP_ENTRY = {
+ASSISTANT_APP_ENTRY = {
     "id": "app-assistente-hub",
     "title": "Assistente do HUB",
     "description": "Consulta direta de salas, horários, professores, setores e documentos do IFBA.",
@@ -194,7 +198,7 @@ APP_ENTRY = {
     "tags": ["assistente", "chat", "horários", "salas", "professores", "documentos", "IFBA"],
 }
 
-CATALOG_ENTRY = {
+ASSISTANT_CATALOG_ENTRY = {
     "id": "assistente",
     "title": "Assistente do HUB",
     "url": "apps/assistente/",
@@ -203,6 +207,29 @@ CATALOG_ENTRY = {
     "status": "uses-independent-assistant-api",
     "reviewedAt": "2026-08-06",
     "emoji": "🤖",
+}
+
+TCC_APP_ENTRY = {
+    "id": "app-tccs-bsi",
+    "title": "TCCs BSI — RI-IFBA",
+    "description": "Busca TCCs de Sistemas de Informação no Repositório Institucional do IFBA por tema, aluno, orientador e ano.",
+    "url": "apps/tccs/",
+    "category": "Acadêmico",
+    "openMode": "new-tab",
+    "emoji": "🎓",
+    "icon": "🎓",
+    "tags": ["tcc", "bsi", "sistemas de informação", "ri-ifba", "repositório institucional", "orientador", "aluno", "pesquisa"],
+}
+
+TCC_CATALOG_ENTRY = {
+    "id": "tccs-bsi",
+    "title": "TCCs BSI — RI-IFBA",
+    "url": "apps/tccs/",
+    "internalVersion": APP_VERSION,
+    "sourceFiles": [],
+    "status": "uses-independent-assistant-api",
+    "reviewedAt": "2026-08-23",
+    "emoji": "🎓",
 }
 
 
@@ -341,6 +368,31 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
             item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "PPC 2010", "PPC 2017", "xlsx", "planilha"))
             identifier = BAREMA_LEGACY_LINK_ID
 
+        elif identifier == TCC_RI_LINK_ID or url.rstrip("/") == TCC_RI_URL.rstrip("/"):
+            item.update({
+                "id": TCC_RI_LINK_ID,
+                "title": "TCCs de Vitória da Conquista — RI-IFBA",
+                "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+                "url": TCC_RI_URL,
+                "category": "Acadêmico",
+                "openMode": "new-tab",
+                "emoji": "🎓", "icon": "🎓",
+                "tags": normalize_tags(item.get("tags"), add=("tcc", "bsi", "sistemas de informação", "ri-ifba", "repositório institucional", "vitória da conquista")),
+            })
+            identifier = TCC_RI_LINK_ID
+        elif identifier == PERGAMUM_LINK_ID or url.rstrip("/") == PERGAMUM_URL.rstrip("/"):
+            item.update({
+                "id": PERGAMUM_LINK_ID,
+                "title": "Catálogo Pergamum — Biblioteca IFBA",
+                "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+                "url": PERGAMUM_URL,
+                "category": "Biblioteca",
+                "openMode": "new-tab",
+                "emoji": "📚", "icon": "📚",
+                "tags": normalize_tags(item.get("tags"), add=("biblioteca", "pergamum", "tcc", "acervo", "ifba")),
+            })
+            identifier = PERGAMUM_LINK_ID
+
         item = normalize_useful_link(item)
         if identifier:
             found_ids.add(identifier)
@@ -379,6 +431,26 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
             "openMode": "new-tab",
             "emoji": "📊", "icon": "📊",
             "tags": ["barema", "PPC 2010", "PPC 2017", "xlsx", "planilha"],
+        },
+        {
+            "id": TCC_RI_LINK_ID,
+            "title": "TCCs de Vitória da Conquista — RI-IFBA",
+            "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+            "url": TCC_RI_URL,
+            "category": "Acadêmico",
+            "openMode": "new-tab",
+            "emoji": "🎓", "icon": "🎓",
+            "tags": ["tcc", "bsi", "sistemas de informação", "ri-ifba", "repositório institucional", "vitória da conquista"],
+        },
+        {
+            "id": PERGAMUM_LINK_ID,
+            "title": "Catálogo Pergamum — Biblioteca IFBA",
+            "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+            "url": PERGAMUM_URL,
+            "category": "Biblioteca",
+            "openMode": "new-tab",
+            "emoji": "📚", "icon": "📚",
+            "tags": ["biblioteca", "pergamum", "tcc", "acervo", "ifba"],
         },
     )
     for item in required:
@@ -473,11 +545,11 @@ def update_data_and_registry(previous_registry: dict[str, Any] | None = None) ->
         normalize_app(item) for item in source_apps
         if not is_obsolete_app(item)
         and not is_file_link(item)
-        and item.get("id") != APP_ENTRY["id"]
-        and item.get("title") != APP_ENTRY["title"]
-        and item.get("url") != APP_ENTRY["url"]
+        and item.get("id") not in {ASSISTANT_APP_ENTRY["id"], TCC_APP_ENTRY["id"]}
+        and item.get("title") not in {ASSISTANT_APP_ENTRY["title"], TCC_APP_ENTRY["title"]}
+        and item.get("url") not in {ASSISTANT_APP_ENTRY["url"], TCC_APP_ENTRY["url"]}
     ]
-    apps = [normalize_app(APP_ENTRY), *apps]
+    apps = [normalize_app(ASSISTANT_APP_ENTRY), normalize_app(TCC_APP_ENTRY), *apps]
     useful = apply_managed_link_overrides([*[item for item in useful if not is_obsolete_app(item)], *migrated_file_links])
     merge_managed_concept_aliases(data)
 
@@ -521,8 +593,8 @@ def update_catalog() -> None:
         return
     data = json.loads(read(path))
     apps = [item for item in (data.get("apps") or []) if isinstance(item, dict)]
-    apps = [normalize_app(item) for item in apps if not is_obsolete_app(item) and item.get("id") != CATALOG_ENTRY["id"] and item.get("title") != CATALOG_ENTRY["title"]]
-    data["apps"] = [normalize_app(CATALOG_ENTRY), *apps]
+    apps = [normalize_app(item) for item in apps if not is_obsolete_app(item) and item.get("id") not in {ASSISTANT_CATALOG_ENTRY["id"], TCC_CATALOG_ENTRY["id"]} and item.get("title") not in {ASSISTANT_CATALOG_ENTRY["title"], TCC_CATALOG_ENTRY["title"]}]
+    data["apps"] = [normalize_app(ASSISTANT_CATALOG_ENTRY), normalize_app(TCC_CATALOG_ENTRY), *apps]
     data["updatedAt"] = "2026-08-06"
     write(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
@@ -716,6 +788,13 @@ def main() -> None:
         shutil.rmtree(assistant_target)
     shutil.copytree(assistant_source, assistant_target)
     stamp_assistant_release(assistant_target)
+
+    tcc_source = PATCH / "apps" / "tccs"
+    tcc_target = ROOT / "apps" / "tccs"
+    if tcc_target.exists():
+        shutil.rmtree(tcc_target)
+    shutil.copytree(tcc_source, tcc_target)
+    stamp_assistant_release(tcc_target)
     for obsolete_name in ("onde-resolvo", "onde-resolvo-isso", "app-onde-resolvo"):
         obsolete_path = ROOT / "apps" / obsolete_name
         if obsolete_path.exists():
