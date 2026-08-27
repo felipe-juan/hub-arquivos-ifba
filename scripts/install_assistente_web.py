@@ -40,6 +40,7 @@ NORMALIZED_OBSOLETE_APP_IDS = {"app onde resolvo", "onde resolvo", "onde resolvo
 GENERIC_APP_ICONS = {"", "💼", "🧰", "📦", "🗃️", "🗂️"}
 FORCED_APP_EMOJI_RULES = (
     (("assistente", "chatbot", "bot do hub"), "🤖"),
+    (("tccs bsi", "apps tccs", "app tccs bsi"), "📜"),
     (("media final", "prova final", "calculadora", "calculo da media"), "🧮"),
     (("barema", "atividade complementar"), "🎓"),
     (("calendario",), "📅"),
@@ -216,8 +217,8 @@ TCC_APP_ENTRY = {
     "url": "apps/tccs/",
     "category": "Acadêmico",
     "openMode": "new-tab",
-    "emoji": "🎓",
-    "icon": "🎓",
+    "emoji": "📜",
+    "icon": "📜",
     "tags": ["tcc", "bsi", "sistemas de informação", "ri-ifba", "repositório institucional", "orientador", "aluno", "pesquisa"],
 }
 
@@ -229,7 +230,7 @@ TCC_CATALOG_ENTRY = {
     "sourceFiles": [],
     "status": "uses-independent-assistant-api",
     "reviewedAt": "2026-08-23",
-    "emoji": "🎓",
+    "emoji": "📜",
 }
 
 

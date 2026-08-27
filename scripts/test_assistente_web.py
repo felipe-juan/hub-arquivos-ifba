@@ -177,7 +177,7 @@ assert registry["apps"][0].get("emoji") == "🤖"
 expected_sidebar_emojis = {
     "app-assistente-hub": "🤖",
     "app-media-final": "🧮",
-    "app-tccs-bsi": "🎓",
+    "app-tccs-bsi": "📜",
     "barema": "🎓",
     "calendario": "📅",
     "fluxogramas": "🗺️",
@@ -340,7 +340,7 @@ with tempfile.TemporaryDirectory(prefix="hub-sidebar-registry-") as temp_dir:
     emoji_by_id = {item["id"]: item["emoji"] for item in normalized_data["apps"]}
     assert emoji_by_id["app-assistente-hub"] == "🤖"
     assert emoji_by_id["app-media-final"] == "🧮"
-    assert emoji_by_id["app-tccs-bsi"] == "🎓"
+    assert emoji_by_id["app-tccs-bsi"] == "📜"
     assert next(item for item in normalized_data["apps"] if item["id"] == "app-tccs-bsi")["url"] == "apps/tccs/"
     assert emoji_by_id["barema"] == "🎓"
     assert emoji_by_id["calendario"] == "📅"

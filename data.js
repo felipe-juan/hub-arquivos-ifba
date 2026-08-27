@@ -465,8 +465,8 @@ window.HUB_DATA = {
       "url": "apps/tccs/",
       "category": "Acadêmico",
       "openMode": "new-tab",
-      "emoji": "🎓",
-      "icon": "🎓",
+      "emoji": "📜",
+      "icon": "📜",
       "tags": [
         "tcc",
         "bsi",

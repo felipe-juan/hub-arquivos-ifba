@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "version": "2.0.49",
-  "hubVersion": "0.3.24",
+  "version": "2.0.50",
+  "hubVersion": "0.3.25",
   "sourceOfTruth": true,
-  "generatedBy": "hub-assistente-v2.0.49",
+  "generatedBy": "hub-assistente-v2.0.50",
   "apps": [
     {
       "id": "app-assistente-hub",
@@ -31,8 +31,8 @@
       "url": "apps/tccs/",
       "category": "Acadêmico",
       "openMode": "new-tab",
-      "emoji": "🎓",
-      "icon": "🎓",
+      "emoji": "📜",
+      "icon": "📜",
       "tags": [
         "tcc",
         "bsi",

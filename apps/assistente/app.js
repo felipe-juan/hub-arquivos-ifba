@@ -2,7 +2,7 @@
   'use strict';
 
   const CONFIG = window.HUB_ASSISTANT_CONFIG || {};
-  const FRONTEND_RELEASE = '2.0.49-ux-offline-history-v2';
+  const FRONTEND_RELEASE = '2.0.50-ux-offline-history-v2';
   const STORAGE_KEY = 'hubAssistantStateV1';
   const SETTINGS_KEY = 'hubAssistantSettingsV1';
   const FAVORITES_KEY = 'hubFavoritesV2';
@@ -1197,6 +1197,25 @@
           return `<a class="hub-result-row" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span>${item.kind === 'app' ? '↗' : '🔗'} ${escapeHtml(item.title || 'Recurso')}</span>${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ''}</a>`;
         }).filter(Boolean).join('');
         return items ? `<section class="structured-card" data-component="${type}"><strong>${escapeHtml(component.title || 'Encontrado no HUB')}</strong>${items}</section>` : '';
+      }
+      if (component.type === 'tcc-results') {
+        const generic = new Set(['assunto','assuntos','titulo','titulos','autor','autores','colaborador','colaboradores','tipo de documento']);
+        const cards = (Array.isArray(component.results) ? component.results : []).slice(0, 5).map(item => {
+          const rawTitle = safeText(item?.title || '').replace(/\s+/g, ' ').trim();
+          const title = rawTitle && !generic.has(normalizeOffline(rawTitle)) ? rawTitle : 'Título não recuperado do RI-IFBA';
+          const recordUrl = safeExternalUrl(item?.recordUrl || '');
+          const pdfUrl = safeExternalUrl(item?.pdfUrl || '');
+          const subjects = (Array.isArray(item?.subjects) ? item.subjects : []).filter(Boolean).slice(0, 3)
+            .map(subject => `<span class="tcc-component-chip">${escapeHtml(subject)}</span>`).join('');
+          const status = item?.bsiConfirmed ? '✓ BSI/VC confirmado' : 'Conferir curso';
+          const links = [
+            recordUrl ? `<a href="${escapeHtml(recordUrl)}" target="_blank" rel="noopener noreferrer">Registro oficial</a>` : '',
+            pdfUrl ? `<a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ''
+          ].filter(Boolean).join('');
+          return `<article class="tcc-component-item"><div class="tcc-component-head"><span class="tcc-component-status${item?.bsiConfirmed ? ' confirmed' : ''}">${status}</span>${item?.year ? `<small>${escapeHtml(item.year)}</small>` : ''}</div><strong>${escapeHtml(title)}</strong><span><b>Aluno:</b> ${escapeHtml(item?.author || 'não informado')}</span>${item?.advisor ? `<span><b>Orientador:</b> ${escapeHtml(item.advisor)}</span>` : ''}${subjects ? `<div class="tcc-component-topics">${subjects}</div>` : ''}${links ? `<div class="tcc-component-actions">${links}</div>` : ''}</article>`;
+        }).join('');
+        const searchUrl = safeExternalUrl(component.searchUrl || '');
+        return cards ? `<section class="structured-card tcc-results-card" data-component="${type}"><div class="tcc-results-title"><strong>${escapeHtml(component.title || 'TCCs BSI — RI-IFBA')}</strong>${searchUrl ? `<a href="${escapeHtml(searchUrl)}" target="_blank" rel="noopener noreferrer">Refinar no RI-IFBA ↗</a>` : ''}</div><div class="tcc-component-grid">${cards}</div></section>` : '';
       }
       if (component.type === 'document') {
         const candidateSources = Array.isArray(message.sources) ? message.sources : [];
