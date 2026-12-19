@@ -1,6 +1,6 @@
 window.HUB_ASSISTANT_CONFIG = Object.freeze({
   version: "2.0.50",
-  apiBaseUrl: "https://hub-assistente-163-176-71-236.nip.io/hub-assistente",
+  apiBaseUrl: "https://hub-assistente-ifba.felipejuan.workers.dev",
   healthPath: "/health",
   messagePath: "/api/assistant/message",
   resetPath: "/api/assistant/reset",
