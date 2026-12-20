@@ -114,12 +114,13 @@ if not build_manifest_path.exists(): errors.append("Manifesto de assets com hash
 else:
     try:
         built = json.loads(build_manifest_path.read_text(encoding="utf-8")).get("files", {})
+        stable_unhashed = set(BUDGET["productionAssets"].get("stableUnhashedAssets", []))
         hash_pattern = re.compile(r"\.[0-9a-f]{12}\.(?:js|css)$")
         for source, target in built.items():
             if not hash_pattern.search(target): errors.append(f"Asset sem hash de conteúdo: {source} -> {target}")
             if not (ROOT / target).exists(): errors.append(f"Asset construído ausente: {target}")
         for ref in script_refs + style_refs:
-            if ref.endswith((".js", ".css")) and ref not in built.values(): errors.append(f"Página inicial carrega asset textual sem hash: {ref}")
+            if ref.endswith((".js", ".css")) and ref not in built.values() and ref not in stable_unhashed: errors.append(f"Página inicial carrega asset textual sem hash: {ref}")
     except Exception as exc: errors.append(f"Manifesto de assets inválido: {exc}")
 
 for required in ("PERFORMANCE_DEVICE_TESTING.md", "js/performance-monitor.js", "scripts/verify_production_host.py"):

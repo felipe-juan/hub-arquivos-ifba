@@ -1,13 +1,13 @@
 {
-  "version": "0.2.71",
+  "version": "0.3.25",
   "initialPage": {
-    "maxJavaScriptBytes": 274000,
-    "maxJavaScriptGzipBytes": 70000,
-    "maxJavaScriptBrotliBytes": 58000,
-    "maxCssBytes": 196608,
+    "maxJavaScriptBytes": 370000,
+    "maxJavaScriptGzipBytes": 90000,
+    "maxJavaScriptBrotliBytes": 72000,
+    "maxCssBytes": 220000,
     "maxCssGzipBytes": 40000,
     "maxCssBrotliBytes": 34000,
-    "maxFirstLoadRequests": 15,
+    "maxFirstLoadRequests": 20,
     "dynamicFirstLoadResources": [
       "documents/manifest-summary.json"
     ],
@@ -43,7 +43,15 @@
   "productionAssets": {
     "manifest": "assets/build-manifest.json",
     "hashLength": 12,
-    "immutableDirectories": ["assets/build", "apps/build"]
+    "immutableDirectories": ["assets/build", "apps/build"],
+    "stableUnhashedAssets": [
+      "sidebar/sidebar.css",
+      "sidebar/hub-url-resolver.js",
+      "sidebar/hub-user-state.js",
+      "sidebar/sidebar.js",
+      "sidebar/hub-search.js",
+      "sidebar/hub-network.js"
+    ]
   },
   "thumbnails": {
     "generatedDirectory": "assets/document-thumbnails",

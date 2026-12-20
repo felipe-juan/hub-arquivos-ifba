@@ -40,7 +40,11 @@ jobs:
           node --check app.js
           node --check data.js
           node --check service-worker.js
-          node --check apps/app-shell.js
+          node --check sidebar/hub-url-resolver.js
+          node --check sidebar/hub-user-state.js
+          node --check sidebar/sidebar.js
+          node --check sidebar/hub-search.js
+          node --check sidebar/hub-network.js
           node --check js/storage.js
           node --check js/design-system.js
           node --check js/where-data.js

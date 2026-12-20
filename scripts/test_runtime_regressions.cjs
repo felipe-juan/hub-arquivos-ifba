@@ -12,7 +12,7 @@ const doomRuntimeManifest = JSON.parse(fs.readFileSync("apps/doom/vendor/runtime
 const calendar = fs.readFileSync("apps/calendario/index.html", "utf8");
 const design = fs.readFileSync("js/design-system.js", "utf8");
 const performanceMonitor = fs.readFileSync("js/performance-monitor.js", "utf8");
-const appShell = fs.readFileSync("apps/app-shell.js", "utf8");
+const sidebar = fs.readFileSync("sidebar/sidebar.js", "utf8");
 const flux = fs.readFileSync("apps/fluxogramas/index.html", "utf8");
 const enhancements = fs.readFileSync("js/enhancements.js", "utf8");
 const experience = fs.readFileSync("js/experience.js", "utf8");
@@ -65,9 +65,9 @@ assert(design.includes('HUB atualizado para v${HUB_VERSION}.'), "Mensagem pós-a
 assert(design.includes("promptedWorker === worker"), "Mesmo service worker pode gerar avisos duplicados.");
 assert(performanceMonitor.includes("if (!enabled)"), "Monitor de desempenho roda mesmo sem ativação explícita.");
 assert(performanceMonitor.indexOf("if (!enabled)") < performanceMonitor.indexOf('observe("paint"'), "Observers de desempenho são criados antes da verificação de ativação.");
-assert(appShell.includes('aria-controls="hubShellSidebar" aria-expanded="false"'), "Botão móvel dos apps não expõe estado acessível.");
-assert(appShell.includes('const setMobileOpen = open =>'), "Sidebar móvel dos apps não centraliza abertura/fechamento.");
-assert(appShell.includes('event.key !== "Escape"'), "Sidebar móvel dos apps não fecha com Escape.");
+assert(sidebar.includes('aria-controls="siteSidebar" aria-expanded="false"'), "Botão móvel dos apps não expõe estado acessível.");
+assert(sidebar.includes('const setMobileOpen = open =>'), "Sidebar móvel dos apps não centraliza abertura/fechamento.");
+assert(sidebar.includes("event.key === 'Escape'"), "Sidebar móvel dos apps não fecha com Escape.");
 assert(!flux.includes("insertAdjacentHTML('afterbegin',`<div class=\"flux-load-error\""), "Erro do Fluxograma ainda injeta mensagem por HTML.");
 assert(enhancements.includes("const queueFavoriteSync = () =>"), "Sincronização de favoritos ainda executa a cada mutação sem agrupar por frame.");
 assert(enhancements.includes("try {\n      const keys = [];"), "Restauração de preferências não tolera armazenamento bloqueado.");

@@ -2436,7 +2436,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("assets/build/search-worker.3f5310d8ee0c.js?v=0.2.71");
+    const worker = new Worker("assets/build/search-worker.3f5310d8ee0c.js");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -5082,10 +5082,10 @@ function waitForInitialPaint() {
 
 function loadDeferredFeatureScripts() {
   const scripts = [
-    "assets/build/enhancements.9aaad1d9bf82.js?v=0.2.71",
-    "assets/build/experience.63cf70eebb8d.js?v=0.2.71",
-    "assets/build/sidebar-quick-search.f0e1ed1ead1c.js?v=0.2.71",
-    "assets/build/performance-monitor.b5d0626c6a20.js?v=0.2.71"
+    "assets/build/enhancements.9aaad1d9bf82.js",
+    "assets/build/experience.63cf70eebb8d.js",
+    "assets/build/sidebar-quick-search.f0e1ed1ead1c.js",
+    "assets/build/performance-monitor.b5d0626c6a20.js"
   ];
   const load = src => new Promise(resolve => {
     if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
