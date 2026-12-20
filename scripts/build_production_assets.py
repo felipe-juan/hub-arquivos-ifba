@@ -40,7 +40,7 @@ def restore_previous():
         for source,built in sorted(old.items(),key=lambda item:-len(item[1])):
             built_ref=Path(os.path.relpath(ROOT/built,path.parent)).as_posix()
             source_ref=Path(os.path.relpath(ROOT/source,path.parent)).as_posix()
-            pattern=re.compile(r"(?<![A-Za-z0-9_-])"+re.escape(built_ref)+r"(?=$|[?#\"'\s<>)\],;])")
+            pattern=re.compile(r"(?<![A-Za-z0-9_/-])"+re.escape(built_ref)+r"(?=$|[?#\"'\s<>)\],;])")
             text=pattern.sub(f"{source_ref}?v={VERSION}",text)
         path.write_text(text,encoding='utf-8')
 
@@ -63,7 +63,7 @@ def replace_ref(text:str,source:str,built:str,html:Path|None=None)->str:
         rel=Path(os.path.relpath(ROOT/source,html.parent)).as_posix()
         variants.update({rel,f'{rel}?v={VERSION}'})
     for value in sorted(variants,key=len,reverse=True):
-        pattern=re.compile(r"(?<![A-Za-z0-9_-])"+re.escape(value)+r"(?=$|[?#\"'\s<>)\],;])")
+        pattern=re.compile(r"(?<![A-Za-z0-9_/-])"+re.escape(value)+r"(?=$|[?#\"'\s<>)\],;])")
         text=pattern.sub(replacement,text)
     return text
 
