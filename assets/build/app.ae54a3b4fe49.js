@@ -862,7 +862,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
-  if (!pdfRuntimePromise) pdfRuntimePromise = import("assets/build/pdf-runtime.cf990fb0fd4a.js?v=0.2.71");
+  if (!pdfRuntimePromise) pdfRuntimePromise = import("./pdf-runtime.cf990fb0fd4a.js");
   return pdfRuntimePromise;
 }
 async function renderSinglePdfThumbnail(el) {
@@ -2540,7 +2540,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("assets/build/search-engine.0e4132201f8a.js?v=0.2.71");
+    if (!window.HubSearchEngine) await import("./search-engine.0e4132201f8a.js");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;

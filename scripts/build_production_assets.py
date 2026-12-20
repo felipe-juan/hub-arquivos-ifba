@@ -88,8 +88,11 @@ def main():
     for source in ['js/pdf-runtime.js','js/search-engine.js']:
         built=files[source]
         filename=Path(built).name
-        app_source=app_source.replace(f'import("{built}")', f'import("./{filename}")')
-        app_source=app_source.replace(f'import("./{built}")', f'import("./{filename}")')
+        app_source=re.sub(
+            r'import\(\s*(["\'`])(?:\./)?' + re.escape(built) + r'(?:\?[^"\'`]*)?\1\s*\)',
+            lambda m, fn=filename: f'import({m.group(1)}./{fn}{m.group(1)})',
+            app_source,
+        )
     files['app.js']=write_hashed('app.js',ROOT_BUILD,app_source.encode())
 
     # Rewrite pages to load hashed copies.

@@ -16,7 +16,7 @@ const CORE = [
   "assets/build/sidebar-quick-search.ea5032187b1e.css",
   "assets/build/design-system.afe11aadcef7.css",
   "assets/build/data.96fd39fee30f.js",
-  "assets/build/app.3cb7607aa4b4.js",
+  "assets/build/app.ae54a3b4fe49.js",
   "assets/build/storage.aade70adc118.js",
   "assets/build/design-system.f488faad941e.js",
   "assets/build/where-data.2815ed20f527.js",
@@ -69,7 +69,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/styles.4fd8de09d002.css", "assets/build/enhancements.254c728974fb.css", "assets/build/sidebar-quick-search.ea5032187b1e.css", "assets/build/design-system.afe11aadcef7.css",
-  "assets/build/data.96fd39fee30f.js", "assets/build/app.3cb7607aa4b4.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.f488faad941e.js", "assets/build/where-data.2815ed20f527.js",
+  "assets/build/data.96fd39fee30f.js", "assets/build/app.ae54a3b4fe49.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.f488faad941e.js", "assets/build/where-data.2815ed20f527.js",
 ]);
 
 async function installCoreResources() {

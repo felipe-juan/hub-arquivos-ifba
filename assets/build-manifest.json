@@ -2,7 +2,7 @@
   "version": "0.3.25",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.3cb7607aa4b4.js",
+    "app.js": "assets/build/app.ae54a3b4fe49.js",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.33efba1c5da4.js",
     "apps/calendario/data/calendar-data.js": "apps/build/calendar-data.84ae485c16ae.js",
     "apps/doom/doom.css": "apps/build/doom.62c68b1a02c4.css",
