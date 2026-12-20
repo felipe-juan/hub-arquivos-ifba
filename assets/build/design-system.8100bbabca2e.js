@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "0.3.25";
-  const ISSUE_URL = "https://github.com/felipe-juan/hub-arquivos-ifba/issues/new";
+  const HUB_VERSION = "0.3.26";
+  const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;
 
@@ -34,41 +34,57 @@
     return item;
   }
 
+  function compactReportValue(value, limit = 240) {
+    const clean = String(value || "").replace(/\s+/g, " ").trim();
+    return clean.length > limit ? `${clean.slice(0, limit - 1)}…` : clean;
+  }
+
+  function issueReportMessage(extra = {}) {
+    let runtime = {};
+    try { runtime = window.HUB_REPORT_CONTEXT?.() || {}; } catch (_) {}
+    const label = compactReportValue(
+      extra.context || extra.title || runtime.area || document.title || "HUB SI",
+      100
+    );
+    const route = `${location.pathname}${location.hash || ""}`;
+    const pageContext = label && !route.includes(label) ? `${label} · ${route}` : (route || label);
+    const base = `Olá! Encontrei um problema no HUB Arquivos IFBA (página: ${pageContext}): `;
+    const details = [
+      runtime.diagnosticId ? `Diagnóstico: ${compactReportValue(runtime.diagnosticId, 80)}` : "",
+      runtime.lastUserMessage ? `Última pergunta: ${compactReportValue(runtime.lastUserMessage, 180)}` : ""
+    ].filter(Boolean);
+    return details.length ? `${base}\n\n(${details.join(" | ")})` : base;
+  }
+
   function issueUrl(extra = {}) {
-    const theme = document.documentElement.dataset.themeMode || document.documentElement.dataset.theme || "não informado";
-    const page = `${location.pathname}${location.hash || ""}`;
-    const body = [
-      "## Problema",
-      "Descreva o que aconteceu e o que você esperava que acontecesse.",
-      "",
-      "## Como reproduzir",
-      "1. ",
-      "2. ",
-      "3. ",
-      "",
-      "## Contexto automático",
-      `- Página: ${page}`,
-      `- Versão do HUB: v${HUB_VERSION}`,
-      `- Tema: ${theme}`,
-      `- Tela: ${window.innerWidth} × ${window.innerHeight}`,
-      `- Navegador: ${navigator.userAgent}`,
-      extra.context ? `- Contexto: ${extra.context}` : ""
-    ].filter(Boolean).join("\n");
-    const params = new URLSearchParams({
-      title: `[Problema] ${extra.title || document.title} — v${HUB_VERSION}`,
-      body
-    });
-    return `${ISSUE_URL}?${params.toString()}`;
+    return `https://wa.me/${REPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(issueReportMessage(extra))}`;
   }
 
   function openIssue(extra = {}) {
-    window.open(issueUrl(extra), "_blank", "noopener");
+    const href = issueUrl(extra);
+    const link = document.createElement("a");
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.click();
+    return href;
   }
 
   function setupReportButton(button, extra = {}) {
-    if (!button || button.dataset.hubReportReady === "1") return;
+    if (!button || button.dataset.hubReportReady === "1" || button.dataset.whatsappIssueBound === "1") return;
     button.dataset.hubReportReady = "1";
-    button.addEventListener("click", () => openIssue(extra));
+    button.dataset.whatsappIssueBound = "1";
+    if (button.tagName === "A") {
+      const syncHref = () => { button.href = issueUrl(extra); };
+      button.target = "_blank";
+      button.rel = "noopener noreferrer";
+      syncHref();
+      button.addEventListener("pointerenter", syncHref);
+      button.addEventListener("focus", syncHref);
+      button.addEventListener("click", syncHref);
+    } else {
+      button.addEventListener("click", () => openIssue(extra));
+    }
   }
 
   function promptWorker(worker) {

@@ -5,7 +5,7 @@
   const FAVORITES_KEY = 'hubFavoritesV2';
   const LEGACY_FAVORITES = ['hubFavoritesV1', 'hubAssistantFavoritesV1'];
   const ASSISTANT_DB = 'hubAssistantHistoryV1';
-  const ASSISTANT_LOCAL_KEYS = ['hubAssistantStateV1', 'hubAssistantStateV1:draft'];
+  const ASSISTANT_LOCAL_KEYS = ['hubAssistantStateV1', 'hubAssistantStateV1:draft', 'hubAssistantSettingsV1', 'hubAssistantPopularCacheV1'];
   const INTERFACE_KEYS = ['hubSidebarCollapsed','hubSidebarWidth','hubSidebarAppsOpen','hubSidebarFavoritesOpen','hubSidebarLinksOpen','hubThemeMode','hubPopularPeriodV1'];
 
   function readJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || ''); } catch { return fallback; } }
@@ -20,6 +20,7 @@
       title: cleanText(item.title || item.label || 'Favorito', 180),
       summary: cleanText(item.summary || item.text || '', 320),
       url: cleanText(item.url || item.href || '', 1200),
+      emoji: cleanText(item.emoji || item.icon || '', 16),
       prompt: cleanText(item.prompt || '', 500),
       messageId: cleanText(item.messageId || '', 180),
       serverId: cleanText(item.serverId || '', 180),
@@ -93,7 +94,7 @@
       await deleteDatabase(ASSISTANT_DB);
     }
     if (all || selection.apps) {
-      removeByPrefix(['barema','fluxapp:','hubApp:','hubPdf','hubDocument','hubRecent']);
+      removeByPrefix(['barema','hubBarema:','hubCalendario','hubFluxogramas','hubDoom','fluxapp:','hubApp:','hubPdf','hubDocument','hubRecent']);
       await deleteDatabasesByPrefix(['hub','barema','flux'], all || selection.assistant ? [] : [ASSISTANT_DB]);
     }
     if (all) {

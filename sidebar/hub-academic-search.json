@@ -1,34 +1,68 @@
 {
   "schemaVersion": 1,
-  "period": "2026.2",
-  "updatedAt": "2026-07-28",
-  "source": "academic-canonical",
+  "period": "2027.1",
+  "status": "preliminar",
+  "updatedAt": "2026-12-16",
+  "previewLabel": "Prévia (16/12/2026)",
+  "source": "academic-canonical-preliminar",
   "items": [
+    {
+      "id": "professor-adeid",
+      "kind": "professor",
+      "title": "Adeid Rodrigues Santos Silva",
+      "summary": "8º semestre — Meio Ambiente (Prévia 16/12/2026)",
+      "tags": [
+        "adeid",
+        "Meio Ambiente",
+        "8º semestre",
+        "2027.1",
+        "prévia"
+      ],
+      "query": "professor Adeid Rodrigues Santos Silva"
+    },
     {
       "id": "professor-alexandro",
       "kind": "professor",
       "title": "Alexandro dos Santos Silva",
-      "summary": "3º semestre, 5º semestre — Linguagem de Programação II · Programação Web II",
+      "summary": "3º semestre, 5º semestre — Linguagem de Programação II · Programação Web II (Prévia 16/12/2026)",
       "tags": [
         "alexandro",
         "Linguagem de Programação II",
         "Programação Web II",
         "3º semestre",
-        "5º semestre"
+        "5º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Alexandro dos Santos Silva"
+    },
+    {
+      "id": "professor-aline",
+      "kind": "professor",
+      "title": "Aline Silva Costa",
+      "summary": "6º semestre — Inteligência Artificial (Prévia 16/12/2026)",
+      "tags": [
+        "aline",
+        "Inteligência Artificial",
+        "6º semestre",
+        "2027.1",
+        "prévia"
+      ],
+      "query": "professor Aline Silva Costa"
     },
     {
       "id": "professor-allan",
       "kind": "professor",
       "title": "Allan de Sousa Soares",
-      "summary": "1º semestre, 2º semestre — Matemática Discreta I · Matemática Discreta II",
+      "summary": "1º semestre, 2º semestre — Matemática Discreta I · Matemática Discreta II (Prévia 16/12/2026)",
       "tags": [
         "allan",
         "Matemática Discreta I",
         "Matemática Discreta II",
         "1º semestre",
-        "2º semestre"
+        "2º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Allan de Sousa Soares"
     },
@@ -36,15 +70,16 @@
       "id": "professor-amanda",
       "kind": "professor",
       "title": "Amanda Ferraz de Oliveira Passos",
-      "summary": "6º semestre, 7º semestre, 8º semestre — Gestão de Projetos · Gestão e Governança de TI · Sistemas de Apoio à Decisão",
+      "summary": "6º semestre, 7º semestre — Atividades Curriculares de Extensão III · Gestão de Projetos · Sistemas de Apoio à Decisão (Prévia 16/12/2026)",
       "tags": [
         "amanda",
+        "Atividades Curriculares de Extensão III",
         "Gestão de Projetos",
-        "Gestão e Governança de TI",
         "Sistemas de Apoio à Decisão",
         "6º semestre",
         "7º semestre",
-        "8º semestre"
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Amanda Ferraz de Oliveira Passos"
     },
@@ -52,15 +87,14 @@
       "id": "professor-andrique",
       "kind": "professor",
       "title": "Andrique Figueirêdo Amorim",
-      "summary": "4º semestre, 5º semestre, 6º semestre — Atividades Curriculares de Extensão I · Programação Web · Comércio Eletrônico",
+      "summary": "4º semestre — Atividades Curriculares de Extensão I · Banco de Dados I (Prévia 16/12/2026)",
       "tags": [
         "andrique",
         "Atividades Curriculares de Extensão I",
-        "Programação Web",
-        "Comércio Eletrônico",
+        "Banco de Dados I",
         "4º semestre",
-        "5º semestre",
-        "6º semestre"
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Andrique Figueirêdo Amorim"
     },
@@ -68,15 +102,17 @@
       "id": "professor-bruno",
       "kind": "professor",
       "title": "Bruno Silvério Costa",
-      "summary": "4º semestre, 6º semestre, 7º semestre — Programação Web I · Inteligência Artificial · Interface Homem Máquina",
+      "summary": "4º semestre, 6º semestre, 7º semestre — Programação Web I · Inteligência Artificial · Interface Homem-Máquina (Prévia 16/12/2026)",
       "tags": [
         "bruno",
         "Programação Web I",
         "Inteligência Artificial",
-        "Interface Homem Máquina",
+        "Interface Homem-Máquina",
         "4º semestre",
         "6º semestre",
-        "7º semestre"
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Bruno Silvério Costa"
     },
@@ -84,15 +120,15 @@
       "id": "professor-camilo",
       "kind": "professor",
       "title": "Camilo Alves Carvalho",
-      "summary": "1º semestre, 3º semestre, 6º semestre — Introdução à Ciência da Computação · Sistemas Operacionais · Atividades Curriculares de Extensão III",
+      "summary": "1º semestre, 3º semestre — Introdução à Ciência da Computação · Sistemas Operacionais (Prévia 16/12/2026)",
       "tags": [
         "camilo",
         "Introdução à Ciência da Computação",
         "Sistemas Operacionais",
-        "Atividades Curriculares de Extensão III",
         "1º semestre",
         "3º semestre",
-        "6º semestre"
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Camilo Alves Carvalho"
     },
@@ -100,11 +136,14 @@
       "id": "professor-carlos",
       "kind": "professor",
       "title": "Carlos André Pereira de Jesus Silva",
-      "summary": "3º semestre — Probabilidade e Estatística",
+      "summary": "3º semestre — Probabilidade e Estatística (T4) · Probabilidade e Estatística (T3) (Prévia 16/12/2026)",
       "tags": [
         "carlos",
-        "Probabilidade e Estatística",
-        "3º semestre"
+        "Probabilidade e Estatística (T4)",
+        "Probabilidade e Estatística (T3)",
+        "3º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Carlos André Pereira de Jesus Silva"
     },
@@ -112,7 +151,7 @@
       "id": "professor-claudio",
       "kind": "professor",
       "title": "Cláudio Rodolfo Sousa de Oliveira",
-      "summary": "2º semestre, 3º semestre, 5º semestre — Linguagem de Programação I · Estruturas de Dados · Atividades Curriculares de Extensão II",
+      "summary": "2º semestre, 3º semestre, 5º semestre — Linguagem de Programação I · Estruturas de Dados · Atividades Curriculares de Extensão II (Prévia 16/12/2026)",
       "tags": [
         "claudio",
         "Linguagem de Programação I",
@@ -120,7 +159,9 @@
         "Atividades Curriculares de Extensão II",
         "2º semestre",
         "3º semestre",
-        "5º semestre"
+        "5º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Cláudio Rodolfo Sousa de Oliveira"
     },
@@ -128,15 +169,17 @@
       "id": "professor-crescencio",
       "kind": "professor",
       "title": "Crescêncio Rodrigues Lima Neto",
-      "summary": "6º semestre, 7º semestre, 8º semestre — Engenharia de Software · Qualidade de Software · Arquitetura de Software",
+      "summary": "6º semestre, 7º semestre, 8º semestre — Engenharia de Software · Qualidade de Software · Optativa C (Prévia 16/12/2026)",
       "tags": [
         "crescencio",
         "Engenharia de Software",
         "Qualidade de Software",
-        "Arquitetura de Software",
+        "Optativa C",
         "6º semestre",
         "7º semestre",
-        "8º semestre"
+        "8º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Crescêncio Rodrigues Lima Neto"
     },
@@ -144,13 +187,15 @@
       "id": "professor-crijina",
       "kind": "professor",
       "title": "Crijina Chagas Flores",
-      "summary": "4º semestre, 5º semestre — Análise e Modelagem de Sistemas · Processo de Desenvolvimento de Software",
+      "summary": "4º semestre, 5º semestre — Análise e Modelagem de Sistemas · Processo de Desenvolvimento de Software (Prévia 16/12/2026)",
       "tags": [
         "crijina",
         "Análise e Modelagem de Sistemas",
         "Processo de Desenvolvimento de Software",
         "4º semestre",
-        "5º semestre"
+        "5º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Crijina Chagas Flores"
     },
@@ -158,11 +203,13 @@
       "id": "professor-djan",
       "kind": "professor",
       "title": "Djan Almeida Santos",
-      "summary": "7º semestre — Trabalho de Conclusão de Curso I",
+      "summary": "7º semestre — Trabalho de Conclusão de Curso I (Prévia 16/12/2026)",
       "tags": [
         "djan",
         "Trabalho de Conclusão de Curso I",
-        "7º semestre"
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Djan Almeida Santos"
     },
@@ -170,11 +217,13 @@
       "id": "professor-eliomar",
       "kind": "professor",
       "title": "Eliomar Luz Santos",
-      "summary": "2º semestre — Computador, Ética e Sociedade",
+      "summary": "2º semestre — Computador, Ética e Sociedade (Prévia 16/12/2026)",
       "tags": [
         "eliomar",
         "Computador, Ética e Sociedade",
-        "2º semestre"
+        "2º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Eliomar Luz Santos"
     },
@@ -182,15 +231,17 @@
       "id": "professor-igor",
       "kind": "professor",
       "title": "Igor Luiz Oliveira de Souza",
-      "summary": "4º semestre, 5º semestre, 6º semestre — Redes de Computadores · Projeto e Administração de Redes · Segurança e Auditoria de Sistemas",
+      "summary": "4º semestre, 5º semestre, 7º semestre — Redes de Computadores · Projeto e Administração de Redes · Optativa A (Prévia 16/12/2026)",
       "tags": [
         "igor",
         "Redes de Computadores",
         "Projeto e Administração de Redes",
-        "Segurança e Auditoria de Sistemas",
+        "Optativa A",
         "4º semestre",
         "5º semestre",
-        "6º semestre"
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Igor Luiz Oliveira de Souza"
     },
@@ -198,11 +249,13 @@
       "id": "professor-joao",
       "kind": "professor",
       "title": "João Rodrigues Pinto",
-      "summary": "1º semestre — Leitura e Produção de Gêneros Acadêmicos",
+      "summary": "1º semestre — Leitura e Produção de Gêneros Acadêmicos (Prévia 16/12/2026)",
       "tags": [
         "joao",
         "Leitura e Produção de Gêneros Acadêmicos",
-        "1º semestre"
+        "1º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor João Rodrigues Pinto"
     },
@@ -210,15 +263,17 @@
       "id": "professor-leonardo",
       "kind": "professor",
       "title": "Leonardo Barreto Campos",
-      "summary": "2º semestre, 6º semestre, 7º semestre — Organização e Arquitetura de Computadores · Sistemas Distribuídos · Segurança de Redes de Computadores",
+      "summary": "2º semestre, 6º semestre, 8º semestre — Organização e Arquitetura de Computadores · Sistemas Distribuídos · Trabalho de Conclusão de Curso II (Prévia 16/12/2026)",
       "tags": [
         "leonardo",
         "Organização e Arquitetura de Computadores",
         "Sistemas Distribuídos",
-        "Segurança de Redes de Computadores",
+        "Trabalho de Conclusão de Curso II",
         "2º semestre",
         "6º semestre",
-        "7º semestre"
+        "8º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Leonardo Barreto Campos"
     },
@@ -226,13 +281,13 @@
       "id": "professor-liojes",
       "kind": "professor",
       "title": "Liojes de Oliveira Carneiro",
-      "summary": "1º semestre, 8º semestre — Algoritmo e Programação · Trabalho de Conclusão de Curso II",
+      "summary": "1º semestre — Algoritmo e Programação (Prévia 16/12/2026)",
       "tags": [
         "liojes",
         "Algoritmo e Programação",
-        "Trabalho de Conclusão de Curso II",
         "1º semestre",
-        "8º semestre"
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Liojes de Oliveira Carneiro"
     },
@@ -240,39 +295,61 @@
       "id": "professor-luana",
       "kind": "professor",
       "title": "Luana Lima Bittencourt Silva",
-      "summary": "2º semestre, 3º semestre — Administração · Organização, Sistemas e Métodos",
+      "summary": "2º semestre, 3º semestre — Administração · Organização, Sistemas e Métodos (Prévia 16/12/2026)",
       "tags": [
         "luana",
         "Administração",
         "Organização, Sistemas e Métodos",
         "2º semestre",
-        "3º semestre"
+        "3º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Luana Lima Bittencourt Silva"
     },
     {
-      "id": "professor-luis paulo",
+      "id": "professor-luis-paulo",
       "kind": "professor",
       "title": "Luís Paulo da Silva Carvalho",
-      "summary": "5º semestre, 6º semestre — Complexidade de Algoritmos · Programação para Dispositivos Móveis",
+      "summary": "5º semestre, 6º semestre, 7º semestre — Banco de Dados II · Programação para Dispositivos Móveis · Desenvolvimento Distribuído na Internet (Prévia 16/12/2026)",
       "tags": [
         "luis paulo",
-        "Complexidade de Algoritmos",
+        "Banco de Dados II",
         "Programação para Dispositivos Móveis",
+        "Desenvolvimento Distribuído na Internet",
         "5º semestre",
-        "6º semestre"
+        "6º semestre",
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Luís Paulo da Silva Carvalho"
+    },
+    {
+      "id": "professor-marcela",
+      "kind": "professor",
+      "title": "Marcela Alves Pereira",
+      "summary": "7º semestre — Atividades Curriculares de Extensão IV (Prévia 16/12/2026)",
+      "tags": [
+        "marcela",
+        "Atividades Curriculares de Extensão IV",
+        "7º semestre",
+        "2027.1",
+        "prévia"
+      ],
+      "query": "professor Marcela Alves Pereira"
     },
     {
       "id": "professor-marcelo",
       "kind": "professor",
       "title": "Marcelo Meira Alves",
-      "summary": "7º semestre — Linguagem Brasileira de Sinais - Libras",
+      "summary": "7º semestre — Língua Brasileira de Sinais (Prévia 16/12/2026)",
       "tags": [
         "marcelo",
-        "Linguagem Brasileira de Sinais - Libras",
-        "7º semestre"
+        "Língua Brasileira de Sinais",
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Marcelo Meira Alves"
     },
@@ -280,11 +357,13 @@
       "id": "professor-ney",
       "kind": "professor",
       "title": "Ney Máximus Correia Silva Freitas",
-      "summary": "3º semestre — Direito Cibernético",
+      "summary": "3º semestre — Direito Cibernético (Prévia 16/12/2026)",
       "tags": [
         "ney",
         "Direito Cibernético",
-        "3º semestre"
+        "3º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Ney Máximus Correia Silva Freitas"
     },
@@ -292,7 +371,7 @@
       "id": "professor-pablo",
       "kind": "professor",
       "title": "Pablo Freire Matos",
-      "summary": "4º semestre, 5º semestre, 7º semestre — Banco de Dados I · Banco de Dados II · Atividades Curriculares de Extensão IV",
+      "summary": "4º semestre, 5º semestre, 7º semestre — Banco de Dados I · Banco de Dados II · Atividades Curriculares de Extensão IV (Prévia 16/12/2026)",
       "tags": [
         "pablo",
         "Banco de Dados I",
@@ -300,7 +379,9 @@
         "Atividades Curriculares de Extensão IV",
         "4º semestre",
         "5º semestre",
-        "7º semestre"
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Pablo Freire Matos"
     },
@@ -308,11 +389,13 @@
       "id": "professor-paulo",
       "kind": "professor",
       "title": "Paulo Espinheira Menezes de Melo",
-      "summary": "2º semestre — Cálculo Diferencial Aplicado à Computação",
+      "summary": "2º semestre — Cálculo Diferencial Aplicado à Computação (Prévia 16/12/2026)",
       "tags": [
         "paulo",
         "Cálculo Diferencial Aplicado à Computação",
-        "2º semestre"
+        "2º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Paulo Espinheira Menezes de Melo"
     },
@@ -320,11 +403,13 @@
       "id": "professor-polliana",
       "kind": "professor",
       "title": "Polliana Freire dos Anjos de Oliveira",
-      "summary": "1º semestre — Inglês Aplicado à Computação",
+      "summary": "1º semestre — Inglês Aplicado à Computação (Prévia 16/12/2026)",
       "tags": [
         "polliana",
         "Inglês Aplicado à Computação",
-        "1º semestre"
+        "1º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Polliana Freire dos Anjos de Oliveira"
     },
@@ -332,41 +417,31 @@
       "id": "professor-stenio",
       "kind": "professor",
       "title": "Stênio Longo Araújo",
-      "summary": "4º semestre, 6º semestre, 7º semestre — Paradigmas de Linguagens de Programação · Segurança da Informação · Estágio Supervisionado",
+      "summary": "5º semestre, 6º semestre, 7º semestre — Complexidade de Algoritmos · Segurança da Informação · Estágio Supervisionado (Prévia 16/12/2026)",
       "tags": [
         "stenio",
-        "Paradigmas de Linguagens de Programação",
+        "Complexidade de Algoritmos",
         "Segurança da Informação",
         "Estágio Supervisionado",
-        "4º semestre",
+        "5º semestre",
         "6º semestre",
-        "7º semestre"
+        "7º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Stênio Longo Araújo"
-    },
-    {
-      "id": "professor-thiago",
-      "kind": "professor",
-      "title": "Thiago Leonardo Bastos da Silva",
-      "summary": "2º semestre — Cálculo Diferencial Aplicado à Computação",
-      "tags": [
-        "thiago",
-        "Cálculo Diferencial Aplicado à Computação",
-        "2º semestre"
-      ],
-      "query": "professor Thiago Leonardo Bastos da Silva"
     },
     {
       "id": "professor-ualace",
       "kind": "professor",
       "title": "Ualace Roberto de Jesus Oliveira",
-      "summary": "5º semestre, 6º semestre — Economia · Contabilidade Geral e Custos",
+      "summary": "5º semestre — Economia (T1) (Prévia 16/12/2026)",
       "tags": [
         "ualace",
-        "Economia",
-        "Contabilidade Geral e Custos",
+        "Economia (T1)",
         "5º semestre",
-        "6º semestre"
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Ualace Roberto de Jesus Oliveira"
     },
@@ -374,11 +449,13 @@
       "id": "professor-valeria",
       "kind": "professor",
       "title": "Valéria Melo Ferraz",
-      "summary": "4º semestre — Empreendedorismo",
+      "summary": "4º semestre — Empreendedorismo (Prévia 16/12/2026)",
       "tags": [
         "valeria",
         "Empreendedorismo",
-        "4º semestre"
+        "4º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Valéria Melo Ferraz"
     },
@@ -386,706 +463,1174 @@
       "id": "professor-viviane",
       "kind": "professor",
       "title": "Viviane Maria Lélis Carvalho",
-      "summary": "1º semestre, 4º semestre, 8º semestre — Fundamentos de Sistemas de Informação · Metodologia da Pesquisa Científica · Inteligência do Negócio",
+      "summary": "1º semestre, 4º semestre, 8º semestre — Fundamentos de Sistemas de Informação · Metodologia da Pesquisa Científica · Optativa D (Prévia 16/12/2026)",
       "tags": [
         "viviane",
         "Fundamentos de Sistemas de Informação",
         "Metodologia da Pesquisa Científica",
-        "Inteligência do Negócio",
+        "Optativa D",
         "1º semestre",
         "4º semestre",
-        "8º semestre"
+        "8º semestre",
+        "2027.1",
+        "prévia"
       ],
       "query": "professor Viviane Maria Lélis Carvalho"
-    },
-    {
-      "id": "disciplina-administracao",
-      "kind": "discipline",
-      "title": "Administração",
-      "summary": "2º semestre — Luana Lima Bittencourt Silva",
-      "tags": [
-        "Luana Lima Bittencourt Silva",
-        "2º semestre",
-        "H008"
-      ],
-      "query": "informações sobre Administração"
-    },
-    {
-      "id": "disciplina-algoritmo-e-programacao",
-      "kind": "discipline",
-      "title": "Algoritmo e Programação",
-      "summary": "1º semestre — Liojes de Oliveira Carneiro",
-      "tags": [
-        "Liojes de Oliveira Carneiro",
-        "1º semestre",
-        "H204"
-      ],
-      "query": "informações sobre Algoritmo e Programação"
-    },
-    {
-      "id": "disciplina-analise-e-modelagem-de-sistemas",
-      "kind": "discipline",
-      "title": "Análise e Modelagem de Sistemas",
-      "summary": "4º semestre — Crijina Chagas Flores",
-      "tags": [
-        "Crijina Chagas Flores",
-        "4º semestre",
-        "H205"
-      ],
-      "query": "informações sobre Análise e Modelagem de Sistemas"
-    },
-    {
-      "id": "disciplina-arquitetura-de-software",
-      "kind": "discipline",
-      "title": "Arquitetura de Software",
-      "summary": "8º semestre — Crescêncio Rodrigues Lima Neto",
-      "tags": [
-        "Crescêncio Rodrigues Lima Neto",
-        "8º semestre",
-        "H213"
-      ],
-      "query": "informações sobre Arquitetura de Software"
-    },
-    {
-      "id": "disciplina-atividades-curriculares-de-extensao-i",
-      "kind": "discipline",
-      "title": "Atividades Curriculares de Extensão I",
-      "summary": "4º semestre — Andrique Figueirêdo Amorim",
-      "tags": [
-        "Andrique Figueirêdo Amorim",
-        "4º semestre",
-        "H205"
-      ],
-      "query": "informações sobre Atividades Curriculares de Extensão I"
-    },
-    {
-      "id": "disciplina-atividades-curriculares-de-extensao-ii",
-      "kind": "discipline",
-      "title": "Atividades Curriculares de Extensão II",
-      "summary": "5º semestre — Cláudio Rodolfo Sousa de Oliveira",
-      "tags": [
-        "Cláudio Rodolfo Sousa de Oliveira",
-        "5º semestre",
-        "H214"
-      ],
-      "query": "informações sobre Atividades Curriculares de Extensão II"
-    },
-    {
-      "id": "disciplina-atividades-curriculares-de-extensao-iii",
-      "kind": "discipline",
-      "title": "Atividades Curriculares de Extensão III",
-      "summary": "6º semestre — Camilo Alves Carvalho",
-      "tags": [
-        "Camilo Alves Carvalho",
-        "6º semestre",
-        "H106"
-      ],
-      "query": "informações sobre Atividades Curriculares de Extensão III"
-    },
-    {
-      "id": "disciplina-atividades-curriculares-de-extensao-iv",
-      "kind": "discipline",
-      "title": "Atividades Curriculares de Extensão IV",
-      "summary": "7º semestre — Pablo Freire Matos",
-      "tags": [
-        "Pablo Freire Matos",
-        "7º semestre",
-        "H101"
-      ],
-      "query": "informações sobre Atividades Curriculares de Extensão IV"
-    },
-    {
-      "id": "disciplina-banco-de-dados-i",
-      "kind": "discipline",
-      "title": "Banco de Dados I",
-      "summary": "4º semestre — Pablo Freire Matos",
-      "tags": [
-        "Pablo Freire Matos",
-        "4º semestre",
-        "H211"
-      ],
-      "query": "informações sobre Banco de Dados I"
-    },
-    {
-      "id": "disciplina-banco-de-dados-ii",
-      "kind": "discipline",
-      "title": "Banco de Dados II",
-      "summary": "5º semestre — Pablo Freire Matos",
-      "tags": [
-        "Pablo Freire Matos",
-        "5º semestre",
-        "H202"
-      ],
-      "query": "informações sobre Banco de Dados II"
-    },
-    {
-      "id": "disciplina-calculo-diferencial-aplicado-a-computacao",
-      "kind": "discipline",
-      "title": "Cálculo Diferencial Aplicado à Computação",
-      "summary": "2º semestre — Paulo Espinheira Menezes de Melo, Thiago Leonardo Bastos da Silva",
-      "tags": [
-        "Paulo Espinheira Menezes de Melo",
-        "Thiago Leonardo Bastos da Silva",
-        "2º semestre",
-        "H008",
-        "H202"
-      ],
-      "query": "informações sobre Cálculo Diferencial Aplicado à Computação"
-    },
-    {
-      "id": "disciplina-comercio-eletronico",
-      "kind": "discipline",
-      "title": "Comércio Eletrônico",
-      "summary": "6º semestre — Andrique Figueirêdo Amorim",
-      "tags": [
-        "Andrique Figueirêdo Amorim",
-        "6º semestre",
-        "H214"
-      ],
-      "query": "informações sobre Comércio Eletrônico"
-    },
-    {
-      "id": "disciplina-complexidade-de-algoritmos",
-      "kind": "discipline",
-      "title": "Complexidade de Algoritmos",
-      "summary": "5º semestre — Luís Paulo da Silva Carvalho",
-      "tags": [
-        "Luís Paulo da Silva Carvalho",
-        "5º semestre",
-        "H205"
-      ],
-      "query": "informações sobre Complexidade de Algoritmos"
-    },
-    {
-      "id": "disciplina-computador-etica-e-sociedade",
-      "kind": "discipline",
-      "title": "Computador, Ética e Sociedade",
-      "summary": "2º semestre — Eliomar Luz Santos",
-      "tags": [
-        "Eliomar Luz Santos",
-        "2º semestre",
-        "H008"
-      ],
-      "query": "informações sobre Computador, Ética e Sociedade"
-    },
-    {
-      "id": "disciplina-contabilidade-geral-e-custos",
-      "kind": "discipline",
-      "title": "Contabilidade Geral e Custos",
-      "summary": "6º semestre — Ualace Roberto de Jesus Oliveira",
-      "tags": [
-        "Ualace Roberto de Jesus Oliveira",
-        "6º semestre",
-        "H106"
-      ],
-      "query": "informações sobre Contabilidade Geral e Custos"
-    },
-    {
-      "id": "disciplina-direito-cibernetico",
-      "kind": "discipline",
-      "title": "Direito Cibernético",
-      "summary": "3º semestre — Ney Máximus Correia Silva Freitas",
-      "tags": [
-        "Ney Máximus Correia Silva Freitas",
-        "3º semestre",
-        "H214"
-      ],
-      "query": "informações sobre Direito Cibernético"
-    },
-    {
-      "id": "disciplina-economia",
-      "kind": "discipline",
-      "title": "Economia",
-      "summary": "5º semestre — Ualace Roberto de Jesus Oliveira",
-      "tags": [
-        "Ualace Roberto de Jesus Oliveira",
-        "5º semestre",
-        "H202"
-      ],
-      "query": "informações sobre Economia"
-    },
-    {
-      "id": "disciplina-empreendedorismo",
-      "kind": "discipline",
-      "title": "Empreendedorismo",
-      "summary": "4º semestre — Valéria Melo Ferraz",
-      "tags": [
-        "Valéria Melo Ferraz",
-        "4º semestre",
-        "H212"
-      ],
-      "query": "informações sobre Empreendedorismo"
-    },
-    {
-      "id": "disciplina-engenharia-de-software",
-      "kind": "discipline",
-      "title": "Engenharia de Software",
-      "summary": "6º semestre — Crescêncio Rodrigues Lima Neto",
-      "tags": [
-        "Crescêncio Rodrigues Lima Neto",
-        "6º semestre",
-        "H213"
-      ],
-      "query": "informações sobre Engenharia de Software"
-    },
-    {
-      "id": "disciplina-estagio-supervisionado",
-      "kind": "discipline",
-      "title": "Estágio Supervisionado",
-      "summary": "7º semestre — Stênio Longo Araújo",
-      "tags": [
-        "Stênio Longo Araújo",
-        "7º semestre",
-        "H106"
-      ],
-      "query": "informações sobre Estágio Supervisionado"
-    },
-    {
-      "id": "disciplina-estruturas-de-dados",
-      "kind": "discipline",
-      "title": "Estruturas de Dados",
-      "summary": "3º semestre — Cláudio Rodolfo Sousa de Oliveira",
-      "tags": [
-        "Cláudio Rodolfo Sousa de Oliveira",
-        "3º semestre",
-        "H108"
-      ],
-      "query": "informações sobre Estruturas de Dados"
-    },
-    {
-      "id": "disciplina-fundamentos-de-sistemas-de-informacao",
-      "kind": "discipline",
-      "title": "Fundamentos de Sistemas de Informação",
-      "summary": "1º semestre — Viviane Maria Lélis Carvalho",
-      "tags": [
-        "Viviane Maria Lélis Carvalho",
-        "1º semestre",
-        "H204"
-      ],
-      "query": "informações sobre Fundamentos de Sistemas de Informação"
-    },
-    {
-      "id": "disciplina-gestao-de-projetos",
-      "kind": "discipline",
-      "title": "Gestão de Projetos",
-      "summary": "6º semestre — 7º semestre — Amanda Ferraz de Oliveira Passos",
-      "tags": [
-        "Amanda Ferraz de Oliveira Passos",
-        "6º semestre",
-        "7º semestre",
-        "H213",
-        "H202"
-      ],
-      "query": "informações sobre Gestão de Projetos"
-    },
-    {
-      "id": "disciplina-gestao-e-governanca-de-ti",
-      "kind": "discipline",
-      "title": "Gestão e Governança de TI",
-      "summary": "7º semestre — Amanda Ferraz de Oliveira Passos",
-      "tags": [
-        "Amanda Ferraz de Oliveira Passos",
-        "7º semestre",
-        "H105"
-      ],
-      "query": "informações sobre Gestão e Governança de TI"
-    },
-    {
-      "id": "disciplina-ingles-aplicado-a-computacao",
-      "kind": "discipline",
-      "title": "Inglês Aplicado à Computação",
-      "summary": "1º semestre — Polliana Freire dos Anjos de Oliveira",
-      "tags": [
-        "Polliana Freire dos Anjos de Oliveira",
-        "1º semestre",
-        "H204"
-      ],
-      "query": "informações sobre Inglês Aplicado à Computação"
-    },
-    {
-      "id": "disciplina-inteligencia-artificial",
-      "kind": "discipline",
-      "title": "Inteligência Artificial",
-      "summary": "6º semestre — Bruno Silvério Costa",
-      "tags": [
-        "Bruno Silvério Costa",
-        "6º semestre",
-        "H212"
-      ],
-      "query": "informações sobre Inteligência Artificial"
-    },
-    {
-      "id": "disciplina-inteligencia-do-negocio",
-      "kind": "discipline",
-      "title": "Inteligência do Negócio",
-      "summary": "8º semestre — Viviane Maria Lélis Carvalho",
-      "tags": [
-        "Viviane Maria Lélis Carvalho",
-        "8º semestre",
-        "H214"
-      ],
-      "query": "informações sobre Inteligência do Negócio"
-    },
-    {
-      "id": "disciplina-interface-homem-maquina",
-      "kind": "discipline",
-      "title": "Interface Homem Máquina",
-      "summary": "7º semestre — Bruno Silvério Costa",
-      "tags": [
-        "Bruno Silvério Costa",
-        "7º semestre",
-        "H212"
-      ],
-      "query": "informações sobre Interface Homem Máquina"
-    },
-    {
-      "id": "disciplina-introducao-a-ciencia-da-computacao",
-      "kind": "discipline",
-      "title": "Introdução à Ciência da Computação",
-      "summary": "1º semestre — Camilo Alves Carvalho",
-      "tags": [
-        "Camilo Alves Carvalho",
-        "1º semestre",
-        "H204"
-      ],
-      "query": "informações sobre Introdução à Ciência da Computação"
     },
     {
       "id": "disciplina-leitura-e-producao-de-generos-academicos",
       "kind": "discipline",
       "title": "Leitura e Produção de Gêneros Acadêmicos",
-      "summary": "1º semestre — João Rodrigues Pinto",
+      "summary": "1º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — João Rodrigues Pinto · EDUV26 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "João Rodrigues Pinto",
         "1º semestre",
-        "H204"
+        "EDUV26",
+        "EDUV26 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "LPGA",
+        "Leitura e Produção",
+        "leitura e produção"
       ],
-      "query": "informações sobre Leitura e Produção de Gêneros Acadêmicos"
+      "query": "horário de Leitura e Produção de Gêneros Acadêmicos"
     },
     {
-      "id": "disciplina-linguagem-brasileira-de-sinais-libras",
+      "id": "disciplina-fundamentos-de-sistemas-de-informacao",
       "kind": "discipline",
-      "title": "Linguagem Brasileira de Sinais - Libras",
-      "summary": "7º semestre — Marcelo Meira Alves",
+      "title": "Fundamentos de Sistemas de Informação",
+      "summary": "1º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Viviane Maria Lélis Carvalho · SISV52 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Marcelo Meira Alves",
-        "7º semestre",
-        "H214"
+        "Viviane Maria Lélis Carvalho",
+        "1º semestre",
+        "SISV52",
+        "SISV52 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "FSI"
       ],
-      "query": "informações sobre Linguagem Brasileira de Sinais - Libras"
+      "query": "horário de Fundamentos de Sistemas de Informação"
     },
     {
-      "id": "disciplina-linguagem-de-programacao-i",
+      "id": "disciplina-algoritmo-e-programacao",
       "kind": "discipline",
-      "title": "Linguagem de Programação I",
-      "summary": "2º semestre — Cláudio Rodolfo Sousa de Oliveira",
+      "title": "Algoritmo e Programação",
+      "summary": "1º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Liojes de Oliveira Carneiro · SISV53 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Cláudio Rodolfo Sousa de Oliveira",
-        "2º semestre",
-        "H008"
+        "Liojes de Oliveira Carneiro",
+        "1º semestre",
+        "SISV53",
+        "SISV53 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "AP",
+        "algoritmos e programação",
+        "algoritmos"
       ],
-      "query": "informações sobre Linguagem de Programação I"
+      "query": "horário de Algoritmo e Programação"
     },
     {
-      "id": "disciplina-linguagem-de-programacao-ii",
+      "id": "disciplina-introducao-a-ciencia-da-computacao",
       "kind": "discipline",
-      "title": "Linguagem de Programação II",
-      "summary": "3º semestre — Alexandro dos Santos Silva",
+      "title": "Introdução à Ciência da Computação",
+      "summary": "1º semestre · segunda-feira (18h30–20h10 e 20h20–22h) — Camilo Alves Carvalho · SISV54 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Alexandro dos Santos Silva",
-        "3º semestre",
-        "H108"
+        "Camilo Alves Carvalho",
+        "1º semestre",
+        "SISV54",
+        "SISV54 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ICC"
       ],
-      "query": "informações sobre Linguagem de Programação II"
+      "query": "horário de Introdução à Ciência da Computação"
     },
     {
       "id": "disciplina-matematica-discreta-i",
       "kind": "discipline",
       "title": "Matemática Discreta I",
-      "summary": "1º semestre — Allan de Sousa Soares",
+      "summary": "1º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Allan de Sousa Soares · MATV13 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "Allan de Sousa Soares",
         "1º semestre",
-        "H204"
+        "MATV13",
+        "MATV13 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "MD I",
+        "MD1",
+        "MD 1",
+        "MDI"
       ],
-      "query": "informações sobre Matemática Discreta I"
+      "query": "horário de Matemática Discreta I"
     },
     {
-      "id": "disciplina-matematica-discreta-ii",
+      "id": "disciplina-ingles-aplicado-a-computacao",
       "kind": "discipline",
-      "title": "Matemática Discreta II",
-      "summary": "2º semestre — Allan de Sousa Soares",
+      "title": "Inglês Aplicado à Computação",
+      "summary": "1º semestre · sábado (13h50–16h20 e 16h40–17h30) — Polliana Freire dos Anjos de Oliveira · EDUV25 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Allan de Sousa Soares",
+        "Polliana Freire dos Anjos de Oliveira",
+        "1º semestre",
+        "EDUV25",
+        "EDUV25 - 1288 - 2027.1",
+        "4 créditos",
+        "sábado",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "Inglês",
+        "Ingles",
+        "IAC",
+        "inglês aplicado",
+        "ingles aplicado"
+      ],
+      "query": "horário de Inglês Aplicado à Computação"
+    },
+    {
+      "id": "disciplina-calculo-diferencial-aplicado-a-computacao",
+      "kind": "discipline",
+      "title": "Cálculo Diferencial Aplicado à Computação",
+      "summary": "2º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Paulo Espinheira Menezes de Melo · MATV15 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Paulo Espinheira Menezes de Melo",
         "2º semestre",
-        "H008"
+        "MATV15",
+        "MATV15 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "CDAC",
+        "Cálculo",
+        "Calculo",
+        "Cálculo Diferencial",
+        "cálculo aplicado",
+        "calculo aplicado",
+        "cálculo",
+        "calculo"
       ],
-      "query": "informações sobre Matemática Discreta II"
+      "query": "horário de Cálculo Diferencial Aplicado à Computação"
     },
     {
-      "id": "disciplina-meio-ambiente",
+      "id": "disciplina-linguagem-de-programacao-i",
       "kind": "discipline",
-      "title": "Meio Ambiente",
-      "summary": "8º semestre — Docente de Meio Ambiente — identificação pendente",
+      "title": "Linguagem de Programação I",
+      "summary": "2º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Cláudio Rodolfo Sousa de Oliveira · SISV02 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Docente de Meio Ambiente — identificação pendente",
-        "8º semestre",
-        "H101"
+        "Cláudio Rodolfo Sousa de Oliveira",
+        "2º semestre",
+        "SISV02",
+        "SISV02 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "LP I",
+        "LP1",
+        "LP 1",
+        "LPI"
       ],
-      "query": "informações sobre Meio Ambiente"
-    },
-    {
-      "id": "disciplina-metodologia-da-pesquisa-cientifica",
-      "kind": "discipline",
-      "title": "Metodologia da Pesquisa Científica",
-      "summary": "4º semestre — Viviane Maria Lélis Carvalho",
-      "tags": [
-        "Viviane Maria Lélis Carvalho",
-        "4º semestre",
-        "H205"
-      ],
-      "query": "informações sobre Metodologia da Pesquisa Científica"
+      "query": "horário de Linguagem de Programação I"
     },
     {
       "id": "disciplina-organizacao-e-arquitetura-de-computadores",
       "kind": "discipline",
       "title": "Organização e Arquitetura de Computadores",
-      "summary": "2º semestre — Leonardo Barreto Campos",
+      "summary": "2º semestre · segunda-feira (18h30–20h10 e 20h20–22h) — Leonardo Barreto Campos · SISV03 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "Leonardo Barreto Campos",
         "2º semestre",
-        "H008"
+        "SISV03",
+        "SISV03 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "OAC"
       ],
-      "query": "informações sobre Organização e Arquitetura de Computadores"
+      "query": "horário de Organização e Arquitetura de Computadores"
     },
     {
-      "id": "disciplina-organizacao-sistemas-e-metodos",
+      "id": "disciplina-computador-etica-e-sociedade",
       "kind": "discipline",
-      "title": "Organização, Sistemas e Métodos",
-      "summary": "3º semestre — Luana Lima Bittencourt Silva",
+      "title": "Computador, Ética e Sociedade",
+      "summary": "2º semestre · sábado (13h50–16h20 e 16h40–17h30) — Eliomar Luz Santos · SISV56 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Eliomar Luz Santos",
+        "2º semestre",
+        "SISV56",
+        "SISV56 - 1288 - 2027.1",
+        "4 créditos",
+        "sábado",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "CES",
+        "Ética",
+        "Etica",
+        "Computador Ética e Sociedade"
+      ],
+      "query": "horário de Computador, Ética e Sociedade"
+    },
+    {
+      "id": "disciplina-matematica-discreta-ii",
+      "kind": "discipline",
+      "title": "Matemática Discreta II",
+      "summary": "2º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — Allan de Sousa Soares · MATV14 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Allan de Sousa Soares",
+        "2º semestre",
+        "MATV14",
+        "MATV14 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "MD II",
+        "MD2",
+        "MD 2",
+        "MDII"
+      ],
+      "query": "horário de Matemática Discreta II"
+    },
+    {
+      "id": "disciplina-administracao",
+      "kind": "discipline",
+      "title": "Administração",
+      "summary": "2º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Luana Lima Bittencourt Silva · ADMV06 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "Luana Lima Bittencourt Silva",
+        "2º semestre",
+        "ADMV06",
+        "ADMV06 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ADM"
+      ],
+      "query": "horário de Administração"
+    },
+    {
+      "id": "disciplina-direito-cibernetico",
+      "kind": "discipline",
+      "title": "Direito Cibernético",
+      "summary": "3º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Ney Máximus Correia Silva Freitas · HUM17 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Ney Máximus Correia Silva Freitas",
         "3º semestre",
-        "H211"
+        "HUM17",
+        "HUM17 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "DC",
+        "Direito"
       ],
-      "query": "informações sobre Organização, Sistemas e Métodos"
+      "query": "horário de Direito Cibernético"
     },
     {
-      "id": "disciplina-paradigmas-de-linguagens-de-programacao",
+      "id": "disciplina-linguagem-de-programacao-ii",
       "kind": "discipline",
-      "title": "Paradigmas de Linguagens de Programação",
-      "summary": "4º semestre — Stênio Longo Araújo",
-      "tags": [
-        "Stênio Longo Araújo",
-        "4º semestre",
-        "H106"
-      ],
-      "query": "informações sobre Paradigmas de Linguagens de Programação"
-    },
-    {
-      "id": "disciplina-probabilidade-e-estatistica",
-      "kind": "discipline",
-      "title": "Probabilidade e Estatística",
-      "summary": "3º semestre — Carlos André Pereira de Jesus Silva",
-      "tags": [
-        "Carlos André Pereira de Jesus Silva",
-        "3º semestre",
-        "H214",
-        "H108"
-      ],
-      "query": "informações sobre Probabilidade e Estatística"
-    },
-    {
-      "id": "disciplina-processo-de-desenvolvimento-de-software",
-      "kind": "discipline",
-      "title": "Processo de Desenvolvimento de Software",
-      "summary": "5º semestre — Crijina Chagas Flores",
-      "tags": [
-        "Crijina Chagas Flores",
-        "5º semestre",
-        "H214"
-      ],
-      "query": "informações sobre Processo de Desenvolvimento de Software"
-    },
-    {
-      "id": "disciplina-programacao-para-dispositivos-moveis",
-      "kind": "discipline",
-      "title": "Programação para Dispositivos Móveis",
-      "summary": "6º semestre — Luís Paulo da Silva Carvalho",
-      "tags": [
-        "Luís Paulo da Silva Carvalho",
-        "6º semestre",
-        "H212"
-      ],
-      "query": "informações sobre Programação para Dispositivos Móveis"
-    },
-    {
-      "id": "disciplina-programacao-web",
-      "kind": "discipline",
-      "title": "Programação Web",
-      "summary": "5º semestre — Andrique Figueirêdo Amorim",
-      "tags": [
-        "Andrique Figueirêdo Amorim",
-        "5º semestre",
-        "H205"
-      ],
-      "query": "informações sobre Programação Web"
-    },
-    {
-      "id": "disciplina-programacao-web-i",
-      "kind": "discipline",
-      "title": "Programação Web I",
-      "summary": "4º semestre — Bruno Silvério Costa",
-      "tags": [
-        "Bruno Silvério Costa",
-        "4º semestre",
-        "H205"
-      ],
-      "query": "informações sobre Programação Web I"
-    },
-    {
-      "id": "disciplina-programacao-web-ii",
-      "kind": "discipline",
-      "title": "Programação Web II",
-      "summary": "5º semestre — Alexandro dos Santos Silva",
+      "title": "Linguagem de Programação II",
+      "summary": "3º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Alexandro dos Santos Silva · SISV05 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "Alexandro dos Santos Silva",
-        "5º semestre",
-        "H205"
+        "3º semestre",
+        "SISV05",
+        "SISV05 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "LP II",
+        "LP2",
+        "LP 2",
+        "LPII"
       ],
-      "query": "informações sobre Programação Web II"
+      "query": "horário de Linguagem de Programação II"
     },
     {
-      "id": "disciplina-projeto-e-administracao-de-redes",
+      "id": "disciplina-estruturas-de-dados",
       "kind": "discipline",
-      "title": "Projeto e Administração de Redes",
-      "summary": "5º semestre — Igor Luiz Oliveira de Souza",
+      "title": "Estruturas de Dados",
+      "summary": "3º semestre · sábado (13h50–16h20 e 16h40–17h30) — Cláudio Rodolfo Sousa de Oliveira · SISV06 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Igor Luiz Oliveira de Souza",
-        "5º semestre",
-        "H202"
+        "Cláudio Rodolfo Sousa de Oliveira",
+        "3º semestre",
+        "SISV06",
+        "SISV06 - 1288 - 2027.1",
+        "4 créditos",
+        "sábado",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ED",
+        "Estrutura de Dados"
       ],
-      "query": "informações sobre Projeto e Administração de Redes"
-    },
-    {
-      "id": "disciplina-qualidade-de-software",
-      "kind": "discipline",
-      "title": "Qualidade de Software",
-      "summary": "7º semestre — Crescêncio Rodrigues Lima Neto",
-      "tags": [
-        "Crescêncio Rodrigues Lima Neto",
-        "7º semestre",
-        "H105"
-      ],
-      "query": "informações sobre Qualidade de Software"
-    },
-    {
-      "id": "disciplina-redes-de-computadores",
-      "kind": "discipline",
-      "title": "Redes de Computadores",
-      "summary": "4º semestre — Igor Luiz Oliveira de Souza",
-      "tags": [
-        "Igor Luiz Oliveira de Souza",
-        "4º semestre",
-        "H202"
-      ],
-      "query": "informações sobre Redes de Computadores"
-    },
-    {
-      "id": "disciplina-seguranca-da-informacao",
-      "kind": "discipline",
-      "title": "Segurança da Informação",
-      "summary": "6º semestre — Stênio Longo Araújo",
-      "tags": [
-        "Stênio Longo Araújo",
-        "6º semestre",
-        "H106"
-      ],
-      "query": "informações sobre Segurança da Informação"
-    },
-    {
-      "id": "disciplina-seguranca-de-redes-de-computadores",
-      "kind": "discipline",
-      "title": "Segurança de Redes de Computadores",
-      "summary": "7º semestre — Leonardo Barreto Campos",
-      "tags": [
-        "Leonardo Barreto Campos",
-        "7º semestre",
-        "H105"
-      ],
-      "query": "informações sobre Segurança de Redes de Computadores"
-    },
-    {
-      "id": "disciplina-seguranca-e-auditoria-de-sistemas",
-      "kind": "discipline",
-      "title": "Segurança e Auditoria de Sistemas",
-      "summary": "6º semestre — Igor Luiz Oliveira de Souza",
-      "tags": [
-        "Igor Luiz Oliveira de Souza",
-        "6º semestre",
-        "H106"
-      ],
-      "query": "informações sobre Segurança e Auditoria de Sistemas"
-    },
-    {
-      "id": "disciplina-sistemas-de-apoio-a-decisao",
-      "kind": "discipline",
-      "title": "Sistemas de Apoio à Decisão",
-      "summary": "8º semestre — Amanda Ferraz de Oliveira Passos",
-      "tags": [
-        "Amanda Ferraz de Oliveira Passos",
-        "8º semestre",
-        "H107"
-      ],
-      "query": "informações sobre Sistemas de Apoio à Decisão"
-    },
-    {
-      "id": "disciplina-sistemas-distribuidos",
-      "kind": "discipline",
-      "title": "Sistemas Distribuídos",
-      "summary": "6º semestre — Leonardo Barreto Campos",
-      "tags": [
-        "Leonardo Barreto Campos",
-        "6º semestre",
-        "H212"
-      ],
-      "query": "informações sobre Sistemas Distribuídos"
+      "query": "horário de Estruturas de Dados"
     },
     {
       "id": "disciplina-sistemas-operacionais",
       "kind": "discipline",
       "title": "Sistemas Operacionais",
-      "summary": "3º semestre — Camilo Alves Carvalho",
+      "summary": "3º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Camilo Alves Carvalho · SISV07 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "Camilo Alves Carvalho",
         "3º semestre",
-        "H211"
+        "SISV07",
+        "SISV07 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "SO"
       ],
-      "query": "informações sobre Sistemas Operacionais"
+      "query": "horário de Sistemas Operacionais"
     },
     {
-      "id": "disciplina-trabalho-de-conclusao-de-curso-i",
+      "id": "disciplina-probabilidade-e-estatistica-t4",
       "kind": "discipline",
-      "title": "Trabalho de Conclusão de Curso I",
-      "summary": "7º semestre — Djan Almeida Santos",
+      "title": "Probabilidade e Estatística (T4)",
+      "summary": "3º semestre · segunda-feira e quinta-feira (18h30–20h10 e 20h20–22h) — Carlos André Pereira de Jesus Silva · MATV06 - 1288 - T4 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Carlos André Pereira de Jesus Silva",
+        "3º semestre",
+        "MATV06",
+        "MATV06 - 1288 - T4 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "Probabilidade e Estatística T4",
+        "Estatística T4",
+        "PE T4",
+        "MATV06 T4"
+      ],
+      "query": "horário de Probabilidade e Estatística (T4)"
+    },
+    {
+      "id": "disciplina-probabilidade-e-estatistica-t3",
+      "kind": "discipline",
+      "title": "Probabilidade e Estatística (T3)",
+      "summary": "3º semestre · segunda-feira e quinta-feira (18h30–20h10 e 20h20–22h) — Carlos André Pereira de Jesus Silva · MATV06 - 1288 - T3 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Carlos André Pereira de Jesus Silva",
+        "3º semestre",
+        "MATV06",
+        "MATV06 - 1288 - T3 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "Probabilidade e Estatística T3",
+        "Estatística T3",
+        "PE T3",
+        "MATV06 T3"
+      ],
+      "query": "horário de Probabilidade e Estatística (T3)"
+    },
+    {
+      "id": "disciplina-organizacao-sistemas-e-metodos",
+      "kind": "discipline",
+      "title": "Organização, Sistemas e Métodos",
+      "summary": "3º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — Luana Lima Bittencourt Silva · ADMV02 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Luana Lima Bittencourt Silva",
+        "3º semestre",
+        "ADMV02",
+        "ADMV02 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "OSM",
+        "Organização Sistemas e Métodos"
+      ],
+      "query": "horário de Organização, Sistemas e Métodos"
+    },
+    {
+      "id": "disciplina-atividades-curriculares-de-extensao-i",
+      "kind": "discipline",
+      "title": "Atividades Curriculares de Extensão I",
+      "summary": "4º semestre · quarta-feira e quinta-feira (16h40–18h20) — Andrique Figueirêdo Amorim · EXT25 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Andrique Figueirêdo Amorim",
+        "4º semestre",
+        "EXT25",
+        "EXT25 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ACEX I",
+        "ACEX1",
+        "ACEX 1",
+        "ACE I",
+        "ACE1",
+        "ACE 1",
+        "Extensão I"
+      ],
+      "query": "horário de Atividades Curriculares de Extensão I"
+    },
+    {
+      "id": "disciplina-banco-de-dados-i",
+      "kind": "discipline",
+      "title": "Banco de Dados I",
+      "summary": "4º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — Andrique Figueirêdo Amorim e Pablo Freire Matos · SISV10 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Andrique Figueirêdo Amorim e Pablo Freire Matos",
+        "Andrique Figueirêdo Amorim",
+        "Pablo Freire Matos",
+        "4º semestre",
+        "SISV10",
+        "SISV10 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "BD I",
+        "BD1",
+        "BD 1",
+        "BDI"
+      ],
+      "query": "horário de Banco de Dados I"
+    },
+    {
+      "id": "disciplina-analise-e-modelagem-de-sistemas",
+      "kind": "discipline",
+      "title": "Análise e Modelagem de Sistemas",
+      "summary": "4º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Crijina Chagas Flores · SISV18 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Crijina Chagas Flores",
+        "4º semestre",
+        "SISV18",
+        "SISV18 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "AMS"
+      ],
+      "query": "horário de Análise e Modelagem de Sistemas"
+    },
+    {
+      "id": "disciplina-metodologia-da-pesquisa-cientifica",
+      "kind": "discipline",
+      "title": "Metodologia da Pesquisa Científica",
+      "summary": "4º semestre · sábado (13h50–16h20 e 16h40–17h30) — Viviane Maria Lélis Carvalho · SISV60 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Viviane Maria Lélis Carvalho",
+        "4º semestre",
+        "SISV60",
+        "SISV60 - 1288 - 2027.1",
+        "4 créditos",
+        "sábado",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "MPC",
+        "Metodologia"
+      ],
+      "query": "horário de Metodologia da Pesquisa Científica"
+    },
+    {
+      "id": "disciplina-redes-de-computadores",
+      "kind": "discipline",
+      "title": "Redes de Computadores",
+      "summary": "4º semestre · segunda-feira (18h30–20h10 e 20h20–22h) — Igor Luiz Oliveira de Souza · SISV78 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Igor Luiz Oliveira de Souza",
+        "4º semestre",
+        "SISV78",
+        "SISV78 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "RC",
+        "Redes"
+      ],
+      "query": "horário de Redes de Computadores"
+    },
+    {
+      "id": "disciplina-programacao-web-i",
+      "kind": "discipline",
+      "title": "Programação Web I",
+      "summary": "4º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Bruno Silvério Costa · TEC23 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Bruno Silvério Costa",
+        "4º semestre",
+        "TEC23",
+        "TEC23 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "PW I",
+        "PW1",
+        "PW 1",
+        "Web I",
+        "Web 1",
+        "PWI"
+      ],
+      "query": "horário de Programação Web I"
+    },
+    {
+      "id": "disciplina-empreendedorismo",
+      "kind": "discipline",
+      "title": "Empreendedorismo",
+      "summary": "4º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Valéria Melo Ferraz · ADMV07 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Valéria Melo Ferraz",
+        "4º semestre",
+        "ADMV07",
+        "ADMV07 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "EMP"
+      ],
+      "query": "horário de Empreendedorismo"
+    },
+    {
+      "id": "disciplina-economia-t1",
+      "kind": "discipline",
+      "title": "Economia (T1)",
+      "summary": "5º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Ualace Roberto de Jesus Oliveira · ECOV02 - 1288 - T1 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Ualace Roberto de Jesus Oliveira",
+        "5º semestre",
+        "ECOV02",
+        "ECOV02 - 1288 - T1 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "Economia",
+        "Economia T1"
+      ],
+      "query": "horário de Economia (T1)"
+    },
+    {
+      "id": "disciplina-atividades-curriculares-de-extensao-ii",
+      "kind": "discipline",
+      "title": "Atividades Curriculares de Extensão II",
+      "summary": "5º semestre · quarta-feira e quinta-feira (16h40–18h20) — Cláudio Rodolfo Sousa de Oliveira · EXT32 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Cláudio Rodolfo Sousa de Oliveira",
+        "5º semestre",
+        "EXT32",
+        "EXT32 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ACEX II",
+        "ACEX2",
+        "ACEX 2",
+        "ACE II",
+        "ACE2",
+        "ACE 2",
+        "Extensão II"
+      ],
+      "query": "horário de Atividades Curriculares de Extensão II"
+    },
+    {
+      "id": "disciplina-banco-de-dados-ii",
+      "kind": "discipline",
+      "title": "Banco de Dados II",
+      "summary": "5º semestre · sábado (13h50–16h20 e 16h40–17h30) — Luís Paulo da Silva Carvalho e Pablo Freire Matos · SISV15 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Luís Paulo da Silva Carvalho e Pablo Freire Matos",
+        "Luís Paulo da Silva Carvalho",
+        "Pablo Freire Matos",
+        "5º semestre",
+        "SISV15",
+        "SISV15 - 1288 - 2027.1",
+        "4 créditos",
+        "sábado",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "BD II",
+        "BD2",
+        "BD 2",
+        "BDII"
+      ],
+      "query": "horário de Banco de Dados II"
+    },
+    {
+      "id": "disciplina-processo-de-desenvolvimento-de-software",
+      "kind": "discipline",
+      "title": "Processo de Desenvolvimento de Software",
+      "summary": "5º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Crijina Chagas Flores · SISV64 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Crijina Chagas Flores",
+        "5º semestre",
+        "SISV64",
+        "SISV64 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "PDS"
+      ],
+      "query": "horário de Processo de Desenvolvimento de Software"
+    },
+    {
+      "id": "disciplina-projeto-e-administracao-de-redes",
+      "kind": "discipline",
+      "title": "Projeto e Administração de Redes",
+      "summary": "5º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Igor Luiz Oliveira de Souza · SISV65 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Igor Luiz Oliveira de Souza",
+        "5º semestre",
+        "SISV65",
+        "SISV65 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "PAR"
+      ],
+      "query": "horário de Projeto e Administração de Redes"
+    },
+    {
+      "id": "disciplina-complexidade-de-algoritmos",
+      "kind": "discipline",
+      "title": "Complexidade de Algoritmos",
+      "summary": "5º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — Stênio Longo Araújo · SISV66 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Stênio Longo Araújo",
+        "5º semestre",
+        "SISV66",
+        "SISV66 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "CA",
+        "Complexidade",
+        "complexidade",
+        "comp algoritmos"
+      ],
+      "query": "horário de Complexidade de Algoritmos"
+    },
+    {
+      "id": "disciplina-programacao-web-ii",
+      "kind": "discipline",
+      "title": "Programação Web II",
+      "summary": "5º semestre · segunda-feira (18h30–20h10 e 20h20–22h) — Alexandro dos Santos Silva · TEC30 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Alexandro dos Santos Silva",
+        "5º semestre",
+        "TEC30",
+        "TEC30 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "PW II",
+        "PW2",
+        "PW 2",
+        "Web II",
+        "Web 2",
+        "PWII"
+      ],
+      "query": "horário de Programação Web II"
+    },
+    {
+      "id": "disciplina-atividades-curriculares-de-extensao-iii",
+      "kind": "discipline",
+      "title": "Atividades Curriculares de Extensão III",
+      "summary": "6º semestre · segunda-feira e terça-feira (16h40–18h20) — Amanda Ferraz de Oliveira Passos · EXT39 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Amanda Ferraz de Oliveira Passos",
+        "6º semestre",
+        "EXT39",
+        "EXT39 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ACEX III",
+        "ACEX3",
+        "ACEX 3",
+        "ACE III",
+        "ACE3",
+        "ACE 3",
+        "Extensão III"
+      ],
+      "query": "horário de Atividades Curriculares de Extensão III"
+    },
+    {
+      "id": "disciplina-engenharia-de-software",
+      "kind": "discipline",
+      "title": "Engenharia de Software",
+      "summary": "6º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Crescêncio Rodrigues Lima Neto · SISV20 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Crescêncio Rodrigues Lima Neto",
+        "6º semestre",
+        "SISV20",
+        "SISV20 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ES",
+        "Eng Software",
+        "eng software",
+        "eng de software"
+      ],
+      "query": "horário de Engenharia de Software"
+    },
+    {
+      "id": "disciplina-inteligencia-artificial",
+      "kind": "discipline",
+      "title": "Inteligência Artificial",
+      "summary": "6º semestre · segunda-feira (18h30–20h10 e 20h20–22h) — Bruno Silvério Costa e Aline Silva Costa · SISV68 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Bruno Silvério Costa e Aline Silva Costa",
+        "Bruno Silvério Costa",
+        "Aline Silva Costa",
+        "6º semestre",
+        "SISV68",
+        "SISV68 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "IA"
+      ],
+      "query": "horário de Inteligência Artificial"
+    },
+    {
+      "id": "disciplina-gestao-de-projetos",
+      "kind": "discipline",
+      "title": "Gestão de Projetos",
+      "summary": "6º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Amanda Ferraz de Oliveira Passos · SISV72 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Amanda Ferraz de Oliveira Passos",
+        "6º semestre",
+        "SISV72",
+        "SISV72 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "GP"
+      ],
+      "query": "horário de Gestão de Projetos"
+    },
+    {
+      "id": "disciplina-programacao-para-dispositivos-moveis",
+      "kind": "discipline",
+      "title": "Programação para Dispositivos Móveis",
+      "summary": "6º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — Luís Paulo da Silva Carvalho · SISV73 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Luís Paulo da Silva Carvalho",
+        "6º semestre",
+        "SISV73",
+        "SISV73 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "PDM",
+        "Mobile",
+        "Dispositivos Móveis",
+        "programação mobile",
+        "programacao mobile"
+      ],
+      "query": "horário de Programação para Dispositivos Móveis"
+    },
+    {
+      "id": "disciplina-sistemas-distribuidos",
+      "kind": "discipline",
+      "title": "Sistemas Distribuídos",
+      "summary": "6º semestre · sábado (13h50–16h20 e 16h40–17h30) — Leonardo Barreto Campos · SISV79 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Leonardo Barreto Campos",
+        "6º semestre",
+        "SISV79",
+        "SISV79 - 1288 - 2027.1",
+        "4 créditos",
+        "sábado",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "SD"
+      ],
+      "query": "horário de Sistemas Distribuídos"
+    },
+    {
+      "id": "disciplina-seguranca-da-informacao",
+      "kind": "discipline",
+      "title": "Segurança da Informação",
+      "summary": "6º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Stênio Longo Araújo · TEC37 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Stênio Longo Araújo",
+        "6º semestre",
+        "TEC37",
+        "TEC37 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "SI",
+        "Segurança",
+        "Seguranca",
+        "segurança da info",
+        "seguranca da info",
+        "seg info"
+      ],
+      "query": "horário de Segurança da Informação"
+    },
+    {
+      "id": "disciplina-atividades-curriculares-de-extensao-iv",
+      "kind": "discipline",
+      "title": "Atividades Curriculares de Extensão IV",
+      "summary": "7º semestre · terça-feira e sexta-feira (16h40–18h20) — Marcela Alves Pereira e Pablo Freire Matos · EXT45 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Marcela Alves Pereira e Pablo Freire Matos",
+        "Marcela Alves Pereira",
+        "Pablo Freire Matos",
+        "7º semestre",
+        "EXT45",
+        "EXT45 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "ACEX IV",
+        "ACEX4",
+        "ACEX 4",
+        "ACE IV",
+        "ACE4",
+        "ACE 4",
+        "Extensão IV"
+      ],
+      "query": "horário de Atividades Curriculares de Extensão IV"
+    },
+    {
+      "id": "disciplina-interface-homem-maquina",
+      "kind": "discipline",
+      "title": "Interface Homem-Máquina",
+      "summary": "7º semestre · sexta-feira (18h30–20h10 e 20h20–22h) — Bruno Silvério Costa · SISV19 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Bruno Silvério Costa",
+        "7º semestre",
+        "SISV19",
+        "SISV19 - 1288 - 2027.1",
+        "4 créditos",
+        "sexta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "IHM",
+        "Interface Homem Máquina",
+        "Interface Homem Maquina"
+      ],
+      "query": "horário de Interface Homem-Máquina"
+    },
+    {
+      "id": "disciplina-sistemas-de-apoio-a-decisao",
+      "kind": "discipline",
+      "title": "Sistemas de Apoio à Decisão",
+      "summary": "7º semestre · segunda-feira (18h30–20h10 e 20h20–22h) — Amanda Ferraz de Oliveira Passos · SISV25 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Amanda Ferraz de Oliveira Passos",
+        "7º semestre",
+        "SISV25",
+        "SISV25 - 1288 - 2027.1",
+        "4 créditos",
+        "segunda-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "SAD"
+      ],
+      "query": "horário de Sistemas de Apoio à Decisão"
+    },
+    {
+      "id": "disciplina-qualidade-de-software",
+      "kind": "discipline",
+      "title": "Qualidade de Software",
+      "summary": "7º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Crescêncio Rodrigues Lima Neto · SISV71 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Crescêncio Rodrigues Lima Neto",
+        "7º semestre",
+        "SISV71",
+        "SISV71 - 1288 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "QS"
+      ],
+      "query": "horário de Qualidade de Software"
+    },
+    {
+      "id": "disciplina-desenvolvimento-distribuido-na-internet",
+      "kind": "discipline",
+      "title": "Desenvolvimento Distribuído na Internet",
+      "summary": "7º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Luís Paulo da Silva Carvalho · SISV76 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Luís Paulo da Silva Carvalho",
+        "7º semestre",
+        "SISV76",
+        "SISV76 - 1288 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "DDI"
+      ],
+      "query": "horário de Desenvolvimento Distribuído na Internet"
+    },
+    {
+      "id": "disciplina-trabalho-de-conclusao-de-curso-i-sup42",
+      "kind": "discipline",
+      "title": "Trabalho de Conclusão de Curso I (SUP42)",
+      "summary": "7º semestre · quarta-feira (16h40–18h20) — Djan Almeida Santos · SUP42 - 1288 - 2027.1 · 2 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
         "Djan Almeida Santos",
         "7º semestre",
-        "H106"
+        "SUP42",
+        "SUP42 - 1288 - 2027.1",
+        "2 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "TCC I",
+        "TCC 1",
+        "TCC1",
+        "SISV34",
+        "SISV34 - 246 - 2027.1",
+        "TCCI"
       ],
-      "query": "informações sobre Trabalho de Conclusão de Curso I"
+      "query": "horário de Trabalho de Conclusão de Curso I SUP42"
+    },
+    {
+      "id": "disciplina-optativa-a",
+      "kind": "discipline",
+      "title": "Optativa A",
+      "summary": "7º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Igor Luiz Oliveira de Souza · OptativaA - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Igor Luiz Oliveira de Souza",
+        "7º semestre",
+        "OptativaA",
+        "OptativaA - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia"
+      ],
+      "query": "horário de Optativa A"
+    },
+    {
+      "id": "disciplina-trabalho-de-conclusao-de-curso-i-sisv34",
+      "kind": "discipline",
+      "title": "Trabalho de Conclusão de Curso I (SISV34)",
+      "summary": "7º semestre · quarta-feira (16h40–18h20) — Djan Almeida Santos · SISV34 - 246 - 2027.1 · 2 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Djan Almeida Santos",
+        "7º semestre",
+        "SISV34",
+        "SISV34 - 246 - 2027.1",
+        "2 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "TCC I",
+        "TCC 1",
+        "TCC1",
+        "SUP42",
+        "SUP42 - 1288 - 2027.1",
+        "TCCI"
+      ],
+      "query": "horário de Trabalho de Conclusão de Curso I SISV34"
+    },
+    {
+      "id": "disciplina-estagio-supervisionado",
+      "kind": "discipline",
+      "title": "Estágio Supervisionado",
+      "summary": "7º semestre · quinta-feira (16h40–18h20) — Stênio Longo Araújo · SISV80 - 246 - 2027.1 · 2 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Stênio Longo Araújo",
+        "7º semestre",
+        "SISV80",
+        "SISV80 - 246 - 2027.1",
+        "2 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "Estágio",
+        "Estagio",
+        "Estágio Curricular",
+        "estágio",
+        "estagio"
+      ],
+      "query": "horário de Estágio Supervisionado"
+    },
+    {
+      "id": "disciplina-lingua-brasileira-de-sinais",
+      "kind": "discipline",
+      "title": "Língua Brasileira de Sinais",
+      "summary": "7º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Marcelo Meira Alves · EDUV27 - 1288 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Marcelo Meira Alves",
+        "7º semestre",
+        "EDUV27",
+        "EDUV27 - 1288 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "Libras",
+        "LIBRAS"
+      ],
+      "query": "horário de Língua Brasileira de Sinais"
+    },
+    {
+      "id": "disciplina-meio-ambiente",
+      "kind": "discipline",
+      "title": "Meio Ambiente",
+      "summary": "8º semestre · quinta-feira (18h30–20h10 e 20h20–22h) — Adeid Rodrigues Santos Silva · SISV75 - 246 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Adeid Rodrigues Santos Silva",
+        "8º semestre",
+        "SISV75",
+        "SISV75 - 246 - 2027.1",
+        "4 créditos",
+        "quinta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "MA",
+        "meio ambiente"
+      ],
+      "query": "horário de Meio Ambiente"
     },
     {
       "id": "disciplina-trabalho-de-conclusao-de-curso-ii",
       "kind": "discipline",
       "title": "Trabalho de Conclusão de Curso II",
-      "summary": "8º semestre — Liojes de Oliveira Carneiro",
+      "summary": "8º semestre · terça-feira (16h40–18h20) — Leonardo Barreto Campos · SISV35 - 246 - 2027.1 · 2 créd. · Sala não informada (Prévia 16/12/2026)",
       "tags": [
-        "Liojes de Oliveira Carneiro",
+        "Leonardo Barreto Campos",
         "8º semestre",
-        "H206"
+        "SISV35",
+        "SISV35 - 246 - 2027.1",
+        "2 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia",
+        "TCC II",
+        "TCC 2",
+        "TCC2",
+        "TCCII"
       ],
-      "query": "informações sobre Trabalho de Conclusão de Curso II"
+      "query": "horário de Trabalho de Conclusão de Curso II"
+    },
+    {
+      "id": "disciplina-optativa-c",
+      "kind": "discipline",
+      "title": "Optativa C",
+      "summary": "8º semestre · terça-feira (18h30–20h10 e 20h20–22h) — Crescêncio Rodrigues Lima Neto · OptativaC - 246 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Crescêncio Rodrigues Lima Neto",
+        "8º semestre",
+        "OptativaC",
+        "OptativaC - 246 - 2027.1",
+        "4 créditos",
+        "terça-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia"
+      ],
+      "query": "horário de Optativa C"
+    },
+    {
+      "id": "disciplina-optativa-d",
+      "kind": "discipline",
+      "title": "Optativa D",
+      "summary": "8º semestre · quarta-feira (18h30–20h10 e 20h20–22h) — Viviane Maria Lélis Carvalho · OptativaD - 246 - 2027.1 · 4 créd. · Sala não informada (Prévia 16/12/2026)",
+      "tags": [
+        "Viviane Maria Lélis Carvalho",
+        "8º semestre",
+        "OptativaD",
+        "OptativaD - 246 - 2027.1",
+        "4 créditos",
+        "quarta-feira",
+        "Sala não informada",
+        "2027.1",
+        "prévia"
+      ],
+      "query": "horário de Optativa D"
     }
   ]
 }

@@ -92,6 +92,7 @@
   form.addEventListener('submit',event=>{event.preventDefault();search();});
   $('clearButton').addEventListener('click',()=>{form.reset();search();});
   document.querySelectorAll('[data-example-q],[data-example-advisor]').forEach(example=>example.addEventListener('click',()=>{
+    form.reset();
     if(example.dataset.exampleQ)$('query').value=example.dataset.exampleQ;
     if(example.dataset.exampleAdvisor)$('advisor').value=example.dataset.exampleAdvisor;
     search();

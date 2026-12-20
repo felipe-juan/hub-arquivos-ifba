@@ -231,7 +231,7 @@
     const parts = String(title || "").split(/(\s+|[\-–—/(),.;:]+)/);
     return parts.map(part => {
       const normalizedPart = normalize(part);
-      const matched = normalizedPart && terms.some(term => normalizedPart === term || normalizedPart.includes(term));
+      const matched = normalizedPart && terms.some(term => normalizedPart === term || normalizedPart.startsWith(term));
       return matched ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part);
     }).join("");
   }

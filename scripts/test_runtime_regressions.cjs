@@ -17,6 +17,7 @@ const flux = fs.readFileSync("apps/fluxogramas/index.html", "utf8");
 const enhancements = fs.readFileSync("js/enhancements.js", "utf8");
 const experience = fs.readFileSync("js/experience.js", "utf8");
 const sidebarSearch = fs.readFileSync("js/sidebar-quick-search.js", "utf8");
+const assistant = fs.readFileSync("apps/assistente/app.js", "utf8");
 
 assert(app.includes("sharedLinkRequestFromLocation"), "Leitura de ?doc=/?share= ausente.");
 
@@ -79,6 +80,12 @@ assert(!calendar.includes('if((localStorage.getItem("hubThemeMode")||"auto")==="
 assert(flux.includes("function saveDone(set){try{"), "Fluxograma não protege a gravação de disciplinas concluídas.");
 assert(flux.includes("function getSharedThemeMode()"), "Fluxograma não protege a leitura do tema compartilhado.");
 assert(!flux.includes("if((localStorage.getItem('hubThemeMode')||'auto')==='auto')"), "Fluxograma lê localStorage sem proteção no listener do tema.");
+assert(viewer.includes("parseHighlightQuery(requestedQuery)") && !viewer.includes("normalize(`${requestedQuery} ${requestedSection}`)"), "Visualizador PDF ainda mistura section/título nos termos de destaque.");
+assert(!viewer.includes("term.includes(text)"), "Visualizador PDF ainda faz correspondência reversa de substrings.");
+assert(viewer.includes("mark.className = \"search-hit\""), "Visualizador PDF ainda pinta o span inteiro em vez do trecho correspondente.");
+assert(!design.includes("github.com/felipe-juan/hub-arquivos-ifba/issues"), "Design system ainda abre GitHub Issues em vez do WhatsApp.");
+assert(design.includes("5577981357782") && sidebar.includes("5577981357782") && viewer.includes("5577981357782"), "Links de relato de problema não estão unificados no WhatsApp.");
+assert(!assistant.includes("for (const delay of (0,"), "Assistente ainda usa operador vírgula em vez de array nos atrasos de foco/blur.");
 
 if (failures.length) {
   console.error(`Runtime regression test failed with ${failures.length} issue(s):`);

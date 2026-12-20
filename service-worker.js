@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.3.25";
+const VERSION = "hub-ifba-v0.3.26";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,32 +11,32 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/styles.4fd8de09d002.css",
-  "assets/build/enhancements.254c728974fb.css",
-  "assets/build/sidebar-quick-search.ea5032187b1e.css",
-  "assets/build/design-system.afe11aadcef7.css",
-  "assets/build/data.96fd39fee30f.js",
-  "assets/build/app.8b60bc75b18c.js",
+  "assets/build/styles.220a95a81e2c.css",
+  "assets/build/enhancements.1127ea48c4d1.css",
+  "assets/build/sidebar-quick-search.df3d32f9ba28.css",
+  "assets/build/design-system.3f824ef94e70.css",
+  "assets/build/data.b99a2e4bcac7.js",
+  "assets/build/app.f21a9fe4ccae.js",
   "assets/build/storage.aade70adc118.js",
-  "assets/build/design-system.15a96505658d.js",
-  "assets/build/where-data.2815ed20f527.js",
+  "assets/build/design-system.8100bbabca2e.js",
+  "assets/build/where-data.a73613f02048.js",
   "./assets/logo-pixel.png",
   "./assets/logo-pixel-64.png",
   "./assets/apple-touch-icon.png",
   "./favicon.ico",
   "./apps/catalog.json",
   "./apps/assistente/",
-  "./apps/assistente/index.html?v=2.0.50",
-  "./apps/assistente/config.js?v=2.0.50",
-  "./apps/assistente/app.css?v=2.0.50",
-  "./apps/assistente/app.js?v=2.0.50",
-  "./apps/assistente/offline-data.json?v=2.0.50",
-  "./apps/assistente/offline-academic.json?v=2.0.50",
-  "./apps/assistente/assets/calendario-academico-2026.png?v=2.0.50",
+  "./apps/assistente/index.html?v=2.0.51",
+  "./apps/assistente/config.js?v=2.0.51",
+  "./apps/assistente/app.css?v=2.0.51",
+  "./apps/assistente/app.js?v=2.0.51",
+  "./apps/assistente/offline-data.json?v=2.0.51",
+  "./apps/assistente/offline-academic.json?v=2.0.51",
+  "./apps/assistente/assets/calendario-academico-2027.png?v=2.0.51",
   "./apps/tccs/",
-  "./apps/tccs/index.html?v=2.0.50",
-  "./apps/tccs/app.css?v=2.0.50",
-  "./apps/tccs/app.js?v=2.0.50",
+  "./apps/tccs/index.html?v=2.0.51",
+  "./apps/tccs/app.css?v=2.0.51",
+  "./apps/tccs/app.js?v=2.0.51",
   "./sidebar/sidebar.css",
   "./sidebar/sidebar.js",
   "./sidebar/hub-url-resolver.js",
@@ -48,7 +48,7 @@ const CORE = [
   "./sidebar/apps-registry.json",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendar-data.84ae485c16ae.js",
+  "apps/build/calendar-data.c7af92f6d208.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
@@ -60,7 +60,7 @@ const CORE = [
   "./apps/barema/data/source-metadata.json",
   "./apps/doom/",
   "./apps/doom/index.html",
-  "apps/build/doom.62c68b1a02c4.css",
+  "apps/build/doom.6a840e9db5fd.css",
   "apps/build/doom.98841ed189c1.js",
   "./apps/doom/vendor/runtime-manifest.json",
   "./apps/doom/coi-serviceworker.js",
@@ -68,8 +68,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/styles.4fd8de09d002.css", "assets/build/enhancements.254c728974fb.css", "assets/build/sidebar-quick-search.ea5032187b1e.css", "assets/build/design-system.afe11aadcef7.css",
-  "assets/build/data.96fd39fee30f.js", "assets/build/app.8b60bc75b18c.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.15a96505658d.js", "assets/build/where-data.2815ed20f527.js",
+  "assets/build/styles.220a95a81e2c.css", "assets/build/enhancements.1127ea48c4d1.css", "assets/build/sidebar-quick-search.df3d32f9ba28.css", "assets/build/design-system.3f824ef94e70.css",
+  "assets/build/data.b99a2e4bcac7.js", "assets/build/app.f21a9fe4ccae.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.8100bbabca2e.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
@@ -137,6 +137,10 @@ async function put(cacheName, request, response, maxEntries = 0) {
     console.warn("Falha ao atualizar cache:", cacheName, error);
   }
 }
+async function matchStaticFallback(request) {
+  const staticCache = await caches.open(STATIC_CACHE);
+  return (await staticCache.match(request)) || (await staticCache.match(request, { ignoreSearch: true }));
+}
 async function cacheFirst(request, cacheName = STATIC_CACHE, maxEntries = 0, event = null) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
@@ -148,13 +152,25 @@ async function cacheFirst(request, cacheName = STATIC_CACHE, maxEntries = 0, eve
     }
     return cached;
   }
-  const response = await fetchWithTimeout(request, 15000);
-  await put(cacheName, request, response, maxEntries);
-  return response;
+  if (cacheName !== STATIC_CACHE) {
+    const staticCached = await matchStaticFallback(request);
+    if (staticCached) return staticCached;
+  }
+  try {
+    const response = await fetchWithTimeout(request, 15000);
+    await put(cacheName, request, response, maxEntries);
+    return response;
+  } catch (error) {
+    if (cacheName === STATIC_CACHE) {
+      const relaxed = await cache.match(request, { ignoreSearch: true });
+      if (relaxed) return relaxed;
+    }
+    throw error;
+  }
 }
 async function staleWhileRevalidate(request, cacheName, maxEntries = 0, event = null) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  const cached = (await cache.match(request)) || (cacheName !== STATIC_CACHE ? await matchStaticFallback(request) : null);
   const network = fetchWithTimeout(request, 10000).then(async response => { await put(cacheName, request, response, maxEntries); return response; }).catch(() => null);
   if (cached && event?.waitUntil) event.waitUntil(network.then(() => undefined));
   return cached || (await network) || Response.error();
@@ -173,7 +189,9 @@ async function networkFirst(request, cacheName, fallback = null, maxEntries = 0,
   } catch (_) {
     const cache = await caches.open(cacheName);
     const staticCache = fallback ? await caches.open(STATIC_CACHE) : null;
-    return (await cache.match(request)) || (fallback ? await staticCache.match(fallback) : null) || Response.error();
+    return (await cache.match(request))
+      || (fallback ? (await staticCache.match(fallback)) || (await staticCache.match(fallback, { ignoreSearch: true })) || (await staticCache.match("./offline.html")) : null)
+      || Response.error();
   }
 }
 

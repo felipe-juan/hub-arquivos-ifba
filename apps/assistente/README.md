@@ -1,6 +1,6 @@
-# Assistente do HUB v2.0.50
+# Assistente do HUB v2.0.51
 
-Frontend web do Assistente integrado ao HUB v0.3.25.
+Frontend web do Assistente integrado ao HUB v0.3.26.
 
 ## Experiência 2.0
 

@@ -29,45 +29,51 @@
   function buildIssueReportMessage({ title = '', context = '' } = {}) {
     let extra = {};
     try { extra = window.HUB_REPORT_CONTEXT?.() || {}; } catch {}
-    const lines = [
-      '🐞 Reporte de issue — HUB SI',
-      '',
-      `Área: ${compactReportText(extra.area || title || document.title || 'HUB SI', 120)}`,
-      `Contexto: ${compactReportText(extra.context || context || currentAppId() || 'hub', 120)}`,
-      extra.diagnosticId ? `Diagnostic ID: ${compactReportText(extra.diagnosticId, 80)}` : '',
-      extra.mode ? `Modo: ${compactReportText(extra.mode, 60)}` : '',
-      extra.detectedIntent ? `Intenção: ${compactReportText(extra.detectedIntent, 80)}` : '',
-      extra.entity ? `Entidade: ${compactReportText(extra.entity, 140)}` : '',
-      extra.version ? `Versão: ${compactReportText(extra.version, 100)}` : '',
-      `Página: ${location.href}`,
-      extra.conversationTitle ? `Conversa: ${compactReportText(extra.conversationTitle, 120)}` : '',
-      extra.lastUserMessage ? `Última pergunta: ${compactReportText(extra.lastUserMessage)}` : '',
-      extra.lastAssistantMessage ? `Última resposta: ${compactReportText(extra.lastAssistantMessage)}` : '',
-      '',
-      'Descrição do problema:',
-      ''
-    ].filter(line => line !== '');
-    return lines.join('\n');
+    const label = compactReportText(extra.area || title || document.title || extra.context || context || currentAppId() || 'HUB SI', 100);
+    const route = `${location.pathname}${location.hash || ''}`;
+    const pageContext = label && !route.includes(label) ? `${label} · ${route}` : (route || label);
+    const base = `Olá! Encontrei um problema no HUB Arquivos IFBA (página: ${pageContext}): `;
+    const details = [
+      extra.diagnosticId ? `Diagnóstico: ${compactReportText(extra.diagnosticId, 80)}` : '',
+      extra.lastUserMessage ? `Última pergunta: ${compactReportText(extra.lastUserMessage, 180)}` : ''
+    ].filter(Boolean);
+    return details.length ? `${base}\n\n(${details.join(' | ')})` : base;
+  }
+
+  function issueReportHref(options = {}) {
+    return `https://wa.me/${ISSUE_REPORT_WHATSAPP}?text=${encodeURIComponent(buildIssueReportMessage(options))}`;
   }
 
   function setupIssueReportButton(button, options = {}) {
-    if (!button || button.dataset.whatsappIssueBound) return;
+    if (!button || button.dataset.whatsappIssueBound || button.dataset.hubReportReady === '1') return;
     button.dataset.whatsappIssueBound = '1';
-    button.addEventListener('click', () => {
-      const message = buildIssueReportMessage(options);
-      const href = `https://wa.me/${ISSUE_REPORT_WHATSAPP}?text=${encodeURIComponent(message)}`;
-      const opened = window.open(href, '_blank', 'noopener,noreferrer');
-      if (!opened) location.href = href;
-    });
+    button.dataset.hubReportReady = '1';
+    if (button.tagName === 'A') {
+      const syncHref = () => { button.href = issueReportHref(options); };
+      button.target = '_blank';
+      button.rel = 'noopener noreferrer';
+      syncHref();
+      button.addEventListener('pointerenter', syncHref);
+      button.addEventListener('focus', syncHref);
+      button.addEventListener('click', syncHref);
+    } else {
+      button.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.href = issueReportHref(options);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.click();
+      });
+    }
   }
   const FALLBACK_REGISTRY = Object.freeze(
     /* HUB REGISTRY FALLBACK START */
     {
       "schemaVersion": 2,
-      "version": "2.0.50",
-      "hubVersion": "0.3.25",
+      "version": "2.0.51",
+      "hubVersion": "0.3.26",
       "sourceOfTruth": true,
-      "generatedBy": "hub-assistente-v2.0.50",
+      "generatedBy": "hub-assistente-v2.0.51",
       "apps": [
         {
           "id": "app-assistente-hub",
@@ -163,8 +169,8 @@
         },
         {
           "id": "calendario",
-          "title": "Calendário Acadêmico 2026",
-          "description": "App independente para consultar o calendário acadêmico IFBA VCA 2026 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
+          "title": "Calendário Acadêmico 2027",
+          "description": "App independente para consultar o calendário acadêmico IFBA VCA 2027 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
           "url": "apps/calendario/",
           "category": "Calendário",
           "openMode": "new-tab",
@@ -174,7 +180,7 @@
             "acadêmico",
             "academico",
             "datas",
-            "2026",
+            "2027",
             "graduação",
             "graduacao",
             "subsequente",
@@ -240,7 +246,9 @@
             "solicitação",
             "requerimento"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📝",
+          "icon": "📝"
         },
         {
           "id": "link-fluxograma-atual",
@@ -257,7 +265,9 @@
             "disciplinas",
             "pré-requisitos",
             "guia do universitário"
-          ]
+          ],
+          "emoji": "🗺️",
+          "icon": "🗺️"
         },
         {
           "id": "link-fluxograma-antigo",
@@ -273,7 +283,9 @@
             "currículo",
             "disciplinas",
             "pré-requisitos"
-          ]
+          ],
+          "emoji": "🗺️",
+          "icon": "🗺️"
         },
         {
           "id": "link-quadro-horario-2026-2",
@@ -294,12 +306,14 @@
             "horários"
           ],
           "format": "XLSX",
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "🕒",
+          "icon": "🕒"
         },
         {
           "id": "link-calendario-app",
-          "title": "Calendário Acadêmico 2026",
-          "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2026.",
+          "title": "Calendário Acadêmico 2027",
+          "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2027.",
           "url": "apps/calendario/",
           "category": "App",
           "openMode": "new-tab",
@@ -308,14 +322,16 @@
             "calendario",
             "acadêmico",
             "academico",
-            "2026",
+            "2027",
             "datas",
             "eventos",
             "app",
             "ferramenta",
             "IFBA",
             "VCA"
-          ]
+          ],
+          "emoji": "📅",
+          "icon": "📅"
         },
         {
           "id": "link-calculadora-media-app",
@@ -336,11 +352,13 @@
             "MF",
             "app",
             "ferramenta"
-          ]
+          ],
+          "emoji": "🧮",
+          "icon": "🧮"
         },
         {
           "id": "link-barema-app",
-          "title": "Barema Explorer",
+          "title": "Barema de Atividades Complementares",
           "description": "App do HUB para consultar e simular atividades complementares nas versões Barema PPC 2024 e PPC 2010-2017, com visualização interativa e planilha.",
           "url": "apps/barema/",
           "category": "App",
@@ -358,7 +376,9 @@
             "simulador",
             "app",
             "ferramenta"
-          ]
+          ],
+          "emoji": "🎓",
+          "icon": "🎓"
         },
         {
           "id": "link-barema-atual-planilha",
@@ -378,8 +398,8 @@
           ],
           "format": "XLSX",
           "openMode": "new-tab",
-          "emoji": "📊",
-          "icon": "📊"
+          "emoji": "📗",
+          "icon": "📗"
         },
         {
           "id": "link-barema-antigo-planilha",
@@ -401,8 +421,8 @@
           ],
           "format": "XLSX",
           "openMode": "new-tab",
-          "emoji": "📊",
-          "icon": "📊"
+          "emoji": "📗",
+          "icon": "📗"
         },
         {
           "id": "link-email-coordenacao",
@@ -416,7 +436,9 @@
             "e-mail",
             "curso",
             "SI"
-          ]
+          ],
+          "emoji": "✉️",
+          "icon": "✉️"
         },
         {
           "id": "link-instagram-bsi",
@@ -431,7 +453,9 @@
             "notícias",
             "comunicação"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📸",
+          "icon": "📸"
         },
         {
           "id": "link-instagram-dasi",
@@ -445,7 +469,9 @@
             "diretório acadêmico",
             "estudantes"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📸",
+          "icon": "📸"
         },
         {
           "id": "link-instagram-btech",
@@ -459,7 +485,9 @@
             "empresa júnior",
             "estudantes"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📸",
+          "icon": "📸"
         },
         {
           "id": "link-instagram-sinistra",
@@ -474,7 +502,9 @@
             "esportes",
             "estudantes"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📸",
+          "icon": "📸"
         },
         {
           "id": "link-caens-estagios",
@@ -489,7 +519,9 @@
             "blog",
             "setor"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "💼",
+          "icon": "💼"
         },
         {
           "id": "link-whatsapp-capne",
@@ -504,7 +536,9 @@
             "inclusão",
             "contato"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "💬",
+          "icon": "💬"
         },
         {
           "id": "link-whatsapp-caens",
@@ -518,7 +552,9 @@
             "estágio",
             "contato"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "💬",
+          "icon": "💬"
         },
         {
           "id": "link-whatsapp-cores",
@@ -531,7 +567,9 @@
             "whatsapp",
             "contato"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "💬",
+          "icon": "💬"
         },
         {
           "id": "link-whatsapp-servicos-sociais",
@@ -545,7 +583,9 @@
             "whatsapp",
             "contato"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "💬",
+          "icon": "💬"
         },
         {
           "id": "link-linktree-dasi",
@@ -560,7 +600,9 @@
             "estudantes",
             "instagram"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "🌳",
+          "icon": "🌳"
         },
         {
           "id": "link-linktree-btech",
@@ -575,7 +617,9 @@
             "estudantes",
             "instagram"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "🌳",
+          "icon": "🌳"
         },
         {
           "id": "link-linktree-sinistra",
@@ -590,7 +634,9 @@
             "esportes",
             "instagram"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "🌳",
+          "icon": "🌳"
         },
         {
           "id": "link-ensalamento-professores",
@@ -608,7 +654,9 @@
             "painel",
             "salas"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📊",
+          "icon": "📊"
         },
         {
           "id": "link-provas-atividades-passadas",
@@ -627,7 +675,9 @@
             "estudo",
             "prova"
           ],
-          "openMode": "new-tab"
+          "openMode": "new-tab",
+          "emoji": "📂",
+          "icon": "📂"
         },
         {
           "id": "link-tccs-ri-ifba-vca",
@@ -636,8 +686,8 @@
           "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
           "category": "Acadêmico",
           "openMode": "new-tab",
-          "emoji": "🎓",
-          "icon": "🎓",
+          "emoji": "📜",
+          "icon": "📜",
           "tags": [
             "tcc",
             "bsi",
@@ -687,6 +737,7 @@
   const GENERIC_APP_ICONS = new Set(['', '💼', '🧰', '📦', '🗃️', '🗂️']);
   const FORCED_APP_EMOJI_RULES = Object.freeze([
     [['assistente', 'chatbot', 'bot do hub'], '🤖'],
+    [['tccs bsi', 'apps tccs', 'app tccs bsi', 'tccs'], '📜'],
     [['media final', 'prova final', 'calculadora', 'calculo da media'], '🧮'],
     [['barema', 'atividade complementar'], '🎓'],
     [['calendario'], '📅'],
@@ -700,7 +751,7 @@
     [['biblioteca'], '📚'],
     [['documento', 'acervo', 'arquivo', 'leitor pdf'], '📄'],
     [['estagio'], '💼'],
-    [['tcc', 'trabalho de conclusao'], '📝'],
+    [['tcc', 'trabalho de conclusao'], '📜'],
     [['setor', 'contato'], '☎️'],
     [['mapa'], '🗺️'],
     [['acessibilidade'], '♿'],
@@ -763,7 +814,7 @@
           <div class="sidebar-menu-group sidebar-links-group" data-sidebar-group="links"><div class="sidebar-menu-row"><a id="linksSectionLink" class="sidebar-menu-link" href="${escapeHtml(rootHref('index.html#links'))}"><span class="nav-icon" aria-hidden="true">🔗</span><span class="sidebar-label">Links</span></a><button id="linksMenuToggle" class="sidebar-submenu-toggle" type="button" aria-expanded="false" aria-controls="sidebarLinksList" aria-label="Mostrar ou ocultar links"><span class="sidebar-menu-chevron" aria-hidden="true">⌄</span></button></div><div id="sidebarLinksList" class="sidebar-submenu sidebar-links-list" aria-label="Links externos"></div></div>
           <div class="sidebar-menu-group" data-sidebar-group="favorites"><button id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="true" aria-controls="sidebarFavoritesList"><span class="nav-icon" aria-hidden="true">⭐</span><span class="sidebar-label">Favoritos</span><span id="sidebarFavoritesCount" class="sidebar-count" aria-label="0 favoritos">0</span><span class="sidebar-menu-chevron" aria-hidden="true">⌄</span></button><div id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite"></div></div>
         </nav>
-        <div class="sidebar-bottom"><div class="sidebar-utility-actions"><button id="reportIssueButton" class="reset-preferences" type="button" aria-label="Relatar problema" title="Relatar problema"><span class="reset-preferences-icon" aria-hidden="true">🐞</span><span class="preference-label">Reportar</span></button><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Restaurar preferências" title="Restaurar preferências"><span class="reset-preferences-icon" aria-hidden="true">↺</span><span class="preference-label">Redefinir</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático"><span aria-hidden="true">◐</span></button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro"><span aria-hidden="true">☾</span></button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro"><span aria-hidden="true">☀</span></button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
+        <div class="sidebar-bottom"><div class="sidebar-utility-actions"><a id="reportIssueButton" class="reset-preferences" href="${escapeHtml(issueReportHref({ title: document.title, context: currentAppId() || 'hub' }))}" target="_blank" rel="noopener noreferrer" aria-label="Relatar problema" title="Relatar problema"><span class="reset-preferences-icon" aria-hidden="true">🐞</span><span class="preference-label">Reportar</span></a><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Restaurar preferências" title="Restaurar preferências"><span class="reset-preferences-icon" aria-hidden="true">↺</span><span class="preference-label">Redefinir</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático"><span aria-hidden="true">◐</span></button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro"><span aria-hidden="true">☾</span></button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro"><span aria-hidden="true">☀</span></button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
         <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" aria-orientation="vertical" aria-label="Redimensionar menu lateral" tabindex="0"></div>
       </aside>
       <button id="sidebarReopenButton" class="sidebar-reopen" type="button" aria-label="Mostrar menu" title="Mostrar menu">›</button><div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
@@ -874,7 +925,8 @@
     box.innerHTML = items.length ? items.slice(0, 30).map(item => {
       const fallbackAssistant = item.kind === 'answer' && item.messageId ? `apps/assistente/?favorite=${encodeURIComponent(item.messageId)}` : '';
       const href = rootHref(item.url || fallbackAssistant);
-      const icon = item.kind === 'document' ? '📄' : item.kind === 'app' ? appIcon(item) : item.kind === 'answer' ? '💬' : item.kind === 'tool' ? '🧰' : '🔗';
+      const regMatch = [...(registry.apps || []), ...(registry.links || []), ...mergedExternalLinks()].find(entry => (entry.id && entry.id === item.id) || (entry.url && rootHref(entry.url) === href));
+      const icon = item.emoji || regMatch?.emoji || regMatch?.icon || (item.kind === 'document' ? '📄' : item.kind === 'app' ? appIcon(item) : item.kind === 'answer' ? '💬' : item.kind === 'tool' ? '🧰' : '🔗');
       const content = href
         ? `<a href="${escapeHtml(href)}"${linkTargetAttrs(item, href)}><span aria-hidden="true">${escapeHtml(icon)}</span><span class="sidebar-label">${escapeHtml(item.title || 'Favorito')}</span></a>`
         : `<span class="sidebar-favorite-static"><span aria-hidden="true">${escapeHtml(icon)}</span><span class="sidebar-label">${escapeHtml(item.title || 'Favorito')}</span></span>`;

@@ -278,19 +278,17 @@ assert "def sync_version" not in installer
 assert "text.replace(old_version, TARGET_VERSION)" not in installer
 assert "hub-assistente-release.json" in installer
 
-# A transação GitHub + Oracle pertence ao one-click (`instalar.sh`), não ao
-# patcher Python copiado para o HUB. Validar o arquivo responsável evita um
-# falso bloqueio quando o frontend está correto e o rollback existe na camada
-# de publicação. O one-click sempre fornece HUB_ONECLICK_ROOT ao executar este
-# gate; fora dele, a ausência do script apenas desativa esta verificação
-# específica sem fingir que a lógica mora em install_assistente_web.py.
+# A publicação do backend (Cloudflare Workers) e do GitHub Pages ocorre na
+# camada de deploy, não no patcher Python do HUB. Quando HUB_ONECLICK_ROOT for
+# fornecido, validamos apenas a existência dos marcadores básicos de rollback
+# do script de publicação legado.
 oneclick_root_raw = os.environ.get("HUB_ONECLICK_ROOT", "").strip()
 if oneclick_root_raw:
     oneclick_root = Path(oneclick_root_raw).resolve()
     deploy_script_path = oneclick_root / "instalar.sh"
-    assert deploy_script_path.is_file(), f"instalar.sh do one-click ausente: {deploy_script_path}"
+    assert deploy_script_path.is_file(), f"instalar.sh ausente: {deploy_script_path}"
     deploy_script = deploy_script_path.read_text(encoding="utf-8")
-    for marker in ('rollback_github','GITHUB_PUSHED=1','--force-with-lease','GitHub e Oracle serão revertidos automaticamente'):
+    for marker in ('rollback_github', 'GITHUB_PUSHED=1', '--force-with-lease'):
         assert marker in deploy_script, marker
     pages_pos = deploy_script.index('Aguardando o GitHub Pages')
     assert pages_pos < deploy_script.index('TRANSACTION_COMMITTED=1', pages_pos)
@@ -315,7 +313,7 @@ with tempfile.TemporaryDirectory(prefix="hub-sidebar-registry-") as temp_dir:
         "apps": [
             {"id": "app-media-final", "title": "Média e Prova Final", "url": "#media-final", "emoji": "💼"},
             {"id": "barema", "title": "Barema de Atividades Complementares", "url": "apps/barema/", "icon": "💼"},
-            {"id": "calendario", "title": "Calendário Acadêmico 2026", "url": "apps/calendario/", "emoji": "💼"},
+            {"id": "calendario", "title": "Calendário Acadêmico 2027", "url": "apps/calendario/", "emoji": "💼"},
             {"id": "fluxogramas", "title": "Fluxogramas Curriculares", "url": "apps/fluxogramas/", "emoji": "💼"},
             {"id": "onde-resolvo-isso", "title": "Onde resolvo isso?", "url": "apps/onde-resolvo-isso/", "emoji": "💼"},
             {"id": "app-personalizado", "title": "Ferramenta personalizada", "url": "apps/personalizado/", "emoji": "🌟"},
@@ -614,5 +612,5 @@ for marker in (
 assert 'prompt(' not in app_js
 assert 'confirm(' not in app_js
 assert 'offlineAcademicPath' in config_js
-assert (app / 'assets' / 'calendario-academico-2026.png').is_file()
+assert (app / 'assets' / 'calendario-academico-2027.png').is_file()
 assert '.interrupted-state' in css and '.source-details' in css

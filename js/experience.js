@@ -35,7 +35,7 @@
       title: item.title,
       url: item.url,
       meta: item.meta || "Acesso recente",
-      emoji: item.emoji || (item.kind === "document" ? "📄" : item.kind === "matrix" ? "🧭" : item.kind === "app" ? "🧰" : "🔗"),
+      emoji: item.emoji || (item.kind === "document" ? "📄" : item.kind === "matrix" ? "🗺️" : item.kind === "app" ? "🧰" : "🔗"),
       timestamp: Date.now()
     };
     const key = recentKey(clean);
@@ -77,11 +77,11 @@
       }
       if (typeof apps !== "undefined") {
         const app = apps.find(item => item.id === id);
-        if (app) return { id: app.id, kind: "app", title: app.title, url: app.url, meta: app.category || "App acadêmico", emoji: "🧰" };
+        if (app) return { id: app.id, kind: "app", title: app.title, url: app.url, meta: app.category || "App acadêmico", emoji: app.emoji || app.icon || "🧰" };
       }
       if (typeof usefulLinks !== "undefined") {
         const link = usefulLinks.find(item => item.id === id);
-        if (link) return { id: link.id, kind: "link", title: link.title, url: link.url, meta: link.category || "Atalho", emoji: "🔗" };
+        if (link) return { id: link.id, kind: "link", title: link.title, url: link.url, meta: link.category || "Atalho", emoji: link.emoji || link.icon || "🔗" };
       }
     }
 
@@ -147,12 +147,11 @@
       ["Início", "#inicio", "🏠", "Seção"],
       ["Acervo", "#acervo", "🗂️", "Seção"],
       ["Apps acadêmicos", "#apps", "🧰", "Seção"],
-      ["Média e Prova Final", "#media-final", "🧮", "App"],
       ["Onde resolvo isso?", "#onde-resolvo", "🧭", "App"],
       ["Links", "#links", "🔗", "Seção"]
     ].map(([title, url, emoji, meta]) => ({ id: `section:${url}`, title, url, emoji, meta, kind: "section" }));
-    const appItems = (typeof apps !== "undefined" ? apps : (window.HUB_DATA?.apps || [])).map(app => ({ id: app.id, title: app.title, url: app.url, emoji: "🧰", meta: app.category || "App", kind: "app" }));
-    const links = (typeof usefulLinks !== "undefined" ? usefulLinks : (window.HUB_DATA?.usefulLinks || [])).map(link => ({ id: link.id, title: link.title, url: link.url, emoji: "🔗", meta: link.category || "Atalho", kind: "link" }));
+    const appItems = (typeof apps !== "undefined" ? apps : (window.HUB_DATA?.apps || [])).map(app => ({ id: app.id, title: app.title, url: app.url, emoji: app.emoji || app.icon || "🧰", meta: app.category || "App", kind: "app" }));
+    const links = (typeof usefulLinks !== "undefined" ? usefulLinks : (window.HUB_DATA?.usefulLinks || [])).map(link => ({ id: link.id, title: link.title, url: link.url, emoji: link.emoji || link.icon || "🔗", meta: link.category || "Atalho", kind: "link" }));
     const docs = (typeof documents !== "undefined" ? documents : []).map(doc => ({ id: doc.id, title: doc.title, url: doc.pdfUrl || doc.sourceUrl || "#", emoji: "📄", meta: doc.group || doc.category || "Documento", kind: "document" }));
     const actions = [
       { id: "action:theme", title: "Alternar tema", emoji: "◐", meta: "Ação", action: "theme", kind: "action" },

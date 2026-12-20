@@ -30,7 +30,7 @@ ENTRIES = [
     f"./apps/assistente/app.js?v={APP_VERSION}",
     f"./apps/assistente/offline-data.json?v={APP_VERSION}",
     f"./apps/assistente/offline-academic.json?v={APP_VERSION}",
-    f"./apps/assistente/assets/calendario-academico-2026.png?v={APP_VERSION}",
+    f"./apps/assistente/assets/calendario-academico-2027.png?v={APP_VERSION}",
     "./apps/tccs/",
     f"./apps/tccs/index.html?v={APP_VERSION}",
     f"./apps/tccs/app.css?v={APP_VERSION}",

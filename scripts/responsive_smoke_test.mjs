@@ -50,7 +50,11 @@ try {
       const pageErrors = [];
       page.on("pageerror", error => pageErrors.push(error.message));
       const forceTouch = target.path === "/apps/doom/" && viewport.width <= 768;
-      const path = forceTouch ? `${target.path}?touch=1` : target.path;
+      let path = target.path;
+      if (target.path === "/apps/doom/") {
+        const grant = `${Date.now().toString(36)}-smoke`;
+        path = `${target.path}?from=hub&grant=${encodeURIComponent(grant)}${forceTouch ? "&touch=1" : ""}`;
+      }
       await page.goto(`${BASE_URL}${path}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(500);
 

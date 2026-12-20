@@ -9,7 +9,7 @@ O projeto deve ser tratado como uma ferramenta experimental de apoio. Para decis
 
 ## Versão atual
 
-**v0.3.25**
+**v0.3.26**
 
 Esta versão mantém as correções de avanço/recuo do joystick do DOOM e retorna a câmera mobile ao gesto de arrastar. Movimentos curtos recebem ganho adicional, eventos touch agrupados são aproveitados para maior suavidade e a sensibilidade continua ajustável sem interferir no joystick.
 
@@ -63,7 +63,7 @@ Atalhos de teclado disponíveis na busca, em computadores:
 
 - **Média e Prova Final** — calculadora e tabela em um único app;
 - **Onde resolvo isso?** — orientações rápidas sobre setores, documentos e canais;
-- **Calendário Acadêmico 2026** — visualizações em linha do tempo, mês, ano, cards e documento oficial;
+- **Calendário Acadêmico 2027** — visualizações em linha do tempo, mês, ano, cards e documento oficial;
 - **Barema Explorer** — consulta e simulação de atividades complementares;
 - **Fluxogramas Curriculares** — matrizes interativas e visualização dos PDFs oficiais.
 
@@ -574,7 +574,7 @@ apps/fluxogramas/#sistemas-de-informacao/matriz-2017
 O PDF oficial fica em:
 
 ```text
-apps/calendario/docs/calendario-academico-ifba-vca-2026.pdf
+apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf
 ```
 
 Os dados estruturados usados pelas visualizações ficam em:
@@ -720,9 +720,9 @@ git push
 
 ## Reportar problemas
 
-O botão **🐞 Reportar problema**, no final da sidebar, abre uma nova Issue no GitHub com o contexto técnico já preenchido. O usuário ainda precisa descrever o problema e os passos para reproduzi-lo. A ação também pode ser localizada pela paleta de comandos.
+O botão **🐞 Reportar**, no final da sidebar (e na paleta de comandos ou no visualizador de PDF), abre uma conversa no WhatsApp com o contexto da página atual já preenchido para facilitar o relato. O usuário ainda precisa descrever o problema antes de enviar.
 
-Nenhum conteúdo digitado no HUB é enviado automaticamente; a Issue só é criada quando o usuário confirma o envio no GitHub.
+Nenhum conteúdo digitado no HUB é enviado automaticamente; a mensagem só é enviada quando o usuário confirma o envio no WhatsApp.
 
 ## Design system e CSS
 

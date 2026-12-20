@@ -337,6 +337,8 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
                 "category": "Planilha",
                 "format": "XLSX",
                 "openMode": "new-tab",
+                "emoji": "🕒",
+                "icon": "🕒",
                 "tags": normalize_tags(item.get("tags"), add=("horários", "planilha", "sharepoint", "2026.2")),
             })
             identifier = OFFICIAL_SCHEDULE_LINK_ID
@@ -349,7 +351,7 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
                 "category": "Planilha",
                 "format": "XLSX",
                 "openMode": "new-tab",
-                "emoji": str(item.get("emoji") or item.get("icon") or "📊"),
+                "emoji": "📗",
             })
             item["icon"] = item["emoji"]
             item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "PPC 2024", "xlsx", "planilha"))
@@ -363,7 +365,7 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
                 "category": "Planilha",
                 "format": "XLSX",
                 "openMode": "new-tab",
-                "emoji": str(item.get("emoji") or item.get("icon") or "📊"),
+                "emoji": "📗",
             })
             item["icon"] = item["emoji"]
             item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "PPC 2010", "PPC 2017", "xlsx", "planilha"))
@@ -377,7 +379,7 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
                 "url": TCC_RI_URL,
                 "category": "Acadêmico",
                 "openMode": "new-tab",
-                "emoji": "🎓", "icon": "🎓",
+                "emoji": "📜", "icon": "📜",
                 "tags": normalize_tags(item.get("tags"), add=("tcc", "bsi", "sistemas de informação", "ri-ifba", "repositório institucional", "vitória da conquista")),
             })
             identifier = TCC_RI_LINK_ID
@@ -419,7 +421,7 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
             "category": "Planilha",
             "format": "XLSX",
             "openMode": "new-tab",
-            "emoji": "📊", "icon": "📊",
+            "emoji": "📗", "icon": "📗",
             "tags": ["barema", "PPC 2024", "xlsx", "planilha"],
         },
         {
@@ -430,7 +432,7 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
             "category": "Planilha",
             "format": "XLSX",
             "openMode": "new-tab",
-            "emoji": "📊", "icon": "📊",
+            "emoji": "📗", "icon": "📗",
             "tags": ["barema", "PPC 2010", "PPC 2017", "xlsx", "planilha"],
         },
         {
@@ -440,7 +442,7 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
             "url": TCC_RI_URL,
             "category": "Acadêmico",
             "openMode": "new-tab",
-            "emoji": "🎓", "icon": "🎓",
+            "emoji": "📜", "icon": "📜",
             "tags": ["tcc", "bsi", "sistemas de informação", "ri-ifba", "repositório institucional", "vitória da conquista"],
         },
         {

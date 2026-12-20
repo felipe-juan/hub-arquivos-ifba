@@ -34,7 +34,7 @@ async function validateRuntimeApiContracts(apiUrl){
   if(data.citation?.verified!==true)issues.push(`citation.verified=${String(data.citation?.verified)}`);
   if(!doc||!/document-viewer\.html|^documents\//iu.test(String(doc.url||doc.pdfUrl||'')))issues.push(`document component inválido (${JSON.stringify(doc||{})})`);
   if(!actions.some(a=>/calend[aá]rio/iu.test(String(a.label||a.title||''))&&/apps\/calendario\//u.test(String(a.url||''))))issues.push('ação do calendário ausente/incorreta');
-  if(!attachments.some(a=>String(a.fileName||'')==='calendario-academico-2026.png'&&String(a.url||'')))issues.push('attachment do calendário ausente');
+  if(!attachments.some(a=>String(a.fileName||'')==='calendario-academico-2027.png'&&String(a.url||'')))issues.push('attachment do calendário ausente');
   if(issues.length)throw new Error(`contrato runtime do calendário: ${issues.join('; ')}; payload=${JSON.stringify({source,citation:data.citation,doc,actions,attachments}).slice(0,2600)}`);
 }
 async function terminate(proc){if(!proc)return;const waitExit=ms=>new Promise(resolve=>{if(proc.exitCode!==null||proc.signalCode){resolve(true);return}const done=()=>{clearTimeout(timer);resolve(true)};const timer=setTimeout(()=>{proc.off('exit',done);resolve(false)},ms);proc.once('exit',done)});try{proc.kill('SIGTERM')}catch{}if(await waitExit(1500))return;try{proc.kill('SIGKILL')}catch{}await waitExit(2000)}
@@ -121,7 +121,7 @@ function cleanupTemp(dir){if(!dir)return;for(let attempt=0;attempt<8;attempt++){
       criticalBefore=await cdp.eval("document.querySelectorAll('.message-row.assistant:not(.typing-row)').length");
       await cdp.eval("document.querySelector('#messageInput').value='quero trancar cálculo';document.querySelector('#messageInput').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#sendMessage').click()");
       await cdp.waitJs(`document.querySelectorAll('.message-row.assistant:not(.typing-row)').length>${criticalBefore}&&!document.querySelector('.typing-row')`,10000);
-      if(!await cdp.eval("(()=>{const e=[...document.querySelectorAll('.message-row.assistant:not(.typing-row)')].at(-1);const t=e?.textContent||'';return /trancar disciplina|Trancamento de Disciplina/i.test(t)&&t.includes('04/09/2026')&&!/Depende da sua religião/i.test(t)})()"))throw new Error('trancamento explícito foi atropelado por Cálculo no frontend/API');
+      if(!await cdp.eval("(()=>{const e=[...document.querySelectorAll('.message-row.assistant:not(.typing-row)')].at(-1);const t=e?.textContent||'';return /trancar disciplina|Trancamento de Disciplina|trancamento/i.test(t)&&(t.includes('31/03/2027')||t.includes('08/09/2027'))&&!/Depende da sua religião/i.test(t)})()"))throw new Error('trancamento explícito foi atropelado por Cálculo no frontend/API');
       criticalBefore=await cdp.eval("document.querySelectorAll('.message-row.assistant:not(.typing-row)').length");
       await cdp.eval("document.querySelector('#messageInput').value='barema antigo';document.querySelector('#messageInput').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#sendMessage').click()");
       await cdp.waitJs(`document.querySelectorAll('.message-row.assistant:not(.typing-row)').length>${criticalBefore}&&!document.querySelector('.typing-row')`,10000);
@@ -144,7 +144,7 @@ function cleanupTemp(dir){if(!dir)return;for(let attempt=0;attempt<8;attempt++){
       if(!await cdp.eval("(()=>{const e=[...document.querySelectorAll('.message-row.assistant:not(.typing-row)')].at(-1);const t=e?.textContent||'';return !/Cálculo Diferencial|CDAC|H008|H202/i.test(t)&&/(contexto|disciplina|professor|referência|referencia)/i.test(t)})()"))throw new Error('frontend ressuscitou contexto antigo de Cálculo após Auxílio');
       await cdp.eval("document.querySelector('#messageInput').value='calendário';document.querySelector('#messageInput').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#sendMessage').click()");
       await cdp.waitJs("document.querySelectorAll('.message-row.assistant:not(.typing-row)').length>0&&!document.querySelector('.typing-row')",18000);await cdp.waitJs("!!document.querySelector('[data-favorite-message]')",5000);
-      if(!await cdp.eval("(()=>{const e=[...document.querySelectorAll('.message-row.assistant:not(.typing-row)')].at(-1);return !!e?.querySelector('.attachment-preview img[src*=\"calendario-academico-2026.png\"]')})()"))throw new Error('calendário não exibiu a imagem attachment no frontend');
+      if(!await cdp.eval("(()=>{const e=[...document.querySelectorAll('.message-row.assistant:not(.typing-row)')].at(-1);return !!e?.querySelector('.attachment-preview img[src*=\"calendario-academico-2027.png\"]')})()"))throw new Error('calendário não exibiu a imagem attachment no frontend');
       await cdp.eval("document.querySelector('[data-favorite-message]').click()");await cdp.waitJs("document.querySelector('[data-favorite-message]').getAttribute('aria-pressed')==='true'",4000);
       if(!await cdp.eval("JSON.parse(localStorage.getItem('hubFavoritesV2')||'[]').length>0"))throw new Error('favorito global não persistiu');
       if(!await cdp.eval("Number(document.querySelector('#sidebarFavoritesCount')?.textContent||0)>=1"))throw new Error('sidebar não refletiu favorito global');

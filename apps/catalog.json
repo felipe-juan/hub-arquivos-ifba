@@ -6,7 +6,7 @@
       "id": "app-assistente-hub",
       "title": "Assistente do HUB",
       "url": "apps/assistente/",
-      "internalVersion": "2.0.50",
+      "internalVersion": "2.0.51",
       "sourceFiles": [],
       "status": "uses-independent-assistant-api",
       "reviewedAt": "2026-08-06",
@@ -17,7 +17,7 @@
       "id": "tccs-bsi",
       "title": "TCCs BSI — RI-IFBA",
       "url": "apps/tccs/",
-      "internalVersion": "2.0.50",
+      "internalVersion": "2.0.51",
       "sourceFiles": [],
       "status": "uses-independent-assistant-api",
       "reviewedAt": "2026-08-23",
@@ -26,7 +26,7 @@
     },
     {
       "id": "barema",
-      "title": "Barema Explorer",
+      "title": "Barema de Atividades Complementares",
       "url": "apps/barema/",
       "internalVersion": "0.1.12",
       "sourceFiles": [
@@ -40,14 +40,14 @@
     },
     {
       "id": "calendario",
-      "title": "Calendário Acadêmico 2026",
+      "title": "Calendário Acadêmico 2027",
       "url": "apps/calendario/",
-      "internalVersion": "0.1.22",
+      "internalVersion": "0.2.0",
       "sourceFiles": [
-        "apps/calendario/docs/calendario-academico-ifba-vca-2026.pdf"
+        "apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf"
       ],
       "status": "official-source",
-      "reviewedAt": "2026-07-10",
+      "reviewedAt": "2026-12-20",
       "emoji": "📅",
       "icon": "📅"
     },

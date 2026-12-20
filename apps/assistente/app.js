@@ -2,7 +2,7 @@
   'use strict';
 
   const CONFIG = window.HUB_ASSISTANT_CONFIG || {};
-  const FRONTEND_RELEASE = '2.0.50-ux-offline-history-v2';
+  const FRONTEND_RELEASE = '2.0.51-ux-offline-history-v2';
   const STORAGE_KEY = 'hubAssistantStateV1';
   const SETTINGS_KEY = 'hubAssistantSettingsV1';
   const FAVORITES_KEY = 'hubFavoritesV2';
@@ -25,7 +25,7 @@
     try { localStorage.setItem(POPULAR_CACHE_KEY, JSON.stringify(cache || {})); } catch {}
   }
 
-  const storedPopularPeriod = localStorage.getItem('hubPopularPeriodV1');
+  const storedPopularPeriod = (() => { try { return localStorage.getItem('hubPopularPeriodV1'); } catch { return null; } })();
   const initialPopularPeriod = ['today','week','month'].includes(storedPopularPeriod) ? storedPopularPeriod : 'today';
   const initialPopularCache = loadPopularCache();
   const initialPopularItems = Array.isArray(initialPopularCache?.[initialPopularPeriod]?.items) ? initialPopularCache[initialPopularPeriod].items.slice(0, 8) : [];
@@ -1769,7 +1769,11 @@
       const matched = aliases.find(alias => containsNormalizedPhrase(query, alias));
       if (matched && (!best || matched.length > best.alias.length)) best = { discipline, alias:matched };
     }
-    return best?.discipline || null;
+    if (best) return best.discipline;
+    if (containsNormalizedPhrase(query, 'probabilidade e estatistica') || containsNormalizedPhrase(query, 'estatistica')) {
+      return 'Probabilidade e Estatística';
+    }
+    return null;
   }
 
   function localSemesterFor(query) {
@@ -1798,14 +1802,50 @@
 
   function localClassroomCodeForRow(row = {}) {
     const data = state.offlineAcademic || {};
+    if (data.period && data.period !== '2026.2') return '';
     const byDiscipline = data.classroomCodes20262 || {};
     return String(byDiscipline[row.discipline] || '').trim();
   }
 
-  function formatLocalScheduleRows(rows = [], { includeClassroom = false } = {}) {
-    return rows.map(row => {
+  function localSchedulePeriodLabel(data = {}) {
+    const period = data.period || 'período atual';
+    if (data.isPreliminary || data.scheduleStatus === 'preliminar') {
+      const label = data.source?.version || 'Prévia (16/12/2026)';
+      return `${period} — ${label}`;
+    }
+    return period;
+  }
+
+  function localPreliminaryNotice(data = {}) {
+    if (!data.isPreliminary && data.scheduleStatus !== 'preliminar') return '';
+    return `\n\n⚠️ _${data.scheduleNotice || `Prévia (16/12/2026) do quadro de horários BSI ${data.period || '2027.1'} — salas ainda não informadas; horários e salas podem sofrer ajustes antes do início das aulas.`}_`;
+  }
+
+  function groupScheduleRowsByOffer(rows = []) {
+    const grouped = [];
+    const byKey = new Map();
+    for (const row of rows) {
+      const key = row.offerCode ? `${row.offerCode}|${row.hours}` : `${row.discipline}|${row.semester}|${row.professor}|${row.hours}|${row.day}`;
+      const existing = byKey.get(key);
+      if (existing) {
+        if (row.day && !existing._days.includes(row.day)) existing._days.push(row.day);
+      } else {
+        const clone = { ...row, _days: row.day ? [row.day] : [] };
+        byKey.set(key, clone);
+        grouped.push(clone);
+      }
+    }
+    return grouped.map(item => ({ ...item, day: item._days.join(' e ') || item.day || '' }));
+  }
+
+  function formatLocalScheduleRows(rows = [], { includeClassroom = false, groupMultiDay = true } = {}) {
+    const list = groupMultiDay ? groupScheduleRowsByOffer(rows) : rows;
+    return list.map(row => {
       const code = includeClassroom ? localClassroomCodeForRow(row) : '';
-      return `• *${row.discipline}* — ${row.day}, ${row.hours}\n  Professor: ${row.professor}\n  Sala: *${row.room || 'não informada'}*${code ? `\n  Código do Classroom — 2026.2: \`${code}\`` : ''}`;
+      const metaParts = [row.offerCode, row.credits ? `${row.credits} créd.` : ''].filter(Boolean);
+      const metaLine = metaParts.length ? `\n  Oferta: \`${metaParts.join(' · ')}\`` : '';
+      const roomLabel = String(row.room || '').trim() || 'Sala não informada';
+      return `• *${row.discipline}* (${row.semester}) — ${row.day}, ${row.hours}${metaLine}\n  Professor: ${row.professor}\n  Sala: *${roomLabel}*${code ? `\n  Código do Classroom — 2026.2: \`${code}\`` : ''}`;
     }).join('\n\n');
   }
 
@@ -1832,7 +1872,7 @@
   function isSimpleLocalCalendarRequest(query = '') {
     if (!/\bcalendario\b/u.test(query)) return false;
     if (/\b(?:trancar|trancamento|matricula|rematricula|estagio|tcc|barema|auxilio|paae|protocolo|jubilamento|requisito|equivalencia|aproveitamento)\b/u.test(query)) return false;
-    return /^(?:calendario|calendario academico|calendario letivo|calendario do ifba|abrir calendario|abre o calendario|link do calendario|qual o calendario|onde esta o calendario|calendario 2026|calendario 2026 2)$/u.test(query);
+    return /^(?:calendario|calendario academico|calendario letivo|calendario do ifba|abrir calendario|abre o calendario|link do calendario|qual o calendario|onde esta o calendario|me mostre o calendario(?: academico)?|calendario 2026|calendario 2026 2|calendario 2027|calendario 2027 1|calendario 2027 2)$/u.test(query);
   }
 
   function isSimpleLocalAssistanceRequest(query = '') {
@@ -1894,21 +1934,26 @@
     }
     if (allowShortcuts && isSimpleLocalCalendarRequest(query)) {
       const item=data.shortcuts?.calendar || {};
+      const cal=data.calendar2027 || null;
       const pdfUrl=String(item.pdfUrl || '').trim();
       const appUrl=String(item.url || '').trim();
-      const sourceTitle=String(item.sourceTitle || 'Calendário Acadêmico IFBA VCA 2026').trim();
+      const sourceTitle=String(item.sourceTitle || 'Calendário Acadêmico IFBA VCA 2027 — Graduação (Processo SEI 23281.008223/2026-59)').trim();
       const source=pdfUrl ? { title:sourceTitle, page:1, url:pdfUrl, pdfUrl, status:'vigente', verification:{verified:true} } : null;
       const components=[];
-      if (source) components.push({type:'document',docId:'canonical-calendar',title:source.title,url:pdfUrl,pdfUrl,page:1,heading:'Calendário acadêmico 2026'});
-      if (appUrl) components.push(localAction('Calendário Acadêmico', appUrl, 'Abrir Calendário'));
+      if (source) components.push({type:'document',docId:'canonical-calendar',title:source.title,url:pdfUrl,pdfUrl,page:1,heading:'Calendário acadêmico 2027'});
+      if (appUrl) components.push(localAction('Calendário Acadêmico 2027', appUrl, 'Abrir Calendário'));
+      const s1=cal?.semesters?.['2027.1'];
+      const s2=cal?.semesters?.['2027.2'];
+      const rec=cal?.recessosEventos;
+      const summaryText = (s1 && s2)
+        ? `📅 *Calendário Acadêmico 2027 — Graduação (IFBA VCA)*\nAprovado pelo Conselho de Campus (Processo SEI ${cal.processoSei}).\n\n*2027.1* (${s1.diasLetivos} dias letivos)\n• Renovação de matrículas: ${s1.renovacaoMatricula} | Reajustes: ${s1.reajustesMatricula}\n• Aulas: *${s1.inicio}* a *${s1.termino}*\n• Trancamento (25%) e Conhecimentos Prévios: até *${s1.limiteTrancamento25}*\n• Provas Finais: ${s1.provasFinais} | Resultados finais / SUAP: ${s1.resultadosFinais}\n• 1ª Colação de Grau: ${s1.colacaoGrauOrdinaria} (requerimento até ${s1.requerimentoColacaoGrau})\n\n*2027.2* (${s2.diasLetivos} dias letivos)\n• Renovação de matrículas: ${s2.renovacaoMatricula} | Reajustes: ${s2.reajustesMatricula}\n• Aulas: *${s2.inicio}* a *${s2.termino}*\n• Trancamento (25%) e Conhecimentos Prévios: até *${s2.limiteTrancamento25}*\n• Provas Finais: ${s2.provasFinais} | Resultados finais: ${s2.resultadosFinais} | SUAP: ${s2.ultimoDiaNotasSuap}\n• 2ª Colação de Grau: ${s2.colacaoGrauOrdinaria} (requerimento até ${s2.requerimentoColacaoGrau})\n\n*Recessos e eventos:* Carnaval ${rec?.carnaval}, Semana Santa ${rec?.semanaSanta}, São João ${rec?.saoJoao}, SACTEC ${rec?.sactec}, Novembro Negro ${rec?.novembroNegro}. Previsão 2028.1: ${rec?.previsaoInicio2028_1}.\n\nAbra o app de calendário abaixo para consultar todas as datas por mês ou exportar em .ics.`
+        : `📅 *Calendário Acadêmico 2027*\n\nO calendário de 2027 está disponível no app de calendário do HUB para consulta de datas específicas.`;
       return {
-        text:`📅 *Calendário acadêmico*
-
-O calendário de 2026 está disponível no conteúdo local do HUB. Você pode abrir o PDF oficial ou usar o app de calendário para procurar datas específicas.`,
-        attachment:{ kind:'image', mime:'image/png', mimeType:'image/png', fileName:'calendario-academico-2026.png', url:'apps/assistente/assets/calendario-academico-2026.png' },
+        text: summaryText,
+        attachment:{ kind:'image', mime:'image/png', mimeType:'image/png', fileName:'calendario-academico-2027.png', url:'apps/assistente/assets/calendario-academico-2027.png' },
         components,
-        sources:source ? [source] : [], knowledge:source ? localSourceKnowledge({title:source.title,url:pdfUrl,verifiedAt:item.verifiedAt || data.updatedAt}) : null,
-        context:null, clearsContext:true, titleHint:'Calendário acadêmico', sync:true, subject:'Calendário acadêmico'
+        sources:source ? [source] : [], knowledge:localSourceKnowledge({title:sourceTitle,url:pdfUrl || appUrl,verifiedAt:item.verifiedAt || data.updatedAt}),
+        context:null, clearsContext:true, titleHint:'Calendário acadêmico 2027', sync:true, subject:'Calendário acadêmico'
       };
     }
 
@@ -1944,25 +1989,40 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
     // da aula. O backend possui uma resposta própria para isso.
     if (professor && asksWhere && !wantsRoom && !has('aula','turma')) return null;
 
+    const periodLabel = localSchedulePeriodLabel(data);
+    const prelimNote = localPreliminaryNotice(data);
+    const rowHasProfessor = (row, name) => (Array.isArray(row.professors) && row.professors.includes(name)) || row.professor === name;
+    const rowMatchesDiscipline = (row, target) => {
+      if (row.discipline === target) return true;
+      if (target === 'Probabilidade e Estatística' && String(row.discipline || '').startsWith('Probabilidade e Estatística')) return true;
+      return false;
+    };
+
     if (professor) {
-      const professorRows=rows.filter(row => row.professor === professor.name && (!day || row.day === day));
+      const professorRows=rows.filter(row => rowHasProfessor(row, professor.name) && (!day || row.day === day));
+      const formatted=formatLocalScheduleRows(professorRows, { includeClassroom:wantsRoom, groupMultiDay:!day });
       let body='';
       if (wantsContact) body=`*${professor.name}*\n\n📧 ${professor.email || 'E-mail não informado.'}`;
-      else if (wantsRoom) body=`*Salas de ${professor.name} — ${data.period || 'período atual'}*\n\n${formatLocalScheduleRows(professorRows, { includeClassroom:wantsRoom }) || 'Não encontrei aulas cadastradas para esse filtro.'}`;
-      else if (wantsSchedule || day) body=`*Horários de ${professor.name} — ${data.period || 'período atual'}*\n\n${formatLocalScheduleRows(professorRows, { includeClassroom:wantsRoom }) || 'Não encontrei aulas cadastradas para esse filtro.'}`;
-      else body=`*${professor.name}*\n\n📧 ${professor.email || 'E-mail não informado.'}\n\n${formatLocalScheduleRows(professorRows, { includeClassroom:wantsRoom })}`;
+      else if (wantsRoom) body=`*Salas de ${professor.name} — ${periodLabel}*\n\n${formatted || 'Não encontrei aulas cadastradas para esse filtro.'}${professorRows.length ? prelimNote : ''}`;
+      else if (wantsSchedule || day) body=`*Horários de ${professor.name} — ${periodLabel}*\n\n${formatted || 'Não encontrei aulas cadastradas para esse filtro.'}${professorRows.length ? prelimNote : ''}`;
+      else body=`*${professor.name}*\n\n📧 ${professor.email || 'E-mail não informado.'}\n\n${formatted}${professorRows.length ? prelimNote : ''}`;
       return { text:body, context:{kind:'professor',professor:professor.name,lastProfessor:professor.name,title:professor.name}, titleHint:`Professor ${professor.name.split(' ')[0]}`, sync:true, subject:`Professor — ${professor.name}` };
     }
 
     if (discipline) {
-      const disciplineRows=rows.filter(row => row.discipline === discipline && (!day || row.day === day));
+      let disciplineRows=rows.filter(row => rowMatchesDiscipline(row, discipline) && (!day || row.day === day));
+      if (disciplineRows.length > 1) {
+        const byOfferCode = disciplineRows.filter(row => row.code && containsNormalizedPhrase(query, row.code));
+        if (byOfferCode.length && byOfferCode.length < disciplineRows.length) disciplineRows = byOfferCode;
+      }
       if (!disciplineRows.length) return null;
+      const formatted=formatLocalScheduleRows(disciplineRows, { includeClassroom:wantsClassroom || wantsRoom, groupMultiDay:!day });
       let body='';
       if (wantsProfessor) {
         const names=[...new Set(disciplineRows.map(row=>row.professor))];
-        body=`*Professor${names.length>1?'es':''} de ${discipline}*\n\n${names.map(name=>`• ${name}`).join('\n')}`;
-      } else if (disciplineWantsRoom) body=`*Sala de ${discipline}*\n\n${formatLocalScheduleRows(disciplineRows, { includeClassroom:wantsClassroom || wantsRoom })}`;
-      else body=`*Horários de ${discipline} — ${data.period || 'período atual'}*\n\n${formatLocalScheduleRows(disciplineRows, { includeClassroom:wantsRoom })}`;
+        body=`*Professor${names.length>1?'es':''} de ${discipline} (${periodLabel})*\n\n${names.map(name=>`• ${name}`).join('\n')}${prelimNote}`;
+      } else if (disciplineWantsRoom) body=`*Sala de ${discipline} — ${periodLabel}*\n\n${formatted}${prelimNote}`;
+      else body=`*Horários de ${discipline} — ${periodLabel}*\n\n${formatted}${prelimNote}`;
       return { text:body, context:{kind:'discipline',discipline,lastDiscipline:discipline,title:discipline}, titleHint:disciplineWantsRoom?`Sala de ${discipline}`:wantsProfessor?`Professor de ${discipline}`:`Horários de ${discipline}`, sync:true, subject:disciplineWantsRoom?`Sala — ${discipline}`:`Horários — ${discipline}` };
     }
 
@@ -1970,7 +2030,7 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
       const semesterRows=rows.filter(row => Number(row.semesterNumber)===semester && (!day || row.day===day));
       if (!semesterRows.length) return null;
       const title=day ? `Aulas de ${day} — ${semester}º semestre` : `Horários — ${semester}º semestre`;
-      return { text:`*${day ? `Aulas de ${day}` : `Aulas e horários`} do ${semester}º semestre — ${data.period || 'período atual'}*\n\n${formatLocalScheduleRows(semesterRows)}`, context:{kind:'semester',semester,title:`${semester}º semestre`}, titleHint:day?`Aulas de ${day} — ${semester}º semestre`:`Horários do ${semester}º semestre`, sync:true, subject:title };
+      return { text:`*${day ? `Aulas de ${day}` : `Aulas e horários`} do ${semester}º semestre — ${periodLabel}*\n\n${formatLocalScheduleRows(semesterRows, { groupMultiDay:!day })}${prelimNote}`, context:{kind:'semester',semester,title:`${semester}º semestre`}, titleHint:day?`Aulas de ${day} — ${semester}º semestre`:`Horários do ${semester}º semestre`, sync:true, subject:title };
     }
     return null;
   }
@@ -2501,6 +2561,12 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
         } else if (favorite.dataset.favoritePrompt) send(favorite.dataset.favoritePrompt);
       } else if (popular && !state.sending) send(popular.dataset.popularPrompt);
     });
+    $('pinnedAnswer')?.addEventListener('click', event => {
+      const pin = event.target.closest('[data-pin-message]');
+      const scrollMessage = event.target.closest('[data-scroll-message]');
+      if (pin) togglePinMessage(pin.dataset.pinMessage);
+      else if (scrollMessage) { document.querySelector(`[data-message-id="${CSS.escape(scrollMessage.dataset.scrollMessage)}"]`)?.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    });
     $('messages').addEventListener('click', event => {
       const option = event.target.closest('[data-option-value]');
       const copy = event.target.closest('[data-copy-message]');
@@ -2622,7 +2688,7 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
   }
 
   function settleKeyboardViewport() {
-    for (const delay of (0, 60, 180, 360)) setTimeout(() => scheduleViewportSync(0), delay);
+    for (const delay of [0, 60, 180, 360]) setTimeout(() => scheduleViewportSync(0), delay);
   }
 
   function bindViewport() {
@@ -2633,7 +2699,7 @@ O calendário de 2026 está disponível no conteúdo local do HUB. Você pode ab
     globalThis.addEventListener('orientationchange', () => { viewportBaselineHeight = 0; scheduleViewportSync(160); });
     $('messageInput')?.addEventListener('focus', settleKeyboardViewport);
     $('messageInput')?.addEventListener('blur', () => {
-      for (const delay of (0, 100, 260)) setTimeout(() => scheduleViewportSync(0), delay);
+      for (const delay of [0, 100, 260]) setTimeout(() => scheduleViewportSync(0), delay);
     });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {

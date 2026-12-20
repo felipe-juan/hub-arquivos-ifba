@@ -1,19 +1,19 @@
 /* HUB Arquivos IFBA — design system compartilhado v0.2.30 */
 :root{
-  --hub-radius-xs:8px;
-  --hub-radius-sm:10px;
-  --hub-radius-md:14px;
-  --hub-radius-lg:18px;
-  --hub-control-h:2.5rem;
-  --hub-control-h-sm:2.15rem;
+  --hub-radius-xs:6px;
+  --hub-radius-sm:8px;
+  --hub-radius-md:10px;
+  --hub-radius-lg:12px;
+  --hub-control-h:2.4rem;
+  --hub-control-h-sm:2.1rem;
   --hub-space-1:.25rem;
   --hub-space-2:.5rem;
   --hub-space-3:.75rem;
   --hub-space-4:1rem;
-  --hub-focus:0 0 0 3px color-mix(in srgb,var(--cyan,#35c8dc) 32%,transparent);
-  --hub-primary:#077f6d;
-  --hub-primary-hover:#056b5c;
-  --hub-secondary:#097f98;
+  --hub-focus:0 0 0 2px color-mix(in srgb,var(--green,#1b7a4a) 45%,transparent);
+  --hub-primary:#1b7a4a;
+  --hub-primary-hover:#14613a;
+  --hub-secondary:#1d6f8a;
   --hub-danger:#b42318;
 }
 
@@ -75,15 +75,15 @@
 }
 
 .hub-update-toast-host{position:fixed;z-index:10000;right:1rem;bottom:1rem;width:min(390px,calc(100vw - 2rem));display:grid;gap:.5rem;pointer-events:none}
-.hub-update-toast{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.8rem;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:var(--hub-radius-md);background:var(--panel,#0b1218);color:var(--text,#f7fbff);box-shadow:0 18px 44px rgba(0,0,0,.34)}
+.hub-update-toast{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.75rem .85rem;border:1px solid var(--line,#2a333c);border-radius:var(--hub-radius-md);background:var(--surface,#181e23);color:var(--ink,#f1f5f8);box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .hub-update-toast p{margin:0;font-size:.82rem;line-height:1.4}
 .hub-update-toast button{padding:.48rem .66rem;border:0;border-radius:var(--hub-radius-sm);background:var(--hub-primary);color:#fff;font:inherit;font-size:.75rem;font-weight:900;cursor:pointer}
 .hub-update-toast[data-tone="success"]{border-color:color-mix(in srgb,var(--hub-primary) 55%,transparent)}
 
 html[data-theme="light"] .hub-button--ghost,
-html[data-theme="light"] .report-issue-button{background:#f4f8f8;color:#17323d;border-color:rgba(23,50,61,.16)}
+html[data-theme="light"] .report-issue-button{background:#f0f3f2;color:#14201c;border-color:#d6dedb}
 html[data-theme="light"] .hub-card,
-html[data-theme="light"] .hub-update-toast{background:#fff;color:#17323d;border-color:rgba(23,50,61,.16);box-shadow:0 18px 44px rgba(30,52,62,.16)}
+html[data-theme="light"] .hub-update-toast{background:#fff;color:#14201c;border-color:#d6dedb;box-shadow:0 8px 24px rgba(16,32,26,.10)}
 
 body.sidebar-icons-only .report-issue-button,
 html.sidebar-icons-only-preload .report-issue-button,

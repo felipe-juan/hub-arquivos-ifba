@@ -62,6 +62,7 @@ def item_from_entry(entry: dict[str, Any], kind: str, position: int) -> dict[str
         "title": title,
         "summary": description or f"{title} disponível no HUB.",
         "category": compact(entry.get("category") or ("Aplicativos" if kind == "app" else "Links"), 100),
+        "emoji": compact(entry.get("emoji") or entry.get("icon"), 16),
         "tags": tags,
         "url": internal_url(entry.get("url") or entry.get("href")),
         "openMode": compact(entry.get("openMode"), 30),

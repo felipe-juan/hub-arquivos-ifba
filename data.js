@@ -13,7 +13,9 @@ window.HUB_DATA = {
         "solicitação",
         "requerimento"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📝",
+      "icon": "📝"
     },
     {
       "id": "link-fluxograma-atual",
@@ -30,7 +32,9 @@ window.HUB_DATA = {
         "disciplinas",
         "pré-requisitos",
         "guia do universitário"
-      ]
+      ],
+      "emoji": "🗺️",
+      "icon": "🗺️"
     },
     {
       "id": "link-fluxograma-antigo",
@@ -46,7 +50,9 @@ window.HUB_DATA = {
         "currículo",
         "disciplinas",
         "pré-requisitos"
-      ]
+      ],
+      "emoji": "🗺️",
+      "icon": "🗺️"
     },
     {
       "id": "link-quadro-horario-2026-2",
@@ -67,12 +73,14 @@ window.HUB_DATA = {
         "horários"
       ],
       "format": "XLSX",
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🕒",
+      "icon": "🕒"
     },
     {
       "id": "link-calendario-app",
-      "title": "Calendário Acadêmico 2026",
-      "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2026.",
+      "title": "Calendário Acadêmico 2027",
+      "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2027.",
       "url": "apps/calendario/",
       "category": "App",
       "openMode": "new-tab",
@@ -81,14 +89,16 @@ window.HUB_DATA = {
         "calendario",
         "acadêmico",
         "academico",
-        "2026",
+        "2027",
         "datas",
         "eventos",
         "app",
         "ferramenta",
         "IFBA",
         "VCA"
-      ]
+      ],
+      "emoji": "📅",
+      "icon": "📅"
     },
     {
       "id": "link-calculadora-media-app",
@@ -109,11 +119,13 @@ window.HUB_DATA = {
         "MF",
         "app",
         "ferramenta"
-      ]
+      ],
+      "emoji": "🧮",
+      "icon": "🧮"
     },
     {
       "id": "link-barema-app",
-      "title": "Barema Explorer",
+      "title": "Barema de Atividades Complementares",
       "description": "App do HUB para consultar e simular atividades complementares nas versões Barema PPC 2024 e PPC 2010-2017, com visualização interativa e planilha.",
       "url": "apps/barema/",
       "category": "App",
@@ -131,7 +143,9 @@ window.HUB_DATA = {
         "simulador",
         "app",
         "ferramenta"
-      ]
+      ],
+      "emoji": "🎓",
+      "icon": "🎓"
     },
     {
       "id": "link-barema-atual-planilha",
@@ -151,8 +165,8 @@ window.HUB_DATA = {
       ],
       "format": "XLSX",
       "openMode": "new-tab",
-      "emoji": "📊",
-      "icon": "📊"
+      "emoji": "📗",
+      "icon": "📗"
     },
     {
       "id": "link-barema-antigo-planilha",
@@ -174,8 +188,8 @@ window.HUB_DATA = {
       ],
       "format": "XLSX",
       "openMode": "new-tab",
-      "emoji": "📊",
-      "icon": "📊"
+      "emoji": "📗",
+      "icon": "📗"
     },
     {
       "id": "link-email-coordenacao",
@@ -189,7 +203,9 @@ window.HUB_DATA = {
         "e-mail",
         "curso",
         "SI"
-      ]
+      ],
+      "emoji": "✉️",
+      "icon": "✉️"
     },
     {
       "id": "link-instagram-bsi",
@@ -204,7 +220,9 @@ window.HUB_DATA = {
         "notícias",
         "comunicação"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-instagram-dasi",
@@ -218,7 +236,9 @@ window.HUB_DATA = {
         "diretório acadêmico",
         "estudantes"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-instagram-btech",
@@ -232,7 +252,9 @@ window.HUB_DATA = {
         "empresa júnior",
         "estudantes"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-instagram-sinistra",
@@ -247,7 +269,9 @@ window.HUB_DATA = {
         "esportes",
         "estudantes"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-caens-estagios",
@@ -262,7 +286,9 @@ window.HUB_DATA = {
         "blog",
         "setor"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💼",
+      "icon": "💼"
     },
     {
       "id": "link-whatsapp-capne",
@@ -277,7 +303,9 @@ window.HUB_DATA = {
         "inclusão",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-whatsapp-caens",
@@ -291,7 +319,9 @@ window.HUB_DATA = {
         "estágio",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-whatsapp-cores",
@@ -304,7 +334,9 @@ window.HUB_DATA = {
         "whatsapp",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-whatsapp-servicos-sociais",
@@ -318,7 +350,9 @@ window.HUB_DATA = {
         "whatsapp",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-linktree-dasi",
@@ -333,7 +367,9 @@ window.HUB_DATA = {
         "estudantes",
         "instagram"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🌳",
+      "icon": "🌳"
     },
     {
       "id": "link-linktree-btech",
@@ -348,7 +384,9 @@ window.HUB_DATA = {
         "estudantes",
         "instagram"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🌳",
+      "icon": "🌳"
     },
     {
       "id": "link-linktree-sinistra",
@@ -363,7 +401,9 @@ window.HUB_DATA = {
         "esportes",
         "instagram"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🌳",
+      "icon": "🌳"
     },
     {
       "id": "link-ensalamento-professores",
@@ -381,7 +421,9 @@ window.HUB_DATA = {
         "painel",
         "salas"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📊",
+      "icon": "📊"
     },
     {
       "id": "link-provas-atividades-passadas",
@@ -400,7 +442,9 @@ window.HUB_DATA = {
         "estudo",
         "prova"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📂",
+      "icon": "📂"
     },
     {
       "id": "link-tccs-ri-ifba-vca",
@@ -409,8 +453,8 @@ window.HUB_DATA = {
       "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
       "category": "Acadêmico",
       "openMode": "new-tab",
-      "emoji": "🎓",
-      "icon": "🎓",
+      "emoji": "📜",
+      "icon": "📜",
       "tags": [
         "tcc",
         "bsi",
@@ -533,8 +577,8 @@ window.HUB_DATA = {
     },
     {
       "id": "calendario",
-      "title": "Calendário Acadêmico 2026",
-      "description": "App independente para consultar o calendário acadêmico IFBA VCA 2026 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
+      "title": "Calendário Acadêmico 2027",
+      "description": "App independente para consultar o calendário acadêmico IFBA VCA 2027 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
       "url": "apps/calendario/",
       "category": "Calendário",
       "openMode": "new-tab",
@@ -544,7 +588,7 @@ window.HUB_DATA = {
         "acadêmico",
         "academico",
         "datas",
-        "2026",
+        "2027",
         "graduação",
         "graduacao",
         "subsequente",
@@ -610,19 +654,15 @@ window.HUB_DATA = {
         },
         {
           "type": "app",
-          "id": "app-onde-resolvo"
+          "id": "barema"
         },
         {
           "type": "app",
-          "id": "app-barema"
+          "id": "calendario"
         },
         {
           "type": "app",
-          "id": "app-calendario"
-        },
-        {
-          "type": "app",
-          "id": "app-fluxogramas"
+          "id": "fluxogramas"
         },
         {
           "type": "link",
@@ -1371,7 +1411,7 @@ window.HUB_DATA = {
     },
     {
       "id": "workflow-quebra-requisito",
-      "emoji": "🧩",
+      "emoji": "🔓",
       "title": "Quero pedir quebra de pré-requisito",
       "summary": "Pedido excepcional para cursar uma disciplina sem cumprir o pré-requisito normal. Não é automático: precisa de justificativa, análise do colegiado do curso e homologação da Diretoria de Ensino.",
       "steps": [
@@ -1392,7 +1432,7 @@ window.HUB_DATA = {
         "Regulamento Discente"
       ],
       "links": [
-        "app-fluxogramas",
+        "fluxogramas",
         "link-protocolo",
         "link-email-coordenacao"
       ],
@@ -1405,7 +1445,7 @@ window.HUB_DATA = {
     },
     {
       "id": "workflow-tcc",
-      "emoji": "🎓",
+      "emoji": "📜",
       "title": "Quero entender TCC",
       "summary": "Encontre regulamento, etapas, orientação, banca e documentos relacionados ao Trabalho de Conclusão de Curso.",
       "steps": [
@@ -1431,7 +1471,7 @@ window.HUB_DATA = {
     },
     {
       "id": "workflow-estagio",
-      "emoji": "🧭",
+      "emoji": "💼",
       "title": "Quero fazer estágio",
       "summary": "Veja documentos de estágio, contatos do CAENS e passos básicos para regularizar o estágio.",
       "steps": [
@@ -1501,7 +1541,7 @@ window.HUB_DATA = {
         "PPC 2024"
       ],
       "links": [
-        "app-barema"
+        "barema"
       ],
       "checklist": [
         "Meu certificado tem carga horária?",
@@ -1511,7 +1551,7 @@ window.HUB_DATA = {
     },
     {
       "id": "workflow-resolucao",
-      "emoji": "📜",
+      "emoji": "⚖️",
       "title": "Quero achar uma resolução/portaria",
       "summary": "Filtre o acervo por tipo de documento ou pesquise pelo número, ano, órgão ou assunto.",
       "steps": [

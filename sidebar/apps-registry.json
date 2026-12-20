@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "version": "2.0.50",
-  "hubVersion": "0.3.25",
+  "version": "2.0.51",
+  "hubVersion": "0.3.26",
   "sourceOfTruth": true,
-  "generatedBy": "hub-assistente-v2.0.50",
+  "generatedBy": "hub-assistente-v2.0.51",
   "apps": [
     {
       "id": "app-assistente-hub",
@@ -99,8 +99,8 @@
     },
     {
       "id": "calendario",
-      "title": "Calendário Acadêmico 2026",
-      "description": "App independente para consultar o calendário acadêmico IFBA VCA 2026 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
+      "title": "Calendário Acadêmico 2027",
+      "description": "App independente para consultar o calendário acadêmico IFBA VCA 2027 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
       "url": "apps/calendario/",
       "category": "Calendário",
       "openMode": "new-tab",
@@ -110,7 +110,7 @@
         "acadêmico",
         "academico",
         "datas",
-        "2026",
+        "2027",
         "graduação",
         "graduacao",
         "subsequente",
@@ -176,7 +176,9 @@
         "solicitação",
         "requerimento"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📝",
+      "icon": "📝"
     },
     {
       "id": "link-fluxograma-atual",
@@ -193,7 +195,9 @@
         "disciplinas",
         "pré-requisitos",
         "guia do universitário"
-      ]
+      ],
+      "emoji": "🗺️",
+      "icon": "🗺️"
     },
     {
       "id": "link-fluxograma-antigo",
@@ -209,7 +213,9 @@
         "currículo",
         "disciplinas",
         "pré-requisitos"
-      ]
+      ],
+      "emoji": "🗺️",
+      "icon": "🗺️"
     },
     {
       "id": "link-quadro-horario-2026-2",
@@ -230,12 +236,14 @@
         "horários"
       ],
       "format": "XLSX",
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🕒",
+      "icon": "🕒"
     },
     {
       "id": "link-calendario-app",
-      "title": "Calendário Acadêmico 2026",
-      "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2026.",
+      "title": "Calendário Acadêmico 2027",
+      "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2027.",
       "url": "apps/calendario/",
       "category": "App",
       "openMode": "new-tab",
@@ -244,14 +252,16 @@
         "calendario",
         "acadêmico",
         "academico",
-        "2026",
+        "2027",
         "datas",
         "eventos",
         "app",
         "ferramenta",
         "IFBA",
         "VCA"
-      ]
+      ],
+      "emoji": "📅",
+      "icon": "📅"
     },
     {
       "id": "link-calculadora-media-app",
@@ -272,11 +282,13 @@
         "MF",
         "app",
         "ferramenta"
-      ]
+      ],
+      "emoji": "🧮",
+      "icon": "🧮"
     },
     {
       "id": "link-barema-app",
-      "title": "Barema Explorer",
+      "title": "Barema de Atividades Complementares",
       "description": "App do HUB para consultar e simular atividades complementares nas versões Barema PPC 2024 e PPC 2010-2017, com visualização interativa e planilha.",
       "url": "apps/barema/",
       "category": "App",
@@ -294,7 +306,9 @@
         "simulador",
         "app",
         "ferramenta"
-      ]
+      ],
+      "emoji": "🎓",
+      "icon": "🎓"
     },
     {
       "id": "link-barema-atual-planilha",
@@ -314,8 +328,8 @@
       ],
       "format": "XLSX",
       "openMode": "new-tab",
-      "emoji": "📊",
-      "icon": "📊"
+      "emoji": "📗",
+      "icon": "📗"
     },
     {
       "id": "link-barema-antigo-planilha",
@@ -337,8 +351,8 @@
       ],
       "format": "XLSX",
       "openMode": "new-tab",
-      "emoji": "📊",
-      "icon": "📊"
+      "emoji": "📗",
+      "icon": "📗"
     },
     {
       "id": "link-email-coordenacao",
@@ -352,7 +366,9 @@
         "e-mail",
         "curso",
         "SI"
-      ]
+      ],
+      "emoji": "✉️",
+      "icon": "✉️"
     },
     {
       "id": "link-instagram-bsi",
@@ -367,7 +383,9 @@
         "notícias",
         "comunicação"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-instagram-dasi",
@@ -381,7 +399,9 @@
         "diretório acadêmico",
         "estudantes"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-instagram-btech",
@@ -395,7 +415,9 @@
         "empresa júnior",
         "estudantes"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-instagram-sinistra",
@@ -410,7 +432,9 @@
         "esportes",
         "estudantes"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
     },
     {
       "id": "link-caens-estagios",
@@ -425,7 +449,9 @@
         "blog",
         "setor"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💼",
+      "icon": "💼"
     },
     {
       "id": "link-whatsapp-capne",
@@ -440,7 +466,9 @@
         "inclusão",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-whatsapp-caens",
@@ -454,7 +482,9 @@
         "estágio",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-whatsapp-cores",
@@ -467,7 +497,9 @@
         "whatsapp",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-whatsapp-servicos-sociais",
@@ -481,7 +513,9 @@
         "whatsapp",
         "contato"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "💬",
+      "icon": "💬"
     },
     {
       "id": "link-linktree-dasi",
@@ -496,7 +530,9 @@
         "estudantes",
         "instagram"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🌳",
+      "icon": "🌳"
     },
     {
       "id": "link-linktree-btech",
@@ -511,7 +547,9 @@
         "estudantes",
         "instagram"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🌳",
+      "icon": "🌳"
     },
     {
       "id": "link-linktree-sinistra",
@@ -526,7 +564,9 @@
         "esportes",
         "instagram"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "🌳",
+      "icon": "🌳"
     },
     {
       "id": "link-ensalamento-professores",
@@ -544,7 +584,9 @@
         "painel",
         "salas"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📊",
+      "icon": "📊"
     },
     {
       "id": "link-provas-atividades-passadas",
@@ -563,7 +605,9 @@
         "estudo",
         "prova"
       ],
-      "openMode": "new-tab"
+      "openMode": "new-tab",
+      "emoji": "📂",
+      "icon": "📂"
     },
     {
       "id": "link-tccs-ri-ifba-vca",
@@ -572,8 +616,8 @@
       "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
       "category": "Acadêmico",
       "openMode": "new-tab",
-      "emoji": "🎓",
-      "icon": "🎓",
+      "emoji": "📜",
+      "icon": "📜",
       "tags": [
         "tcc",
         "bsi",

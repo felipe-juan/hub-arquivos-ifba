@@ -6,17 +6,18 @@
   <meta name="color-scheme" content="dark light" />
   <title>Visualizador de documento · HUB SI</title>
   <style>
-    :root{color-scheme:dark;--bg:#071018;--panel:#0d1821;--soft:#142431;--text:#f4fbff;--muted:#9bb0bf;--line:rgba(255,255,255,.13);--accent:#087f98;--hit:rgba(255,210,72,.5);--toolbar-h:62px}
-    @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#eef5f7;--panel:#fff;--soft:#edf4f6;--text:#102630;--muted:#607783;--line:rgba(16,38,48,.16);--accent:#087f98;--hit:rgba(255,193,7,.42)}}
-    *{box-sizing:border-box}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a,input{font:inherit}.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.65rem .8rem;padding-top:max(.65rem,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(16px);transition:transform .22s ease,opacity .22s ease}.title{min-width:0;display:flex;align-items:center;gap:.55rem}.back-link{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--text);text-decoration:none;font-weight:850}.title-copy{min-width:0}.title strong{display:block;max-width:min(48vw,700px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.title small{display:block;color:var(--muted);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.actions button,.actions a{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .62rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);text-decoration:none;cursor:pointer}.actions button:disabled{opacity:.38;cursor:not-allowed}.actions .primary{background:var(--accent);color:#fff;border-color:transparent}.page-input{width:62px;min-height:38px;padding:.35rem .45rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);text-align:center}.stage{position:relative;display:grid;place-items:start center;min-height:0;padding:1rem;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-gutter:stable}.paper{position:relative;width:max-content;min-width:180px;min-height:240px;display:grid;place-items:center;transform-origin:0 0;will-change:transform}.paper canvas{display:block;background:#fff;box-shadow:0 16px 44px rgba(0,0,0,.28);transition:filter .16s ease,opacity .16s ease}.paper.is-refining canvas{filter:saturate(.92) contrast(.98);opacity:.96}.textLayer{position:absolute;inset:0;z-index:2;overflow:hidden;line-height:1;text-align:initial;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none}.textLayer span,.textLayer br{position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0}.textLayer span::selection{background:rgba(8,127,152,.34)}.textLayer .search-hit{background:var(--hit);box-shadow:0 0 0 2px color-mix(in srgb,var(--hit) 65%,transparent);border-radius:2px}.status{position:absolute;top:1rem;left:50%;z-index:8;width:min(calc(100% - 2rem),720px);transform:translateX(-50%);padding:1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);text-align:center}.status strong{display:block;color:var(--text);margin-bottom:.25rem}.status[hidden]{display:none}.error-actions{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.error-actions a{color:var(--text)}.page-skeleton{width:min(92vw,760px);aspect-ratio:1/1.414;position:relative;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--soft) 82%,#fff 18%);box-shadow:0 16px 44px rgba(0,0,0,.2)}.page-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:viewer-shimmer 1.2s infinite}.page-skeleton[hidden]{display:none}@keyframes viewer-shimmer{to{transform:translateX(100%)}}.match-note{position:fixed;right:1rem;bottom:1rem;z-index:15;max-width:min(360px,calc(100vw - 2rem));padding:.55rem .7rem;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--muted);font-size:.72rem;box-shadow:0 10px 28px rgba(0,0,0,.22);backdrop-filter:blur(12px);pointer-events:none;transition:opacity .2s ease}.match-note strong{color:var(--text)}.match-note[hidden]{display:none}.gesture-help{display:none}.viewer.is-gesture-active .paper{transition:none}.viewer:not(.is-gesture-active) .paper{transition:transform .12s ease}
+    :root{color-scheme:dark;--bg:#0f1316;--panel:#151a1f;--soft:#20272d;--text:#f1f5f8;--muted:#92a0ad;--line:#2a333c;--accent:#1f8052;--hit:rgba(255,210,72,.5);--toolbar-h:58px}
+    @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f5f7f6;--panel:#ffffff;--soft:#f0f3f2;--text:#14201c;--muted:#556660;--line:#d6dedb;--accent:#1b7a4a;--hit:rgba(255,193,7,.42)}}
+    html[data-theme="light"]{color-scheme:light;--bg:#f5f7f6;--panel:#ffffff;--soft:#f0f3f2;--text:#14201c;--muted:#556660;--line:#d6dedb;--accent:#1b7a4a;--hit:rgba(255,193,7,.42)}
+    *{box-sizing:border-box}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a,input{font:inherit}.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.58rem .8rem;padding-top:max(.58rem,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);transition:transform .2s ease,opacity .2s ease}.title{min-width:0;display:flex;align-items:center;gap:.55rem}.back-link{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--text);text-decoration:none;font-weight:750}.title-copy{min-width:0}.title strong{display:block;max-width:min(48vw,700px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}.title small{display:block;color:var(--muted);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.actions button,.actions a{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.38rem .58rem;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--text);text-decoration:none;cursor:pointer}.actions button:disabled{opacity:.38;cursor:not-allowed}.actions .primary{background:var(--accent);color:#fff;border-color:transparent}.page-input{width:60px;min-height:36px;padding:.32rem .42rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);text-align:center}.stage{position:relative;display:grid;place-items:start center;min-height:0;padding:1rem;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-gutter:stable}.paper{position:relative;width:max-content;min-width:180px;min-height:240px;display:grid;place-items:center;transform-origin:0 0;will-change:transform}.paper canvas{display:block;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.16);transition:opacity .16s ease}.paper.is-refining canvas{opacity:.96}.textLayer{position:absolute;inset:0;z-index:2;overflow:hidden;line-height:1;text-align:initial;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none}.textLayer span,.textLayer br{position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0}.textLayer span::selection,.textLayer mark::selection{background:rgba(27,122,74,.32)}.textLayer .search-hit{background:var(--hit);box-shadow:0 0 0 2px color-mix(in srgb,var(--hit) 65%,transparent);border-radius:2px}.textLayer mark.search-hit{position:static;display:inline;margin:0;padding:0;font:inherit;color:transparent}.status{position:absolute;top:1rem;left:50%;z-index:8;width:min(calc(100% - 2rem),720px);transform:translateX(-50%);padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);text-align:center}.status strong{display:block;color:var(--text);margin-bottom:.25rem}.status[hidden]{display:none}.error-actions{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.error-actions a{color:var(--text)}.page-skeleton{width:min(92vw,760px);aspect-ratio:1/1.414;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--soft)}.page-skeleton[hidden]{display:none}.match-note{position:fixed;right:1rem;bottom:1rem;z-index:15;max-width:min(360px,calc(100vw - 2rem));padding:.52rem .75rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:.74rem;box-shadow:0 4px 16px rgba(0,0,0,.22);pointer-events:none;transition:opacity .2s ease}.match-note strong{color:var(--text)}.match-note[hidden]{display:none}.gesture-help{display:none}.viewer.is-gesture-active .paper{transition:none}.viewer:not(.is-gesture-active) .paper{transition:transform .12s ease}
     @media(max-width:760px){:root{--toolbar-h:72px}.viewer{display:block;height:100vh;height:100dvh;overflow:hidden}.toolbar{position:fixed;top:auto;right:0;bottom:0;left:0;min-height:var(--toolbar-h);padding:.42rem max(.45rem,env(safe-area-inset-right)) max(.42rem,env(safe-area-inset-bottom)) max(.45rem,env(safe-area-inset-left));border-top:1px solid var(--line);border-bottom:0;align-items:center;flex-wrap:nowrap}.viewer.controls-hidden .toolbar{transform:translateY(calc(100% + env(safe-area-inset-bottom)));opacity:.15;pointer-events:none}.title{flex:0 1 auto;max-width:34vw}.title-copy small{display:none}.title strong{max-width:24vw;font-size:.72rem}.back-link{min-width:42px;min-height:42px}.actions{flex:1;justify-content:flex-end;gap:.22rem;flex-wrap:nowrap}.actions button,.actions a{min-width:42px;min-height:42px;padding:.35rem .45rem}.actions .label{display:none}.page-input{width:50px;min-height:42px}.zoom-secondary{display:none}.stage{height:100%;min-height:0;padding:.5rem .5rem calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .7rem)}.paper canvas{box-shadow:0 8px 24px rgba(0,0,0,.28)}.page-skeleton{width:min(94vw,620px)}.match-note{right:.55rem;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);max-width:calc(100vw - 1.1rem);border-radius:12px}.gesture-help{display:block;position:fixed;left:50%;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);z-index:12;transform:translateX(-50%);padding:.35rem .55rem;border-radius:999px;background:rgba(0,0,0,.58);color:#fff;font-size:.66rem;pointer-events:none;opacity:0;transition:opacity .2s ease}.gesture-help.visible{opacity:1}}
-    @media(max-width:430px){.title-copy{display:none}.title{max-width:none}.actions{justify-content:space-between}.actions .download-action{display:none}.page-input{width:46px}.actions button,.actions a{min-width:39px;min-height:39px;padding:.25rem .35rem}}
+    @media(max-width:430px){.title-copy{display:none}.title{max-width:none}.back-link{min-width:36px;min-height:38px}.actions{justify-content:space-between}.actions .download-action{display:none}.page-input{width:42px;min-height:38px}.actions button,.actions a{min-width:35px;min-height:38px;padding:.22rem .3rem}}
     @media(prefers-reduced-motion:reduce){.toolbar,.paper,.match-note,.gesture-help{transition:none}.page-skeleton::after{animation:none;transform:none;background:rgba(255,255,255,.06)}}
 
-    .view-mode-toggle[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 72%,var(--line));background:color-mix(in srgb,var(--accent) 26%,var(--soft));color:var(--text)}
-    .continuous-stack{display:grid;justify-items:center;align-content:start;gap:1.15rem;min-width:100%;width:max-content;padding:.15rem 0 1.25rem}.continuous-stack[hidden]{display:none}.continuous-page{position:relative;display:grid;place-items:center;min-width:180px;min-height:240px;background:#fff;box-shadow:0 16px 44px rgba(0,0,0,.28);overflow:hidden}.continuous-page canvas{display:block;background:#fff}.continuous-page .textLayer{inset:0}.continuous-page-number{position:absolute;right:.5rem;top:.5rem;z-index:4;display:grid;place-items:center;min-width:2rem;height:1.65rem;padding:0 .45rem;border-radius:999px;background:rgba(7,16,24,.72);color:#fff;font-size:.7rem;font-weight:850;pointer-events:none}.continuous-page-skeleton{position:absolute;inset:0;z-index:1;overflow:hidden;background:color-mix(in srgb,var(--soft) 82%,#fff 18%)}.continuous-page-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:viewer-shimmer 1.2s infinite}.continuous-page-skeleton[hidden]{display:none}.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom;scroll-behavior:smooth}.viewer.continuous-mode .paper,.viewer.continuous-mode>.stage>.page-skeleton{display:none!important}.viewer.continuous-mode .gesture-help{display:none!important}
-    @media(max-width:760px){.continuous-stack{gap:.72rem;padding-top:.1rem}.continuous-page{box-shadow:0 8px 24px rgba(0,0,0,.28)}.view-mode-toggle .mode-label{display:none}}
-    @media(prefers-reduced-motion:reduce){.continuous-page-skeleton::after{animation:none;transform:none;background:rgba(255,255,255,.06)}.viewer.continuous-mode .stage{scroll-behavior:auto}}
+    .view-mode-toggle[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 72%,var(--line));background:color-mix(in srgb,var(--accent) 18%,var(--soft));color:var(--text)}
+    .continuous-stack{display:grid;justify-items:center;align-content:start;gap:1.15rem;min-width:100%;width:max-content;padding:.15rem 0 1.25rem}.continuous-stack[hidden]{display:none}.continuous-page{position:relative;display:grid;place-items:center;min-width:180px;min-height:240px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.16);overflow:hidden}.continuous-page canvas{display:block;background:#fff}.continuous-page .textLayer{inset:0}.continuous-page-number{position:absolute;right:.5rem;top:.5rem;z-index:4;display:grid;place-items:center;min-width:2rem;height:1.65rem;padding:0 .45rem;border-radius:6px;background:rgba(15,19,22,.78);color:#fff;font-size:.7rem;font-weight:750;pointer-events:none}.continuous-page-skeleton{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--soft)}.continuous-page-skeleton[hidden]{display:none}.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom;scroll-behavior:smooth}.viewer.continuous-mode .paper,.viewer.continuous-mode>.stage>.page-skeleton{display:none!important}.viewer.continuous-mode .gesture-help{display:none!important}
+    @media(max-width:760px){.continuous-stack{gap:.72rem;padding-top:.1rem}.continuous-page{box-shadow:0 1px 6px rgba(0,0,0,.14)}.view-mode-toggle .mode-label{display:none}}
+    @media(prefers-reduced-motion:reduce){.viewer.continuous-mode .stage{scroll-behavior:auto}}
   </style>
 </head>
 <body>
@@ -35,6 +36,7 @@
         <button id="fitPage" type="button" aria-label="Ajustar à largura">↔</button>
         <button id="viewMode" class="view-mode-toggle" type="button" aria-pressed="false" aria-label="Exibir todas as páginas em uma coluna"><span class="mode-label">Contínuo</span><span aria-hidden="true">☷</span></button>
         <button id="zoomIn" type="button" aria-label="Aumentar zoom">＋</button>
+        <a id="reportIssueLink" class="report-action" href="https://wa.me/5577981357782?text=Ol%C3%A1!%20Encontrei%20um%20problema%20no%20HUB%20Arquivos%20IFBA%20(p%C3%A1gina%3A%20Visualizador%20de%20PDF)%3A%20" target="_blank" rel="noopener noreferrer" aria-label="Relatar problema neste documento" title="Relatar problema"><span aria-hidden="true">🐞</span></a>
         <a id="downloadLink" class="primary download-action" href="#" download><span class="label">Baixar</span><span aria-hidden="true">↓</span></a>
       </div>
     </header>
@@ -54,6 +56,12 @@
   <script>
     (() => {
       "use strict";
+
+      try {
+        const mode = localStorage.getItem("hubThemeMode") || "auto";
+        const resolved = mode === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : mode;
+        document.documentElement.dataset.theme = resolved;
+      } catch (_) {}
 
       const params = new URLSearchParams(location.search);
       const requested = params.get("file") || "";
@@ -78,6 +86,7 @@
       const pageInput = document.getElementById("pageNumber");
       const countEl = document.getElementById("pageCount");
       const download = document.getElementById("downloadLink");
+      const reportIssueLink = document.getElementById("reportIssueLink");
       const returnLink = document.getElementById("returnLink");
       const matchNote = document.getElementById("matchNote");
       const gestureHelp = document.getElementById("gestureHelp");
@@ -133,13 +142,71 @@
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
-      const viewerStopWords = new Set(["para", "como", "com", "das", "dos", "uma", "documento", "pagina", "página"]);
-      const queryTerms = [...new Set(
-        normalize(`${requestedQuery} ${requestedSection}`)
-          .replace(/[^a-z0-9\s]/g, " ")
-          .split(/\s+/)
-          .filter(term => term.length >= 4 && !viewerStopWords.has(term))
-      )];
+      const viewerStopWords = new Set([
+        "a", "o", "e", "as", "os", "de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas",
+        "ao", "aos", "um", "uma", "uns", "umas", "por", "para", "com", "sem", "sob", "sobre",
+        "que", "qual", "quais", "quem", "como", "onde", "quando", "porque", "pelo", "pela",
+        "pelos", "pelas", "entre", "ate", "apos", "antes", "depois", "mais", "menos", "muito",
+        "muita", "muitos", "muitas", "todo", "toda", "todos", "todas", "outro", "outra",
+        "outros", "outras", "mesmo", "mesma", "cada", "este", "esta", "estes", "estas", "esse",
+        "essa", "esses", "essas", "isso", "isto", "aquele", "aquela", "aqueles", "aquelas",
+        "aquilo", "seu", "sua", "seus", "suas", "nosso", "nossa", "nossos", "nossas", "dele",
+        "dela", "deles", "delas", "se", "ou", "mas", "nem", "tambem", "ainda", "ja", "nao",
+        "sim", "ser", "sao", "era", "foi", "foram", "seja", "sera", "serao", "ter", "tem",
+        "tinha", "pode", "podem", "and", "or", "the", "for", "with", "from"
+      ]);
+      const allowedShortTerms = new Set(["si", "ru", "ti", "ia"]);
+      const escapeRegExp = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      function parseHighlightQuery(raw = "") {
+        const source = String(raw || "").trim();
+        if (!source) return { phrases: [], terms: [] };
+        const phrases = [];
+        const withoutQuotes = source.replace(/"([^"\\]*(?:\\.[^"\\]*)*)"/g, (_, phrase) => {
+          const clean = normalize(phrase.replace(/\\"/g, '"'))
+            .replace(/[^a-z0-9\s]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (clean.length >= 2) phrases.push(clean);
+          return " ";
+        });
+        const keptTokens = [];
+        for (const rawToken of withoutQuotes.match(/\S+/g) || []) {
+          if (rawToken.startsWith("-") && rawToken.length > 1) continue;
+          const cleanChunk = normalize(rawToken).replace(/[^a-z0-9\s]/g, " ").trim();
+          if (!cleanChunk) continue;
+          for (const token of cleanChunk.split(/\s+/)) {
+            if (!token || viewerStopWords.has(token)) continue;
+            if (token.length >= 3 || allowedShortTerms.has(token)) keptTokens.push(token);
+          }
+        }
+        return {
+          phrases: [...new Set(phrases)].sort((a, b) => b.length - a.length),
+          terms: [...new Set(keptTokens)].sort((a, b) => b.length - a.length)
+        };
+      }
+
+      function buildHighlightRegex(parsed) {
+        const patterns = [];
+        for (const phrase of parsed.phrases) {
+          patterns.push(phrase.split(" ").map(escapeRegExp).join("\\s+"));
+        }
+        for (const term of parsed.terms) {
+          if (term.length >= 5 && /[aeo]s$/.test(term)) {
+            patterns.push(`${escapeRegExp(term.slice(0, -1))}s?`);
+          } else if (term.length >= 3 && !/s$/.test(term)) {
+            patterns.push(`${escapeRegExp(term)}s?`);
+          } else {
+            patterns.push(escapeRegExp(term));
+          }
+        }
+        if (!patterns.length) return null;
+        return new RegExp(`(^|[^a-z0-9])(${patterns.join("|")})(?=[^a-z0-9]|$)`, "g");
+      }
+
+      const parsedHighlight = parseHighlightQuery(requestedQuery);
+      const highlightRegex = buildHighlightRegex(parsedHighlight);
+      const hasHighlightQuery = Boolean(highlightRegex);
       const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
       const safeGet = (key, fallback = "") => {
         try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; }
@@ -158,6 +225,20 @@
           return null;
         }
       };
+
+      const REPORT_WHATSAPP_NUMBER = "5577981357782";
+      const reportIssueHref = () => {
+        const context = `Visualizador de PDF · ${requestedTitle}${page ? ` · p. ${page}` : ""}`;
+        const message = `Olá! Encontrei um problema no HUB Arquivos IFBA (página: ${context}): `;
+        return `https://wa.me/${REPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      };
+      const syncReportLink = () => {
+        if (reportIssueLink) reportIssueLink.href = reportIssueHref();
+      };
+      syncReportLink();
+      reportIssueLink?.addEventListener("pointerenter", syncReportLink);
+      reportIssueLink?.addEventListener("focus", syncReportLink);
+      reportIssueLink?.addEventListener("click", syncReportLink);
 
       const fileUrl = safeLocal(requested);
       const returnUrl = safeLocal(params.get("returnTo") || "");
@@ -234,17 +315,23 @@
         title.textContent = "Não foi possível abrir o documento.";
         detail.textContent = String(message || "Erro desconhecido.");
         status.replaceChildren(title, detail);
+        const actions = document.createElement("div");
+        actions.className = "error-actions";
         if (file) {
-          const actions = document.createElement("div");
           const link = document.createElement("a");
-          actions.className = "error-actions";
           link.href = file;
           link.target = "_blank";
           link.rel = "noopener";
           link.textContent = "Tentar abrir o arquivo original";
           actions.append(link);
-          status.append(actions);
         }
+        const report = document.createElement("a");
+        report.href = reportIssueHref();
+        report.target = "_blank";
+        report.rel = "noopener noreferrer";
+        report.textContent = "Relatar problema";
+        actions.append(report);
+        status.append(actions);
       }
 
       function setLoading(active) {
@@ -305,6 +392,7 @@
       }
 
       function updateLocation() {
+        syncReportLink();
         const next = new URL(location.href);
         next.searchParams.set("page", String(page));
         if (viewMode === "continuous") next.searchParams.set("view", "continuous");
@@ -316,19 +404,86 @@
         safeSet(storageKey, String(page));
       }
 
+      function buildNormalizedMap(spans) {
+        let norm = "";
+        const map = [];
+        for (let sIndex = 0; sIndex < spans.length; sIndex += 1) {
+          const raw = spans[sIndex].textContent || "";
+          if (!raw) continue;
+          if (norm.length && !/\s$/.test(norm) && !/^\s/.test(raw)) {
+            norm += " ";
+            map.push(null);
+          }
+          for (let i = 0; i < raw.length; ) {
+            const cp = raw.codePointAt(i);
+            const step = cp > 0xffff ? 2 : 1;
+            const ch = raw.slice(i, i + step);
+            const stripped = ch.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            if (!stripped) {
+              const prev = map[map.length - 1];
+              if (prev && prev.spanIndex === sIndex) prev.end = i + step;
+            } else {
+              for (let k = 0; k < stripped.length; k += 1) {
+                norm += stripped[k];
+                map.push({ spanIndex: sIndex, start: i, end: i + step });
+              }
+            }
+            i += step;
+          }
+        }
+        return { norm, map };
+      }
+
       function highlightLayer(layer, allowPendingScroll = false) {
         let count = 0;
         let first = null;
-        if (!queryTerms.length) return { count, first };
-        layer.querySelectorAll("span").forEach(span => {
-          const text = normalize(span.textContent);
-          const hit = queryTerms.some(term => text.includes(term) || (text.length >= 4 && term.includes(text)));
-          if (hit) {
-            span.classList.add("search-hit");
-            count += 1;
-            if (!first) first = span;
+        if (!highlightRegex) return { count, first };
+        const spans = [...layer.querySelectorAll("span")];
+        if (!spans.length) return { count, first };
+        const { norm, map } = buildNormalizedMap(spans);
+        if (!norm) return { count, first };
+        highlightRegex.lastIndex = 0;
+        const perSpanRanges = new Map();
+        let match;
+        while ((match = highlightRegex.exec(norm)) !== null) {
+          const matchStart = match.index + match[1].length;
+          const matchEnd = matchStart + match[2].length;
+          let matchedAny = false;
+          for (let idx = matchStart; idx < matchEnd; idx += 1) {
+            const cell = map[idx];
+            if (!cell) continue;
+            matchedAny = true;
+            let list = perSpanRanges.get(cell.spanIndex);
+            if (!list) {
+              list = [];
+              perSpanRanges.set(cell.spanIndex, list);
+            }
+            const last = list[list.length - 1];
+            if (last && cell.start <= last.end) {
+              last.end = Math.max(last.end, cell.end);
+            } else {
+              list.push({ start: cell.start, end: cell.end });
+            }
           }
-        });
+          if (matchedAny) count += 1;
+        }
+        for (const [spanIndex, ranges] of perSpanRanges.entries()) {
+          const span = spans[spanIndex];
+          const raw = span.textContent || "";
+          const frag = document.createDocumentFragment();
+          let cursor = 0;
+          for (const { start, end } of ranges) {
+            if (start > cursor) frag.append(document.createTextNode(raw.slice(cursor, start)));
+            const mark = document.createElement("mark");
+            mark.className = "search-hit";
+            mark.textContent = raw.slice(start, end);
+            frag.append(mark);
+            if (!first) first = mark;
+            cursor = end;
+          }
+          if (cursor < raw.length) frag.append(document.createTextNode(raw.slice(cursor)));
+          span.replaceChildren(frag);
+        }
         if (first && allowPendingScroll && firstHighlightScroll) pendingHighlight = first;
         return { count, first };
       }
@@ -364,7 +519,7 @@
           if (serial !== renderSerial || viewMode !== "page") return;
           textLayer.replaceChildren(...nextLayer.childNodes);
           const hits = highlightLayer(textLayer, true).count;
-          if (queryTerms.length) showMatchNote(hits, pageNumber);
+          if (hasHighlightQuery) showMatchNote(hits, pageNumber);
         } catch (error) {
           if (error?.name !== "RenderingCancelledException" && serial === renderSerial) console.warn("Camada de texto indisponível:", error);
         }
@@ -574,7 +729,7 @@
             firstHighlightScroll = false;
             requestAnimationFrame(() => result.first.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }));
           }
-          if (queryTerms.length && entry.number === page) showMatchNote(result.count, entry.number);
+          if (hasHighlightQuery && entry.number === page) showMatchNote(result.count, entry.number);
         } catch (error) {
           if (error?.name !== "RenderingCancelledException") console.warn(`Camada de texto indisponível na página ${entry.number}:`, error);
         }

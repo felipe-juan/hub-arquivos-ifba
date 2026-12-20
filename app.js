@@ -568,9 +568,10 @@ function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = []) 
     });
   }
 
+  const wordChars = "A-Za-zÀ-ÖØ-öø-ÿ0-9_";
   for (const { term, cls } of allTerms) {
-    const regex = new RegExp(`(${regexAccentPattern(term)})`, "gi");
-    safe = safe.replace(regex, match => hold(`<mark${cls ? ` class="${cls}"` : ""}>${match}</mark>`));
+    const regex = new RegExp(`(^|[^${wordChars}&])(${regexAccentPattern(term)})`, "gi");
+    safe = safe.replace(regex, (_, prefix, match) => `${prefix}${hold(`<mark${cls ? ` class="${cls}"` : ""}>${match}</mark>`)}`);
   }
 
   placeholders.forEach((html, index) => {
@@ -613,8 +614,9 @@ function literalMatchIndex(text = "", exactTerms = [], semanticTerms = [], stric
   for (const term of [...(exactTerms || [])]) {
     if (!term) continue;
     try {
-      const match = new RegExp(regexAccentPattern(term), "i").exec(source);
-      if (match && (best < 0 || match.index < best)) best = match.index;
+      const match = new RegExp(`(^|[^A-Za-zÀ-ÖØ-öø-ÿ0-9_])(${regexAccentPattern(term)})`, "i").exec(source);
+      const index = match ? match.index + match[1].length : -1;
+      if (index >= 0 && (best < 0 || index < best)) best = index;
     } catch (_) {}
   }
   return best;
@@ -712,29 +714,37 @@ function emojiForResource(resource = {}, type = "link") {
   if (type === "workflow") return resource.emoji || "🧭";
   if (type === "answer") {
     if (haystack.includes("coordenador") || haystack.includes("coordenacao")) return "👤";
-    if (haystack.includes("caens") || haystack.includes("estagio")) return "🧭";
+    if (haystack.includes("caens") || haystack.includes("estagio")) return "💼";
     if (haystack.includes("media") || haystack.includes("nota")) return "🧮";
     return "💡";
   }
   if (type === "app") {
+    if (haystack.includes("assistente")) return "🤖";
+    if (haystack.includes("tcc")) return "📜";
     if (haystack.includes("fluxograma") || haystack.includes("grade curricular") || haystack.includes("matriz curricular")) return "🗺️";
     if (haystack.includes("calendario") || haystack.includes("calendário") || haystack.includes("datas academicas") || haystack.includes("datas acadêmicas")) return "📅";
     if (haystack.includes("onde resolvo") || haystack.includes("setor") || haystack.includes("problema")) return "🧭";
     if (haystack.includes("barema") || haystack.includes("atividades complementares") || haystack.includes("horas complementares") || haystack.includes("certificado")) return "🎓";
     if (haystack.includes("media") || haystack.includes("nota") || haystack.includes("calculadora")) return "🧮";
     if (haystack.includes("tabela") || haystack.includes("consulta rapida") || haystack.includes("prova final")) return "📊";
-    return "⚙️";
+    return "🧰";
   }
   if (url.includes("linktr.ee") || url.includes("linkme.bio") || haystack.includes("linktree")) return "🌳";
   if (url.startsWith("mailto:") || haystack.includes("email") || haystack.includes("e-mail")) return "✉️";
   if (url.includes("wa.me") || haystack.includes("whatsapp")) return "💬";
   if (url.includes("instagram.com") || haystack.includes("instagram")) return "📸";
   if (url.includes("powerbi.com") || haystack.includes("power bi") || haystack.includes("ensalamento")) return "📊";
+  if (haystack.includes("quadro de horario") || haystack.includes("quadro de horarios")) return "🕒";
   if (url.includes("docs.google.com/spreadsheets") || haystack.includes("planilha")) return "📗";
   if (url.includes("drive.google.com") || haystack.includes("drive") || haystack.includes("provas passadas")) return "📂";
   if (haystack.includes("fluxograma") || haystack.includes("grade atual") || haystack.includes("grade antiga")) return "🗺️";
+  if (haystack.includes("calendario")) return "📅";
+  if (haystack.includes("barema")) return "🎓";
+  if (haystack.includes("media") && haystack.includes("final")) return "🧮";
+  if (haystack.includes("tcc")) return "📜";
+  if (haystack.includes("pergamum") || haystack.includes("biblioteca")) return "📚";
   if (url.includes("forms.gle") || url.includes("docs.google.com/forms") || haystack.includes("protocolo") || haystack.includes("formulario")) return "📝";
-  if (haystack.includes("estagio") || haystack.includes("caens")) return "🧭";
+  if (haystack.includes("estagio") || haystack.includes("caens")) return "💼";
   if (haystack.includes("assistencia") || haystack.includes("servicos sociais")) return "🤝";
   if (haystack.includes("capne") || haystack.includes("acessibilidade")) return "♿";
   return "🔗";
@@ -862,7 +872,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
-  if (!pdfRuntimePromise) pdfRuntimePromise = import("./js/pdf-runtime.js?v=0.3.25");
+  if (!pdfRuntimePromise) pdfRuntimePromise = import("./js/pdf-runtime.js?v=0.3.26");
   return pdfRuntimePromise;
 }
 async function renderSinglePdfThumbnail(el) {
@@ -1640,7 +1650,7 @@ function applySearchNavigationSnapshot(snapshot, { replaceEntry = false } = {}) 
     const doc = snapshot.previewDocId ? documents.find(item => item.id === snapshot.previewDocId) : null;
     if (doc) {
       const chunk = (doc.chunks || []).find(item => String(item.page || "") === String(snapshot.previewPage || ""));
-      openPreviewFromDoc(doc, { chunk, historyMode: "none", restorePage: snapshot.previewPage || "" });
+      openPreviewFromDoc(doc, { chunk, historyMode: "none", restorePage: snapshot.previewPage || "", useSearchQuery: Boolean(String(input.value || "").trim()) });
     } else {
       state.previewDocId = "";
       state.previewPage = "";
@@ -1787,7 +1797,7 @@ function focusPendingDocumentResult() {
   pendingFocusDocumentId = "";
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const target = state.searchResultsView === "directory"
-      ? document.querySelector(`[data-directory-doc="${CSS.escape(docId)}"]`)?.closest("tr")
+      ? document.querySelector(`[data-search-directory-doc="${CSS.escape(docId)}"], [data-directory-doc="${CSS.escape(docId)}"]`)?.closest("tr")
       : document.querySelector(`.result-card[data-result-index="${index}"]`);
     target?.scrollIntoView({ behavior: "smooth", block: "center" });
     target?.focus?.({ preventScroll: true });
@@ -1988,7 +1998,7 @@ function openPdfAtPage(doc = {}, page = "", options = {}) {
   const title = doc.title || documentDownloadName(doc) || "Documento";
   const params = new URLSearchParams({ file: base, title });
   if (cleanPage) params.set("page", cleanPage);
-  const query = String(options.query ?? state.effectiveSearchQuery ?? state.lastQuery ?? "").trim();
+  const query = String(options.query ?? "").trim();
   if (query) params.set("q", query);
   if (options.section) params.set("section", options.section);
   if (doc.id) params.set("doc", doc.id);
@@ -2088,7 +2098,7 @@ function renderResultCard(result, index) {
     ? `<strong>${highlight(result.answer?.answer || result.title, result.exactTerms || [], result.strictTerms || [])}</strong><br>${resultSnippet(result)}`
     : resultSnippet(result);
   const resultId = result.type === "document" ? (result.doc?.id || result.id) : result.id;
-  const resultUrl = result.type === "document" ? openPdfAtPage(result.doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" }) : (result.url || "#");
+  const resultUrl = result.type === "document" ? openPdfAtPage(result.doc) : (result.url || "#");
 
   return `
     <article class="result-card result-${escapeHtml(result.type)}" tabindex="0" data-result-index="${index}" aria-label="Resultado ${index + 1}: ${escapeHtml(result.title || "Item")}">
@@ -2253,13 +2263,13 @@ function renderSearchDirectory(results = state.lastResults || []) {
       return {
         key: `search-directory:${doc.id}`,
         signature: JSON.stringify([doc.id, resultIndex, result.score, result.chunk?.page, snippet, state.effectiveSearchQuery]),
-        html: `<tr>
+        html: `<tr tabindex="-1" data-search-directory-doc="${escapeHtml(doc.id)}">
           <td class="directory-thumb-cell">${thumbnailHtml(doc, "document", { page: result.chunk?.page })}</td>
           <td class="directory-name-cell"><strong>${highlight(doc.title || "Documento", result.exactTerms || [], result.semanticTerms || [], result.strictTerms || [])}</strong><small class="search-directory-snippet">${snippet}</small></td>
           <td><span class="directory-category">${escapeHtml(category)}</span></td>
-          <td>${escapeHtml(doc.displayDate || doc.date || "—")}</td>
+          <td>${escapeHtml(createdDateText(doc))}</td>
           <td>${escapeHtml(formatFileSize(directoryFileSize(doc)))}</td>
-          <td><div class="directory-actions"><button type="button" data-preview-index="${resultIndex}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc, result.chunk?.page))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button></div></td>
+          <td><div class="directory-actions"><button type="button" data-preview-index="${resultIndex}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" }))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button></div></td>
         </tr>`
       };
     }));
@@ -2436,7 +2446,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=0.3.25");
+    const worker = new Worker("js/search-worker.js?v=0.3.26");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2540,7 +2550,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=0.3.25");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=0.3.26");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -3978,11 +3988,13 @@ async function openPreviewFromDoc(doc, options = {}) {
   if (!modalAlreadyOpen && !options.requestGeneration) previewReturnFocus = options.returnFocus || document.activeElement;
   await hydrateDocumentPassages(doc);
   if (requestGeneration !== previewOpenGeneration) return false;
-  const queryTerms = expandedTerms(state.lastQuery || "");
+  const activeQuery = options.useSearchQuery ? String(state.effectiveSearchQuery || state.lastQuery || "").trim() : "";
+  const queryTerms = activeQuery ? expandedTerms(activeQuery) : { exact: [], semantic: [] };
   const exactTerms = options.exactTerms || queryTerms.exact || [];
   const semanticTerms = options.semanticTerms || queryTerms.semantic || [];
+  const strictTerms = options.strictTerms || [];
   const chunk = options.chunk || bestChunksForDoc(doc, exactTerms, semanticTerms)[0] || doc.chunks?.[0] || { page: "—", heading: "Prévia", text: doc.summary || doc.title || "" };
-  return openPreview({ type: "document", doc, chunk, exactTerms, semanticTerms }, { ...options, requestGeneration });
+  return openPreview({ type: "document", doc, chunk, exactTerms, semanticTerms, strictTerms, searchQuery: activeQuery }, { ...options, requestGeneration });
 }
 
 async function openPreview(result, { historyMode = "push", restorePage = "", requestGeneration = 0, returnFocus = null } = {}) {
@@ -3998,6 +4010,7 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
   if (generation !== previewOpenGeneration) return false;
   const exactTerms = result.exactTerms || [];
   const semanticTerms = result.semanticTerms || [];
+  const strictTerms = result.strictTerms || [];
   const chunks = (result.matchedChunks || []).length
     ? result.matchedChunks
     : bestChunksForDoc(doc, exactTerms, semanticTerms);
@@ -4008,9 +4021,10 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
     || result.chunk?.page
     || "";
   const citationText = buildCitation({ type: "document", doc, chunk: shownChunks[0] || result.chunk || {} });
-  const titleHtml = highlight(doc.title, exactTerms, semanticTerms);
+  const titleHtml = highlight(doc.title, exactTerms, semanticTerms, strictTerms);
   const infoHtml = `${escapeHtml(documentInfoInline(doc))}`;
-  const hasSearchTerms = [...exactTerms, ...semanticTerms].filter(Boolean).length > 0;
+  const hasSearchTerms = [...exactTerms, ...strictTerms, ...semanticTerms].filter(Boolean).length > 0;
+  const previewQuery = hasSearchTerms ? String(result.searchQuery ?? state.effectiveSearchQuery ?? state.lastQuery ?? "").trim() : "";
 
   modalContent.innerHTML = `
     <div class="verified-preview">
@@ -4045,7 +4059,7 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
           <h3>Texto encontrado</h3>
           ${shownChunks.map((chunk, i) => {
             const text = chunk.text || doc.summary || doc.title || "Texto não indexado para este documento.";
-            const highlighted = highlight(text, exactTerms, semanticTerms);
+            const highlighted = highlight(text, exactTerms, semanticTerms, strictTerms);
             const finalText = !hasSearchTerms
               ? escapeHtml(text)
               : /<mark\b/i.test(highlighted)
@@ -4055,8 +4069,8 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
               <article class="preview-paper" id="preview-chunk-${i}">
                 <div class="result-head">
                   <span class="badge">p. ${escapeHtml(chunk.page || "—")}</span>
-                  <span class="badge">${highlight(chunk.heading || "Trecho", exactTerms, semanticTerms)}</span>
-                  <a class="preview-passage-open" href="${escapeHtml(openPdfAtPage(doc, chunk.page, { query: state.effectiveSearchQuery, section: chunk.heading || "" }))}" target="_blank" rel="noopener">Abrir nesta página</a>
+                  <span class="badge">${highlight(chunk.heading || "Trecho", exactTerms, semanticTerms, strictTerms)}</span>
+                  <a class="preview-passage-open" href="${escapeHtml(openPdfAtPage(doc, chunk.page, { query: previewQuery, section: chunk.heading || "" }))}" target="_blank" rel="noopener">Abrir nesta página</a>
                 </div>
                 <p>${finalText}</p>
               </article>
@@ -4066,7 +4080,7 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
       </section>
 
       <footer class="verified-preview-actions">
-        <a class="small-action" href="${escapeHtml(openPdfAtPage(doc, firstPage, { query: state.effectiveSearchQuery, section: shownChunks.find(chunk => String(chunk.page || "") === String(firstPage || ""))?.heading || "" }))}" target="_blank" rel="noopener">Abrir PDF</a>
+        <a class="small-action" href="${escapeHtml(openPdfAtPage(doc, firstPage, { query: previewQuery, section: shownChunks.find(chunk => String(chunk.page || "") === String(firstPage || ""))?.heading || "" }))}" target="_blank" rel="noopener">Abrir PDF</a>
         <button class="secondary-button" type="button" data-copy-reference="${escapeHtml(citationText)}">Copiar referência</button>
         <button class="secondary-button" type="button" data-close-modal>Fechar</button>
       </footer>
@@ -5082,10 +5096,10 @@ function waitForInitialPaint() {
 
 function loadDeferredFeatureScripts() {
   const scripts = [
-    "js/enhancements.js?v=0.3.25",
-    "js/experience.js?v=0.3.25",
-    "js/sidebar-quick-search.js?v=0.3.25",
-    "js/performance-monitor.js?v=0.3.25"
+    "js/enhancements.js?v=0.3.26",
+    "js/experience.js?v=0.3.26",
+    "js/sidebar-quick-search.js?v=0.3.26",
+    "js/performance-monitor.js?v=0.3.26"
   ];
   const load = src => new Promise(resolve => {
     if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }

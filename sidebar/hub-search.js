@@ -10,9 +10,9 @@
   const offlineUrl = new URL('../apps/assistente/offline-data.json', scriptUrl);
   const GROUPS = Object.freeze([
     ['document', 'Documentos', '📄'],
-    ['app', 'Apps', '🧩'],
+    ['app', 'Apps', '🧰'],
     ['professor', 'Professores', '👨‍🏫'],
-    ['discipline', 'Disciplinas', '📚'],
+    ['discipline', 'Disciplinas', '📖'],
     ['link', 'Links', '🔗']
   ]);
   const LIMITS = Object.freeze({ document: 5, app: 4, professor: 4, discipline: 4, link: 4 });
@@ -119,6 +119,7 @@
       id: String(item.id || `${cleanKind}-${titleNorm}`).trim(),
       kind: cleanKind,
       title, summary, tags, url,
+      emoji: String(item.emoji || item.icon || '').trim(),
       titleNorm, searchText, words,
       query: String(item.query || '').trim()
     };
@@ -141,8 +142,9 @@
     for (const anchor of document.querySelectorAll('#appsMenu a, #sidebarLinksList a, #sidebarExternalLinks a')) {
       const parent = anchor.closest('#appsMenu, #sidebarLinksList, #sidebarExternalLinks');
       const kind = parent?.id === 'appsMenu' ? 'app' : 'link';
-      const title = anchor.textContent.trim();
-      if (title) items.push(normalizeItem({ title, url: anchor.href }, kind));
+      const title = (anchor.querySelector('.sidebar-label')?.textContent || anchor.textContent).trim();
+      const emoji = (anchor.querySelector('span[aria-hidden]')?.textContent || '').trim();
+      if (title) items.push(normalizeItem({ title, url: anchor.href, emoji }, kind));
     }
     return items;
   }
@@ -278,7 +280,7 @@
       external = /^https?:$/iu.test(target.protocol) && target.origin !== rootUrl.origin;
     } catch {}
     return `<a class="hub-search-result" href="${escapeHtml(item.url)}"${external ? ' target="_blank" rel="noopener"' : ''} data-search-kind="${escapeHtml(item.kind)}">
-      <span class="hub-search-result-icon" aria-hidden="true">${icon}</span>
+      <span class="hub-search-result-icon" aria-hidden="true">${escapeHtml(item.emoji || icon)}</span>
       <span class="hub-search-result-copy"><strong>${escapeHtml(item.title)}</strong>${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ''}</span>
       <span class="hub-search-result-arrow" aria-hidden="true">›</span>
     </a>`;

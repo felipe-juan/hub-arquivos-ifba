@@ -97,7 +97,7 @@ assert.ok(app.includes('const localFollowup = query.length <= 80'), 'follow-up l
 assert.ok(app.includes('state.localSyncQueue = state.localSyncQueue.then'), 'sincronização em segundo plano das respostas locais não está serializada');
 assert.ok(app.includes('clearedDuringSync') && app.includes('await clearRemoteContext(conversation.sessionId)'), 'limpar contexto pode perder corrida para sincronização local');
 assert.ok(app.includes("sync:true, subject:'Calendário acadêmico'"), 'calendário instantâneo deve preservar sincronização de contexto/métricas');
-assert.ok(app.includes("calendario-academico-2026.png"), 'calendário offline perdeu a imagem local');
+assert.ok(app.includes("calendario-academico-2027.png"), 'calendário offline perdeu a imagem local');
 assert.ok(app.includes('hasIntegratedSource') && app.includes('sourceDetails'), 'fonte progressiva pode voltar a duplicar o componente consolidado');
 
 assert.ok(search.includes("input.addEventListener('click'"), 'busca global deve abrir também por click sintético/acessível'); // ativação por click

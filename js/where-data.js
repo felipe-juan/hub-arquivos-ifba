@@ -12,7 +12,7 @@ window.HUB_WHERE_ITEMS = [
   },
   {
     id: "estagio",
-    emoji: "🧭",
+    emoji: "💼",
     title: "Quero fazer estágio",
     summary: "Comece pelo CAENS e confira o regulamento/documentos de estágio do curso.",
     action: "Fale com o CAENS antes de iniciar ou enviar documentos.",
@@ -23,7 +23,7 @@ window.HUB_WHERE_ITEMS = [
   },
   {
     id: "tcc",
-    emoji: "🎓",
+    emoji: "📜",
     title: "Quero entender TCC",
     summary: "Procure o regulamento de TCC aplicável ao seu PPC e confirme etapas com a coordenação/orientador.",
     action: "Confira o regulamento e alinhe as etapas com orientador/coordenação.",
@@ -50,7 +50,7 @@ window.HUB_WHERE_ITEMS = [
     summary: "O HUB não encontrou uma regra geral automática nos fluxogramas: os PDFs mostram os pré-requisitos, mas a liberação excepcional deve ser confirmada com a coordenação e formalizada quando cabível.",
     action: "Confira no fluxograma qual pré-requisito está pendente e consulte a coordenação antes de abrir pedido formal.",
     sector: "Coordenação do curso + Protocolo, se houver orientação para requerimento",
-    links: ["app-fluxogramas", "link-email-coordenacao", "link-protocolo"],
+    links: ["fluxogramas", "link-email-coordenacao", "link-protocolo"],
     docs: ["Fluxograma/matriz curricular do curso", "PPC do curso", "Normas acadêmicas"],
     checklist: ["Identifique a disciplina desejada e o pré-requisito pendente no fluxograma.", "Anote sua matriz/ano e semestre atual.", "Fale com a coordenação antes de protocolar, pois a autorização pode depender de análise do curso.", "Se for orientado a solicitar, registre pelo protocolo e guarde o comprovante."]
   },
@@ -61,7 +61,7 @@ window.HUB_WHERE_ITEMS = [
     summary: "Use o Barema para conferir se a atividade conta, qual categoria usa e quais limites se aplicam.",
     action: "Confira o Barema e organize seus certificados por categoria.",
     sector: "Coordenação / Colegiado, conforme regra do curso",
-    links: ["app-barema"],
+    links: ["barema"],
     docs: ["Barema das Atividades Complementares", "Regulamento das Atividades Complementares"],
     checklist: ["Confira se o certificado tem carga horária.", "Veja limite por categoria/atividade.", "Organize os comprovantes antes de enviar."]
   },
