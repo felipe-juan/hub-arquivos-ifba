@@ -32,7 +32,7 @@ const CASES = [
     q: 'aula sábado',
     intent: 'schedule',
     cardId: 'schedule-day',
-    mustInclude: ['sábado', 'Sala não informada'],
+    mustInclude: ['sábado', 'Sala: Não informada'],
     mustNotInclude: ['guarda religiosa', 'IN PROEN', 'prestação alternativa']
   },
   {
@@ -348,7 +348,35 @@ const CASES = [
     q: 'Quero consultar salas e horários 2027.1',
     intent: 'schedule',
     cardId: 'horarios-visao-geral',
-    mustInclude: ['Prévia (16/12/2026)']
+    mustInclude: ['Prévia 16/12/2026']
+  },
+  {
+    q: 'horários do professor Allan',
+    intent: 'professor',
+    cardId: 'professor',
+    mustInclude: [
+      '**Allan de Sousa Soares**',
+      '- E-mail: allansoares@ifba.edu.br',
+      '**Horários — 2027.1 (Prévia 16/12/2026)**',
+      '**Matemática Discreta I** (1º semestre)',
+      '- Oferta: `MATV13 - 1288 - 2027.1` · 4 créditos',
+      '- Horário: Quinta-feira, 18h30–20h10 e 20h20–22h',
+      '- Sala: Não informada'
+    ],
+    mustNotInclude: ['Prévia (16/12/2026)', 'Horários (2027.1']
+  },
+  {
+    q: 'horários do 1º semestre 2027.1',
+    intent: 'schedule',
+    cardId: 'schedule-semester',
+    mustInclude: [
+      '**1º semestre — Horários 2027.1 (Prévia 16/12/2026)**',
+      '- Oferta:',
+      '- Professor:',
+      '- Horário:',
+      '- Sala: Não informada'
+    ],
+    mustNotInclude: ['Prévia (16/12/2026)']
   },
   {
     q: 'horário de Optativa A',
@@ -783,7 +811,7 @@ function loadFrontendEngine(root) {
   const marker = 'bootstrap().catch(error => {';
   const idx = src.lastIndexOf(marker);
   assert.ok(idx > 0, 'bootstrap() hook marker not found in apps/assistente/app.js');
-  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_TEST__ = { state, localAcademicAnswer, offlineAnswer };\n})();\n`;
+  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_TEST__ = { state, localAcademicAnswer, offlineAnswer, renderInline, formatMessage };\n})();\n`;
 
   const noop = () => {};
   const storage = new Map();
@@ -844,15 +872,52 @@ function loadFrontendEngine(root) {
   hook.state.conversations = [hook.state.conversation];
   hook.state.currentId = 'test';
 
-  return (query) => {
-    const res = hook.localAcademicAnswer(query, { allowShortcuts: true });
-    if (res) return { intent: res.intent || 'unknown', cardId: res.cardId || null, text: String(res.text || '') };
-    const off = hook.offlineAnswer(query);
-    return { intent: 'catalog', cardId: null, text: String(off?.text || '') };
+  return {
+    runQuery: (query) => {
+      const res = hook.localAcademicAnswer(query, { allowShortcuts: true });
+      if (res) return { intent: res.intent || 'unknown', cardId: res.cardId || null, text: String(res.text || '') };
+      const off = hook.offlineAnswer(query);
+      return { intent: 'catalog', cardId: null, text: String(off?.text || '') };
+    },
+    renderInline: hook.renderInline,
+    formatMessage: hook.formatMessage
   };
 }
 
-function checkCase(engineName, testCase, result) {
+function verifyMarkdownRenderer(renderInline, formatMessage) {
+  assert.equal(renderInline('**Allan de Sousa Soares**'), '<strong>Allan de Sousa Soares</strong>');
+  assert.equal(renderInline('**Matemática Discreta I** (1º semestre)'), '<strong>Matemática Discreta I</strong> (1º semestre)');
+  assert.equal(renderInline('*legado*'), '<strong>legado</strong>');
+  assert.equal(renderInline('`@grupy_vca` e `MATV13_1`'), '<code>@grupy_vca</code> e <code>MATV13_1</code>');
+  const urlHtml = renderInline('Acesse https://example.com/a_b_c/doc.pdf agora');
+  assert.ok(urlHtml.includes('href="https://example.com/a_b_c/doc.pdf"'), 'URL underscore should stay intact');
+  assert.ok(!urlHtml.includes('<em>'), 'URL underscores must not become <em>');
+  const emailHtml = renderInline('E-mail: allansoares@ifba.edu.br');
+  assert.ok(emailHtml.includes('<a href="mailto:allansoares@ifba.edu.br">allansoares@ifba.edu.br</a>'));
+  const blockHtml = formatMessage([
+    '**Allan de Sousa Soares**',
+    '- E-mail: allansoares@ifba.edu.br',
+    '',
+    '**Horários — 2027.1 (Prévia 16/12/2026)**',
+    '',
+    '**Matemática Discreta I** (1º semestre)',
+    '- Oferta: `MATV13 - 1288 - 2027.1` · 4 créditos',
+    '  - Detalhe extra',
+    '',
+    '1. Passo um',
+    '2. Passo dois',
+    '',
+    '⚠️ **Prévia 16/12/2026:** aviso de prévia.'
+  ].join('\n'));
+  assert.ok(blockHtml.includes('<h4 class="message-heading"><strong>Allan de Sousa Soares</strong></h4>'));
+  assert.ok(blockHtml.includes('<p class="message-item-title"><strong>Matemática Discreta I</strong> (1º semestre)</p>'));
+  assert.ok(blockHtml.includes('<ul class="message-sublist"><li>Detalhe extra</li></ul>'));
+  assert.ok(blockHtml.includes('<ol><li>Passo um</li><li>Passo dois</li></ol>'));
+  assert.ok(blockHtml.includes('<div class="message-callout">⚠️ <strong>Prévia 16/12/2026:</strong> aviso de prévia.</div>'));
+  assert.ok(!blockHtml.replace(/<[^>]+>/g, '').includes('*'), 'rendered HTML must not leak literal asterisks');
+}
+
+function checkCase(engineName, testCase, result, formatMessage) {
   const errors = [];
   if (result.intent !== testCase.intent) {
     errors.push(`intent=${result.intent} (expected ${testCase.intent})`);
@@ -871,6 +936,13 @@ function checkCase(engineName, testCase, result) {
       errors.push(`unexpectedly contained "${forbidden}"`);
     }
   }
+  if (/Prévia \(|\(\(/.test(result.text)) {
+    errors.push('contains nested parentheses');
+  }
+  const renderedVisible = formatMessage(result.text).replace(/<[^>]+>/g, '');
+  if (renderedVisible.includes('*')) {
+    errors.push('rendered output leaked literal "*"');
+  }
   if (errors.length) {
     return `[${engineName}] "${testCase.q}" -> ${errors.join('; ')} | preview="${result.text.replace(/\s+/g, ' ').slice(0, 120)}"`;
   }
@@ -878,12 +950,13 @@ function checkCase(engineName, testCase, result) {
 }
 
 async function run() {
-  const runFrontend = loadFrontendEngine(rootDir);
+  const { runQuery: runFrontend, renderInline, formatMessage } = loadFrontendEngine(rootDir);
+  verifyMarkdownRenderer(renderInline, formatMessage);
   const failures = [];
 
   for (const testCase of CASES) {
     const feResult = runFrontend(testCase.q);
-    const feError = checkCase('frontend', testCase, feResult);
+    const feError = checkCase('frontend', testCase, feResult, formatMessage);
     if (feError) failures.push(feError);
   }
 
@@ -909,7 +982,7 @@ async function run() {
         cardId: data?.meta?.cardId || null,
         text: String(data?.replies?.[0]?.text || '')
       };
-      const wkError = checkCase('worker', testCase, wkResult);
+      const wkError = checkCase('worker', testCase, wkResult, formatMessage);
       if (wkError) failures.push(wkError);
     }
   } else if (requireWorker) {
@@ -923,7 +996,7 @@ async function run() {
   }
 
   const engines = workerTested ? 'frontend + worker' : 'frontend';
-  console.log(`Assistente routing regression OK (${CASES.length} queries verified on ${engines}).`);
+  console.log(`Assistente routing & Markdown regression OK (${CASES.length} queries verified on ${engines}).`);
 }
 
 run().catch((err) => {
