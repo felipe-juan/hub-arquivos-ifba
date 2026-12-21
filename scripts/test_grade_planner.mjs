@@ -87,4 +87,94 @@ assert.ok(ics.includes('TZID=America/Bahia'));
 const txt = core.formatScheduleText([acex1], '2027.1');
 assert.ok(txt.includes('QUARTA') && txt.includes('QUINTA') && txt.includes('EXT25'));
 
-console.log(`Montador de Grade: ${offerings.length} ofertas 2027.1 validadas, choques, pré-requisitos, faltas, CAP e .ics OK.`);
+// 9. Prerequisite-Filtered Mode vs. Free Mode
+const semesters2024 = core.listMatrixSemesters(fluxData, 'bsi2024');
+const semesters2017 = core.listMatrixSemesters(fluxData, 'bsi2017');
+assert.equal(semesters2024.length, 8, 'PPC 2024 deve listar 8 semestres');
+assert.equal(semesters2017.length, 8, 'PPC 2017 deve listar 8 semestres');
+assert.ok(semesters2024[0].courses.length >= 4, '1º semestre PPC 2024 deve ter disciplinas');
+
+// With 0 completed courses: only 0-prerequisite courses are available; LP II is hidden
+const zeroCompleted = core.filterOfferingsByMode(offerings, {
+  mode: 'prereq',
+  completedSet: new Set(),
+  prereqMap: prereq2024,
+});
+assert.ok(zeroCompleted.visible.length > 0, 'Com 0 concluídas deve haver disciplinas sem pré-requisito disponíveis');
+assert.ok(zeroCompleted.visible.length < offerings.length, 'Modo pré-requisitos deve ocultar disciplinas travadas');
+assert.equal(zeroCompleted.hiddenCompleted.length, 0);
+assert.ok(zeroCompleted.hiddenPrereq.some(e => e.offering.offerCode === lp2.offerCode), 'LP II deve estar oculta com 0 concluídas');
+assert.ok(!zeroCompleted.visible.some(o => o.offerCode === lp2.offerCode), 'LP II não pode aparecer nas disponíveis com 0 concluídas');
+assert.ok(
+  zeroCompleted.visible.some(o => core.normalizeCourseName(o.discipline) === core.normalizeCourseName('Algoritmo e Programação')),
+  'Algoritmo e Programação (1º sem., sem pré-requisito) deve aparecer disponível com 0 concluídas'
+);
+
+// Completing Algoritmo e Programação unlocks LP I and hides Algoritmo e Programação
+const afterAlg = core.filterOfferingsByMode(offerings, {
+  mode: 'prereq',
+  completedSet: new Set(['Algoritmos e Programação']),
+  prereqMap: prereq2024,
+});
+assert.ok(
+  afterAlg.visible.some(o => core.normalizeCourseName(o.discipline) === 'linguagem de programacao i'),
+  'Concluir Algoritmos e Programação deve liberar LP I'
+);
+assert.ok(
+  afterAlg.hiddenCompleted.some(o => core.normalizeCourseName(o.discipline) === core.normalizeCourseName('Algoritmo e Programação')),
+  'Algoritmo e Programação concluída deve ficar oculta'
+);
+
+// Completing LP I unlocks LP II and hides LP I
+const afterLp1 = core.filterOfferingsByMode(offerings, {
+  mode: 'prereq',
+  completedSet: new Set(['Algoritmo e Programação', 'Linguagem de Programação I']),
+  prereqMap: prereq2024,
+});
+assert.ok(afterLp1.visible.some(o => o.offerCode === lp2.offerCode), 'Concluir LP I deve liberar LP II');
+assert.ok(afterLp1.hiddenCompleted.some(o => core.normalizeCourseName(o.discipline) === 'linguagem de programacao i'), 'LP I concluída deve ficar oculta');
+assert.ok(!afterLp1.visible.some(o => core.normalizeCourseName(o.discipline) === 'linguagem de programacao i'), 'LP I concluída não deve aparecer para matrícula');
+
+// Free mode reveals all 2027.1 offerings regardless of prerequisites
+const freeView = core.filterOfferingsByMode(offerings, {
+  mode: 'free',
+  completedSet: new Set(),
+  prereqMap: prereq2024,
+});
+assert.equal(freeView.visible.length, offerings.length, 'Modo livre deve mostrar todas as ofertas 2027.1');
+
+// 10. Fluxograma completed-course classification & schedule separation
+const algOffer = offerings.find(o => core.normalizeCourseName(o.discipline) === core.normalizeCourseName('Algoritmo e Programação'));
+assert.ok(algOffer, 'Algoritmo e Programação deve existir nas ofertas 2027.1');
+const classifiedInitial = core.classifyMatrixCourses(fluxData, 'bsi2024', {
+  completedSet: new Set(),
+  offerings,
+  selectedCodes: new Set([algOffer.offerCode]),
+});
+const sem1Alg = classifiedInitial[0].courses.find(c => c.normName === core.normalizeCourseName('Algoritmos e Programação'));
+const sem2Lp1 = classifiedInitial[1].courses.find(c => c.normName === 'linguagem de programacao i');
+assert.equal(sem1Alg.status, 'available', 'Algoritmos e Programação sem conclusão deve aparecer disponível em 2027.1');
+assert.equal(sem1Alg.isDone, false, 'Estar na grade 2027.1 não deve marcar checkbox como já cursada');
+assert.equal(sem1Alg.inSchedule, true, 'Deve exibir badge secundário Na grade 2027.1');
+assert.equal(sem2Lp1.status, 'locked', 'LP I deve estar travada enquanto Algoritmos não for marcada como já cursada');
+
+const classifiedDone = core.classifyMatrixCourses(fluxData, 'bsi2024', {
+  completedSet: new Set(['Algoritmos e Programação']),
+  offerings,
+  selectedCodes: new Set([algOffer.offerCode]),
+});
+const sem1AlgDone = classifiedDone[0].courses.find(c => c.normName === core.normalizeCourseName('Algoritmos e Programação'));
+const sem2Lp1Unlocked = classifiedDone[1].courses.find(c => c.normName === 'linguagem de programacao i');
+assert.equal(sem1AlgDone.status, 'done', 'Marcar no fluxograma deve mudar status para já cursada');
+assert.equal(sem1AlgDone.inSchedule, true, 'Grade semanal não deve ser apagada silenciosamente');
+assert.equal(sem2Lp1Unlocked.status, 'available', 'Marcar Algoritmos como já cursada deve liberar LP I em 2027.1');
+
+// Unchecking re-locks dependent course
+const classifiedUnchecked = core.classifyMatrixCourses(fluxData, 'bsi2024', {
+  completedSet: new Set(),
+  offerings,
+  selectedCodes: new Set(),
+});
+assert.equal(classifiedUnchecked[1].courses.find(c => c.normName === 'linguagem de programacao i').status, 'locked', 'Desmarcar pré-requisito deve travar dependente novamente');
+
+console.log(`Montador de Grade: ${offerings.length} ofertas 2027.1 validadas (0 concluídas -> ${zeroCompleted.visible.length} disponíveis, ${zeroCompleted.hiddenPrereq.length} ocultas por pré-req.), fluxograma já cursadas, choques, faltas, CAP e .ics OK.`);

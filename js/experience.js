@@ -47,6 +47,11 @@
 
   window.HUB_RECENTS = { add: addRecent, list: readRecents, render: renderRecents };
 
+  const recentSvg = (item = {}) => {
+    const key = item.iconKey || window.HUB_ICONS?.forItem?.(item, item.kind) || (item.kind === "document" ? "file" : item.kind === "matrix" ? "flow" : item.kind === "app" ? "grid" : "external");
+    return window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(key, 16) : "";
+  };
+
   function renderRecents() {
     const panel = qs("#recentItemsPanel");
     const list = qs("#recentItemsList");
@@ -55,7 +60,7 @@
     panel.hidden = items.length === 0;
     list.innerHTML = items.map(item => `
       <a class="recent-item" href="${escapeHtml(item.url)}"${/^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url) ? ' target="_blank" rel="noopener"' : ""} data-recent-open="${escapeHtml(recentKey(item))}">
-        <span class="recent-item-icon" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+        <span class="recent-item-icon" aria-hidden="true">${recentSvg(item)}</span>
         <span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span>
       </a>
     `).join("");
@@ -143,20 +148,20 @@
 
   function commandItems() {
     const sections = [
-      ["Buscar", "#buscar", "🔍", "Seção"],
-      ["Início", "#inicio", "🏠", "Seção"],
-      ["Acervo", "#acervo", "🗂️", "Seção"],
-      ["Apps acadêmicos", "#apps", "🧰", "Seção"],
-      ["Onde resolvo isso?", "#onde-resolvo", "🧭", "App"],
-      ["Links", "#links", "🔗", "Seção"]
-    ].map(([title, url, emoji, meta]) => ({ id: `section:${url}`, title, url, emoji, meta, kind: "section" }));
-    const appItems = (typeof apps !== "undefined" ? apps : (window.HUB_DATA?.apps || [])).map(app => ({ id: app.id, title: app.title, url: app.url, emoji: app.emoji || app.icon || "🧰", meta: app.category || "App", kind: "app" }));
-    const links = (typeof usefulLinks !== "undefined" ? usefulLinks : (window.HUB_DATA?.usefulLinks || [])).map(link => ({ id: link.id, title: link.title, url: link.url, emoji: link.emoji || link.icon || "🔗", meta: link.category || "Atalho", kind: "link" }));
-    const docs = (typeof documents !== "undefined" ? documents : []).map(doc => ({ id: doc.id, title: doc.title, url: doc.pdfUrl || doc.sourceUrl || "#", emoji: "📄", meta: doc.group || doc.category || "Documento", kind: "document" }));
+      ["Buscar", "#buscar", "search", "Seção"],
+      ["Início", "#inicio", "home", "Seção"],
+      ["Acervo", "#acervo", "folder", "Seção"],
+      ["Apps acadêmicos", "#apps", "grid", "Seção"],
+      ["Onde resolvo isso?", "#onde-resolvo", "compass", "App"],
+      ["Links", "#links", "link", "Seção"]
+    ].map(([title, url, iconKey, meta]) => ({ id: `section:${url}`, title, url, iconKey, meta, kind: "section" }));
+    const appItems = (typeof apps !== "undefined" ? apps : (window.HUB_DATA?.apps || [])).map(app => ({ id: app.id, title: app.title, url: app.url, meta: app.category || "App", kind: "app" }));
+    const links = (typeof usefulLinks !== "undefined" ? usefulLinks : (window.HUB_DATA?.usefulLinks || [])).map(link => ({ id: link.id, title: link.title, url: link.url, meta: link.category || "Atalho", kind: "link" }));
+    const docs = (typeof documents !== "undefined" ? documents : []).map(doc => ({ id: doc.id, title: doc.title, url: doc.pdfUrl || doc.sourceUrl || "#", iconKey: "file", meta: doc.group || doc.category || "Documento", kind: "document" }));
     const actions = [
-      { id: "action:theme", title: "Alternar tema", emoji: "◐", meta: "Ação", action: "theme", kind: "action" },
-      { id: "action:report", title: "Reportar problema", emoji: "🐞", meta: "Ação", action: "report", kind: "action" },
-      { id: "action:preferences", title: "Restaurar preferências", emoji: "↺", meta: "Ação", action: "preferences", kind: "action" }
+      { id: "action:theme", title: "Alternar tema", iconKey: "contrast", meta: "Ação", action: "theme", kind: "action" },
+      { id: "action:report", title: "Reportar problema", iconKey: "flag", meta: "Ação", action: "report", kind: "action" },
+      { id: "action:preferences", title: "Restaurar preferências", iconKey: "reset", meta: "Ação", action: "preferences", kind: "action" }
     ];
     return [...actions, ...sections, ...appItems, ...links, ...docs];
   }
@@ -187,7 +192,7 @@
     activePaletteIndex = Math.min(activePaletteIndex, Math.max(0, paletteItems.length - 1));
     paletteResults.innerHTML = paletteItems.length ? paletteItems.map((item, index) => `
       <button type="button" class="command-palette-item${index === activePaletteIndex ? " active" : ""}" data-command-index="${index}" role="option" aria-selected="${index === activePaletteIndex}">
-        <span aria-hidden="true">${escapeHtml(item.emoji)}</span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span><kbd>↵</kbd>
+        <span aria-hidden="true">${recentSvg(item)}</span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span><kbd>↵</kbd>
       </button>
     `).join("") : '<p class="command-palette-empty">Nenhum comando ou item encontrado.</p>';
     qsa(".command-palette-item", paletteResults)[activePaletteIndex]?.scrollIntoView({ block: "nearest" });

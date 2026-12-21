@@ -23,6 +23,7 @@
   ]);
 
   const CANONICAL_EQUIVALENTS = Object.freeze({
+    'algoritmo e programacao': 'algoritmos e programacao',
     'ingles instrumental': 'ingles aplicado a computacao',
     'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
     'direito e legislacao em informatica': 'direito cibernetico',
@@ -157,6 +158,96 @@
       });
     });
     return map;
+  }
+
+  function fluxDiscId(matrixId, semIdx, discIdx, name) {
+    return `${matrixId}:s${semIdx}:d${discIdx}:${stripAccents(name).replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`;
+  }
+
+  function listMatrixSemesters(fluxData, matrixId) {
+    const matrix = fluxData && fluxData[matrixId];
+    if (!matrix || !Array.isArray(matrix.semesters)) return [];
+    return matrix.semesters.map((sem, idx) => ({
+      semester: idx + 1,
+      semIdx: idx,
+      courses: (Array.isArray(sem) ? sem : []).map((course, discIdx) => ({
+        id: fluxDiscId(matrixId, idx, discIdx, course.name),
+        name: course.name,
+        normName: normalizeCourseName(course.name),
+        hours: Number(course.h) || 60,
+        type: course.type || 'OBR',
+        prereqs: Array.isArray(course.pr) ? course.pr.slice() : [],
+      })),
+    }));
+  }
+
+  function classifyMatrixCourses(fluxData, matrixId, options = {}) {
+    const semesters = listMatrixSemesters(fluxData, matrixId);
+    const completedNorm = new Set([...(options.completedSet || [])].map(normalizeCourseName));
+    const offerings = Array.isArray(options.offerings) ? options.offerings : [];
+    const selectedCodes = new Set(options.selectedCodes || []);
+
+    const offeredNorms = new Set(offerings.map(o => normalizeCourseName(o.discipline)));
+    const scheduledNorms = new Set(
+      offerings.filter(o => selectedCodes.has(o.offerCode)).map(o => normalizeCourseName(o.discipline))
+    );
+
+    return semesters.map(sem => ({
+      ...sem,
+      courses: sem.courses.map(course => {
+        const isDone = completedNorm.has(course.normName);
+        const missing = course.prereqs.filter(pr => !completedNorm.has(normalizeCourseName(pr)));
+        const offeredNow = offeredNorms.has(course.normName);
+        const inSchedule = scheduledNorms.has(course.normName);
+        let status = 'available';
+        if (isDone) status = 'done';
+        else if (missing.length > 0) status = 'locked';
+        else if (offeredNow) status = 'available';
+        else status = 'eligible';
+        return {
+          ...course,
+          isDone,
+          missing,
+          offeredNow,
+          inSchedule,
+          status,
+        };
+      }),
+    }));
+  }
+
+  function filterOfferingsByMode(offerings, options = {}) {
+    const list = Array.isArray(offerings) ? offerings : [];
+    const mode = options.mode === 'prereq' ? 'prereq' : 'free';
+    const completedRaw = options.completedSet || new Set();
+    const completedNorm = new Set([...completedRaw].map(normalizeCourseName));
+    const prereqMap = options.prereqMap || new Map();
+
+    const available = [];
+    const hiddenCompleted = [];
+    const hiddenPrereq = [];
+
+    for (const offering of list) {
+      const normName = normalizeCourseName(offering.discipline);
+      if (completedNorm.has(normName)) {
+        hiddenCompleted.push(offering);
+        continue;
+      }
+      const check = checkPrerequisites(offering, completedNorm, prereqMap);
+      if (!check.ok) {
+        hiddenPrereq.push({ offering, missing: check.missing });
+        continue;
+      }
+      available.push(offering);
+    }
+
+    return {
+      mode,
+      visible: mode === 'prereq' ? available : list.slice(),
+      available,
+      hiddenCompleted,
+      hiddenPrereq,
+    };
   }
 
   function checkPrerequisites(offering, completedNormalizedSet, prereqMap) {
@@ -399,6 +490,10 @@
     normalizeDayKey,
     parseOfferingSlots,
     buildPrerequisiteMap,
+    fluxDiscId,
+    listMatrixSemesters,
+    classifyMatrixCourses,
+    filterOfferingsByMode,
     checkPrerequisites,
     detectClashes,
     computeAbsenceBudget,

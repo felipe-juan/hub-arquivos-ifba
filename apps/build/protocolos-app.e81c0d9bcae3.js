@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const CHECKLIST_KEY = 'hubProtocolosChecklistV1';
   const ACADEMIC_JSON_URL = '../assistente/offline-academic.json';
   const PROTOCOL_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1';
 
@@ -291,7 +290,6 @@
   const state = {
     activeId: PROTOCOLS[0].id,
     calendar: null,
-    checklist: {},
     acpPpc: '2024',
     acpQuery: '',
   };
@@ -303,8 +301,7 @@
     badges: document.getElementById('protoBadges'),
     deadline: document.getElementById('protoDeadlineCallout'),
     steps: document.getElementById('protoSteps'),
-    checklist: document.getElementById('protoChecklist'),
-    checklistProgress: document.getElementById('checklistProgress'),
+    requiredDocs: document.getElementById('protoRequiredDocs'),
     acpSection: document.getElementById('acpLookupSection'),
     acpSearch: document.getElementById('acpSearch'),
     acpList: document.getElementById('acpList'),
@@ -338,16 +335,6 @@
 
   function norm(v) {
     return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  }
-
-  function loadChecklist() {
-    try { state.checklist = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}') || {}; }
-    catch (_) { state.checklist = {}; }
-  }
-
-  function saveChecklist() {
-    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state.checklist)); }
-    catch (_) {}
   }
 
   function currentProtocol() {
@@ -388,20 +375,16 @@
       </div>`).join('');
   }
 
-  function renderChecklist(p) {
-    const saved = state.checklist[p.id] || {};
-    const total = p.docs.length;
-    const done = p.docs.filter((_, i) => Boolean(saved[i])).length;
-    els.checklistProgress.textContent = `${done}/${total} prontos`;
-    els.checklistProgress.className = `hub-badge ${done === total && total > 0 ? 'hub-badge--primary' : 'hub-badge--warn'}`;
-    els.checklist.innerHTML = p.docs.map((doc, i) => {
-      const checked = Boolean(saved[i]);
-      return `
-        <label class="proto-check-item${checked ? ' is-checked' : ''}">
-          <input type="checkbox" data-check-idx="${i}" ${checked ? 'checked' : ''} />
-          <span>${escapeHtml(doc)}</span>
-        </label>`;
-    }).join('');
+  function renderRequiredDocs(p) {
+    if (!els.requiredDocs) return;
+    const docIcon = window.HUB_ICONS?.svg
+      ? window.HUB_ICONS.svg('file', 16)
+      : '<svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6"/></svg>';
+    els.requiredDocs.innerHTML = p.docs.map(doc => `
+      <li class="proto-doc-item">
+        <span class="proto-doc-icon" aria-hidden="true">${docIcon}</span>
+        <span>${escapeHtml(doc)}</span>
+      </li>`).join('');
   }
 
   function renderGenerator(p) {
@@ -432,7 +415,7 @@
     els.deadline.innerHTML = `<div><strong>Prazo &amp; Calendário 2027:</strong> ${escapeHtml(dl.text)}</div>`;
     els.steps.innerHTML = p.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('');
     renderAcpLookup();
-    renderChecklist(p);
+    renderRequiredDocs(p);
     renderGenerator(p);
   }
 
@@ -451,16 +434,6 @@
     els.list.addEventListener('click', event => {
       const btn = event.target.closest('[data-proto-id]');
       if (btn) selectProtocol(btn.dataset.protoId);
-    });
-
-    els.checklist.addEventListener('change', event => {
-      const input = event.target.closest('[data-check-idx]');
-      if (!input) return;
-      const p = currentProtocol();
-      if (!state.checklist[p.id]) state.checklist[p.id] = {};
-      state.checklist[p.id][input.dataset.checkIdx] = input.checked;
-      saveChecklist();
-      renderChecklist(p);
     });
 
     els.acpSearch.addEventListener('input', () => {
@@ -501,7 +474,6 @@
   }
 
   async function init() {
-    loadChecklist();
     const initialHash = location.hash.replace(/^#/, '').trim();
     if (PROTOCOLS.some(p => p.id === initialHash)) state.activeId = initialHash;
     bindEvents();

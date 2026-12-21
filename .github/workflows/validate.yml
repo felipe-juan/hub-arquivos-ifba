@@ -68,6 +68,8 @@ jobs:
           node scripts/test_search_engine.cjs
           node --check scripts/test_hub_search.mjs
           node scripts/test_hub_search.mjs
+          node --check scripts/test_easter_eggs.mjs
+          node scripts/test_easter_eggs.mjs
           node --check scripts/test_runtime_regressions.cjs
           node scripts/test_runtime_regressions.cjs
           node --check scripts/test_pdf_continuous_mode.cjs
@@ -76,6 +78,11 @@ jobs:
           node --check apps/grade/app.js
           node --check apps/protocolos/app.js
           node scripts/test_grade_planner.mjs
+          node --check scripts/verify_assistente_golden.mjs
+          node scripts/verify_assistente_golden.mjs
+          node --check scripts/test_assistente_routing.mjs
+          node scripts/test_assistente_routing.mjs
+          python3 scripts/test_assistente_web.py
           node --check apps/doom/doom.js
       - name: Check Python and release script syntax
         run: |

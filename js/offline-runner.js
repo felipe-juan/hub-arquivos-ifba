@@ -38,17 +38,17 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent =
-      '.hub-runner-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:14px;background:var(--ifba-backdrop,rgba(8,12,16,.68))}' +
-      '.hub-runner-shell{width:min(740px,100%);display:grid;gap:10px;padding:14px;border:1px solid var(--ifba-border-strong,#3d4852);border-radius:var(--radius-lg,12px);background:var(--ifba-surface,#1b2126);color:var(--ifba-ink,#f3f6f8);box-shadow:var(--ifba-shadow-lg,0 12px 32px rgba(0,0,0,.44))}' +
-      '.hub-runner-inline{display:grid;gap:8px;padding:10px;border:1px solid var(--ifba-border,#2c353d);border-radius:var(--radius-md,8px);background:var(--ifba-bg-subtle,#161b1f)}' +
+      '.hub-runner-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:14px;background:var(--ifba-backdrop,rgba(8,12,10,.68))}' +
+      '.hub-runner-shell{width:min(740px,100%);display:grid;gap:10px;padding:14px;border:1px solid var(--ifba-border-strong,#2f4037);border-radius:var(--radius-lg,12px);background:var(--ifba-surface,#161c19);color:var(--ifba-ink,#edf2ef);box-shadow:var(--ifba-shadow-lg,0 12px 32px rgba(0,0,0,.44))}' +
+      '.hub-runner-inline{display:grid;gap:8px;padding:10px;border:1px solid var(--ifba-border,#222e28);border-radius:var(--radius-md,8px);background:var(--ifba-bg-subtle,#131816)}' +
       '.hub-runner-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
       '.hub-runner-title{display:flex;align-items:center;gap:8px;font-size:.92rem;font-weight:700}' +
       '.hub-runner-sem{padding:2px 8px;border:1px solid var(--ifba-primary,#2ea066);border-radius:var(--radius-xs,4px);background:var(--ifba-primary-soft,rgba(46,160,102,.14));color:var(--ifba-primary,#2ea066);font-family:var(--font-mono,monospace);font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums}' +
-      '.hub-runner-canvas-wrap{position:relative;border:1px solid var(--ifba-border,#2c353d);border-radius:var(--radius-md,8px);overflow:hidden;background:var(--ifba-bg,#111518);touch-action:none}' +
+      '.hub-runner-canvas-wrap{position:relative;border:1px solid var(--ifba-border,#222e28);border-radius:var(--radius-md,8px);overflow:hidden;background:var(--ifba-bg,#101412);touch-action:none}' +
       '.hub-runner-canvas{display:block;width:100%;height:auto;aspect-ratio:680/220;cursor:pointer;image-rendering:pixelated}' +
-      '.hub-runner-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.74rem;color:var(--ifba-muted,#93a1ae)}' +
+      '.hub-runner-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.74rem;color:var(--ifba-muted,#9eb0a6)}' +
       '.hub-runner-touch{display:flex;gap:8px;width:100%}' +
-      '.hub-runner-touch button{flex:1;min-height:42px;border:1px solid var(--ifba-border-strong,#3d4852);border-radius:var(--radius-sm,6px);background:var(--ifba-surface-2,#222930);color:var(--ifba-ink,#f3f6f8);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;user-select:none;touch-action:manipulation}' +
+      '.hub-runner-touch button{flex:1;min-height:42px;border:1px solid var(--ifba-border-strong,#2f4037);border-radius:var(--radius-sm,6px);background:var(--ifba-surface-2,#1b231f);color:var(--ifba-ink,#edf2ef);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;user-select:none;touch-action:manipulation}' +
       '.hub-runner-touch button:active,.hub-runner-touch button.is-down{background:var(--ifba-primary-fill,#1b7a4a);color:#fff;border-color:transparent}' +
       '@media(min-width:769px){.hub-runner-touch{display:none}}';
     document.head.appendChild(style);
@@ -58,11 +58,11 @@
     const isLight = document.documentElement.dataset.theme === 'light';
     if (isLight) {
       return {
-        bg: milestonePulse ? '#eef6f1' : '#f6f8f7',
-        ground: '#b6c2be',
-        grid: '#e2e9e5',
-        ink: '#121d19',
-        muted: '#52625c',
+        bg: milestonePulse ? '#eaf4ee' : '#f4f7f5',
+        ground: '#cad6cf',
+        grid: '#e2eae5',
+        ink: '#141d18',
+        muted: '#4a5d52',
         primary: '#196b42',
         red: '#c41e24',
         danger: '#b42318',
@@ -72,11 +72,11 @@
       };
     }
     return {
-      bg: milestonePulse ? '#13241c' : '#111518',
-      ground: '#3d4852',
-      grid: '#1b2429',
-      ink: '#f3f6f8',
-      muted: '#93a1ae',
+      bg: milestonePulse ? '#13241c' : '#101412',
+      ground: '#2f4037',
+      grid: '#18211c',
+      ink: '#edf2ef',
+      muted: '#9eb0a6',
       primary: '#2ea066',
       red: '#dc4c4c',
       danger: '#e05a5a',

@@ -7,12 +7,13 @@
     recentItems: "hubRecentItemsV1",
     pendingSaved: "hubSidebarPendingSavedSearchV1"
   };
+  const hubSvg = (key, size = 15) => window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(key, size) : "";
   const SCOPES = {
-    all: { label: "Tudo", icon: "◉", type: "all" },
-    document: { label: "Documentos", icon: "📄", type: "document" },
-    app: { label: "Apps", icon: "🧰", type: "app" },
-    link: { label: "Links", icon: "🔗", type: "link" },
-    contact: { label: "Contatos", icon: "💬", type: "answer" }
+    all: { label: "Tudo", icon: "grid", type: "all" },
+    document: { label: "Documentos", icon: "file", type: "document" },
+    app: { label: "Apps", icon: "grid", type: "app" },
+    link: { label: "Links", icon: "link", type: "link" },
+    contact: { label: "Contatos", icon: "chat", type: "answer" }
   };
   const PREFIXES = {
     doc: "document", docs: "document", documento: "document", documentos: "document",
@@ -83,15 +84,16 @@
   }
 
   function typeMeta(kind, raw = {}) {
+    const key = window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(raw, kind) : "external";
     if (kind === "document") {
       const format = raw.format || raw.fileFormat || "";
-      return { icon: "📄", label: format ? `Documento · ${format}` : "Documento", action: "Abrir" };
+      return { icon: "file", label: format ? `Documento · ${format}` : "Documento", action: "Abrir" };
     }
-    if (kind === "app") return { icon: raw.icon || raw.emoji || "🧰", label: "App do HUB", action: "Abrir" };
-    if (kind === "contact") return { icon: raw.icon || raw.emoji || "💬", label: raw.category || "Contato", action: "Acessar" };
-    if (kind === "section") return { icon: raw.icon || raw.emoji || "↗", label: "Seção", action: "Ir" };
-    if (kind === "answer") return { icon: raw.icon || raw.emoji || "💡", label: raw.category || "Resposta", action: "Ver" };
-    return { icon: raw.icon || raw.emoji || "🔗", label: raw.category || "Link", action: "Acessar" };
+    if (kind === "app") return { icon: key, label: "App do HUB", action: "Abrir" };
+    if (kind === "contact") return { icon: key, label: raw.category || "Contato", action: "Acessar" };
+    if (kind === "section") return { icon: raw.iconKey || "home", label: "Seção", action: "Ir" };
+    if (kind === "answer") return { icon: key, label: raw.category || "Resposta", action: "Ver" };
+    return { icon: key, label: raw.category || "Link", action: "Acessar" };
   }
 
   function isContactResource(item = {}) {
@@ -134,14 +136,14 @@
     (data.apps || []).forEach(item => resources.push(makeResource(item, "app", rootInfo)));
     (data.usefulLinks || []).forEach(item => resources.push(makeResource(item, isContactResource(item) ? "contact" : "link", rootInfo)));
     (data.answers || []).forEach(item => resources.push(makeResource(item, "contact", rootInfo)));
-    (data.workflows || []).forEach(item => resources.push(makeResource({ ...item, url: "#onde-resolvo" }, "answer", rootInfo, { icon: item.emoji || "🧭", meta: "Onde resolvo isso?" })));
-    (window.HUB_WHERE_ITEMS || []).forEach(item => resources.push(makeResource({ ...item, description: item.summary, url: "#onde-resolvo", tags: [item.action, item.sector, ...(item.docs || [])] }, "answer", rootInfo, { icon: item.emoji || "🧭", meta: "Onde resolvo isso?" })));
+    (data.workflows || []).forEach(item => resources.push(makeResource({ ...item, url: "#onde-resolvo" }, "answer", rootInfo, { icon: "compass", meta: "Onde resolvo isso?" })));
+    (window.HUB_WHERE_ITEMS || []).forEach(item => resources.push(makeResource({ ...item, description: item.summary, url: "#onde-resolvo", tags: [item.action, item.sector, ...(item.docs || [])] }, "answer", rootInfo, { icon: "compass", meta: "Onde resolvo isso?" })));
     [
-      { id: "section-home", title: "Início", url: "#inicio", icon: "🏠" },
-      { id: "section-archive", title: "Acervo", url: "#acervo", icon: "🗂️" },
-      { id: "section-apps", title: "Apps acadêmicos", url: "#apps", icon: "🧰" },
-      { id: "section-links", title: "Links", url: "#links", icon: "🔗" }
-    ].forEach(item => resources.push(makeResource(item, "section", rootInfo, { icon: item.icon })));
+      { id: "section-home", title: "Início", url: "#inicio", iconKey: "home" },
+      { id: "section-archive", title: "Acervo", url: "#acervo", iconKey: "folder" },
+      { id: "section-apps", title: "Apps acadêmicos", url: "#apps", iconKey: "grid" },
+      { id: "section-links", title: "Links", url: "#links", iconKey: "link" }
+    ].forEach(item => resources.push(makeResource(item, "section", rootInfo, { icon: item.iconKey })));
     return unique(resources);
   }
 
@@ -270,8 +272,8 @@
     instance.content.innerHTML = saved.length ? `
       <section class="sidebar-quick-section">
         <h3>Pesquisas salvas</h3>
-        <div class="sidebar-quick-chips">${saved.slice(0, 5).map(item => `<button type="button" data-sidebar-saved-search="${escapeHtml(item.id)}"><span aria-hidden="true">⭐</span>${escapeHtml(savedLabel(item))}</button>`).join("")}</div>
-      </section>` : `<div class="sidebar-quick-empty"><span aria-hidden="true">🔍</span><strong>Busca rápida</strong><p>Digite ao menos dois caracteres para encontrar documentos, apps, links e contatos.</p></div>`;
+        <div class="sidebar-quick-chips">${saved.slice(0, 5).map(item => `<button type="button" data-sidebar-saved-search="${escapeHtml(item.id)}"><span aria-hidden="true">${hubSvg("star", 13)}</span>${escapeHtml(savedLabel(item))}</button>`).join("")}</div>
+      </section>` : `<div class="sidebar-quick-empty"><span aria-hidden="true">${hubSvg("search", 18)}</span><strong>Busca rápida</strong><p>Digite ao menos dois caracteres para encontrar documentos, apps, links e contatos.</p></div>`;
     instance.footer.hidden = true;
     instance.status.textContent = "";
     instance.activeIndex = -1;
@@ -298,7 +300,7 @@
     instance.status.textContent = `${total} resultado${total === 1 ? "" : "s"}`;
     instance.content.innerHTML = `<div class="sidebar-quick-list" role="listbox" aria-label="Resultados rápidos">${results.map((item, index) => `
       <button type="button" class="sidebar-quick-row${index === 0 ? " active" : ""}" data-sidebar-result="${index}" role="option" aria-selected="${index === 0}">
-        <span class="sidebar-quick-icon" aria-hidden="true">${escapeHtml(item.icon)}</span>
+        <span class="sidebar-quick-icon" aria-hidden="true">${hubSvg(item.icon, 15)}</span>
         <span class="sidebar-quick-copy"><strong>${highlightTitle(item.title, parsed)}</strong><small>${escapeHtml(item.meta)}</small></span>
         <span class="sidebar-quick-action">${escapeHtml(item.action)}</span>
       </button>`).join("")}</div>`;

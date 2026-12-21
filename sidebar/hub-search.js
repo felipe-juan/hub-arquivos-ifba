@@ -361,9 +361,13 @@
       resultsRoot.innerHTML = `<div class="hub-search-empty hub-search-intro"><strong>Encontre qualquer coisa no HUB</strong><p>Digite o nome de um documento, app, professor, disciplina ou serviço.</p><span>Exemplos: cálculo, PPC, calendário, trancamento, Allan.</span></div>`;
       return;
     }
+    const easter = window.HUB_EASTER_EGGS?.match?.(q) || null;
+    const easterMarkup = easter
+      ? `<section class="hub-search-group hub-search-easter" data-search-group="easter"><h3><span class="hub-search-group-ico" aria-hidden="true">${iconSvg(easter.icon, 14)}</span> Atalho secreto · Easter Egg</h3><button type="button" class="hub-search-result hub-search-easter-btn" data-easter-trigger="${escapeHtml(easter.id)}"><span class="hub-search-result-icon" aria-hidden="true">${iconSvg(easter.icon, 16)}</span><span class="hub-search-result-copy"><strong>${escapeHtml(easter.title)}</strong><small>${escapeHtml(easter.subtitle)} · Pressione Enter para abrir</small></span><span class="hub-search-result-arrow" aria-hidden="true">↵</span></button></section>`
+      : '';
     const entries = search(q);
     const grouped = groupResults(entries);
-    const suggestion = suggestionFor(q);
+    const suggestion = easter ? '' : suggestionFor(q);
     const sections = [];
     for (const [kind, label, icon] of GROUPS) {
       const items = grouped[kind] || [];
@@ -374,11 +378,15 @@
     const suggestionMarkup = suggestion && suggestion !== normalize(q)
       ? `<button class="hub-search-suggestion" type="button" data-search-suggestion="${escapeHtml(suggestion)}">Não encontrou exatamente “${escapeHtml(q)}”? <b>Você quis dizer “${escapeHtml(suggestion)}”?</b></button>`
       : '';
+    if (easter && !sections.length) {
+      resultsRoot.innerHTML = `${easterMarkup}`;
+      return;
+    }
     if (!sections.length) {
       resultsRoot.innerHTML = `<div class="hub-search-empty"><strong>Não encontrei “${escapeHtml(q)}”.</strong>${suggestion ? `<button type="button" data-search-suggestion="${escapeHtml(suggestion)}">Você quis dizer <b>“${escapeHtml(suggestion)}”</b>?</button>` : '<p>Tente uma palavra mais curta, o nome da disciplina ou o tipo do documento.</p>'}</div>${ask}`;
       return;
     }
-    resultsRoot.innerHTML = `${suggestionMarkup}<div class="hub-search-groups">${sections.join('')}</div>${ask}`;
+    resultsRoot.innerHTML = `${easterMarkup}${suggestionMarkup}<div class="hub-search-groups">${sections.join('')}</div>${ask}`;
   }
 
   function ensureOverlay() {
@@ -396,7 +404,27 @@
     overlayInput = overlay.querySelector('#hubGlobalSearchInput');
     resultsRoot = overlay.querySelector('#hubGlobalSearchResults');
     overlayInput.addEventListener('input', () => render(overlayInput.value));
+    overlayInput.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return;
+      const easter = window.HUB_EASTER_EGGS?.match?.(overlayInput.value);
+      if (easter) {
+        event.preventDefault();
+        currentQuery = '';
+        overlayInput.value = '';
+        close();
+        window.HUB_EASTER_EGGS.launch(easter.id);
+      }
+    });
     overlay.addEventListener('click', event => {
+      const easterBtn = event.target.closest('[data-easter-trigger]');
+      if (easterBtn) {
+        const id = easterBtn.dataset.easterTrigger || '';
+        currentQuery = '';
+        overlayInput.value = '';
+        close();
+        window.HUB_EASTER_EGGS?.launch?.(id);
+        return;
+      }
       const suggestion = event.target.closest('[data-search-suggestion]');
       if (suggestion) {
         overlayInput.value = suggestion.dataset.searchSuggestion || '';

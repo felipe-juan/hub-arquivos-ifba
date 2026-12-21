@@ -5,12 +5,18 @@
   if (!CORE) return;
 
   const STORAGE_DRAFT_KEY = 'hubBsiGradeDraftV1';
+  const STORAGE_MODE_KEY = 'hubBsiGradeModeV1';
   const STORAGE_COMPLETED_KEY = 'hubBsiCompletedV1';
+  const FLUXAPP_PREFIX = 'fluxapp:';
   const LEGACY_FLUX_PREFIX = 'flux_done_v1_';
   const ACADEMIC_JSON_URL = '../assistente/offline-academic.json';
 
   const state = {
     matrix: 'bsi2024',
+    mode: 'free',
+    modeExplicitlyChosen: false,
+    completedPanelOpen: false,
+    completedSearch: '',
     semester: 'all',
     day: 'all',
     query: '',
@@ -24,12 +30,32 @@
     selectedCodes: new Set(),
     completed: new Set(),
     prereqMap: new Map(),
+    matrixSemesters: [],
   };
 
   const els = {
     prelimText: document.getElementById('prelimNoticeText'),
     officialLink: document.getElementById('officialScheduleLink'),
     subtitle: document.getElementById('gradeSubtitle'),
+    modePrereqBtn: document.getElementById('modePrereqBtn'),
+    modeFreeBtn: document.getElementById('modeFreeBtn'),
+    gradeModeHint: document.getElementById('gradeModeHint'),
+    onboardingBanner: document.getElementById('gradeOnboardingBanner'),
+    activatePrereqBannerBtn: document.getElementById('activatePrereqBannerBtn'),
+    completedPanel: document.getElementById('completedSelectorPanel'),
+    completedCountLabel: document.getElementById('completedCountLabel'),
+    completedSemToggles: document.getElementById('completedSemesterToggles'),
+    completedSearch: document.getElementById('completedSearch'),
+    completedCourseGrid: document.getElementById('completedCourseGrid'),
+    clearCompletedBtn: document.getElementById('clearCompletedBtn'),
+    doneCompletedBtn: document.getElementById('doneCompletedBtn'),
+    prereqFilterSummary: document.getElementById('prereqFilterSummary'),
+    prereqSummaryText: document.getElementById('prereqSummaryText'),
+    editCompletedBtn: document.getElementById('editCompletedBtn'),
+    lockedPeekDetails: document.getElementById('lockedPeekDetails'),
+    lockedPeekSummary: document.getElementById('lockedPeekSummary'),
+    lockedPeekList: document.getElementById('lockedPeekList'),
+    onlyAvailableWrap: document.getElementById('onlyAvailableWrap'),
     offerCount: document.getElementById('offerCount'),
     offeringsList: document.getElementById('offeringsList'),
     timetableBody: document.getElementById('timetableBody'),
@@ -84,16 +110,75 @@
 
   function loadCompletedCourses() {
     const combined = new Set();
+    const idToNorm = new Map();
+    for (const sem of state.matrixSemesters) {
+      for (const course of sem.courses) idToNorm.set(course.id, course.normName);
+    }
     try {
       const shared = JSON.parse(localStorage.getItem(STORAGE_COMPLETED_KEY) || '{}');
       const list = Array.isArray(shared) ? shared : (shared[state.matrix] || shared.all || []);
       list.forEach(item => combined.add(CORE.normalizeCourseName(item)));
     } catch (_) {}
     try {
+      const fluxIds = JSON.parse(localStorage.getItem(FLUXAPP_PREFIX + state.matrix) || '[]');
+      if (Array.isArray(fluxIds)) {
+        fluxIds.forEach(id => {
+          const norm = idToNorm.get(id);
+          if (norm) combined.add(norm);
+        });
+      }
+    } catch (_) {}
+    try {
       const legacy = JSON.parse(localStorage.getItem(LEGACY_FLUX_PREFIX + state.matrix) || '[]');
       if (Array.isArray(legacy)) legacy.forEach(item => combined.add(CORE.normalizeCourseName(item)));
     } catch (_) {}
     state.completed = combined;
+  }
+
+  function persistCompletedCourses() {
+    const displayNames = [];
+    const fluxIds = [];
+    const seen = new Set();
+    for (const sem of state.matrixSemesters) {
+      for (const course of sem.courses) {
+        if (state.completed.has(course.normName) && !seen.has(course.normName)) {
+          seen.add(course.normName);
+          displayNames.push(course.name);
+          if (course.id) fluxIds.push(course.id);
+        }
+      }
+    }
+    for (const norm of state.completed) {
+      if (!seen.has(norm)) displayNames.push(norm);
+    }
+    try {
+      const existing = JSON.parse(localStorage.getItem(STORAGE_COMPLETED_KEY) || '{}');
+      const next = existing && typeof existing === 'object' && !Array.isArray(existing) ? existing : {};
+      next[state.matrix] = displayNames;
+      localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(next));
+    } catch (_) {}
+    try {
+      localStorage.setItem(FLUXAPP_PREFIX + state.matrix, JSON.stringify(fluxIds));
+    } catch (_) {}
+    try {
+      localStorage.setItem(LEGACY_FLUX_PREFIX + state.matrix, JSON.stringify(displayNames));
+    } catch (_) {}
+  }
+
+  function saveMode() {
+    try {
+      localStorage.setItem(STORAGE_MODE_KEY, state.mode);
+    } catch (_) {}
+  }
+
+  function loadMode() {
+    try {
+      const saved = localStorage.getItem(STORAGE_MODE_KEY);
+      if (saved === 'prereq' || saved === 'free') {
+        state.mode = saved;
+        state.modeExplicitlyChosen = true;
+      }
+    } catch (_) {}
   }
 
   function saveDraft() {
@@ -116,6 +201,7 @@
   function refreshPrereqs() {
     const fluxData = window.FLUXOGRAMA_DATA?.DATA || null;
     state.prereqMap = CORE.buildPrerequisiteMap(fluxData, state.matrix);
+    state.matrixSemesters = CORE.listMatrixSemesters(fluxData, state.matrix);
     loadCompletedCourses();
     if (els.capNd && !els.capNd.value && state.completed.size > 0) {
       els.capNd.value = String(state.completed.size);
@@ -132,9 +218,22 @@
     return CORE.detectClashes(candidate).clashedCodes.has(offering.offerCode);
   }
 
-  function filteredOfferings() {
+  function incompatibleSelectedOfferings() {
+    return selectedOfferings().filter(o => {
+      const normName = CORE.normalizeCourseName(o.discipline);
+      if (state.completed.has(normName)) return true;
+      return !CORE.checkPrerequisites(o, state.completed, state.prereqMap).ok;
+    });
+  }
+
+  function computeCatalogView() {
+    const modeResult = CORE.filterOfferingsByMode(state.offerings, {
+      mode: state.mode,
+      completedSet: state.completed,
+      prereqMap: state.prereqMap,
+    });
     const q = CORE.normalizeCourseName(state.query);
-    return state.offerings.filter(o => {
+    const filtered = modeResult.visible.filter(o => {
       if (state.semester !== 'all' && String(o.semesterNumber) !== state.semester) return false;
       if (state.day !== 'all') {
         const days = (o.days || [o.day]).map(CORE.normalizeDayKey);
@@ -144,7 +243,7 @@
         const hay = CORE.normalizeCourseName(`${o.discipline} ${o.code} ${o.offerCode} ${o.professor || ''} ${o.semester || ''}`);
         if (!hay.includes(q)) return false;
       }
-      if (state.onlyAvailable) {
+      if (state.mode === 'free' && state.onlyAvailable) {
         const normName = CORE.normalizeCourseName(o.discipline);
         if (state.completed.has(normName)) return false;
         const check = CORE.checkPrerequisites(o, state.completed, state.prereqMap);
@@ -153,13 +252,117 @@
       if (state.hideClashes && wouldClashWithCurrent(o)) return false;
       return true;
     });
+    return { modeResult, filtered };
   }
 
-  function renderOfferings(evaluation) {
-    const list = filteredOfferings();
+  function renderModeControls(modeResult) {
+    const isPrereq = state.mode === 'prereq';
+    if (els.modePrereqBtn) {
+      els.modePrereqBtn.classList.toggle('active', isPrereq);
+      els.modePrereqBtn.setAttribute('aria-pressed', String(isPrereq));
+    }
+    if (els.modeFreeBtn) {
+      els.modeFreeBtn.classList.toggle('active', !isPrereq);
+      els.modeFreeBtn.setAttribute('aria-pressed', String(!isPrereq));
+    }
+    if (els.gradeModeHint) {
+      els.gradeModeHint.textContent = isPrereq
+        ? `Exibindo apenas disciplinas liberadas para o seu histórico (${state.completed.size} concluídas).`
+        : 'Exibindo todas as ofertas 2027.1 (modo livre, com avisos não bloqueantes de pré-requisito).';
+    }
+    if (els.onboardingBanner) {
+      els.onboardingBanner.hidden = isPrereq || state.modeExplicitlyChosen;
+    }
+    if (els.completedPanel) {
+      els.completedPanel.hidden = !(isPrereq && state.completedPanelOpen);
+    }
+    if (els.onlyAvailableWrap) {
+      els.onlyAvailableWrap.hidden = isPrereq;
+    }
+
+    if (els.prereqFilterSummary) {
+      els.prereqFilterSummary.hidden = !isPrereq;
+      if (isPrereq) {
+        const parts = [`Mostrando ${modeResult.available.length} disponíveis`];
+        if (modeResult.hiddenPrereq.length) parts.push(`${modeResult.hiddenPrereq.length} ocultas por pré-requisito`);
+        if (modeResult.hiddenCompleted.length) parts.push(`${modeResult.hiddenCompleted.length} já cursadas`);
+        els.prereqSummaryText.textContent = parts.join(' · ');
+        if (els.lockedPeekDetails && els.lockedPeekList && els.lockedPeekSummary) {
+          els.lockedPeekDetails.hidden = modeResult.hiddenPrereq.length === 0;
+          els.lockedPeekSummary.textContent = `Ver por que ${modeResult.hiddenPrereq.length} disciplina(s) estão ocultas`;
+          els.lockedPeekList.innerHTML = modeResult.hiddenPrereq.map(entry =>
+            `<li><strong>${escapeHtml(entry.offering.discipline)}</strong> — requer: ${escapeHtml(entry.missing.join(', '))}</li>`
+          ).join('');
+        }
+      }
+    }
+  }
+
+  function renderCompletedSelector() {
+    if (!els.completedSemToggles || !els.completedCourseGrid) return;
+    const totalDone = state.completed.size;
+    if (els.completedCountLabel) {
+      els.completedCountLabel.textContent = `${totalDone} ${totalDone === 1 ? 'disciplina já cursada' : 'disciplinas já cursadas'} · Marque no fluxograma o que você já concluiu para liberar as matérias disponíveis em ${state.period}.`;
+    }
+
+    const fluxData = window.FLUXOGRAMA_DATA?.DATA || null;
+    const classified = CORE.classifyMatrixCourses(fluxData, state.matrix, {
+      completedSet: state.completed,
+      offerings: state.offerings,
+      selectedCodes: state.selectedCodes,
+    });
+    const lockSvg = window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('lock', 11) : '';
+
+    els.completedSemToggles.innerHTML = classified.map(sem => {
+      const doneInSem = sem.courses.filter(c => c.isDone).length;
+      const allDone = sem.courses.length > 0 && doneInSem === sem.courses.length;
+      const partial = doneInSem > 0 && !allDone;
+      const cls = ['grade-sem-toggle'];
+      if (allDone) cls.push('is-full');
+      else if (partial) cls.push('is-partial');
+      return `<button type="button" class="${cls.join(' ')}" data-toggle-completed-sem="${sem.semester}" aria-pressed="${allDone ? 'true' : 'false'}" title="Marcar ou desmarcar todo o ${sem.semester}º semestre como já cursado">${allDone ? 'Desmarcar' : 'Marcar'} ${sem.semester}º sem. (${doneInSem}/${sem.courses.length})</button>`;
+    }).join('');
+
+    const q = CORE.normalizeCourseName(state.completedSearch);
+    const semHtml = classified.map(sem => {
+      const visibleCourses = q
+        ? sem.courses.filter(c => c.normName.includes(q))
+        : sem.courses;
+      if (!visibleCourses.length) return '';
+      const rows = visibleCourses.map(c => {
+        const cls = ['grade-course-check'];
+        if (c.status === 'done') cls.push('is-done');
+        else if (c.status === 'available') cls.push('is-available');
+        else if (c.status === 'locked') cls.push('is-locked');
+
+        const tags = [];
+        if (c.isDone) tags.push('<span class="grade-course-tag grade-course-tag--done">Já cursada</span>');
+        else if (c.status === 'available') tags.push(`<span class="grade-course-tag grade-course-tag--avail">Disponível ${escapeHtml(state.period)}</span>`);
+        else if (c.status === 'locked') tags.push(`<span class="grade-course-tag grade-course-tag--lock" title="Requer: ${escapeHtml(c.missing.join(', '))}">${lockSvg} Pré-req. (${c.missing.length})</span>`);
+        if (c.inSchedule) tags.push(`<span class="grade-course-tag grade-course-tag--sched">Na grade ${escapeHtml(state.period)}</span>`);
+
+        const titleTip = c.isDone
+          ? 'Já cursada — clique para desmarcar'
+          : c.missing.length
+            ? `Pré-requisito pendente: ${c.missing.join(', ')} — marque apenas se já concluiu esta disciplina`
+            : 'Marcar como já cursada (não adiciona à grade semanal)';
+
+        return `<label class="${cls.join(' ')}" title="${escapeHtml(titleTip)}"><input type="checkbox" data-completed-course="${escapeHtml(c.normName)}" aria-label="Marcar ${escapeHtml(c.name)} como já cursada" ${c.isDone ? 'checked' : ''} /><span class="grade-course-check-body"><span>${escapeHtml(c.name)}</span>${tags.length ? `<span class="grade-course-check-tags">${tags.join('')}</span>` : ''}</span></label>`;
+      }).join('');
+      return `<div class="grade-completed-sem"><div class="grade-completed-sem-head"><span>${sem.semester}º semestre</span><span>${visibleCourses.filter(c => c.isDone).length}/${visibleCourses.length}</span></div>${rows}</div>`;
+    }).filter(Boolean).join('');
+
+    els.completedCourseGrid.innerHTML = semHtml || '<div class="hub-empty-state"><strong>Nenhuma disciplina encontrada</strong><span>Limpe o filtro para ver toda a matriz.</span></div>';
+  }
+
+  function renderOfferings(evaluation, catalogView) {
+    const list = catalogView.filtered;
     els.offerCount.textContent = String(list.length);
     if (!list.length) {
-      els.offeringsList.innerHTML = '<div class="hub-empty-state"><strong>Nenhuma oferta encontrada</strong><span>Ajuste os filtros de semestre, dia ou busca.</span></div>';
+      const hint = state.mode === 'prereq'
+        ? 'Nenhuma disciplina disponível com os filtros atuais. Edite suas disciplinas já cursadas ou limpe os filtros.'
+        : 'Ajuste os filtros de semestre, dia ou busca.';
+      els.offeringsList.innerHTML = `<div class="hub-empty-state"><strong>Nenhuma oferta encontrada</strong><span>${escapeHtml(hint)}</span></div>`;
       return;
     }
 
@@ -219,6 +422,8 @@
       }
     }
 
+    const incompatibleCodes = new Set(incompatibleSelectedOfferings().map(o => o.offerCode));
+
     els.timetableBody.innerHTML = CORE.BANDS.map(band => {
       const cells = CORE.DAYS.map(day => {
         const items = cellMap.get(`${band.id}::${day.key}`) || [];
@@ -226,13 +431,14 @@
         const isCellClash = items.length > 1;
         const cards = items.map(({ offering }) => {
           const isClash = isCellClash || evaluation.clashedCodes.has(offering.offerCode);
+          const isIncompat = state.mode === 'prereq' && incompatibleCodes.has(offering.offerCode);
           return `
-            <div class="slot-card${isClash ? ' is-clash' : ''}">
+            <div class="slot-card${isClash || isIncompat ? ' is-clash' : ''}">
               <div class="slot-card-head">
                 <strong>${escapeHtml(offering.discipline)}</strong>
                 <button type="button" class="slot-remove" data-remove-offer="${escapeHtml(offering.offerCode)}" aria-label="Remover ${escapeHtml(offering.discipline)}">×</button>
               </div>
-              <small>${escapeHtml(offering.code)} · ${escapeHtml(offering.professor || 'A definir')}</small>
+              <small>${escapeHtml(offering.code)} · ${escapeHtml(offering.professor || 'A definir')}${isIncompat ? ' · pendente/concluída' : ''}</small>
             </div>`;
         }).join('');
         return `<td class="slot-cell"><div class="slot-stack">${cards}</div></td>`;
@@ -250,10 +456,15 @@
     for (const dup of evaluation.duplicateDisciplines) {
       blocks.push(`<div class="hub-callout hub-callout--danger"><div><strong>Disciplina duplicada:</strong> duas turmas de ${escapeHtml(dup.discipline)} (${escapeHtml(dup.codes.join(' / '))}).</div></div>`);
     }
+    const incompat = incompatibleSelectedOfferings();
+    if (incompat.length && (state.mode === 'prereq' || incompat.some(o => state.completed.has(CORE.normalizeCourseName(o.discipline))))) {
+      const names = incompat.map(o => escapeHtml(o.discipline)).join(', ');
+      blocks.push(`<div class="hub-callout hub-callout--warn"><div><strong>Incompatível com seu histórico:</strong> ${names} (já cursada ou sem pré-requisito). Sua grade foi mantida intacta.<div class="grade-alert-inline-action"><button type="button" class="hub-button hub-button--ghost hub-button--sm" data-remove-incompatible>Remover incompatíveis (${incompat.length})</button></div></div></div>`);
+    }
     if (evaluation.minDisciplinesWarning) {
       blocks.push(`<div class="hub-callout hub-callout--warn"><div><strong>Mínimo regular (Art. 73):</strong> ${evaluation.totalDisciplines} disciplina(s) selecionada(s) — a matrícula regular exige ao menos 3 componentes.</div></div>`);
     }
-    if (evaluation.totalDisciplines >= 3 && evaluation.isValidForEnrollment) {
+    if (evaluation.totalDisciplines >= 3 && evaluation.isValidForEnrollment && incompat.length === 0) {
       blocks.push('<div class="hub-callout hub-callout--success"><div><strong>Grade consistente:</strong> sem choques, mínimo atendido e pré-requisitos conferidos.</div></div>');
     }
     els.alerts.innerHTML = blocks.join('');
@@ -264,7 +475,7 @@
           .map(w => `<strong>${escapeHtml(w.offering.discipline)}</strong> (requer: ${escapeHtml(w.missing.join(', '))})`)
           .join(' · ');
         els.prereqDetailsBox.hidden = false;
-        els.prereqDetailsBox.innerHTML = `Pré-requisitos pendentes: ${detail}. Marque concluídas no <a href="../fluxogramas/">Fluxograma</a> ou veja <a href="../protocolos/#quebra-requisito">Quebra de Pré-requisito</a>.`;
+        els.prereqDetailsBox.innerHTML = `Pré-requisitos pendentes: ${detail}. Atualize suas concluídas acima ou veja <a href="../protocolos/#quebra-requisito">Quebra de Pré-requisito</a>.`;
       } else {
         els.prereqDetailsBox.hidden = true;
         els.prereqDetailsBox.innerHTML = '';
@@ -341,11 +552,28 @@
       completedSet: state.completed,
       prereqMap: state.prereqMap,
     });
+    const catalogView = computeCatalogView();
+    renderModeControls(catalogView.modeResult);
+    if (state.mode === 'prereq' && state.completedPanelOpen) {
+      renderCompletedSelector();
+    }
     renderKPIs(evaluation);
     renderAlerts(evaluation);
-    renderOfferings(evaluation);
+    renderOfferings(evaluation, catalogView);
     renderTimetable(selected, evaluation);
     renderAbsences(evaluation);
+  }
+
+  function setMode(nextMode, { openSelectorIfEmpty = false } = {}) {
+    state.mode = nextMode === 'prereq' ? 'prereq' : 'free';
+    state.modeExplicitlyChosen = true;
+    if (state.mode === 'prereq') {
+      state.completedPanelOpen = openSelectorIfEmpty ? true : state.completed.size === 0;
+    } else {
+      state.completedPanelOpen = false;
+    }
+    saveMode();
+    renderAll();
   }
 
   function bindEvents() {
@@ -361,6 +589,76 @@
         saveDraft();
         renderAll();
       });
+    });
+
+    document.querySelectorAll('[data-grade-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMode(btn.dataset.gradeMode, { openSelectorIfEmpty: btn.dataset.gradeMode === 'prereq' && state.completed.size === 0 });
+      });
+    });
+
+    els.activatePrereqBannerBtn?.addEventListener('click', () => {
+      setMode('prereq', { openSelectorIfEmpty: true });
+    });
+
+    els.editCompletedBtn?.addEventListener('click', () => {
+      state.completedPanelOpen = !state.completedPanelOpen;
+      renderAll();
+      if (state.completedPanelOpen) {
+        els.completedPanel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    els.doneCompletedBtn?.addEventListener('click', () => {
+      state.completedPanelOpen = false;
+      renderAll();
+      showToast('Catálogo atualizado com suas disciplinas disponíveis.');
+    });
+
+    els.clearCompletedBtn?.addEventListener('click', () => {
+      state.completed.clear();
+      persistCompletedCourses();
+      renderAll();
+      showToast('Lista de disciplinas já cursadas limpa.');
+    });
+
+    els.completedSearch?.addEventListener('input', () => {
+      state.completedSearch = els.completedSearch.value;
+      renderCompletedSelector();
+    });
+
+    els.completedSemToggles?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-toggle-completed-sem]');
+      if (!btn) return;
+      const semNum = Number(btn.dataset.toggleCompletedSem);
+      const sem = state.matrixSemesters.find(s => s.semester === semNum);
+      if (!sem) return;
+      const allDone = sem.courses.every(c => state.completed.has(c.normName));
+      sem.courses.forEach(c => {
+        if (allDone) state.completed.delete(c.normName);
+        else state.completed.add(c.normName);
+      });
+      persistCompletedCourses();
+      renderAll();
+    });
+
+    els.completedCourseGrid?.addEventListener('change', event => {
+      const box = event.target.closest('[data-completed-course]');
+      if (!box) return;
+      const norm = box.dataset.completedCourse;
+      if (box.checked) state.completed.add(norm);
+      else state.completed.delete(norm);
+      persistCompletedCourses();
+      renderAll();
+    });
+
+    els.alerts?.addEventListener('click', event => {
+      if (!event.target.closest('[data-remove-incompatible]')) return;
+      const incompat = incompatibleSelectedOfferings();
+      incompat.forEach(o => state.selectedCodes.delete(o.offerCode));
+      saveDraft();
+      renderAll();
+      showToast(`${incompat.length} disciplina(s) incompatível(is) removida(s) da grade.`);
     });
 
     let searchTimer = 0;
@@ -455,8 +753,11 @@
     });
 
     window.addEventListener('storage', event => {
-      if (event.key === STORAGE_COMPLETED_KEY || String(event.key || '').startsWith(LEGACY_FLUX_PREFIX)) {
+      if (event.key === STORAGE_COMPLETED_KEY || String(event.key || '').startsWith(FLUXAPP_PREFIX) || String(event.key || '').startsWith(LEGACY_FLUX_PREFIX)) {
         refreshPrereqs();
+        renderAll();
+      } else if (event.key === STORAGE_MODE_KEY) {
+        loadMode();
         renderAll();
       }
     });
@@ -464,6 +765,7 @@
 
   async function init() {
     loadDraft();
+    loadMode();
     document.querySelectorAll('[data-matrix]').forEach(b => {
       const active = b.dataset.matrix === state.matrix;
       b.classList.toggle('active', active);

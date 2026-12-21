@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#111518" />
+  <meta name="theme-color" content="#14532d" />
   <title>Protocolos e Requerimentos BSI — IFBA Vitória da Conquista</title>
   <meta name="description" content="Gere requerimentos acadêmicos de BSI no IFBA Vitória da Conquista: segunda chamada, quebra de pré-requisito, trancamento, aproveitamento, ACP, CORES e SEI." />
   <meta name="robots" content="index, follow" />
@@ -35,7 +35,7 @@
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "Web",
       "isAccessibleForFree": true,
-      "description": "Checklist de documentos obrigatórios, prazos do Calendário 2027, consulta de disciplinas aptas ao ACP e gerador de requerimentos acadêmicos prontos para protocolar na CORES/SEI do IFBA Campus Vitória da Conquista.",
+      "description": "Guia informativo de documentos exigidos, prazos do Calendário 2027, consulta de disciplinas aptas ao ACP e gerador local de requerimentos acadêmicos para protocolar no formulário oficial da CORES/SEI do IFBA Campus Vitória da Conquista.",
       "keywords": "Protocolo IFBA Vitória da Conquista, requerimento acadêmico BSI, segunda chamada, quebra de pré-requisito, trancamento de matrícula, aproveitamento de estudos, ACP, CORES, SEI IFBA"
     }
   </script>
@@ -57,9 +57,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.da6df6a13d14.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.cf23e608fe37.css" />
-  <link rel="stylesheet" href="../build/protocolos-app.ceef3063b1cc.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.30d46d6bedee.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.42d2be815491.css" />
+  <link rel="stylesheet" href="../build/protocolos-app.a6595c07e7dd.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -74,7 +74,7 @@
           <svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg>
           Montador de Protocolos &amp; Requerimentos
         </h1>
-        <p>Selecione o tipo de solicitação para conferir o prazo no Calendário 2027, marcar os documentos obrigatórios e gerar o texto formal pronto para protocolar na CORES/SEI.</p>
+        <p>Selecione o tipo de solicitação para conferir o prazo no Calendário 2027, verificar os documentos exigidos em PDF e preparar o texto formal para protocolar no formulário oficial da CORES/SEI.</p>
       </div>
       <div class="hub-page-header-actions">
         <a class="hub-button hub-button--primary hub-button--sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Abrir Protocolo Oficial ↗</a>
@@ -100,6 +100,16 @@
 
           <div id="protoDeadlineCallout" class="hub-callout"></div>
 
+          <div class="hub-callout proto-official-notice" role="note">
+            <span class="proto-notice-icon" aria-hidden="true">
+              <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><path d="M14 5h5v5M10 14 19 5m0 9v5H5V5h5"/></svg>
+            </span>
+            <div>
+              <strong>Página apenas de consulta e preparação (não envia ao IFBA):</strong>
+              <span>Tudo o que você consultar ou preencher aqui permanece exclusivamente no seu navegador — nada é enviado, salvo ou sincronizado com o Protocolo Oficial (Google Forms), CORES ou SUAP. Para abrir o processo de fato, anexe os PDFs e envie o requerimento diretamente no <a href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Formulário Oficial de Protocolo ↗</a>.</span>
+            </div>
+          </div>
+
           <div>
             <h3 class="proto-section-title">Como tramitar</h3>
             <ol id="protoSteps" class="proto-steps"></ol>
@@ -123,10 +133,12 @@
 
           <div>
             <div class="proto-checklist-bar">
-              <h3 id="checklistTitle">Documentos necessários</h3>
-              <span id="checklistProgress" class="hub-badge">0/0 prontos</span>
+              <div>
+                <h3 id="checklistTitle">Documentos necessários para anexar</h3>
+                <p class="proto-doc-helper">Reúna estes arquivos em PDF antes de abrir o formulário oficial — esta lista é apenas informativa e não envia nem valida arquivos junto ao IFBA.</p>
+              </div>
             </div>
-            <div id="protoChecklist" class="proto-checklist" style="margin-top:8px"></div>
+            <ul id="protoRequiredDocs" class="proto-doc-list"></ul>
           </div>
         </section>
 
@@ -186,9 +198,9 @@
 
   <div id="protoToast" class="proto-toast" role="status" aria-live="polite" hidden></div>
 
-  <script defer src="../../assets/build/data.e5e6acc807dd.js"></script>
-  <script defer src="../../assets/build/design-system.516d820b7244.js"></script>
-  <script defer src="../build/protocolos-app.ec4c0fa20172.js"></script>
+  <script defer src="../../assets/build/data.a468c9beced0.js"></script>
+  <script defer src="../../assets/build/design-system.dca06d38ca72.js"></script>
+  <script defer src="../build/protocolos-app.e81c0d9bcae3.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js"></script>
   <script defer src="../../sidebar/hub-user-state.js"></script>
   <script defer src="../../sidebar/sidebar.js"></script>

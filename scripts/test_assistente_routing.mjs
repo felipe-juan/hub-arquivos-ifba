@@ -403,7 +403,8 @@ const CASES = [
     intent: 'humor',
     cardId: 'calculo-humor',
     mustInclude: ['Depende da sua religião'],
-    mustNotInclude: ['MATV01']
+    mustNotInclude: ['MATV01'],
+    expectAttachment: { kind: 'gif', urlIncludes: 'd9luxe-cry.gif' }
   },
   {
     q: 'auxílio',
@@ -421,7 +422,8 @@ const CASES = [
     q: 'Me mostre o calendário acadêmico',
     intent: 'calendar',
     cardId: 'calendar-geral',
-    mustInclude: ['01/03/2027', '09/08/2027']
+    mustInclude: ['01/03/2027', '09/08/2027'],
+    expectAttachment: { kind: 'image', urlIncludes: 'calendario-academico-2027.png', primaryUrlIncludes: 'apps/calendario/' }
   },
   {
     q: 'Onde abrir protocolo e contatos dos setores?',
@@ -1023,6 +1025,261 @@ const CASES = [
     cardId: 'professor',
     mustInclude: ['Allan de Sousa Soares', 'Matemática Discreta I'],
     mustHaveSourceUrl: OFFICIAL_SCHEDULE_URL
+  },
+
+  // 12. Phase 8 — Embedded media, visual-first calendar, temporal/bare clarifications, slang/typos, collisions & Protocolos separation
+  {
+    q: 'calendario',
+    intent: 'calendar',
+    cardId: 'calendar-geral',
+    mustInclude: ['01/03/2027', '09/08/2027'],
+    expectAttachment: { kind: 'image', urlIncludes: 'calendario-academico-2027.png', primaryUrlIncludes: 'apps/calendario/' }
+  },
+  {
+    q: 'calendário acadêmico',
+    intent: 'calendar',
+    cardId: 'calendar-geral',
+    mustInclude: ['2027.1', '2027.2'],
+    expectAttachment: { kind: 'image', urlIncludes: 'calendario-academico-2027.png', primaryUrlIncludes: 'apps/calendario/' }
+  },
+  {
+    q: 'aula hoje',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustInclude: ['semestre', 'disciplina', 'professor'],
+    mustNotInclude: ['178', 'Ausência Docente', 'Ensalamento'],
+    mustHaveSourceUrl: OFFICIAL_SCHEDULE_URL
+  },
+  {
+    q: 'aula amanhã',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustInclude: ['semestre', 'disciplina'],
+    mustNotInclude: ['178', 'Ausência Docente', 'Ensalamento'],
+    mustHaveSourceUrl: OFFICIAL_SCHEDULE_URL
+  },
+  {
+    q: 'tem aula hj',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'q aula tem amanha',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'próxima aula',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'aula agora',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'horário hoje',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'tem aula domingo',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustInclude: ['domingo', 'não há aulas regulares'],
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'horário',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'aula',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'sala',
+    intent: 'clarification',
+    cardId: 'schedule-clarification',
+    minOptions: 8,
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'grade',
+    intent: 'schedule',
+    cardId: 'montador-grade',
+    minOptions: 8,
+    mustInclude: ['Montador de Grade BSI'],
+    mustHaveSourceUrl: 'apps/grade/'
+  },
+  {
+    q: 'email do professor',
+    intent: 'clarification',
+    cardId: 'contact-clarification',
+    minOptions: 4,
+    mustInclude: ['professor', 'setor'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'sala do professor',
+    intent: 'clarification',
+    cardId: 'contact-clarification',
+    minOptions: 4,
+    mustInclude: ['professor'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'qual o pré-requisito?',
+    intent: 'clarification',
+    cardId: 'prereq-clarification',
+    mustInclude: ['PPC 2024', 'Fluxogramas'],
+    mustHaveSourceUrl: 'apps/fluxogramas/'
+  },
+  {
+    q: 'prova',
+    intent: 'disambiguation',
+    cardId: 'prova-disambiguation',
+    minOptions: 4,
+    mustInclude: ['Provas — o que você procura?'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'quanto preciso na final?',
+    intent: 'faq',
+    cardId: 'notas-prova-final-frequencia',
+    mustInclude: ['MF = (2 × MP + PF) / 3']
+  },
+  {
+    q: 'qnt preciso na final',
+    intent: 'faq',
+    cardId: 'notas-prova-final-frequencia',
+    mustInclude: ['MP ≥ 7,0']
+  },
+  {
+    q: 'qts faltas posso ter',
+    intent: 'faq',
+    cardId: 'notas-prova-final-frequencia',
+    mustInclude: ['75%'],
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'falta',
+    intent: 'faq',
+    cardId: 'notas-prova-final-frequencia',
+    mustInclude: ['75%'],
+    mustNotInclude: ['178', 'Ausência Docente']
+  },
+  {
+    q: 'aula sab',
+    intent: 'schedule',
+    cardId: 'schedule-day',
+    mustInclude: ['sábado'],
+    mustNotInclude: ['guarda religiosa']
+  },
+  {
+    q: 'zap da cores',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['CORES', 'não envia nem sincroniza']
+  },
+  {
+    q: 'email prof luis',
+    intent: 'professor',
+    cardId: 'professor',
+    mustInclude: ['Luís Paulo', '@ifba.edu.br']
+  },
+  {
+    q: 'quebra pre req',
+    intent: 'faq',
+    cardId: 'matricula-reajuste',
+    mustInclude: ['Colegiado', 'csi.vdc@ifba.edu.br']
+  },
+  {
+    q: 'horário de IHC',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    mustInclude: ['Interface Homem-Máquina', 'Bruno Silvério']
+  },
+  {
+    q: 'horário de SO',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    mustInclude: ['Sistemas Operacionais', 'Camilo']
+  },
+  {
+    q: 'horário de ED',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    mustInclude: ['Estruturas de Dados']
+  },
+  {
+    q: 'so quero ver o calendario',
+    intent: 'calendar',
+    cardId: 'calendar-geral',
+    mustInclude: ['01/03/2027'],
+    mustNotInclude: ['Sistemas Operacionais']
+  },
+  {
+    q: 'ajuda',
+    intent: 'greeting',
+    cardId: 'help-overview',
+    minOptions: 4,
+    mustInclude: ['Horários e professores', 'Calendário Acadêmico 2027'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'o que você faz',
+    intent: 'greeting',
+    cardId: 'help-overview',
+    minOptions: 4,
+    mustHaveNoSources: true
+  },
+  {
+    q: 'obrigado',
+    intent: 'greeting',
+    cardId: 'greeting',
+    mustInclude: ['De nada'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'sim',
+    intent: 'clarification',
+    cardId: 'generic-clarification',
+    minOptions: 4,
+    mustHaveNoSources: true
+  },
+  {
+    q: 'ok',
+    intent: 'greeting',
+    cardId: 'greeting',
+    mustHaveNoSources: true
+  },
+  {
+    q: 'curso de si',
+    intent: 'greeting',
+    cardId: 'help-overview',
+    mustNotInclude: ['Segurança da Informação'],
+    mustHaveNoSources: true
   }
 ];
 
@@ -1037,7 +1294,7 @@ function loadFrontendEngine(root) {
   const marker = 'bootstrap().catch(error => {';
   const idx = src.lastIndexOf(marker);
   assert.ok(idx > 0, 'bootstrap() hook marker not found in apps/assistente/app.js');
-  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_TEST__ = { state, localAcademicAnswer, offlineAnswer, renderInline, formatMessage, buildFeedbackWhatsAppUrl, uniqueSources };\n})();\n`;
+  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_TEST__ = { state, localAcademicAnswer, offlineAnswer, renderInline, formatMessage, messageHtml, buildFeedbackWhatsAppUrl, uniqueSources };\n})();\n`;
 
   const noop = () => {};
   const storage = new Map();
@@ -1099,20 +1356,25 @@ function loadFrontendEngine(root) {
   hook.state.currentId = 'test';
 
   return {
-    runQuery: (query) => {
-      const res = hook.localAcademicAnswer(query, { allowShortcuts: true });
+    runQuery: (query, opts = {}) => {
+      const res = hook.localAcademicAnswer(query, { allowShortcuts: true, context: opts.context ?? null, nowMs: opts.nowMs ?? Date.now() });
       if (res) return {
         intent: res.intent || 'unknown',
         cardId: res.cardId || null,
         text: String(res.text || ''),
+        attachment: res.attachment || null,
+        context: res.context || null,
+        clearsContext: Boolean(res.clearsContext),
+        components: Array.isArray(res.components) ? res.components : [],
         options: Array.isArray(res.options) ? res.options : [],
         sources: Array.isArray(res.sources) ? res.sources : (res.knowledge?.source?.url ? [res.knowledge.source] : [])
       };
       const off = hook.offlineAnswer(query);
-      return { intent: 'catalog', cardId: null, text: String(off?.text || ''), options: [], sources: Array.isArray(off?.sources) ? off.sources : [] };
+      return { intent: 'catalog', cardId: null, text: String(off?.text || ''), attachment: null, context: null, clearsContext: false, components: Array.isArray(off?.components) ? off.components : [], options: [], sources: Array.isArray(off?.sources) ? off.sources : [] };
     },
     renderInline: hook.renderInline,
     formatMessage: hook.formatMessage,
+    messageHtml: hook.messageHtml,
     buildFeedbackWhatsAppUrl: hook.buildFeedbackWhatsAppUrl,
     uniqueSources: hook.uniqueSources
   };
@@ -1126,6 +1388,11 @@ function verifyMarkdownRenderer(renderInline, formatMessage) {
   const urlHtml = renderInline('Acesse https://example.com/a_b_c/doc.pdf agora');
   assert.ok(urlHtml.includes('href="https://example.com/a_b_c/doc.pdf"'), 'URL underscore should stay intact');
   assert.ok(!urlHtml.includes('<em>'), 'URL underscores must not become <em>');
+  const slugHtml = renderInline('Arquivo ifba_consup_resolucao-178-2025_alteracao_norma.pdf');
+  assert.ok(!slugHtml.includes('<em>'), 'Snake-case filename underscores must NOT become <em>');
+  assert.ok(slugHtml.includes('ifba_consup_resolucao-178-2025_alteracao_norma.pdf'), 'Filename underscores must remain intact');
+  const emHtml = renderInline('Use _"horários do 1º semestre"_ para buscar');
+  assert.ok(emHtml.includes('<em>&quot;horários do 1º semestre&quot;</em>'), 'Boundary-delimited underscore emphasis must still render <em>');
   const emailHtml = renderInline('E-mail: allansoares@ifba.edu.br');
   assert.ok(emailHtml.includes('<a href="mailto:allansoares@ifba.edu.br">allansoares@ifba.edu.br</a>'));
   const blockHtml = formatMessage([
@@ -1202,6 +1469,22 @@ function checkCase(engineName, testCase, result, formatMessage) {
   if (testCase.mustHaveSourceUrl && !sourceUrls.some((u) => u.includes(testCase.mustHaveSourceUrl))) {
     errors.push(`missing expected source URL "${testCase.mustHaveSourceUrl}" (got: ${sourceUrls.join(', ') || 'none'})`);
   }
+  if (testCase.expectAttachment) {
+    const att = result.attachment;
+    if (!att || !att.url) {
+      errors.push(`missing expected attachment (${testCase.expectAttachment.kind})`);
+    } else {
+      if (testCase.expectAttachment.kind && att.kind !== testCase.expectAttachment.kind) {
+        errors.push(`attachment.kind=${att.kind} (expected ${testCase.expectAttachment.kind})`);
+      }
+      if (testCase.expectAttachment.urlIncludes && !String(att.url).includes(testCase.expectAttachment.urlIncludes)) {
+        errors.push(`attachment.url=${att.url} missing "${testCase.expectAttachment.urlIncludes}"`);
+      }
+      if (testCase.expectAttachment.primaryUrlIncludes && !String(att.primaryAction?.url || '').includes(testCase.expectAttachment.primaryUrlIncludes)) {
+        errors.push(`attachment.primaryAction.url="${att.primaryAction?.url || ''}" missing "${testCase.expectAttachment.primaryUrlIncludes}"`);
+      }
+    }
+  }
   if (/Prévia \(|\(\(/.test(result.text)) {
     errors.push('contains nested parentheses');
   }
@@ -1216,8 +1499,19 @@ function checkCase(engineName, testCase, result, formatMessage) {
 }
 
 async function run() {
-  const { runQuery: runFrontend, renderInline, formatMessage, buildFeedbackWhatsAppUrl, uniqueSources } = loadFrontendEngine(rootDir);
+  const { runQuery: runFrontend, renderInline, formatMessage, messageHtml, buildFeedbackWhatsAppUrl, uniqueSources } = loadFrontendEngine(rootDir);
   verifyMarkdownRenderer(renderInline, formatMessage);
+
+  // Verify calendar image asset exists on disk and renders visual-first BEFORE text in DOM
+  const calAssetPath = path.join(rootDir, 'apps', 'assistente', 'assets', 'calendario-academico-2027.png');
+  assert.ok(fs.existsSync(calAssetPath), 'calendario-academico-2027.png must exist on disk');
+  const calReply = runFrontend('calendário');
+  const calHtml = messageHtml({ id: 'm-cal', role: 'assistant', text: calReply.text, attachment: calReply.attachment, components: calReply.components, sources: calReply.sources, options: calReply.options });
+  const imgPos = calHtml.indexOf('<figure class="attachment-preview');
+  const barPos = calHtml.indexOf('attachment-action-bar');
+  const appLinkPos = calHtml.indexOf('Abrir Calendário Acadêmico');
+  const textPos = calHtml.indexOf('data-assistant-text');
+  assert.ok(imgPos > 0 && barPos > imgPos && appLinkPos > barPos && textPos > barPos, 'Calendar response must render image + Abrir Calendário Acadêmico bar BEFORE date summary text');
 
   // Verify Phase 3 WhatsApp dislike URL builder (reason only, text only, both)
   assert.equal(typeof buildFeedbackWhatsAppUrl, 'function', 'buildFeedbackWhatsAppUrl missing');
@@ -1241,12 +1535,64 @@ async function run() {
   assert.equal(deduped.length, 1, 'uniqueSources must deduplicate identical URLs');
 
   const failures = [];
+  const feResults = new Map();
 
   for (const testCase of CASES) {
     const feResult = runFrontend(testCase.q);
+    feResults.set(testCase.q, feResult);
     const feError = checkCase('frontend', testCase, feResult, formatMessage);
     if (feError) failures.push(feError);
   }
+
+  // Multi-turn & topic-pivot verification helper (fixed Bahia Monday 2027-03-08 15:00Z -> tomorrow = Tuesday)
+  const FIXED_NOW = Date.parse('2027-03-08T15:00:00Z');
+  async function verifyMultiTurn(engineName, exec) {
+    const t1 = await exec('aula amanhã', { nowMs: FIXED_NOW });
+    assert.equal(t1.intent, 'clarification', `[${engineName}] turn1 intent`);
+    assert.equal(t1.context?.kind, 'pending-schedule', `[${engineName}] turn1 context.kind`);
+    assert.equal(t1.context?.day, 'terça-feira', `[${engineName}] turn1 Bahia tomorrow=terça-feira`);
+
+    const t2Sem = await exec('3º sem', { context: t1.context, nowMs: FIXED_NOW });
+    assert.equal(t2Sem.intent, 'schedule', `[${engineName}] turn2 3º sem intent`);
+    assert.ok(t2Sem.text.toLowerCase().includes('terça-feira'), `[${engineName}] turn2 3º sem should filter terça-feira`);
+    assert.ok(t2Sem.text.toLowerCase().includes('sistemas operacionais'), `[${engineName}] turn2 3º sem Tuesday includes SO`);
+
+    const t2Num = await exec('3', { context: t1.context, nowMs: FIXED_NOW });
+    assert.equal(t2Num.intent, 'schedule', `[${engineName}] turn2 bare "3" intent`);
+    assert.ok(t2Num.text.toLowerCase().includes('sistemas operacionais'), `[${engineName}] turn2 bare "3" includes SO`);
+
+    const t2Disc = await exec('Banco de Dados II', { context: t1.context, nowMs: FIXED_NOW });
+    assert.equal(t2Disc.intent, 'schedule', `[${engineName}] turn2 BD II intent`);
+    assert.ok(t2Disc.text.includes('Banco de Dados II'), `[${engineName}] turn2 BD II title`);
+
+    const t2Prof = await exec('Luís Paulo', { context: t1.context, nowMs: FIXED_NOW });
+    assert.equal(t2Prof.intent, 'professor', `[${engineName}] turn2 prof Luís Paulo intent`);
+    assert.ok(t2Prof.text.includes('Luís Paulo'), `[${engineName}] turn2 prof Luís Paulo text`);
+
+    // Topic pivots must clear pending schedule context and answer new topic cleanly
+    const pivotCal = await exec('calendário 2027', { context: t1.context, nowMs: FIXED_NOW });
+    assert.equal(pivotCal.intent, 'calendar', `[${engineName}] pivot calendar intent`);
+    assert.ok(pivotCal.attachment?.url?.includes('calendario-academico-2027.png'), `[${engineName}] pivot calendar has PNG attachment`);
+
+    const pivotBarema = await exec('barema', { context: t1.context, nowMs: FIXED_NOW });
+    assert.equal(pivotBarema.intent, 'faq', `[${engineName}] pivot barema intent`);
+    assert.equal(pivotBarema.cardId, 'barema-atividades-complementares', `[${engineName}] pivot barema cardId`);
+
+    // Contact clarification follow-up
+    const c1 = await exec('email do professor', { nowMs: FIXED_NOW });
+    assert.equal(c1.context?.kind, 'pending-contact', `[${engineName}] contact clarification context`);
+    const c2 = await exec('Allan', { context: c1.context, nowMs: FIXED_NOW });
+    assert.equal(c2.intent, 'professor', `[${engineName}] contact follow-up Allan`);
+    assert.ok(c2.text.includes('allansoares@ifba.edu.br'), `[${engineName}] contact follow-up email`);
+
+    // Prerequisite clarification follow-up
+    const p1 = await exec('qual o pré-requisito?', { nowMs: FIXED_NOW });
+    assert.equal(p1.context?.kind, 'pending-prereq', `[${engineName}] prereq clarification context`);
+    const p2 = await exec('Banco de Dados II', { context: p1.context, nowMs: FIXED_NOW });
+    assert.ok(p2.text.includes('Banco de Dados II') && p2.text.includes('Fluxograma'), `[${engineName}] prereq follow-up BD II`);
+  }
+
+  await verifyMultiTurn('frontend', async (q, opts) => runFrontend(q, opts));
 
   let workerTested = false;
   if (workerBundlePath) {
@@ -1256,25 +1602,57 @@ async function run() {
     assert.ok(worker && typeof worker.fetch === 'function', 'invalid worker bundle default export');
     workerTested = true;
 
-    for (const testCase of CASES) {
+    const callWorker = async (q, opts = {}) => {
       const req = new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ message: testCase.q, sessionId: 'routing-test' })
+        body: JSON.stringify({
+          message: q,
+          sessionId: 'routing-test',
+          ...(opts.context ? { context: opts.context } : {}),
+          ...(opts.nowMs ? { now: opts.nowMs } : {})
+        })
       });
       const res = await worker.fetch(req, {});
-      assert.equal(res.status, 200, `Worker HTTP ${res.status} for "${testCase.q}"`);
+      assert.equal(res.status, 200, `Worker HTTP ${res.status} for "${q}"`);
       const data = await res.json();
-      const wkResult = {
+      return {
         intent: data?.meta?.intent || 'unknown',
         cardId: data?.meta?.cardId || null,
         text: String(data?.replies?.[0]?.text || ''),
+        attachment: data?.replies?.[0]?.attachment || null,
+        context: data?.context || null,
+        clearsContext: Boolean(data?.clearsContext),
+        components: Array.isArray(data?.components) ? data.components : [],
         options: Array.isArray(data?.options) ? data.options : [],
         sources: Array.isArray(data?.sources) ? data.sources : []
       };
+    };
+
+    for (const testCase of CASES) {
+      const wkResult = await callWorker(testCase.q);
       const wkError = checkCase('worker', testCase, wkResult, formatMessage);
       if (wkError) failures.push(wkError);
+
+      // Parity check between frontend offline engine and Worker
+      const feResult = feResults.get(testCase.q);
+      if (feResult) {
+        if (feResult.intent !== wkResult.intent || feResult.cardId !== wkResult.cardId) {
+          failures.push(`[parity] "${testCase.q}" frontend=${feResult.intent}/${feResult.cardId} vs worker=${wkResult.intent}/${wkResult.cardId}`);
+        }
+        if ((feResult.attachment?.url || '') !== (wkResult.attachment?.url || '')) {
+          failures.push(`[parity] "${testCase.q}" attachment mismatch frontend="${feResult.attachment?.url || ''}" vs worker="${wkResult.attachment?.url || ''}"`);
+        }
+      }
     }
+
+    await verifyMultiTurn('worker', callWorker);
+
+    // Verify catalog search deduplicates identical PDFs and does not emit duplicate bullets
+    const catRes = await callWorker('resolucao eleicao colegiado');
+    const bulletLines = catRes.text.split('\n').filter((l) => l.startsWith('- '));
+    const uniqueBullets = new Set(bulletLines.map((l) => l.toLowerCase()));
+    assert.equal(bulletLines.length, uniqueBullets.size, 'Catalog search must not emit duplicate document bullets');
   } else if (requireWorker) {
     throw new Error('--require-worker was specified without --worker-bundle <path>');
   }
@@ -1286,7 +1664,7 @@ async function run() {
   }
 
   const engines = workerTested ? 'frontend + worker' : 'frontend';
-  console.log(`Assistente routing & Markdown regression OK (${CASES.length} queries verified on ${engines}).`);
+  console.log(`Assistente routing, media, multi-turn & parity regression OK (${CASES.length} single-turn + 9 multi-turn cases verified on ${engines}).`);
 }
 
 run().catch((err) => {

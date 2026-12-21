@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Pre-push gate: runs Assistente Golden-Prompt Verification automatically
+# whenever Assistente code, academic data, or HUB registry files are modified.
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+CHANGED="$(git diff --name-only HEAD@{u}..HEAD 2>/dev/null || git diff --name-only HEAD~1..HEAD 2>/dev/null || true)"
+
+if echo "$CHANGED" | grep -qE '^(apps/assistente/|scripts/assistente-golden-prompts\.json|scripts/verify_assistente_golden\.mjs|sidebar/hub-registry\.json|data\.js)'; then
+  echo "[pre-push] Alterações no Assistente/dados acadêmicos detectadas — executando Golden-Prompt Verification..."
+  node "$REPO_ROOT/scripts/verify_assistente_golden.mjs" --root "$REPO_ROOT"
+fi

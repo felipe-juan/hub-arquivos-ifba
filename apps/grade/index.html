@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#111518" />
+  <meta name="theme-color" content="#14532d" />
   <title>Montador de Grade BSI 2027.1 — IFBA Vitória da Conquista</title>
   <meta name="description" content="Monte sua grade horária de Sistemas de Informação 2027.1 no IFBA Vitória da Conquista sem choques, confira pré-requisitos, limite de faltas (75%) e CAP." />
   <meta name="robots" content="index, follow" />
@@ -57,9 +57,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.da6df6a13d14.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.cf23e608fe37.css" />
-  <link rel="stylesheet" href="../build/grade-app.41aff89483a5.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.30d46d6bedee.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.42d2be815491.css" />
+  <link rel="stylesheet" href="../build/grade-app.da19c28e5cf1.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -84,6 +84,52 @@
         <a class="hub-button hub-button--ghost hub-button--sm" href="../fluxogramas/">Fluxograma</a>
       </div>
     </header>
+
+    <section class="hub-card grade-mode-bar" aria-label="Modo de visualização das disciplinas">
+      <div class="grade-mode-row">
+        <div class="grade-mode-copy">
+          <strong>Modo do catálogo</strong>
+          <small id="gradeModeHint">Filtre automaticamente pelas disciplinas que você já cursou ou navegue livremente por toda a oferta 2027.1.</small>
+        </div>
+        <div class="hub-segmented grade-mode-switch" role="group" aria-label="Escolher modo de visualização">
+          <button type="button" id="modePrereqBtn" data-grade-mode="prereq" aria-pressed="false">Por pré-requisitos (Recomendado)</button>
+          <button type="button" id="modeFreeBtn" data-grade-mode="free" aria-pressed="true" class="active">Todas as disciplinas</button>
+        </div>
+      </div>
+
+      <div id="gradeOnboardingBanner" class="grade-onboarding" hidden>
+        <span>Marque no fluxograma as disciplinas que você já cursou para liberar automaticamente as matérias disponíveis em 2027.1.</span>
+        <button type="button" id="activatePrereqBannerBtn" class="hub-button hub-button--primary hub-button--sm">Marcar já cursadas</button>
+      </div>
+
+      <div id="completedSelectorPanel" class="grade-completed-panel" hidden>
+        <div class="grade-completed-head">
+          <div>
+            <strong>Fluxograma de Disciplinas Já Cursadas</strong>
+            <small id="completedCountLabel">Marque no fluxograma as disciplinas que você já cursou para liberar as matérias disponíveis em 2027.1.</small>
+          </div>
+          <div class="grade-completed-actions">
+            <button type="button" id="clearCompletedBtn" class="hub-button hub-button--ghost hub-button--sm">Limpar</button>
+            <button type="button" id="doneCompletedBtn" class="hub-button hub-button--primary hub-button--sm">Ver disciplinas disponíveis</button>
+          </div>
+        </div>
+
+        <div class="grade-flux-legend" aria-label="Legenda dos estados das disciplinas no fluxograma">
+          <span class="grade-legend-item"><span class="grade-legend-dot is-done" aria-hidden="true"></span>Já cursada (checkbox marcado)</span>
+          <span class="grade-legend-item"><span class="grade-legend-dot is-available" aria-hidden="true"></span>Disponível em 2027.1</span>
+          <span class="grade-legend-item"><span class="grade-legend-dot is-locked" aria-hidden="true"></span>Pré-requisito pendente</span>
+          <span class="grade-legend-item"><span class="grade-legend-dot is-scheduled" aria-hidden="true"></span>Na grade 2027.1</span>
+        </div>
+
+        <div class="grade-completed-controls">
+          <div id="completedSemesterToggles" class="grade-sem-toggles" role="group" aria-label="Marcar semestre completo como já cursado"></div>
+          <label class="sr-only" for="completedSearch">Buscar disciplina no fluxograma</label>
+          <input id="completedSearch" class="hub-field" type="search" autocomplete="off" placeholder="Filtrar disciplinas da matriz..." />
+        </div>
+
+        <div id="completedCourseGrid" class="grade-completed-grid" aria-live="polite"></div>
+      </div>
+    </section>
 
     <section class="grade-workspace" aria-label="Montagem da grade semanal">
       <aside class="hub-card grade-catalog" aria-labelledby="catalogTitle">
@@ -120,8 +166,19 @@
             <button type="button" class="grade-chip" data-sem="8">8º</button>
           </div>
 
+          <div id="prereqFilterSummary" class="grade-prereq-summary" hidden>
+            <div class="grade-prereq-summary-row">
+              <span id="prereqSummaryText"></span>
+              <button type="button" id="editCompletedBtn" class="grade-inline-link">Editar já cursadas</button>
+            </div>
+            <details id="lockedPeekDetails" class="grade-locked-peek" hidden>
+              <summary id="lockedPeekSummary">Ver ocultas por pré-requisito</summary>
+              <ul id="lockedPeekList" class="grade-locked-list"></ul>
+            </details>
+          </div>
+
           <div class="grade-toggle-row">
-            <label class="grade-toggle-label">
+            <label class="grade-toggle-label" id="onlyAvailableWrap">
               <input type="checkbox" id="onlyAvailableToggle" />
               Só disponíveis
             </label>
@@ -255,11 +312,11 @@
 
   <div id="gradeToast" class="grade-toast" role="status" aria-live="polite" hidden></div>
 
-  <script defer src="../../assets/build/data.e5e6acc807dd.js"></script>
-  <script defer src="../../assets/build/design-system.516d820b7244.js"></script>
+  <script defer src="../../assets/build/data.a468c9beced0.js"></script>
+  <script defer src="../../assets/build/design-system.dca06d38ca72.js"></script>
   <script defer src="../build/fluxogramas-data.a37b87063d78.js"></script>
-  <script defer src="../build/planner-core.b2ce2322b611.js"></script>
-  <script defer src="../build/grade-app.7d021f385568.js"></script>
+  <script defer src="../build/planner-core.444a67c54583.js"></script>
+  <script defer src="../build/grade-app.93fcc6570fb0.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js"></script>
   <script defer src="../../sidebar/hub-user-state.js"></script>
   <script defer src="../../sidebar/sidebar.js"></script>

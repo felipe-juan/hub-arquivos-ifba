@@ -43,6 +43,8 @@
     chart: '<path d="M4 20h16M7 16v-5m5 5V7m5 9v-3"/>',
     users: '<circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.2"/><path d="M15.5 14a4.5 4.5 0 0 1 5.5 4.5"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>',
+    notion: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8.5 16.5v-9l7 9v-9"/>',
     bus: '<rect x="4" y="4" width="16" height="14" rx="2"/><path d="M4 11h16M7 18v2m10-2v2M8 14.5h.01M16 14.5h.01"/>',
     lightbulb: '<path d="M9 18h6m-5 3h4M9.5 14.5C7.6 13.3 6.5 11.4 6.5 9.2a5.5 5.5 0 1 1 11 0c0 2.2-1.1 4.1-3 5.3-.5.3-.8.9-.8 1.5h-3.4c0-.6-.3-1.2-.8-1.5Z"/>',
     pin: '<path d="m14 4 6 6-3 3v4l-5-5-6 6M7 17l-3 3m5-14 4 4"/>',
@@ -68,28 +70,32 @@
   function iconKeyForItem(item = {}, type = "") {
     const url = String(item?.url || item?.sourceUrl || "").toLowerCase();
     const s = normIconKey([item?.id, item?.title, item?.name, item?.category, item?.kind, type, ...(item?.tags || [])].filter(Boolean).join(" "));
+    if (url.includes("instagram.com")) return "instagram";
+    if (url.includes("notion.com") || (s.includes("notion") && !s.includes("manual"))) return "notion";
+    if (url.includes("wa.me") || s.includes("whatsapp")) return "chat";
+    if (url.includes("linktr.ee") || url.includes("linkme.bio")) return "link";
+    if (url.startsWith("mailto:")) return "mail";
     if (s.includes("assistente") || s.includes("chat")) return "chat";
     if (s.includes("montador de grade") || s.includes("apps grade") || s.includes("simulador de matricula")) return "table";
     if (s.includes("protocolo") || s.includes("requerimento") || url.includes("docs.google.com/forms") || url.includes("forms.gle")) return "fileCheck";
     if (s.includes("tcc") || s.includes("monografia") || s.includes("pergamum") || s.includes("biblioteca")) return "book";
     if (s.includes("media") || s.includes("prova final") || s.includes("calculadora") || s.includes("nota")) return "calc";
+    if (url.endsWith(".xlsx") || s.includes("quadro de horario") || s.includes("horario") || s.includes("planilha") || url.includes("spreadsheets")) return "table";
     if (s.includes("barema") || s.includes("certificado") || s.includes("atividades complementares")) return "award";
     if (s.includes("calendario")) return "calendar";
     if (s.includes("fluxograma") || s.includes("matriz curricular") || s.includes("grade atual") || s.includes("grade antiga")) return "flow";
-    if (s.includes("quadro de horario") || s.includes("horario") || s.includes("planilha") || url.includes("spreadsheets")) return "table";
     if (s.includes("onde resolvo") || s.includes("guia") || s.includes("manual")) return "compass";
     if (s.includes("doom") || s.includes("jogo")) return "gamepad";
     if (s.includes("estagio") || s.includes("caens") || s.includes("vagas")) return "briefcase";
     if (s.includes("suap")) return "lock";
     if (s.includes("portal ifba") || s.includes("portal")) return "building";
-    if (url.startsWith("mailto:") || s.includes("email") || s.includes("e mail") || s.includes("contato")) return "mail";
-    if (url.includes("wa.me") || s.includes("whatsapp") || s.includes("grupo")) return "chat";
+    if (s.includes("email") || s.includes("e mail") || s.includes("contato")) return "mail";
+    if (s.includes("grupo")) return "chat";
     if (url.includes("powerbi.com") || s.includes("power bi") || s.includes("ensalamento")) return "chart";
     if (url.includes("drive.google.com") || s.includes("drive") || s.includes("provas passadas")) return "folder";
     if (url.includes("github.com") || s.includes("python") || s.includes("linguagem c") || s.includes("codigo")) return "code";
     if (s.includes("onibus") || s.includes("transporte")) return "bus";
     if (s.includes("dasi") || s.includes("assistencia") || s.includes("capne") || s.includes("napne") || s.includes("coordenacao") || s.includes("professor")) return "users";
-    if (url.includes("instagram.com") || url.includes("linktr.ee") || url.includes("linkme.bio")) return "globe";
     if (s.includes("auxilio") || s.includes("paae") || s.includes("bolsa")) return "wallet";
     if (type === "workflow") return "compass";
     if (type === "answer") return "lightbulb";
@@ -229,18 +235,22 @@
   const PIXEL_LINK_ID = "hubPixelModeStylesheet";
   const dsScriptSrc = document.currentScript?.src || "";
 
-  function resolvePixelCssUrl() {
-    if (window.HUB_URL_RESOLVER?.resolve) return window.HUB_URL_RESOLVER.resolve("assets/pixel-mode.css");
+  function resolveHubAsset(relPath) {
+    if (window.HUB_URLS?.resolve) return window.HUB_URLS.resolve(relPath);
     try {
       if (dsScriptSrc) {
         const base = new URL(dsScriptSrc, location.href);
         const root = /\/assets\/build\//i.test(base.pathname)
           ? new URL("../../", base)
           : new URL("../", base);
-        return new URL("assets/pixel-mode.css", root).href;
+        return new URL(relPath, root).href;
       }
     } catch (_) {}
-    return /\/apps\/[^/]+\//i.test(location.pathname) ? "../../assets/pixel-mode.css" : "assets/pixel-mode.css";
+    return /\/apps\/[^/]+\//i.test(location.pathname) ? `../../${relPath}` : relPath;
+  }
+
+  function resolvePixelCssUrl() {
+    return resolveHubAsset("assets/pixel-mode.css");
   }
 
   function isPixelActive() {
@@ -326,11 +336,79 @@
     });
   }
 
+  const EASTER_EGGS = Object.freeze([
+    { id: "doom", title: "DOOM (1993) — Subsistema oculto", subtitle: "Abrir DOOM clássico no navegador", icon: "gamepad", triggers: ["doom", "/doom", "iddqd", "idkfa"] },
+    { id: "pixel", title: "Modo Pixel (Monocraft)", subtitle: "Alternar interface pixelada com fonte Monocraft", icon: "grid", triggers: ["monocraft", "/pixel", "pixel", "modo pixel"] },
+    { id: "runner", title: "F-Runner — Jogo offline IFBA", subtitle: "Correr e pular obstáculos do BSI no estilo Dino", icon: "gamepad", triggers: ["/offline", "/runner", "sem internet", "dino", "f-runner"] }
+  ]);
+
+  function normalizeEasterQuery(raw = "") {
+    return String(raw || "")
+      .trim()
+      .replace(/^(["'])(.+)\1$/, "$2")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function matchEasterEgg(raw = "") {
+    const clean = normalizeEasterQuery(raw);
+    if (!clean) return null;
+    return EASTER_EGGS.find(item => item.triggers.includes(clean)) || null;
+  }
+
+  function launchDoomWithGrant() {
+    if (typeof window.HUB_LAUNCH_DOOM === "function") {
+      window.HUB_LAUNCH_DOOM();
+      return true;
+    }
+    const issuedAt = Date.now();
+    const rand = globalThis.crypto?.getRandomValues
+      ? [...globalThis.crypto.getRandomValues(new Uint32Array(2))].map(v => v.toString(36)).join("")
+      : Math.random().toString(36).slice(2);
+    const token = `${issuedAt.toString(36)}-${rand}`;
+    try {
+      sessionStorage.setItem("hubDoomReturnContextV1", JSON.stringify({ returnUrl: location.href }));
+      sessionStorage.setItem("hubDoomLaunchGrantV1", JSON.stringify({ source: "search-result", issuedAt, token }));
+    } catch (_) {}
+    const target = new URL(resolveHubAsset("apps/doom/"), location.href);
+    target.searchParams.set("from", "hub");
+    target.searchParams.set("grant", token);
+    location.assign(target.href);
+    return true;
+  }
+
+  function launchEasterEgg(id) {
+    if (id === "doom") return launchDoomWithGrant();
+    if (id === "pixel") { togglePixelMode(); return true; }
+    if (id === "runner") {
+      if (window.HUB_NETWORK?.launchRunner) { window.HUB_NETWORK.launchRunner(); return true; }
+      if (window.HUB_RUNNER?.open) { window.HUB_RUNNER.open(); return true; }
+      const script = document.createElement("script");
+      script.src = resolveHubAsset("js/offline-runner.js");
+      script.defer = true;
+      script.dataset.hubRunner = "1";
+      script.onload = () => window.HUB_RUNNER?.open?.();
+      document.head.appendChild(script);
+      return true;
+    }
+    return false;
+  }
+
+  function bindAllLogoTriggers() {
+    document.querySelectorAll(".hub-inst-mark, #siteSidebar .brand-mark, .mobile-topbar .brand-mark").forEach(bindPixelLogoTrigger);
+  }
+
   function decorate() {
     document.querySelectorAll(".primary-button").forEach(node => node.classList.add("hub-button", "hub-button--primary"));
     document.querySelectorAll(".secondary-button,.reset-preferences,.campus-portal,.hub-shell-reset,.hub-shell-portal").forEach(node => node.classList.add("hub-button", "hub-button--ghost"));
-    document.querySelectorAll("input[type='search'],input[type='text'],input[type='number'],select,textarea").forEach(node => node.classList.add("hub-field"));
-    document.querySelectorAll(".hub-inst-mark").forEach(bindPixelLogoTrigger);
+    document.querySelectorAll("input[type='search'],input[type='text'],input[type='number'],select,textarea").forEach(node => {
+      if (!node.closest(".sidebar-search-form")) node.classList.add("hub-field");
+    });
+    bindAllLogoTriggers();
+    document.addEventListener("hub:sidebar-ready", bindAllLogoTriggers);
     try {
       if (localStorage.getItem(PIXEL_KEY) === "1") enablePixelMode({ silent: true });
     } catch (_) {}
@@ -347,6 +425,12 @@
     disable: disablePixelMode,
     toggle: togglePixelMode,
     bindLogoTrigger: bindPixelLogoTrigger
+  });
+  window.HUB_EASTER_EGGS = Object.freeze({
+    list: EASTER_EGGS,
+    match: matchEasterEgg,
+    launch: launchEasterEgg,
+    resolveAsset: resolveHubAsset
   });
   window.HUB_UI = { HUB_VERSION, toast, issueUrl, openIssue, setupReportButton, registerServiceWorker, decorate };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorate, { once: true });

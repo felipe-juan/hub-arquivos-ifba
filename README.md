@@ -99,9 +99,29 @@ python3 scripts/check_performance_budget.py
 node scripts/test_search_engine.cjs
 node scripts/test_hub_search.mjs
 node scripts/test_grade_planner.mjs
+node scripts/verify_assistente_golden.mjs
 node scripts/test_assistente_routing.mjs
 python3 scripts/test_assistente_web.py
 ```
+
+### Verificação automática do Assistente (Golden Prompts)
+
+A suíte canônica em `scripts/assistente-golden-prompts.json` protege os fluxos críticos do Assistente (horários, datas relativas determinísticas em `America/Bahia`, conversas multi-turno, calendário visual-first, mídias/GIFs embutidos, regras curriculares, protocolos e anti-colisões) tanto na engine offline quanto no Cloudflare Worker:
+
+```bash
+# Verificação completa local (Offline + Worker + paridade + ordem DOM/mídia)
+node scripts/verify_assistente_golden.mjs --require-worker
+
+# Smoke test pós-deploy contra o Worker em produção
+node scripts/verify_assistente_golden.mjs --live
+
+# Ativar o hook pre-push opcional para rodar automaticamente ao alterar o Assistente
+bash scripts/install_git_hooks.sh
+```
+
+No repositório do Worker (`~/hub-assistente-ifba`), `npm run verify` / `npm test` valida `src/index.js` contra a suíte, e o gancho `predeploy` bloqueia automaticamente qualquer `npm run deploy` que quebre um caso golden.
+
+**Como adicionar um novo caso golden:** ao corrigir um bug ou criar um gatilho/mídia no Assistente, adicione uma nova entrada em `cases` dentro de `scripts/assistente-golden-prompts.json` (com `id`, `category`, `mockNowBahia` se depender da data atual, e `turns` com `user` + `expect`), sincronize a cópia em `~/hub-assistente-ifba/scripts/assistente-golden-prompts.json` e execute `node scripts/verify_assistente_golden.mjs --require-worker`.
 
 ## Fontes oficiais, limitações e licença
 

@@ -110,10 +110,12 @@ assert 'mailto:${email}' in app_js
 assert 'HUBMAIL' in app_js
 assert 'HUBURLTOKEN' in app_js
 url_protection_marker = 'let rawValue = safeText(text).replace(/https?:'
-underscore_emphasis_marker = r".replace(/_([^_\n]+)_/g"
+underscore_emphasis_marker = r".replace(/(^|[^\w_])_([^\s_\n](?:[^_\n]*?[^\s_\n])?)_(?=[^\w_]|$)/g"
 assert url_protection_marker in app_js, 'proteção de URLs ausente no parser inline'
-assert underscore_emphasis_marker in app_js, 'regra de ênfase por underscore ausente no parser inline'
+assert underscore_emphasis_marker in app_js, 'regra de ênfase por underscore com borda ausente no parser inline'
 assert app_js.index(url_protection_marker) < app_js.index(underscore_emphasis_marker), 'URLs devem ser protegidas antes da ênfase por underscore'
+assert 'attachment-action-bar' in app_js and '.attachment-action-bar' in css, 'barra visual-first de anexo ausente'
+assert 'attachment-primary-btn' in app_js and '.attachment-primary-btn' in css, 'botão primário visual-first de anexo ausente'
 assert "if (!raw) return '';" in app_js, 'URL vazia não pode virar a própria página do Assistente'
 assert 'function isAssistantSelfUrl' in app_js
 assert 'function uniqueSources' in app_js
@@ -631,3 +633,15 @@ assert OLD_SCHEDULE_URL not in (root / "data.js").read_text(encoding="utf-8"), "
 assert OLD_SCHEDULE_URL not in (sidebar / "hub-registry.json").read_text(encoding="utf-8"), "URL antiga ainda em hub-registry.json"
 assert OLD_SCHEDULE_URL not in (sidebar / "sidebar.js").read_text(encoding="utf-8"), "URL antiga ainda em sidebar.js"
 assert 'localScheduleSources(' in app_js and 'localCalendarSources(' in app_js and 'localFaqSources(' in app_js, "atribuição de fontes offline ausente"
+
+# Golden-Prompt Verification + DOM media-first & PNG integrity gate
+golden_spec = root / "scripts" / "assistente-golden-prompts.json"
+golden_runner = root / "scripts" / "verify_assistente_golden.mjs"
+assert golden_spec.is_file(), "scripts/assistente-golden-prompts.json ausente"
+assert golden_runner.is_file(), "scripts/verify_assistente_golden.mjs ausente"
+cal_png = (app / "assets" / "calendario-academico-2027.png").read_bytes()
+assert cal_png[:8] == b"\x89PNG\r\n\x1a\n", "calendario-academico-2027.png não é um PNG válido"
+cal_w = int.from_bytes(cal_png[16:20], "big")
+cal_h = int.from_bytes(cal_png[20:24], "big")
+assert cal_w > 0 and cal_h > 0, f"dimensões inválidas do PNG do calendário: {cal_w}x{cal_h}"
+subprocess.run(["node", str(golden_runner), "--root", str(root)], check=True)

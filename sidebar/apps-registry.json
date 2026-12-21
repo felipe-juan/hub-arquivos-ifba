@@ -69,7 +69,7 @@
     {
       "id": "protocolos",
       "title": "Protocolos e Requerimentos",
-      "description": "Checklist de documentos, prazos do Calendário 2027, consulta oficial ACP (aptas/inaptas) e texto pronto para protocolar na CORES/SEI.",
+      "description": "Guia informativo de documentos exigidos, prazos do Calendário 2027, consulta oficial ACP (aptas/inaptas) e texto formal para protocolar na CORES/SEI.",
       "url": "apps/protocolos/",
       "category": "Protocolos e requerimentos",
       "openMode": "new-tab",
@@ -115,7 +115,7 @@
     },
     {
       "id": "barema",
-      "title": "Barema de Atividades Complementares",
+      "title": "Barema (ACC)",
       "description": "Explorador e simulador das versões do Barema de Atividades Complementares, com consulta compacta, modo planilha e cálculo de limites por categoria.",
       "url": "apps/barema/",
       "category": "Barema",
@@ -136,10 +136,13 @@
         "colegiado",
         "simulador",
         "app",
-        "ferramenta"
+        "ferramenta",
+        "ACC",
+        "barema de atividades complementares"
       ],
       "emoji": "🎓",
-      "icon": "🎓"
+      "icon": "🎓",
+      "fullTitle": "Barema de Atividades Complementares"
     },
     {
       "id": "calendario",
@@ -338,7 +341,7 @@
     },
     {
       "id": "link-barema-app",
-      "title": "Barema de Atividades Complementares",
+      "title": "Barema (ACC)",
       "description": "App do HUB para consultar e simular atividades complementares nas versões Barema PPC 2024 e PPC 2010-2017, com visualização interativa e planilha.",
       "url": "apps/barema/",
       "category": "App",
@@ -355,14 +358,17 @@
         "planilha",
         "simulador",
         "app",
-        "ferramenta"
+        "ferramenta",
+        "ACC",
+        "barema de atividades complementares"
       ],
       "emoji": "🎓",
-      "icon": "🎓"
+      "icon": "🎓",
+      "fullTitle": "Barema de Atividades Complementares"
     },
     {
       "id": "link-barema-atual-planilha",
-      "title": "Planilha do Barema atual — PPC 2024",
+      "title": "Barema atual (2024)",
       "description": "Arquivo XLSX do Barema de Atividades Complementares aplicável ao PPC 2024.",
       "url": "apps/barema/docs/barema-ppc-2024.xlsx",
       "category": "Planilha",
@@ -374,16 +380,18 @@
         "certificados",
         "PPC 2024",
         "planilha",
-        "xlsx"
+        "xlsx",
+        "planilha do barema atual"
       ],
       "format": "XLSX",
       "openMode": "new-tab",
       "emoji": "📗",
-      "icon": "📗"
+      "icon": "📗",
+      "fullTitle": "Planilha do Barema atual — PPC 2024"
     },
     {
       "id": "link-barema-antigo-planilha",
-      "title": "Planilha do Barema antigo — matrizes 2010–2017",
+      "title": "Barema antigo (2010–17)",
       "description": "Arquivo XLSX do Barema de Atividades Complementares aplicável aos PPCs 2010-2017.",
       "url": "apps/barema/docs/barema-ppc-2010-2017.xlsx",
       "category": "Planilha",
@@ -397,12 +405,16 @@
         "PPC 2017",
         "planilha",
         "PPC 2010",
-        "xlsx"
+        "xlsx",
+        "planilha do barema antigo",
+        "matrizes 2010",
+        "2010-2017"
       ],
       "format": "XLSX",
       "openMode": "new-tab",
       "emoji": "📗",
-      "icon": "📗"
+      "icon": "📗",
+      "fullTitle": "Planilha do Barema antigo — matrizes 2010–2017"
     },
     {
       "id": "link-email-coordenacao",
@@ -422,8 +434,8 @@
     },
     {
       "id": "link-instagram-bsi",
-      "title": "Instagram do curso: @bsi.vdc",
-      "description": "Perfil do Bacharelado em Sistemas de Informação do IFBA Vitória da Conquista.",
+      "title": "Instagram do Curso",
+      "description": "Perfil oficial @bsi.vdc do Bacharelado em Sistemas de Informação do IFBA Vitória da Conquista.",
       "url": "https://www.instagram.com/bsi.vdc/",
       "category": "Rede social",
       "tags": [
@@ -431,11 +443,14 @@
         "curso",
         "SI",
         "notícias",
-        "comunicação"
+        "comunicação",
+        "@bsi.vdc",
+        "instagram do curso"
       ],
       "openMode": "new-tab",
       "emoji": "📸",
-      "icon": "📸"
+      "icon": "📸",
+      "fullTitle": "Instagram do Curso (@bsi.vdc)"
     },
     {
       "id": "link-instagram-dasi",
@@ -714,8 +729,8 @@
     },
     {
       "id": "link-tccs-ri-ifba-vca",
-      "title": "TCCs de Vitória da Conquista — RI-IFBA",
-      "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+      "title": "TCCs — RI-IFBA",
+      "description": "Coleção oficial de TCCs do campus Vitória da Conquista. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
       "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
       "category": "Acadêmico",
       "openMode": "new-tab",
@@ -727,13 +742,15 @@
         "sistemas de informação",
         "ri-ifba",
         "repositório institucional",
-        "vitória da conquista"
-      ]
+        "vitória da conquista",
+        "tccs de vitória da conquista"
+      ],
+      "fullTitle": "TCCs de Vitória da Conquista — RI-IFBA"
     },
     {
       "id": "link-pergamum-ifba",
-      "title": "Catálogo Pergamum — Biblioteca IFBA",
-      "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+      "title": "Biblioteca (Pergamum)",
+      "description": "Catálogo Pergamum oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
       "url": "https://biblioteca.ifba.edu.br/biblioteca/index.php",
       "category": "Biblioteca",
       "openMode": "new-tab",
@@ -744,12 +761,16 @@
         "pergamum",
         "tcc",
         "acervo",
-        "ifba"
-      ]
+        "ifba",
+        "catálogo pergamum",
+        "biblioteca ifba",
+        "catálogo"
+      ],
+      "fullTitle": "Catálogo Pergamum — Biblioteca IFBA"
     },
     {
       "id": "link-certificados-eventos",
-      "title": "Certificados de Eventos — IFBA VCA",
+      "title": "Certificados de Eventos",
       "description": "Portal oficial para consultar e emitir certificados de eventos do campus (Week-IT, SACTEC, GruPy-VCA, minicursos e palestras).",
       "url": "http://certificados.conquista.ifba.edu.br/",
       "category": "Certificados",
@@ -767,12 +788,15 @@
         "palestra",
         "emissão",
         "horas complementares",
-        "barema"
-      ]
+        "barema",
+        "ifba vca",
+        "certificados de eventos"
+      ],
+      "fullTitle": "Certificados de Eventos — IFBA VCA"
     },
     {
       "id": "link-vodebuzu-onibus",
-      "title": "Vodebuzu — Ônibus e Integração (PMVC)",
+      "title": "Vodebuzu (Ônibus)",
       "description": "Portal oficial da Prefeitura de Vitória da Conquista para consultar linhas, itinerários, horários e integração de ônibus.",
       "url": "https://vodebuzu.pmvc.ba.gov.br/",
       "category": "Transporte",
@@ -781,22 +805,22 @@
       "icon": "🚌",
       "tags": [
         "ônibus",
-        "onibus",
         "buzu",
         "vodebuzu",
         "transporte",
         "integração",
-        "integracao",
         "linhas",
         "horários",
         "pmvc",
-        "passe estudantil"
-      ]
+        "passe estudantil",
+        "ônibus e integração"
+      ],
+      "fullTitle": "Vodebuzu — Ônibus e Integração (PMVC)"
     },
     {
       "id": "link-manual-calouros-dasi",
-      "title": "Manual de Sobrevivência — DASI",
-      "description": "Guia feito por veteranos do DASI com dicas para calouros e informações básicas sobre o IFBA VCA.",
+      "title": "Manual do DASI",
+      "description": "Manual de Sobrevivência Universitária feito por veteranos do DASI com dicas para calouros e informações básicas sobre o IFBA VCA.",
       "url": "https://enchanting-jackfruit-c87.notion.site/Manual-de-sobreviv-ncia-universit-ria-do-DASI-1ae70489ece280a88192e254a978fad7",
       "category": "Guia",
       "openMode": "new-tab",
@@ -809,7 +833,34 @@
         "DASI",
         "notion",
         "guia",
-        "BSI"
+        "BSI",
+        "manual de sobrevivência"
+      ],
+      "fullTitle": "Manual de Sobrevivência — DASI"
+    },
+    {
+      "id": "link-notion-bsi",
+      "title": "Notion BSI",
+      "fullTitle": "Repositório BSI 2.0 (Notion)",
+      "description": "Repositório BSI 2.0 no Notion com anotações, resumos, materiais de estudo e organização do curso.",
+      "url": "https://app.notion.com/p/felipejuan/Reposit-rio-BSI-2-0-2d71fedecab280bfb1d6e2a466724fb4",
+      "category": "Repositório",
+      "openMode": "new-tab",
+      "emoji": "🗂️",
+      "icon": "🗂️",
+      "tags": [
+        "notion",
+        "notion bsi",
+        "repositório bsi",
+        "repositorio bsi",
+        "anotações",
+        "anotacoes",
+        "resumos",
+        "materiais",
+        "organização",
+        "organizacao",
+        "bsi",
+        "estudos"
       ]
     }
   ],

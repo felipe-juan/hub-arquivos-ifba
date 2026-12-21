@@ -102,12 +102,17 @@
       window.HUB_RUNNER.open(options);
       return Promise.resolve();
     }
-    const runnerUrl = window.HUB_URL_RESOLVER?.resolve
-      ? window.HUB_URL_RESOLVER.resolve('js/offline-runner.js')
+    const runnerUrl = window.HUB_URLS?.resolve
+      ? window.HUB_URLS.resolve('js/offline-runner.js')
       : new URL('js/offline-runner.js', rootUrl).href;
     return new Promise((resolve, reject) => {
       const existing = document.querySelector('script[data-hub-runner]');
       if (existing) {
+        if (existing.dataset.loaded === '1' || window.HUB_RUNNER?.open) {
+          window.HUB_RUNNER?.open?.(options);
+          resolve();
+          return;
+        }
         existing.addEventListener('load', () => { window.HUB_RUNNER?.open?.(options); resolve(); }, { once: true });
         return;
       }
@@ -115,7 +120,7 @@
       script.src = runnerUrl;
       script.defer = true;
       script.dataset.hubRunner = '1';
-      script.onload = () => { window.HUB_RUNNER?.open?.(options); resolve(); };
+      script.onload = () => { script.dataset.loaded = '1'; window.HUB_RUNNER?.open?.(options); resolve(); };
       script.onerror = err => {
         showToast('Não foi possível abrir o jogo offline agora.', 'offline', 3400);
         reject(err);

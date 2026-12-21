@@ -24,11 +24,11 @@
 
   function syncFavoriteButtons() {
     const keys = new Set(readFavorites().map(favoriteKey));
+    const star = window.HUB_ICONS?.svg?.("star", 18) || "";
     document.querySelectorAll("[data-favorite-toggle]").forEach(button => {
       const active = keys.has(favoriteKey(snapshotFromButton(button)));
       button.classList.toggle("active", active);
-      const symbol = active ? "⭐" : "☆";
-      if (button.textContent !== symbol) button.textContent = symbol;
+      if (star && !button.querySelector("svg")) button.innerHTML = star;
       button.setAttribute("aria-pressed", active ? "true" : "false");
       button.setAttribute("aria-label", active ? "Remover dos favoritos" : "Adicionar aos favoritos");
       button.title = active ? "Remover dos favoritos" : "Adicionar aos favoritos";
@@ -52,7 +52,7 @@
     list.innerHTML = items.map(item => `
       <article class="sidebar-favorite-item">
         <a href="${escapeHtmlLocal(item.url || "#")}"${isExternal(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url || "") ? ' target="_blank" rel="noopener"' : ""}>
-          <span aria-hidden="true">${item.kind === "document" ? "📄" : item.kind === "app" ? "🧰" : "🔗"}</span>
+          <span aria-hidden="true">${window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(window.HUB_ICONS.forItem(item, item.kind), 15) : ""}</span>
           <span><strong>${escapeHtmlLocal(item.title)}</strong><small>${escapeHtmlLocal(item.meta || "Favorito")}</small></span>
         </a>
         <button type="button" class="sidebar-favorite-remove" data-favorite-remove="${escapeHtmlLocal(favoriteKey(item))}" aria-label="Remover ${escapeHtmlLocal(item.title)} dos favoritos" title="Remover dos favoritos">×</button>

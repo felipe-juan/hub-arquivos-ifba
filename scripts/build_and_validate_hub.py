@@ -62,6 +62,10 @@ def main() -> int:
     run(root, "scripts/verify_assistente_offline_catalog.py", str(root), optional=False)
     run(root, "scripts/check_index_status.py")
     run(root, "scripts/validate_site.py", optional=False)
+    golden_script = root / "scripts/verify_assistente_golden.mjs"
+    if golden_script.is_file():
+        print("\n$ node scripts/verify_assistente_golden.mjs", flush=True)
+        subprocess.run(["node", "scripts/verify_assistente_golden.mjs"], cwd=root, check=True)
     if not args.skip_inline:
         run(root, "scripts/check_inline_scripts.py")
     print("\nBuild canônico e determinístico do HUB concluído e validado.")

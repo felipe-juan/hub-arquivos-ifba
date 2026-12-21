@@ -21,9 +21,9 @@
     
     html[data-theme="light"] body::before{display:none}
     html[data-theme="light"] body::after{display:none}
-    html[data-theme="light"] .card,html[data-theme="light"] .toolbar,html[data-theme="light"] .panel,html[data-theme="light"] .activity-card,html[data-theme="light"] .category-button,html[data-theme="light"] .selected-item,html[data-theme="light"] .summary-tile,html[data-theme="light"] .brand{background:#ffffff}
-    html[data-theme="light"] select,html[data-theme="light"] .searchbox,html[data-theme="light"] .qty,html[data-theme="light"] .btn,html[data-theme="light"] .clear{background:#f0f3f2;color:var(--ink)}
-    html[data-theme="light"] option,html[data-theme="light"] th{background:#f5f7f6;color:var(--ink)}
+    html[data-theme="light"] .card,html[data-theme="light"] .toolbar,html[data-theme="light"] .panel,html[data-theme="light"] .activity-card,html[data-theme="light"] .category-button,html[data-theme="light"] .selected-item,html[data-theme="light"] .summary-tile,html[data-theme="light"] .brand{background:var(--ifba-surface)}
+    html[data-theme="light"] select,html[data-theme="light"] .searchbox,html[data-theme="light"] .qty,html[data-theme="light"] .btn,html[data-theme="light"] .clear{background:var(--ifba-surface-2);color:var(--ink)}
+    html[data-theme="light"] option,html[data-theme="light"] th{background:var(--ifba-bg-subtle);color:var(--ink)}
     /* v0.1.12 — densidade maior sem comprimir a coluna principal. */
     :root{--maxw:1480px}
     .page{padding:.72rem 0 2.25rem}

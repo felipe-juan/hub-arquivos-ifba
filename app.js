@@ -128,11 +128,16 @@ function setLoadingStatus(message = "", kind = "info") {
   box.hidden = !message;
 }
 
+function favoriteStarSvg() {
+  return window.HUB_ICONS?.svg?.("star", 18) || "";
+}
+
 function applyDesktopColumns(value = "auto") {
   const allowed = new Set(["auto", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const clean = allowed.has(String(value)) ? String(value) : "auto";
   state.desktopColumns = clean;
   document.body.dataset.desktopColumns = clean;
+  document.body.classList.toggle("dense-doc-grid", Number(clean) >= 6);
 }
 
 function setupDesktopColumnsControl() {
@@ -192,15 +197,6 @@ const typeLabel = {
   answer: "Resposta",
   workflow: "Guia",
   doom: "Arquivo desconhecido",
-};
-
-const typeIcon = {
-  document: "PDF",
-  link: "🔗",
-  app: "🧮",
-  answer: "💡",
-  workflow: "🧭",
-  doom: "?",
 };
 
 const stopWords = new Set([
@@ -437,18 +433,6 @@ function isWordLikeTerm(term = "") {
   return /^[A-Za-zÀ-ÖØ-öø-ÿ0-9_]+$/.test(term.trim());
 }
 
-function containsStrictTerm(text = "", term = "") {
-  const cleanTerm = rawSearchText(term).trim();
-  if (!cleanTerm) return false;
-  const haystack = rawSearchText(text);
-  const escaped = escapeRegExp(cleanTerm);
-  if (isWordLikeTerm(cleanTerm)) {
-    const wordChars = "A-Za-zÀ-ÖØ-öø-ÿ0-9_";
-    return new RegExp(`(^|[^${wordChars}])${escaped}(?=[^${wordChars}]|$)`, "i").test(haystack);
-  }
-  return haystack.includes(cleanTerm);
-}
-
 function strictTermIndex(text = "", term = "") {
   const clean = (text || "").toString();
   const cleanTerm = (term || "").toString().trim();
@@ -559,16 +543,6 @@ function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = [], 
     safe = safe.replaceAll(`${index}`, html);
   });
   return safe;
-}
-
-function plainSnippet(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 220, matchPhrase = "") {
-  const clean = (text || "").toString().replace(/\s+/g, " ").trim();
-  if (!clean) return "";
-  const hit = literalMatchIndex(clean, exactTerms, semanticTerms, strictTerms, matchPhrase);
-  if (hit < 0 || clean.length <= limit) return compactText(clean, limit);
-  const start = Math.max(0, hit - Math.floor(limit / 3));
-  const end = Math.min(clean.length, start + limit);
-  return `${start > 0 ? "…" : ""}${clean.slice(start, end).trim()}${end < clean.length ? "…" : ""}`;
 }
 
 function literalMatchIndex(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], matchPhrase = "") {
@@ -809,7 +783,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
   const isPdf = type === "document" && /\.pdf($|[?#])/i.test(href || "");
 
   if (type !== "document") {
-    const iconHtml = resourceIconSvg(resource, type, 24);
+    const iconHtml = resourceIconSvg(resource, type, 56);
     return `
       <div class="doc-thumb ${kindClass} thumb-emoji" aria-label="Miniatura de ${escapeHtml(title)}">
         <span class="emoji-thumb" aria-hidden="true">${iconHtml}</span>
@@ -902,14 +876,6 @@ async function backgroundIndexMissingPdfText(maxDocuments = 3) {
     refreshDocuments(); populateFilters(); renderDocuments(); renderDirectory();
     if (state.lastQuery) runSearch(state.lastQuery); else renderResults([], "");
   } else if (summary && !state.lastQuery) summary.textContent = "Documentos carregados. Alguns PDFs parecem escaneados ou sem texto extraível.";
-}
-
-function getAllTags() {
-  return unique([
-    ...documents.flatMap(doc => doc.tags || []),
-    ...usefulLinks.flatMap(link => link.tags || []),
-    ...apps.flatMap(app => app.tags || [])
-  ]).sort((a, b) => a.localeCompare(b));
 }
 
 function getAllDocumentTypes() {
@@ -1244,128 +1210,6 @@ async function loadManifestDocuments() {
   }
 
   return normalizedDocs.length;
-}
-
-function linkResource(link) {
-  return {
-    type: "link",
-    id: link.id,
-    title: link.title,
-    subtitle: `${link.category} · atalho externo`,
-    text: link.description,
-    tags: link.tags || [],
-    status: link.status || "review",
-    url: link.url,
-    scoreBase: 4,
-    fileFormat: inferFormat({ ...link, type: "link" }),
-    correspondent: link.correspondent || "Link externo",
-    link
-  };
-}
-
-function appResource(app) {
-  return {
-    type: "app",
-    emoji: app.emoji || app.icon || "",
-    emoji: app.emoji || app.icon || "",
-    emoji: app.emoji || app.icon || "",
-    id: app.id,
-    title: app.title,
-    subtitle: `${app.category} · ferramenta do hub`,
-    text: app.description,
-    tags: app.tags || [],
-    status: app.status || "verified",
-    url: app.url,
-    scoreBase: 5,
-    fileFormat: "App",
-    correspondent: "HUB SI",
-    app
-  };
-}
-
-function answerResource(answer) {
-  return {
-    type: "answer",
-    id: answer.id,
-    title: answer.title,
-    subtitle: answer.category || "Resposta direta",
-    text: `${answer.answer || ""}. ${answer.description || ""}`,
-    tags: answer.tags || [],
-    status: "verified",
-    url: answer.url || "#",
-    scoreBase: 7,
-    fileFormat: "Info",
-    correspondent: answer.sourceLabel || "HUB SI",
-    answer
-  };
-}
-
-function workflowResource(flow) {
-  return {
-    type: "workflow",
-    id: flow.id,
-    title: flow.title,
-    subtitle: "Guia rápido · passo a passo",
-    text: `${flow.summary || ""} ${(flow.steps || []).join(" ")} ${(flow.documents || []).join(" ")} ${(flow.checklist || []).join(" ")}`,
-    tags: unique([...(flow.documents || []), ...(flow.links || []), ...(flow.checklist || [])]),
-    status: "verified",
-    url: `#${flow.id}`,
-    scoreBase: 6,
-    fileFormat: "Guia",
-    correspondent: "HUB SI",
-    workflow: flow,
-    emoji: flow.emoji || "🧭"
-  };
-}
-
-function guideResource(guide) {
-  return {
-    type: "guide",
-    id: guide.id,
-    title: guide.title,
-    subtitle: "Informação rápida",
-    text: guide.body,
-    tags: guide.tags || [],
-    status: guide.status || "verified",
-    url: `#${guide.id}`,
-    scoreBase: 3,
-    fileFormat: "Info",
-    correspondent: "HUB SI",
-    guide
-  };
-}
-
-function buildResources() {
-  const docResources = documents.flatMap(doc => {
-    const chunks = (doc.chunks || []).length
-      ? doc.chunks
-      : [{ id: "main", page: 1, heading: doc.documentType || doc.kind || "Documento", text: doc.summary || doc.title || "" }];
-
-    return chunks.map((chunk, chunkIndex) => ({
-      type: "document",
-      id: `${doc.id}:${chunk.id}`,
-      title: doc.title,
-      subtitle: `${doc.documentType || doc.kind} · ${doc.correspondent} · página ${chunk.page} · ${chunk.heading}`,
-      text: chunk.text,
-      tags: unique([...(doc.tags || []), ...(chunk.semanticTags || [])]),
-      status: doc.status,
-      url: doc.sourceUrl,
-      scoreBase: doc.status === "verified" ? 6 : 3,
-      fileFormat: doc.fileFormat,
-      correspondent: doc.correspondent,
-      documentType: doc.documentType || doc.kind,
-      doc,
-      chunk,
-      chunkIndex
-    }));
-  });
-
-  return [
-    ...docResources,
-    ...usefulLinks.map(linkResource),
-    ...apps.map(appResource),
-    ...answerCards.map(answerResource)
-  ];
 }
 
 function buildBrowseResources() {
@@ -1894,10 +1738,12 @@ function renderResults(results, query, { effectiveQuery = query, correction = nu
   const viewToggle = document.getElementById("searchResultsViewToggle");
   const directory = document.getElementById("searchDirectory");
   const columnsControl = document.getElementById("searchColumnsControl");
-  const doomOnly = results.length === 1 && results[0]?.type === "doom";
+  const doomOnly = results.length === 1 && (results[0]?.type === "doom" || results[0]?.type === "easter");
 
   if (doomOnly) {
-    summary.textContent = "1 resultado anômalo encontrado. A classificação do arquivo falhou.";
+    summary.textContent = results[0]?.type === "doom"
+      ? "1 resultado anômalo encontrado. A classificação do arquivo falhou."
+      : "Atalho secreto encontrado · pressione Enter ou clique para abrir.";
     container.hidden = false;
     container.style.display = "";
     patchResultCards(container, results);
@@ -2053,6 +1899,10 @@ function resultPassagesHtml(result, index) {
 
 function renderResultCard(result, index) {
   if (result.type === "doom") return renderDoomResultCard(result, index);
+  if (result.type === "easter") {
+    const icon = window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(result.icon || "gamepad", 22) : "";
+    return `<article class="result-card hub-easter-result" data-result-index="${index}" tabindex="-1"><div class="result-body"><div class="result-topline"><span class="badge">${icon} Atalho secreto</span></div><h3>${escapeHtml(result.title)}</h3><p class="result-snippet">${escapeHtml(result.text)}</p><div class="result-actions"><button type="button" class="primary-button" data-easter-launch="${escapeHtml(result.easterId)}">Abrir agora</button></div></div></article>`;
+  }
   const openLabel = result.type === "document" ? "Prévia" : result.type === "workflow" ? "Ver passos" : "Abrir";
   const subtitle = highlight(result.subtitle || "", result.exactTerms || [], [], result.strictTerms || [], result.matchPhrase || "");
   const thumbResource = result.type === "document" ? result.doc : result;
@@ -2090,7 +1940,7 @@ function renderResultCard(result, index) {
         <div class="result-actions">
           ${primaryAction}
           ${secondaryAction}
-          <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resultId)}" data-favorite-kind="${escapeHtml(result.type)}" data-favorite-title="${escapeHtml(result.title || "Item")}" data-favorite-url="${escapeHtml(resultUrl)}" data-favorite-meta="${escapeHtml(result.subtitle || result.fileFormat || "Item")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button>
+          <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resultId)}" data-favorite-kind="${escapeHtml(result.type)}" data-favorite-title="${escapeHtml(result.title || "Item")}" data-favorite-url="${escapeHtml(resultUrl)}" data-favorite-meta="${escapeHtml(result.subtitle || result.fileFormat || "Item")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
         </div>
       </div>
       <div class="result-body">
@@ -2251,7 +2101,7 @@ function renderSearchDirectory(results = state.lastResults || []) {
           <td><span class="directory-category">${escapeHtml(category)}</span></td>
           <td>${escapeHtml(createdDateText(doc))}</td>
           <td>${escapeHtml(formatFileSize(directoryFileSize(doc)))}</td>
-          <td><div class="directory-actions"><button type="button" data-preview-index="${resultIndex}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" }))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button></div></td>
+          <td><div class="directory-actions"><button type="button" data-preview-index="${resultIndex}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" }))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button></div></td>
         </tr>`
       };
     }));
@@ -2314,8 +2164,24 @@ function setupSearchResultsView() {
 }
 
 function isDoomEasterEggQuery(query = "") {
-  const clean = String(query || "").trim().replace(/^(["'])doom\1$/i, "doom");
-  return clean.toLowerCase() === "doom";
+  if (window.HUB_EASTER_EGGS?.match) return window.HUB_EASTER_EGGS.match(query)?.id === "doom";
+  const clean = String(query || "").trim().replace(/^(["'])(.+)\1$/, "$2").toLowerCase();
+  return /^(?:doom|\/doom|iddqd|idkfa)$/i.test(clean);
+}
+
+function easterSearchResult(easter) {
+  return {
+    type: "easter",
+    id: `easter-${easter.id}`,
+    easterId: easter.id,
+    title: easter.title,
+    subtitle: "Atalho secreto · Easter Egg",
+    text: `${easter.subtitle} · Pressione Enter ou clique para abrir.`,
+    icon: easter.icon,
+    exactTerms: [],
+    strictTerms: [],
+    matchSources: { title: true, strict: true },
+  };
 }
 
 function doomSearchResult() {
@@ -2557,20 +2423,12 @@ async function runSearch(query = document.getElementById("searchInput").value, {
     if (!restoringSearchHistory) state.expandedSearchResults = [];
     prefSet(HUB_PREF_KEYS.searchDirectoryPage, "1");
   }
+  const easter = window.HUB_EASTER_EGGS?.match?.(normalizedQuery) || null;
   if (isDoomEasterEggQuery(normalizedQuery)) {
     renderResults([doomSearchResult()], normalizedQuery); updateSuggestions(normalizedQuery); syncSearchHistory(historyMode, { routeHash: "#buscar" }); return;
   }
-  if (/^(?:monocraft|\/pixel)$/i.test(normalizedQuery)) {
-    window.HUB_PIXEL?.toggle?.();
-    const inputEl = document.getElementById("searchInput");
-    if (inputEl) inputEl.value = "";
-    return;
-  }
-  if (/^(?:\/offline|sem\s+internet)$/i.test(normalizedQuery)) {
-    window.HUB_NETWORK?.launchRunner?.();
-    const inputEl = document.getElementById("searchInput");
-    if (inputEl) inputEl.value = "";
-    return;
+  if (easter) {
+    renderResults([easterSearchResult(easter)], normalizedQuery); updateSuggestions(normalizedQuery); return;
   }
   if (!searchWorkerAllowed && !normalizedQuery && !filtersAreActive(getFilters())) {
     renderResults(buildBrowseResources().slice(0, 24), normalizedQuery);
@@ -2808,6 +2666,9 @@ function openSearchResultByIndex(index = 0, { newTab = false } = {}) {
     trigger?.click();
     return Boolean(trigger);
   }
+  if (result.type === "easter") {
+    return Boolean(window.HUB_EASTER_EGGS?.launch?.(result.easterId));
+  }
   if (newTab) {
     const url = result.type === "document"
       ? openPdfAtPage(result.doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" })
@@ -2962,11 +2823,22 @@ function launchDoomEasterEgg(trigger = null) {
 }
 
 function setupDoomEasterEgg() {
+  window.HUB_LAUNCH_DOOM = launchDoomEasterEgg;
   document.body.addEventListener("click", event => {
-    const trigger = event.target.closest("[data-doom-launch]");
-    if (!trigger) return;
-    event.preventDefault();
-    launchDoomEasterEgg(trigger);
+    const doomBtn = event.target.closest("[data-doom-launch]");
+    if (doomBtn) {
+      event.preventDefault();
+      launchDoomEasterEgg(doomBtn);
+      return;
+    }
+    const easterBtn = event.target.closest("[data-easter-launch]");
+    if (easterBtn) {
+      event.preventDefault();
+      const id = easterBtn.dataset.easterLaunch || "";
+      const inputEl = document.getElementById("searchInput");
+      if (inputEl && id !== "doom") inputEl.value = "";
+      window.HUB_EASTER_EGGS?.launch?.(id);
+    }
   });
 }
 
@@ -3030,6 +2902,13 @@ function setupSearch() {
 
   form.addEventListener("submit", event => {
     event.preventDefault();
+    window.clearTimeout(input._timer);
+    const easter = window.HUB_EASTER_EGGS?.match?.(input.value);
+    if (easter) {
+      if (easter.id !== "doom") input.value = "";
+      window.HUB_EASTER_EGGS.launch(easter.id);
+      return;
+    }
     const mode = liveSearchHistoryEntry ? "replace" : "push";
     runSearch(input.value, { historyMode: mode });
     liveSearchHistoryEntry = false;
@@ -3043,12 +2922,18 @@ function setupSearch() {
     }
     if (event.key === "Enter") {
       event.preventDefault();
+      window.clearTimeout(input._timer);
+      const easter = window.HUB_EASTER_EGGS?.match?.(input.value);
+      if (easter) {
+        if (easter.id !== "doom") input.value = "";
+        window.HUB_EASTER_EGGS.launch(easter.id);
+        return;
+      }
       const queryChanged = String(state.lastQuery || "").trim() !== input.value.trim();
       if (queryChanged) {
         const mode = liveSearchHistoryEntry ? "replace" : "push";
         await runSearch(input.value, { historyMode: mode });
         liveSearchHistoryEntry = false;
-        if (isDoomEasterEggQuery(input.value)) return;
       }
       if (state.lastResults?.length) openSearchResultByIndex(state.selectedSearchIndex >= 0 ? state.selectedSearchIndex : 0, { newTab: event.ctrlKey || event.metaKey });
       else runSearch(input.value, { historyMode: "replace" });
@@ -3130,7 +3015,7 @@ function renderResourceCard(resource, kind) {
   const favoriteMeta = kind === "document" ? documentInfoInline(resource) : (resource.category || "Atalho");
   return `
     <article class="resource-card resource-${escapeHtml(kind)}" id="${escapeHtml(resource.id)}">
-      <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resource.id)}" data-favorite-kind="${escapeHtml(kind)}" data-favorite-title="${escapeHtml(resource.title || "Item")}" data-favorite-url="${escapeHtml(favoriteUrl)}" data-favorite-meta="${escapeHtml(favoriteMeta)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button>
+      <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resource.id)}" data-favorite-kind="${escapeHtml(kind)}" data-favorite-title="${escapeHtml(resource.title || "Item")}" data-favorite-url="${escapeHtml(favoriteUrl)}" data-favorite-meta="${escapeHtml(favoriteMeta)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
       ${thumbnailHtml(resource, kind)}
       <div class="badge-row">${infoRow}</div>
       <h3>${escapeHtml(resource.title)}</h3>
@@ -3139,25 +3024,6 @@ function renderResourceCard(resource, kind) {
       <footer class="card-footer">${action}</footer>
     </article>
   `;
-}
-
-function findResourceByRef(ref) {
-  if (!ref || !ref.id) return null;
-  if (ref.type === "document") return documents.find(item => item.id === ref.id);
-  if (ref.type === "link") return usefulLinks.find(item => item.id === ref.id);
-  if (ref.type === "app") return apps.find(item => item.id === ref.id);
-  if (ref.type === "guide") return guides.find(item => item.id === ref.id);
-  return null;
-}
-
-function refTitle(resource) {
-  return resource?.title || "Item";
-}
-
-function refMeta(resource, type) {
-  if (!resource) return "";
-  if (type === "document") return documentInfoInline(resource);
-  return resource.category || (type === "guide" ? "Informação" : "Item");
 }
 
 function directoryFileSize(doc = {}) {
@@ -3268,7 +3134,7 @@ function renderDirectory() {
           <td><span class="directory-category">${escapeHtml(category || "Documentos")}</span></td>
           <td>${escapeHtml(createdDateText(doc))}</td>
           <td>${escapeHtml(formatFileSize(directoryFileSize(doc)))}</td>
-          <td><div class="directory-actions"><button type="button" data-directory-doc="${escapeHtml(doc.id)}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category || "Documentos")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button></div></td>
+          <td><div class="directory-actions"><button type="button" data-directory-doc="${escapeHtml(doc.id)}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category || "Documentos")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button></div></td>
         </tr>
       `
     };
@@ -3491,7 +3357,7 @@ function renderLinktreeItem(link) {
         <span class="linktree-emoji" aria-hidden="true">${resourceIconSvg(link, "link", 16)}</span>
         <span class="linktree-copy"><strong>${escapeHtml(link.title)}</strong><small>${roleLabel}</small></span>
       </a>
-      <button type="button" class="favorite-toggle linktree-favorite" data-favorite-toggle data-favorite-id="${escapeHtml(link.id)}" data-favorite-kind="link" data-favorite-title="${escapeHtml(link.title || "Link")}" data-favorite-url="${escapeHtml(link.url || "#")}" data-favorite-meta="${escapeHtml(link.category || "Link externo")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button>
+      <button type="button" class="favorite-toggle linktree-favorite" data-favorite-toggle data-favorite-id="${escapeHtml(link.id)}" data-favorite-kind="link" data-favorite-title="${escapeHtml(link.title || "Link")}" data-favorite-url="${escapeHtml(link.url || "#")}" data-favorite-meta="${escapeHtml(link.category || "Link externo")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
     </article>
   `;
 }
@@ -3764,10 +3630,6 @@ function openWorkflow() {
 
 function renderGuides() {
   // Seção de informações rápidas removida da interface.
-}
-
-function renderMetrics() {
-  // Métricas/infos removidas da primeira tela para manter a experiência direta.
 }
 
 function buildCitation(result) {
@@ -4347,13 +4209,6 @@ function resolveLinkedResource(id) {
   return resourceById(id) || usefulLinks.find(item => item.id === id) || apps.find(item => item.id === id);
 }
 
-function primaryLinkForWhere(item = {}) {
-  const resource = (item.links || []).map(resolveLinkedResource).find(Boolean);
-  if (!resource) return null;
-  const type = apps.includes(resource) ? "app" : "link";
-  return { resource, type };
-}
-
 function linksForWhere(item = {}) {
   return (item.links || [])
     .map(id => {
@@ -4557,13 +4412,13 @@ function setupCalculators() {
 
     if (mp >= 7) {
       clearFinalExamHighlight();
-      setFinalResult("positive", `<div class="official-result"><strong>✅ Aprovado por média</strong>${base}<span class="calc-detail">Não precisa fazer prova final.</span>${rule}</div>`);
+      setFinalResult("positive", `<div class="official-result"><strong>Aprovado por média</strong>${base}<span class="calc-detail">Não precisa fazer prova final.</span>${rule}</div>`);
       return;
     }
 
     if (mp < 2.5) {
       clearFinalExamHighlight();
-      setFinalResult("negative", `<div class="official-result"><strong>❌ Reprovado sem direito à final</strong>${base}<span class="calc-detail">A média parcial mínima para fazer final é 2,5.</span>${rule}</div>`);
+      setFinalResult("negative", `<div class="official-result"><strong>Reprovado sem direito à final</strong>${base}<span class="calc-detail">A média parcial mínima para fazer final é 2,5.</span>${rule}</div>`);
       return;
     }
 
@@ -4572,16 +4427,15 @@ function setupCalculators() {
 
     if (pf === null) {
       const resultKind = neededPf >= 7.2 ? "negative" : "warning";
-      const icon = neededPf >= 7.2 ? "⚠️" : "⚠️";
-      setFinalResult(resultKind, `<div class="official-result"><strong>${icon} Vai para prova final</strong>${base}<span class="calc-detail">Precisa tirar <strong>${formatGrade(neededPf)}</strong> na final.</span>${rule}</div>`, mp);
+      setFinalResult(resultKind, `<div class="official-result"><strong>Vai para prova final</strong>${base}<span class="calc-detail">Precisa tirar <strong>${formatGrade(neededPf)}</strong> na final.</span>${rule}</div>`, mp);
       return;
     }
 
     const mf = ((mp * 2) + pf) / 3;
     if (mf >= 5) {
-      setFinalResult("positive", `<div class="official-result"><strong>✅ Aprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp);
+      setFinalResult("positive", `<div class="official-result"><strong>Aprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp);
     } else {
-      setFinalResult("negative", `<div class="official-result"><strong>❌ Reprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span><span class="calc-detail">Precisava tirar ${formatGrade(neededPf)} na PF.</span>${rule}</div>`, mp);
+      setFinalResult("negative", `<div class="official-result"><strong>Reprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span><span class="calc-detail">Precisava tirar ${formatGrade(neededPf)} na PF.</span>${rule}</div>`, mp);
     }
   }
 

@@ -347,7 +347,8 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
         elif identifier == BAREMA_CURRENT_LINK_ID or url.casefold().endswith("barema-ppc-2024.xlsx"):
             item.update({
                 "id": BAREMA_CURRENT_LINK_ID,
-                "title": "Planilha do Barema atual — PPC 2024",
+                "title": "Barema atual (2024)",
+                "fullTitle": "Planilha do Barema atual — PPC 2024",
                 "description": str(item.get("description") or "Planilha do Barema de Atividades Complementares da matriz/PPC 2024."),
                 "url": BAREMA_CURRENT_URL,
                 "category": "Planilha",
@@ -356,12 +357,13 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
                 "emoji": "📗",
             })
             item["icon"] = item["emoji"]
-            item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "PPC 2024", "xlsx", "planilha"))
+            item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "atividades complementares", "PPC 2024", "xlsx", "planilha"))
             identifier = BAREMA_CURRENT_LINK_ID
         elif identifier == BAREMA_LEGACY_LINK_ID or url.casefold().endswith("barema-ppc-2010-2017.xlsx"):
             item.update({
                 "id": BAREMA_LEGACY_LINK_ID,
-                "title": "Planilha do Barema antigo — matrizes 2010–2017",
+                "title": "Barema antigo (2010–17)",
+                "fullTitle": "Planilha do Barema antigo — matrizes 2010–2017",
                 "description": str(item.get("description") or "Planilha do Barema de Atividades Complementares das matrizes/PPCs 2010–2017."),
                 "url": BAREMA_LEGACY_URL,
                 "category": "Planilha",
@@ -370,14 +372,15 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
                 "emoji": "📗",
             })
             item["icon"] = item["emoji"]
-            item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "PPC 2010", "PPC 2017", "xlsx", "planilha"))
+            item["tags"] = normalize_tags(item.get("tags"), remove=("google sheets", "ferramenta", "ferramenta do hub"), add=("barema", "atividades complementares", "matrizes 2010", "PPC 2010", "PPC 2017", "xlsx", "planilha"))
             identifier = BAREMA_LEGACY_LINK_ID
 
         elif identifier == TCC_RI_LINK_ID or url.rstrip("/") == TCC_RI_URL.rstrip("/"):
             item.update({
                 "id": TCC_RI_LINK_ID,
-                "title": "TCCs de Vitória da Conquista — RI-IFBA",
-                "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+                "title": "TCCs — RI-IFBA",
+                "fullTitle": "TCCs de Vitória da Conquista — RI-IFBA",
+                "description": "Coleção oficial de TCCs do campus Vitória da Conquista. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
                 "url": TCC_RI_URL,
                 "category": "Acadêmico",
                 "openMode": "new-tab",
@@ -388,13 +391,14 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
         elif identifier == PERGAMUM_LINK_ID or url.rstrip("/") == PERGAMUM_URL.rstrip("/"):
             item.update({
                 "id": PERGAMUM_LINK_ID,
-                "title": "Catálogo Pergamum — Biblioteca IFBA",
-                "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+                "title": "Biblioteca (Pergamum)",
+                "fullTitle": "Catálogo Pergamum — Biblioteca IFBA",
+                "description": "Catálogo Pergamum oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
                 "url": PERGAMUM_URL,
                 "category": "Biblioteca",
                 "openMode": "new-tab",
                 "emoji": "📚", "icon": "📚",
-                "tags": normalize_tags(item.get("tags"), add=("biblioteca", "pergamum", "tcc", "acervo", "ifba")),
+                "tags": normalize_tags(item.get("tags"), add=("biblioteca", "catálogo", "pergamum", "tcc", "acervo", "ifba")),
             })
             identifier = PERGAMUM_LINK_ID
 
@@ -417,30 +421,33 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
         },
         {
             "id": BAREMA_CURRENT_LINK_ID,
-            "title": "Planilha do Barema atual — PPC 2024",
+            "title": "Barema atual (2024)",
+            "fullTitle": "Planilha do Barema atual — PPC 2024",
             "description": "Planilha do Barema de Atividades Complementares da matriz/PPC 2024.",
             "url": BAREMA_CURRENT_URL,
             "category": "Planilha",
             "format": "XLSX",
             "openMode": "new-tab",
             "emoji": "📗", "icon": "📗",
-            "tags": ["barema", "PPC 2024", "xlsx", "planilha"],
+            "tags": ["barema", "atividades complementares", "PPC 2024", "xlsx", "planilha"],
         },
         {
             "id": BAREMA_LEGACY_LINK_ID,
-            "title": "Planilha do Barema antigo — matrizes 2010–2017",
+            "title": "Barema antigo (2010–17)",
+            "fullTitle": "Planilha do Barema antigo — matrizes 2010–2017",
             "description": "Planilha do Barema de Atividades Complementares das matrizes/PPCs 2010–2017.",
             "url": BAREMA_LEGACY_URL,
             "category": "Planilha",
             "format": "XLSX",
             "openMode": "new-tab",
             "emoji": "📗", "icon": "📗",
-            "tags": ["barema", "PPC 2010", "PPC 2017", "xlsx", "planilha"],
+            "tags": ["barema", "atividades complementares", "matrizes 2010", "PPC 2010", "PPC 2017", "xlsx", "planilha"],
         },
         {
             "id": TCC_RI_LINK_ID,
-            "title": "TCCs de Vitória da Conquista — RI-IFBA",
-            "description": "Coleção oficial de TCCs do campus. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
+            "title": "TCCs — RI-IFBA",
+            "fullTitle": "TCCs de Vitória da Conquista — RI-IFBA",
+            "description": "Coleção oficial de TCCs do campus Vitória da Conquista. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
             "url": TCC_RI_URL,
             "category": "Acadêmico",
             "openMode": "new-tab",
@@ -449,13 +456,14 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
         },
         {
             "id": PERGAMUM_LINK_ID,
-            "title": "Catálogo Pergamum — Biblioteca IFBA",
-            "description": "Catálogo oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
+            "title": "Biblioteca (Pergamum)",
+            "fullTitle": "Catálogo Pergamum — Biblioteca IFBA",
+            "description": "Catálogo Pergamum oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
             "url": PERGAMUM_URL,
             "category": "Biblioteca",
             "openMode": "new-tab",
             "emoji": "📚", "icon": "📚",
-            "tags": ["biblioteca", "pergamum", "tcc", "acervo", "ifba"],
+            "tags": ["biblioteca", "catálogo", "pergamum", "tcc", "acervo", "ifba"],
         },
     )
     for item in required:
@@ -519,16 +527,21 @@ def embed_sidebar_registry_fallback(registry: dict[str, Any]) -> None:
     end = text.find(end_marker, start + len(start_marker))
     if start < 0 or end < 0:
         fail("Marcadores do fallback canônico da sidebar não encontrados.")
-    compact_keys = ("id", "title", "url", "category", "openMode", "emoji", "icon")
-    slim_list = lambda items: [{k: item[k] for k in compact_keys if k in item} for item in (items or []) if isinstance(item, dict)]
+    def slim_item(item: dict[str, Any], include_id: bool = True) -> dict[str, Any]:
+        keys = ("id", "title", "url", "openMode") if include_id else ("title", "url", "openMode")
+        out = {k: item[k] for k in keys if k in item}
+        url = str(out.get("url") or "")
+        if out.get("openMode") == "new-tab" and url.startswith(("http://", "https://", "mailto:", "tel:")):
+            out.pop("openMode", None)
+        return out
     slim_registry = {
         "schemaVersion": registry.get("schemaVersion", 2),
         "version": registry.get("version", APP_VERSION),
         "hubVersion": registry.get("hubVersion", TARGET_VERSION),
         "sourceOfTruth": True,
-        "apps": slim_list(registry.get("apps")),
-        "links": slim_list(registry.get("links")),
-        "externalLinks": slim_list(registry.get("externalLinks")),
+        "apps": [slim_item(item, True) for item in (registry.get("apps") or []) if isinstance(item, dict)],
+        "links": [slim_item(item, False) for item in (registry.get("links") or []) if isinstance(item, dict)],
+        "externalLinks": [slim_item(item, True) for item in (registry.get("externalLinks") or []) if isinstance(item, dict)],
     }
     body = json.dumps(slim_registry, ensure_ascii=False, separators=(",", ":"))
     replacement = start_marker + "\n    " + body + "\n" + end_marker

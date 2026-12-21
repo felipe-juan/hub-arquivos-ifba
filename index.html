@@ -60,7 +60,7 @@
       ]
     }
   </script>
-  <meta name="theme-color" content="#145233" />
+  <meta name="theme-color" content="#14532d" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -75,9 +75,10 @@
         document.documentElement.dataset.theme = resolved;
         document.documentElement.dataset.themeMode = mode;
         const sidebarWidth = Number(localStorage.getItem("hubSidebarWidth"));
-        if (Number.isFinite(sidebarWidth) && sidebarWidth >= 72 && sidebarWidth <= 420) {
-          document.documentElement.style.setProperty("--sidebar-w", `${sidebarWidth}px`);
-          if (sidebarWidth <= 96) document.documentElement.classList.add("sidebar-icons-only-preload");
+        if (Number.isFinite(sidebarWidth) && sidebarWidth >= 58 && sidebarWidth <= 420) {
+          const compact = sidebarWidth <= 96;
+          document.documentElement.style.setProperty("--sidebar-w", `${compact ? 58 : sidebarWidth}px`);
+          if (compact) document.documentElement.classList.add("sidebar-icons-only-preload");
         }
       } catch (_) {}
     })();
@@ -85,9 +86,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="assets/build/hub-tokens.da6df6a13d14.css" />
-  <link rel="stylesheet" href="assets/build/hub-ui.cf23e608fe37.css" />
-  <link rel="stylesheet" href="assets/build/styles.7be22d0da7b3.css" />
+  <link rel="stylesheet" href="assets/build/hub-tokens.30d46d6bedee.css" />
+  <link rel="stylesheet" href="assets/build/hub-ui.42d2be815491.css" />
+  <link rel="stylesheet" href="assets/build/styles.77fd01792c75.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css" />
 </head>
 <body class="hub-home-page">
@@ -510,11 +511,11 @@
     </nav>
   </footer>
 
-  <script defer src="assets/build/data.e5e6acc807dd.js"></script>
+  <script defer src="assets/build/data.a468c9beced0.js"></script>
   <script defer src="assets/build/storage.aade70adc118.js"></script>
-  <script defer src="assets/build/design-system.516d820b7244.js"></script>
+  <script defer src="assets/build/design-system.dca06d38ca72.js"></script>
   <script defer src="assets/build/where-data.a73613f02048.js"></script>
-  <script defer src="assets/build/app.4f0067ecf21a.js"></script>
+  <script defer src="assets/build/app.feb113f87073.js"></script>
   <script defer src="sidebar/hub-url-resolver.js"></script>
   <script defer src="sidebar/hub-user-state.js"></script>
   <script defer src="sidebar/sidebar.js"></script>

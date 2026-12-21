@@ -342,18 +342,14 @@ body {
   min-width: 0;
   min-height: var(--ctrl-md);
   padding: 6px 10px;
-  border: 1px solid var(--ifba-border);
+  border: 1px solid var(--ifba-input-border);
   border-radius: var(--radius-sm);
-  background: var(--ifba-surface-2);
+  background: var(--ifba-input-bg);
   color: var(--ifba-ink);
   font: inherit;
   font-size: 0.88rem;
   line-height: 1.3;
   transition: border-color 0.14s ease, background-color 0.14s ease;
-}
-
-html[data-theme="light"] .hub-field {
-  background: var(--ifba-surface);
 }
 
 .hub-field:hover {
@@ -379,7 +375,7 @@ html[data-theme="light"] .hub-field {
   min-height: calc(var(--ctrl-sm) - 2px);
   padding: 0 11px;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: 5px;
   background: transparent;
   color: var(--ifba-muted);
   font: inherit;
