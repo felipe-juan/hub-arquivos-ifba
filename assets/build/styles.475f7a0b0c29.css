@@ -2237,6 +2237,12 @@ body {
   border: 1px solid var(--line);
 }
 
+.linktree-emoji[data-icon-tone] {
+  color: var(--tone-fg, var(--ifba-primary));
+  background: var(--tone-bg, var(--surface-2));
+  border-color: color-mix(in srgb, var(--tone-fg, var(--ifba-primary)) 26%, var(--line));
+}
+
 .linktree-item strong {
   min-width: 0;
   font-size: .98rem;

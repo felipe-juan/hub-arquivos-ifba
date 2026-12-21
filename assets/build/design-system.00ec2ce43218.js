@@ -56,10 +56,6 @@
     wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h5M3 10h18"/>'
   });
 
-  function normIconKey(v = "") {
-    return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  }
-
   function hubSvg(name, size = 16, extraClass = "") {
     const cls = extraClass ? `hub-icon ${extraClass}` : "hub-icon";
     return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${SVG_PATHS[name] || SVG_PATHS.link}</svg>`;
@@ -70,62 +66,67 @@
     return `<svg class="hub-brand-svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="6.6" cy="3.9" r="2.2" fill="var(--ifba-red,#d92b31)"/>${sq(9.8,1.7)}${sq(15.2,1.7)}${sq(4.4,7.1)}${sq(9.8,7.1)}${sq(4.4,12.5)}${sq(9.8,12.5)}${sq(15.2,12.5)}${sq(4.4,17.9)}${sq(9.8,17.9)}</svg>`;
   }
 
+  const ICON_KEYS = Object.freeze(Object.keys(SVG_PATHS));
+  const ACCENT_KEYS = Object.freeze(["emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate"]);
+  const VALID_ICONS = new Set(ICON_KEYS);
+  const VALID_ACCENTS = new Set(ACCENT_KEYS);
+
   const ICON_TONES = Object.fromEntries(
     "amber:fileCheck,briefcase,wallet|teal:flow,compass|coral:calendar|blue:table,clock,calc,chart|gold:award,sheet,star,lightbulb|violet:mail,instagram,link,users|sky:book,folder,code,globe|slate:notion,file,external|orange:bus,gamepad"
       .split("|")
       .flatMap(g => { const [t, ks] = g.split(":"); return ks.split(",").map(k => [k, t]); })
   );
 
+  function isValidIcon(key) {
+    return typeof key === "string" && VALID_ICONS.has(key);
+  }
+
+  function isValidAccent(key) {
+    return typeof key === "string" && VALID_ACCENTS.has(key);
+  }
+
+  const TYPE_ICONS = Object.freeze({ document: "file", professor: "users", discipline: "book", workflow: "compass", answer: "lightbulb", app: "grid", matrix: "flow" });
+
   function iconKeyForItem(item = {}, type = "") {
+    if (isValidIcon(item?.icon)) return item.icon;
     const url = String(item?.url || item?.sourceUrl || "").toLowerCase();
-    const s = normIconKey([item?.id, item?.title, item?.name, item?.category, item?.kind, type, ...(item?.tags || [])].filter(Boolean).join(" "));
-    if (s.includes("grupy") || url.includes("github.com") || s.includes("python") || s.includes("linguagem c") || s.includes("codigo")) return "code";
-    if (url.includes("instagram.com")) return "instagram";
-    if (url.includes("notion.com") || (s.includes("notion") && !s.includes("manual"))) return "notion";
-    if (url.includes("wa.me") || s.includes("whatsapp")) return "phone";
-    if (url.includes("linktr.ee") || url.includes("linkme.bio")) return "link";
     if (url.startsWith("mailto:")) return "mail";
-    if (s.includes("assistente") || s.includes("chat")) return "chat";
-    if (s.includes("montador de grade") || s.includes("apps grade") || s.includes("simulador de matricula")) return "table";
-    if (s.includes("protocolo") || s.includes("requerimento") || url.includes("docs.google.com/forms") || url.includes("forms.gle")) return "fileCheck";
-    if (s.includes("tcc") || s.includes("monografia") || s.includes("pergamum") || s.includes("biblioteca")) return "book";
-    if (s.includes("media") || s.includes("prova final") || s.includes("calculadora") || s.includes("nota")) return "calc";
-    if (s.includes("quadro de horario") || s.includes("horario")) return "clock";
-    if (url.endsWith(".xlsx") && s.includes("barema")) return "sheet";
-    if (s.includes("barema") || s.includes("certificado") || s.includes("atividades complementares")) return "award";
-    if (url.endsWith(".xlsx") || s.includes("planilha") || url.includes("spreadsheets")) return "table";
-    if (s.includes("calendario")) return "calendar";
-    if (s.includes("fluxograma") || s.includes("matriz curricular") || s.includes("grade atual") || s.includes("grade antiga")) return "flow";
-    if (s.includes("onde resolvo") || s.includes("guia") || s.includes("manual")) return "compass";
-    if (s.includes("doom") || s.includes("jogo")) return "gamepad";
-    if (s.includes("estagio") || s.includes("caens") || s.includes("vagas")) return "briefcase";
-    if (s.includes("suap")) return "lock";
-    if (s.includes("portal ifba") || s.includes("portal")) return "building";
-    if (s.includes("email") || s.includes("e mail") || s.includes("contato")) return "mail";
-    if (s.includes("grupo")) return "chat";
-    if (url.includes("powerbi.com") || s.includes("power bi") || s.includes("ensalamento")) return "chart";
-    if (url.includes("drive.google.com") || s.includes("drive") || s.includes("provas passadas")) return "folder";
-    if (s.includes("onibus") || s.includes("transporte")) return "bus";
-    if (s.includes("dasi") || s.includes("assistencia") || s.includes("capne") || s.includes("napne") || s.includes("coordenacao") || s.includes("professor")) return "users";
-    if (s.includes("auxilio") || s.includes("paae") || s.includes("bolsa")) return "wallet";
-    if (type === "workflow") return "compass";
-    if (type === "answer") return "lightbulb";
-    if (type === "document" || s.includes("document")) return "file";
-    if (type === "app") return "grid";
-    return "external";
+    if (url.includes("wa.me")) return "phone";
+    return TYPE_ICONS[type || item?.kind] || "external";
   }
 
   function iconToneForItem(item = {}, type = "") {
-    return ICON_TONES[iconKeyForItem(item, type)] || "emerald";
+    return isValidAccent(item?.accent) ? item.accent : (ICON_TONES[iconKeyForItem(item, type)] || "emerald");
   }
+
+  const isExternalEntry = (item = {}) => typeof item?.external === "boolean"
+    ? item.external
+    : /^(?:https?:|mailto:|tel:)/i.test(String(item?.url || item?.href || item?.sourceUrl || "").trim());
+  const displayLabelForEntry = (item = {}, { compact = false } = {}) =>
+    String((compact ? item?.shortLabel : "") || item?.label || item?.title || item?.shortLabel || item?.name || "").trim();
+  const badgeLabelForEntry = (item = {}, fallback = "") => String(item?.badge || item?.category || fallback || "").trim();
+  const canShowInSurface = (item = {}, surface = "home") => Boolean(item) && !(surface === "home" && item.hideInHome) && item?.placement?.[surface] !== false;
 
   window.HUB_ICONS = Object.freeze({
     paths: SVG_PATHS,
+    keys: ICON_KEYS,
+    accents: ACCENT_KEYS,
+    isValidIcon,
+    isValidAccent,
     svg: hubSvg,
     brand: ifbaBrandMarkSvg,
     forItem: iconKeyForItem,
     tone: iconToneForItem,
     toneForKey: key => ICON_TONES[key] || "emerald"
+  });
+
+  window.HUB_REGISTRY = Object.freeze({
+    icons: ICON_KEYS,
+    accents: ACCENT_KEYS,
+    isExternal: isExternalEntry,
+    label: displayLabelForEntry,
+    badge: badgeLabelForEntry,
+    canShowIn: canShowInSurface
   });
 
   function toast(message, options = {}) {

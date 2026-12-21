@@ -7,13 +7,24 @@
   "apps": [
     {
       "id": "app-assistente-hub",
+      "label": "Assistente do HUB",
+      "shortLabel": "Assistente do HUB",
       "title": "Assistente do HUB",
       "description": "Consulta direta de salas, horários, professores, setores e documentos do IFBA.",
       "url": "apps/assistente/",
+      "kind": "app",
+      "badge": "Assistente",
       "category": "Assistente",
+      "icon": "chat",
+      "accent": "emerald",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "🤖",
-      "icon": "🤖",
       "tags": [
         "assistente",
         "chat",
@@ -26,13 +37,24 @@
     },
     {
       "id": "app-tccs-bsi",
+      "label": "TCCs BSI — RI-IFBA",
+      "shortLabel": "TCCs BSI",
       "title": "TCCs BSI — RI-IFBA",
       "description": "Busca TCCs de Sistemas de Informação no Repositório Institucional do IFBA por tema, aluno, orientador e ano.",
       "url": "apps/tccs/",
+      "kind": "app",
+      "badge": "Acadêmico",
       "category": "Acadêmico",
+      "icon": "book",
+      "accent": "sky",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "📜",
-      "icon": "📜",
       "tags": [
         "tcc",
         "bsi",
@@ -46,13 +68,24 @@
     },
     {
       "id": "grade",
+      "label": "Montador de Grade BSI",
+      "shortLabel": "Montador de Grade",
       "title": "Montador de Grade BSI",
       "description": "Monte sua grade 2027.1 sem choque de horário, confira pré-requisitos do fluxograma, limite de faltas (75%) e calcule o CAP de matrícula.",
       "url": "apps/grade/",
+      "kind": "app",
+      "badge": "Matrícula e horários",
       "category": "Matrícula e horários",
+      "icon": "table",
+      "accent": "blue",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "🗓️",
-      "icon": "🗓️",
       "tags": [
         "grade",
         "montador de grade",
@@ -68,13 +101,24 @@
     },
     {
       "id": "protocolos",
+      "label": "Protocolos e Requerimentos",
+      "shortLabel": "Protocolos",
       "title": "Protocolos e Requerimentos",
       "description": "Guia informativo de documentos exigidos, prazos do Calendário 2027, consulta oficial ACP (aptas/inaptas) e texto formal para protocolar na CORES/SEI.",
       "url": "apps/protocolos/",
+      "kind": "app",
+      "badge": "Protocolos e requerimentos",
       "category": "Protocolos e requerimentos",
+      "icon": "fileCheck",
+      "accent": "amber",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "📋",
-      "icon": "📋",
       "tags": [
         "protocolo",
         "requerimento",
@@ -90,10 +134,24 @@
     },
     {
       "id": "app-media-final",
+      "label": "Média e Prova Final",
+      "shortLabel": "Média e Final",
       "title": "Média e Prova Final",
       "description": "Um único app com calculadora de média parcial e final, além da tabela rápida para consultar quanto é necessário tirar na prova final.",
       "url": "#media-final",
+      "kind": "app",
+      "badge": "Calculadora e tabela",
       "category": "Calculadora e tabela",
+      "icon": "calc",
+      "accent": "blue",
+      "external": false,
+      "openMode": "same-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🧮",
       "tags": [
         "média",
         "média final",
@@ -109,17 +167,29 @@
         "MP",
         "PF",
         "MF"
-      ],
-      "emoji": "🧮",
-      "icon": "🧮"
+      ]
     },
     {
       "id": "barema",
+      "label": "Barema (ACC)",
+      "shortLabel": "Barema (ACC)",
       "title": "Barema (ACC)",
+      "fullTitle": "Barema de Atividades Complementares",
       "description": "Explorador e simulador das versões do Barema de Atividades Complementares, com consulta compacta, modo planilha e cálculo de limites por categoria.",
       "url": "apps/barema/",
+      "kind": "app",
+      "badge": "Barema",
       "category": "Barema",
+      "icon": "award",
+      "accent": "gold",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🎓",
       "tags": [
         "barema",
         "atividades complementares",
@@ -139,18 +209,28 @@
         "ferramenta",
         "ACC",
         "barema de atividades complementares"
-      ],
-      "emoji": "🎓",
-      "icon": "🎓",
-      "fullTitle": "Barema de Atividades Complementares"
+      ]
     },
     {
       "id": "calendario",
+      "label": "Calendário Acadêmico 2027",
+      "shortLabel": "Calendário 2027",
       "title": "Calendário Acadêmico 2027",
       "description": "App independente para consultar o calendário acadêmico IFBA VCA 2027 por busca, tipo de curso, cards, linha do tempo, mês, ano completo e exportação .ics.",
       "url": "apps/calendario/",
+      "kind": "app",
+      "badge": "Calendário",
       "category": "Calendário",
+      "icon": "calendar",
+      "accent": "coral",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📅",
       "tags": [
         "calendário",
         "calendario",
@@ -177,17 +257,28 @@
         "sao joao",
         "app",
         "ferramenta"
-      ],
-      "emoji": "📅",
-      "icon": "📅"
+      ]
     },
     {
       "id": "fluxogramas",
+      "label": "Fluxogramas Curriculares",
+      "shortLabel": "Fluxogramas",
       "title": "Fluxogramas Curriculares",
       "description": "App independente para navegar pelos fluxogramas curriculares dos cursos do IFBA VCA em modo interativo e também conferir os PDFs originais.",
       "url": "apps/fluxogramas/",
+      "kind": "app",
+      "badge": "Fluxogramas",
       "category": "Fluxogramas",
+      "icon": "flow",
+      "accent": "teal",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🗺️",
       "tags": [
         "fluxograma",
         "fluxogramas",
@@ -205,18 +296,30 @@
         "licenciatura em química",
         "app",
         "ferramenta"
-      ],
-      "emoji": "🗺️",
-      "icon": "🗺️"
+      ]
     }
   ],
   "links": [
     {
       "id": "link-protocolo",
+      "label": "Protocolo",
+      "shortLabel": "Protocolo",
       "title": "Protocolo",
       "description": "Formulário oficial de protocolo para requerimentos e solicitações acadêmicas.",
       "url": "https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1",
+      "kind": "link",
+      "badge": "Formulário",
       "category": "Formulário",
+      "icon": "fileCheck",
+      "accent": "amber",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📝",
       "tags": [
         "protocolo",
         "abrir protocolo",
@@ -228,17 +331,29 @@
         "processo",
         "SEI",
         "CORES"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📝",
-      "icon": "📝"
+      ]
     },
     {
       "id": "link-fluxograma-atual",
+      "label": "Fluxograma atual",
+      "shortLabel": "Fluxograma atual",
       "title": "Fluxograma atual",
       "description": "Fluxograma interativo da matriz 2024 de Sistemas de Informação.",
       "url": "apps/fluxogramas/#sistemas-de-informacao/matriz-2024",
+      "kind": "link",
+      "badge": "Fluxograma",
       "category": "Fluxograma",
+      "icon": "flow",
+      "accent": "teal",
+      "external": false,
+      "openMode": "same-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "appId": "fluxogramas",
+      "emoji": "🗺️",
       "tags": [
         "fluxograma",
         "matriz atual",
@@ -248,16 +363,29 @@
         "disciplinas",
         "pré-requisitos",
         "guia do universitário"
-      ],
-      "emoji": "🗺️",
-      "icon": "🗺️"
+      ]
     },
     {
       "id": "link-fluxograma-antigo",
+      "label": "Fluxograma antigo",
+      "shortLabel": "Fluxograma antigo",
       "title": "Fluxograma antigo",
       "description": "Fluxograma interativo da matriz 2017 de Sistemas de Informação.",
       "url": "apps/fluxogramas/#sistemas-de-informacao/matriz-2017",
+      "kind": "link",
+      "badge": "Fluxograma",
       "category": "Fluxograma",
+      "icon": "flow",
+      "accent": "teal",
+      "external": false,
+      "openMode": "same-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "appId": "fluxogramas",
+      "emoji": "🗺️",
       "tags": [
         "fluxograma",
         "matriz antiga",
@@ -266,16 +394,29 @@
         "currículo",
         "disciplinas",
         "pré-requisitos"
-      ],
-      "emoji": "🗺️",
-      "icon": "🗺️"
+      ]
     },
     {
       "id": "link-quadro-horario-2026-2",
+      "label": "Quadro de horários 2027.1",
+      "shortLabel": "Horários 2027.1",
       "title": "Quadro de horários 2027.1",
       "description": "Planilha oficial compartilhada com o quadro de horários do semestre 2027.1.",
       "url": "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g",
+      "kind": "link",
+      "badge": "Planilha",
       "category": "Planilha",
+      "icon": "clock",
+      "accent": "blue",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "format": "XLSX",
+      "emoji": "🕒",
       "tags": [
         "quadro de horário",
         "quadro de horarios",
@@ -287,19 +428,29 @@
         "semestre",
         "horários",
         "2027.1"
-      ],
-      "format": "XLSX",
-      "openMode": "new-tab",
-      "emoji": "🕒",
-      "icon": "🕒"
+      ]
     },
     {
       "id": "link-calendario-app",
+      "label": "Calendário Acadêmico 2027",
+      "shortLabel": "Calendário 2027",
       "title": "Calendário Acadêmico 2027",
       "description": "Atalho direto para o app de calendário acadêmico do HUB, com busca, visualização mensal/anual e eventos do calendário IFBA VCA 2027.",
       "url": "apps/calendario/",
+      "kind": "link",
+      "badge": "App",
       "category": "App",
+      "icon": "calendar",
+      "accent": "coral",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "appId": "calendario",
+      "emoji": "📅",
       "tags": [
         "calendário",
         "calendario",
@@ -312,16 +463,29 @@
         "ferramenta",
         "IFBA",
         "VCA"
-      ],
-      "emoji": "📅",
-      "icon": "📅"
+      ]
     },
     {
       "id": "link-calculadora-media-app",
+      "label": "Média e Prova Final",
+      "shortLabel": "Média e Final",
       "title": "Média e Prova Final",
       "description": "Atalho direto para a calculadora de média parcial, prova final e média final do HUB.",
       "url": "#media-final",
+      "kind": "link",
+      "badge": "App",
       "category": "App",
+      "icon": "calc",
+      "accent": "blue",
+      "external": false,
+      "openMode": "same-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "appId": "app-media-final",
+      "emoji": "🧮",
       "tags": [
         "calculadora",
         "média",
@@ -335,17 +499,30 @@
         "MF",
         "app",
         "ferramenta"
-      ],
-      "emoji": "🧮",
-      "icon": "🧮"
+      ]
     },
     {
       "id": "link-barema-app",
+      "label": "Barema (ACC)",
+      "shortLabel": "Barema (ACC)",
       "title": "Barema (ACC)",
+      "fullTitle": "Barema de Atividades Complementares",
       "description": "App do HUB para consultar e simular atividades complementares nas versões Barema PPC 2024 e PPC 2010-2017, com visualização interativa e planilha.",
       "url": "apps/barema/",
+      "kind": "link",
+      "badge": "App",
       "category": "App",
+      "icon": "award",
+      "accent": "gold",
+      "external": false,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "appId": "barema",
+      "emoji": "🎓",
       "tags": [
         "barema",
         "barema explorer",
@@ -361,17 +538,30 @@
         "ferramenta",
         "ACC",
         "barema de atividades complementares"
-      ],
-      "emoji": "🎓",
-      "icon": "🎓",
-      "fullTitle": "Barema de Atividades Complementares"
+      ]
     },
     {
       "id": "link-barema-atual-planilha",
+      "label": "Barema atual (2024)",
+      "shortLabel": "Barema atual (2024)",
       "title": "Barema atual (2024)",
+      "fullTitle": "Planilha do Barema atual — PPC 2024",
       "description": "Arquivo XLSX do Barema de Atividades Complementares aplicável ao PPC 2024.",
       "url": "apps/barema/docs/barema-ppc-2024.xlsx",
+      "kind": "link",
+      "badge": "Planilha",
       "category": "Planilha",
+      "icon": "sheet",
+      "accent": "gold",
+      "external": false,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "format": "XLSX",
+      "emoji": "📗",
       "tags": [
         "barema",
         "barema atual",
@@ -382,19 +572,30 @@
         "planilha",
         "xlsx",
         "planilha do barema atual"
-      ],
-      "format": "XLSX",
-      "openMode": "new-tab",
-      "emoji": "📗",
-      "icon": "📗",
-      "fullTitle": "Planilha do Barema atual — PPC 2024"
+      ]
     },
     {
       "id": "link-barema-antigo-planilha",
+      "label": "Barema antigo (2010–17)",
+      "shortLabel": "Barema antigo (2010–17)",
       "title": "Barema antigo (2010–17)",
+      "fullTitle": "Planilha do Barema antigo — matrizes 2010–2017",
       "description": "Arquivo XLSX do Barema de Atividades Complementares aplicável aos PPCs 2010-2017.",
       "url": "apps/barema/docs/barema-ppc-2010-2017.xlsx",
+      "kind": "link",
+      "badge": "Planilha",
       "category": "Planilha",
+      "icon": "sheet",
+      "accent": "gold",
+      "external": false,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "format": "XLSX",
+      "emoji": "📗",
       "tags": [
         "barema",
         "barema antigo",
@@ -409,35 +610,57 @@
         "planilha do barema antigo",
         "matrizes 2010",
         "2010-2017"
-      ],
-      "format": "XLSX",
-      "openMode": "new-tab",
-      "emoji": "📗",
-      "icon": "📗",
-      "fullTitle": "Planilha do Barema antigo — matrizes 2010–2017"
+      ]
     },
     {
       "id": "link-email-coordenacao",
+      "label": "E-mail da Coordenação",
+      "shortLabel": "E-mail Coordenação",
       "title": "E-mail da Coordenação",
       "description": "Contato oficial da Coordenação do curso: csi.vdc@ifba.edu.br. Telefone: 0800 077 0084, ramal 1261.",
       "url": "mailto:csi.vdc@ifba.edu.br",
+      "kind": "link",
+      "badge": "Contato",
       "category": "Contato",
+      "icon": "mail",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "✉️",
       "tags": [
         "coordenação",
         "contato",
         "e-mail",
         "curso",
         "SI"
-      ],
-      "emoji": "✉️",
-      "icon": "✉️"
+      ]
     },
     {
       "id": "link-instagram-bsi",
+      "label": "Instagram do Curso",
+      "shortLabel": "Instagram do Curso",
       "title": "Instagram do Curso",
+      "fullTitle": "Instagram do Curso (@bsi.vdc)",
       "description": "Perfil oficial @bsi.vdc do Bacharelado em Sistemas de Informação do IFBA Vitória da Conquista.",
       "url": "https://www.instagram.com/bsi.vdc/",
+      "kind": "link",
+      "badge": "Rede social",
       "category": "Rede social",
+      "icon": "instagram",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📸",
       "tags": [
         "instagram",
         "curso",
@@ -446,67 +669,110 @@
         "comunicação",
         "@bsi.vdc",
         "instagram do curso"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📸",
-      "icon": "📸",
-      "fullTitle": "Instagram do Curso (@bsi.vdc)"
+      ]
     },
     {
       "id": "link-instagram-dasi",
+      "label": "Instagram DASI",
+      "shortLabel": "Instagram DASI",
       "title": "Instagram DASI",
       "description": "Diretório Acadêmico de Sistemas de Informação.",
       "url": "https://www.instagram.com/dasi.ifba/",
+      "kind": "link",
+      "badge": "Rede social",
       "category": "Rede social",
+      "icon": "instagram",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📸",
       "tags": [
         "instagram",
         "DASI",
         "diretório acadêmico",
         "estudantes"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📸",
-      "icon": "📸"
+      ]
     },
     {
       "id": "link-instagram-btech",
+      "label": "Instagram BTECH",
+      "shortLabel": "Instagram BTECH",
       "title": "Instagram BTECH",
       "description": "Empresa Júnior do curso.",
       "url": "https://www.instagram.com/btechjr/",
+      "kind": "link",
+      "badge": "Rede social",
       "category": "Rede social",
+      "icon": "instagram",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📸",
       "tags": [
         "instagram",
         "BTECH",
         "empresa júnior",
         "estudantes"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📸",
-      "icon": "📸"
+      ]
     },
     {
       "id": "link-instagram-sinistra",
+      "label": "Instagram SINISTRA",
+      "shortLabel": "Instagram SINISTRA",
       "title": "Instagram SINISTRA",
       "description": "Atlética Acadêmica.",
       "url": "https://www.instagram.com/sinistraifba/",
+      "kind": "link",
+      "badge": "Rede social",
       "category": "Rede social",
+      "icon": "instagram",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📸",
       "tags": [
         "instagram",
         "SINISTRA",
         "atlética",
         "esportes",
         "estudantes"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📸",
-      "icon": "📸"
+      ]
     },
     {
       "id": "link-instagram-grupy",
+      "label": "Instagram GruPy-VCA",
+      "shortLabel": "Instagram GruPy-VCA",
       "title": "Instagram GruPy-VCA",
       "description": "Comunidade Python de Vitória da Conquista com encontros, minicursos e eventos junto ao IFBA.",
       "url": "https://www.instagram.com/grupy_vca/",
+      "kind": "link",
+      "badge": "Rede social",
       "category": "Rede social",
+      "icon": "code",
+      "accent": "sky",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🐍",
       "tags": [
         "instagram",
         "GruPy",
@@ -515,17 +781,28 @@
         "comunidade",
         "eventos",
         "estudantes"
-      ],
-      "openMode": "new-tab",
-      "emoji": "🐍",
-      "icon": "🐍"
+      ]
     },
     {
       "id": "link-coletivo-lovelace",
+      "label": "Coletivo Lovelace",
+      "shortLabel": "Coletivo Lovelace",
       "title": "Coletivo Lovelace",
       "description": "Links e ações do Coletivo Lovelace voltado às mulheres na computação.",
       "url": "https://linktr.ee/coletivo.lovelace",
+      "kind": "link",
+      "badge": "Linktree",
       "category": "Linktree",
+      "icon": "link",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "💻",
       "tags": [
         "Coletivo Lovelace",
         "lovelace",
@@ -533,165 +810,275 @@
         "comunidade",
         "linktree",
         "estudantes"
-      ],
-      "openMode": "new-tab",
-      "emoji": "💻",
-      "icon": "💻"
+      ]
     },
     {
       "id": "link-instagram-enac",
+      "label": "Instagram ENAC IFBA",
+      "shortLabel": "Instagram ENAC IFBA",
       "title": "Instagram ENAC IFBA",
       "description": "Perfil da comunidade/iniciativa estudantil ENAC no IFBA.",
       "url": "https://www.instagram.com/enac.ifba/",
+      "kind": "link",
+      "badge": "Rede social",
       "category": "Rede social",
+      "icon": "instagram",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📸",
       "tags": [
         "instagram",
         "ENAC",
         "comunidade",
         "estudantes"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📸",
-      "icon": "📸"
+      ]
     },
     {
       "id": "link-caens-estagios",
+      "label": "CAENS — Estágios",
+      "shortLabel": "CAENS — Estágios",
       "title": "CAENS — Estágios",
       "description": "Página com informações e atualizações relacionadas a estágios.",
       "url": "https://ifbaconquista.blogspot.com/?m=1",
+      "kind": "link",
+      "badge": "Estágios",
       "category": "Estágios",
+      "icon": "briefcase",
+      "accent": "amber",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "💼",
       "tags": [
         "CAENS",
         "estágio",
         "estágios",
         "blog",
         "setor"
-      ],
-      "openMode": "new-tab",
-      "emoji": "💼",
-      "icon": "💼"
+      ]
     },
     {
       "id": "link-whatsapp-capne",
+      "label": "WhatsApp do CAPNE",
+      "shortLabel": "WhatsApp do CAPNE",
       "title": "WhatsApp do CAPNE",
       "description": "Contato por WhatsApp do CAPNE.",
       "url": "https://wa.me/5577998447168",
+      "kind": "link",
+      "badge": "WhatsApp",
       "category": "WhatsApp",
+      "icon": "phone",
+      "accent": "emerald",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "💬",
       "tags": [
         "CAPNE",
         "whatsapp",
         "acessibilidade",
         "inclusão",
         "contato"
-      ],
-      "openMode": "new-tab",
-      "emoji": "💬",
-      "icon": "💬"
+      ]
     },
     {
       "id": "link-whatsapp-caens",
+      "label": "WhatsApp do CAENS",
+      "shortLabel": "WhatsApp do CAENS",
       "title": "WhatsApp do CAENS",
       "description": "Contato por WhatsApp do CAENS.",
       "url": "https://wa.me/5577991318174",
+      "kind": "link",
+      "badge": "WhatsApp",
       "category": "WhatsApp",
+      "icon": "phone",
+      "accent": "emerald",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "💬",
       "tags": [
         "CAENS",
         "whatsapp",
         "estágio",
         "contato"
-      ],
-      "openMode": "new-tab",
-      "emoji": "💬",
-      "icon": "💬"
+      ]
     },
     {
       "id": "link-whatsapp-cores",
+      "label": "WhatsApp da CORES",
+      "shortLabel": "WhatsApp da CORES",
       "title": "WhatsApp da CORES",
       "description": "Contato por WhatsApp da CORES.",
       "url": "https://wa.me/5577999299331",
+      "kind": "link",
+      "badge": "WhatsApp",
       "category": "WhatsApp",
+      "icon": "phone",
+      "accent": "emerald",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "💬",
       "tags": [
         "CORES",
         "whatsapp",
         "contato"
-      ],
-      "openMode": "new-tab",
-      "emoji": "💬",
-      "icon": "💬"
+      ]
     },
     {
       "id": "link-whatsapp-servicos-sociais",
+      "label": "WhatsApp de Serviços Sociais",
+      "shortLabel": "WhatsApp Serv. Sociais",
       "title": "WhatsApp de Serviços Sociais",
       "description": "Contato por WhatsApp de Serviços Sociais.",
       "url": "https://wa.me/5577991318185",
+      "kind": "link",
+      "badge": "WhatsApp",
       "category": "WhatsApp",
+      "icon": "phone",
+      "accent": "emerald",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "💬",
       "tags": [
         "serviços sociais",
         "assistência estudantil",
         "whatsapp",
         "contato"
-      ],
-      "openMode": "new-tab",
-      "emoji": "💬",
-      "icon": "💬"
+      ]
     },
     {
       "id": "link-linktree-dasi",
+      "label": "Linktree DASI",
+      "shortLabel": "Linktree DASI",
       "title": "Linktree DASI",
       "description": "Página com links úteis do Diretório Acadêmico de Sistemas de Informação.",
       "url": "https://linktr.ee/dasi.ifba",
+      "kind": "link",
+      "badge": "Linktree",
       "category": "Linktree",
+      "icon": "link",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🌳",
       "tags": [
         "DASI",
         "diretório acadêmico",
         "linktree",
         "estudantes",
         "instagram"
-      ],
-      "openMode": "new-tab",
-      "emoji": "🌳",
-      "icon": "🌳"
+      ]
     },
     {
       "id": "link-linktree-btech",
+      "label": "Linktree BTECH",
+      "shortLabel": "Linktree BTECH",
       "title": "Linktree BTECH",
       "description": "Página com links úteis da Empresa Júnior BTECH.",
       "url": "https://linktr.ee/btechjr",
+      "kind": "link",
+      "badge": "Linktree",
       "category": "Linktree",
+      "icon": "link",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🌳",
       "tags": [
         "BTECH",
         "empresa júnior",
         "linktree",
         "estudantes",
         "instagram"
-      ],
-      "openMode": "new-tab",
-      "emoji": "🌳",
-      "icon": "🌳"
+      ]
     },
     {
       "id": "link-linktree-sinistra",
+      "label": "LinkMe SINISTRA",
+      "shortLabel": "LinkMe SINISTRA",
       "title": "LinkMe SINISTRA",
       "description": "Página com links úteis da Atlética Acadêmica SINISTRA.",
       "url": "https://linkme.bio/Sinistra",
+      "kind": "link",
+      "badge": "Linktree",
       "category": "Linktree",
+      "icon": "link",
+      "accent": "violet",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "🌳",
       "tags": [
         "SINISTRA",
         "atlética",
         "linktree",
         "esportes",
         "instagram"
-      ],
-      "openMode": "new-tab",
-      "emoji": "🌳",
-      "icon": "🌳"
+      ]
     },
     {
       "id": "link-ensalamento-professores",
+      "label": "Ensalamento dos Professores",
+      "shortLabel": "Ensalamento",
       "title": "Ensalamento dos Professores",
       "description": "Painel do Power BI para consultar ensalamento/horários de professores.",
       "url": "https://app.powerbi.com/view?r=eyJrIjoiN2JhMWNmYjMtOWRiNy00OTFlLTg5ODItMWU1ZWZhYzVhNWFjIiwidCI6IjZmZjM3NGY1LWUzZWItNGM2Zi1iN2I1LTUwOTE2NDA5MzdmOCJ9",
+      "kind": "link",
+      "badge": "Power BI",
       "category": "Power BI",
+      "icon": "chart",
+      "accent": "blue",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📊",
       "tags": [
         "ensalamento",
         "professores",
@@ -701,17 +1088,28 @@
         "power bi",
         "painel",
         "salas"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📊",
-      "icon": "📊"
+      ]
     },
     {
       "id": "link-provas-atividades-passadas",
+      "label": "Provas e Atividades Passadas",
+      "shortLabel": "Provas Passadas",
       "title": "Provas e Atividades Passadas",
       "description": "Pasta no Google Drive com provas, listas e atividades antigas compartilhadas para consulta estudantil.",
       "url": "https://drive.google.com/drive/folders/1WC7rQ6et4OiSq_4eZ9rLbKqGNeUm37dA",
+      "kind": "link",
+      "badge": "Drive",
       "category": "Drive",
+      "icon": "folder",
+      "accent": "sky",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
+      "emoji": "📂",
       "tags": [
         "provas passadas",
         "atividades passadas",
@@ -722,20 +1120,29 @@
         "materiais",
         "estudo",
         "prova"
-      ],
-      "openMode": "new-tab",
-      "emoji": "📂",
-      "icon": "📂"
+      ]
     },
     {
       "id": "link-tccs-ri-ifba-vca",
+      "label": "TCCs — RI-IFBA",
+      "shortLabel": "TCCs — RI-IFBA",
       "title": "TCCs — RI-IFBA",
+      "fullTitle": "TCCs de Vitória da Conquista — RI-IFBA",
       "description": "Coleção oficial de TCCs do campus Vitória da Conquista. Para BSI, pesquise por ‘Sistemas de Informação’ dentro da coleção.",
       "url": "https://repositorio.ifba.edu.br/jspui/handle/120/114",
+      "kind": "link",
+      "badge": "Acadêmico",
       "category": "Acadêmico",
+      "icon": "book",
+      "accent": "sky",
+      "external": true,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "📜",
-      "icon": "📜",
       "tags": [
         "tcc",
         "bsi",
@@ -744,18 +1151,29 @@
         "repositório institucional",
         "vitória da conquista",
         "tccs de vitória da conquista"
-      ],
-      "fullTitle": "TCCs de Vitória da Conquista — RI-IFBA"
+      ]
     },
     {
       "id": "link-pergamum-ifba",
+      "label": "Biblioteca (Pergamum)",
+      "shortLabel": "Biblioteca (Pergamum)",
       "title": "Biblioteca (Pergamum)",
+      "fullTitle": "Catálogo Pergamum — Biblioteca IFBA",
       "description": "Catálogo Pergamum oficial do Sistema de Bibliotecas do IFBA, útil para localizar TCCs e outros itens do acervo.",
       "url": "https://biblioteca.ifba.edu.br/biblioteca/index.php",
+      "kind": "link",
+      "badge": "Biblioteca",
       "category": "Biblioteca",
+      "icon": "book",
+      "accent": "sky",
+      "external": true,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "📚",
-      "icon": "📚",
       "tags": [
         "biblioteca",
         "pergamum",
@@ -765,18 +1183,29 @@
         "catálogo pergamum",
         "biblioteca ifba",
         "catálogo"
-      ],
-      "fullTitle": "Catálogo Pergamum — Biblioteca IFBA"
+      ]
     },
     {
       "id": "link-certificados-eventos",
+      "label": "Certificados de Eventos",
+      "shortLabel": "Certificados",
       "title": "Certificados de Eventos",
+      "fullTitle": "Certificados de Eventos — IFBA VCA",
       "description": "Portal oficial para consultar e emitir certificados de eventos do campus (Week-IT, SACTEC, GruPy-VCA, minicursos e palestras).",
       "url": "http://certificados.conquista.ifba.edu.br/",
+      "kind": "link",
+      "badge": "Certificados",
       "category": "Certificados",
+      "icon": "award",
+      "accent": "gold",
+      "external": true,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "🏅",
-      "icon": "🏅",
       "tags": [
         "certificados",
         "certificado",
@@ -791,18 +1220,29 @@
         "barema",
         "ifba vca",
         "certificados de eventos"
-      ],
-      "fullTitle": "Certificados de Eventos — IFBA VCA"
+      ]
     },
     {
       "id": "link-vodebuzu-onibus",
+      "label": "Vodebuzu (Ônibus)",
+      "shortLabel": "Vodebuzu (Ônibus)",
       "title": "Vodebuzu (Ônibus)",
+      "fullTitle": "Vodebuzu — Ônibus e Integração (PMVC)",
       "description": "Portal oficial da Prefeitura de Vitória da Conquista para consultar linhas, itinerários, horários e integração de ônibus.",
       "url": "https://vodebuzu.pmvc.ba.gov.br/",
+      "kind": "link",
+      "badge": "Transporte",
       "category": "Transporte",
+      "icon": "bus",
+      "accent": "orange",
+      "external": true,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "🚌",
-      "icon": "🚌",
       "tags": [
         "ônibus",
         "buzu",
@@ -814,18 +1254,29 @@
         "pmvc",
         "passe estudantil",
         "ônibus e integração"
-      ],
-      "fullTitle": "Vodebuzu — Ônibus e Integração (PMVC)"
+      ]
     },
     {
       "id": "link-manual-calouros-dasi",
+      "label": "Manual do DASI",
+      "shortLabel": "Manual do DASI",
       "title": "Manual do DASI",
+      "fullTitle": "Manual de Sobrevivência — DASI",
       "description": "Manual de Sobrevivência Universitária feito por veteranos do DASI com dicas para calouros e informações básicas sobre o IFBA VCA.",
       "url": "https://enchanting-jackfruit-c87.notion.site/Manual-de-sobreviv-ncia-universit-ria-do-DASI-1ae70489ece280a88192e254a978fad7",
+      "kind": "link",
+      "badge": "Guia",
       "category": "Guia",
+      "icon": "compass",
+      "accent": "teal",
+      "external": true,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "🧭",
-      "icon": "🧭",
       "tags": [
         "manual",
         "calouros",
@@ -835,19 +1286,29 @@
         "guia",
         "BSI",
         "manual de sobrevivência"
-      ],
-      "fullTitle": "Manual de Sobrevivência — DASI"
+      ]
     },
     {
       "id": "link-notion-bsi",
+      "label": "Notion BSI",
+      "shortLabel": "Notion BSI",
       "title": "Notion BSI",
       "fullTitle": "Repositório BSI 2.0 (Notion)",
       "description": "Repositório BSI 2.0 no Notion com dicas, provas anteriores, resumos, anotações e materiais de estudo do curso.",
       "url": "https://app.notion.com/p/felipejuan/Reposit-rio-BSI-2-0-2d71fedecab280bfb1d6e2a466724fb4",
+      "kind": "link",
+      "badge": "Repositório",
       "category": "Repositório",
+      "icon": "notion",
+      "accent": "slate",
+      "external": true,
       "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": true,
+        "search": true
+      },
       "emoji": "🗂️",
-      "icon": "🗂️",
       "tags": [
         "notion",
         "notion bsi",
@@ -871,17 +1332,43 @@
   "externalLinks": [
     {
       "id": "portal",
+      "label": "Portal",
+      "shortLabel": "Portal",
       "title": "Portal",
       "url": "https://portal.ifba.edu.br/conquista",
-      "emoji": "🏫",
-      "icon": "🏫"
+      "kind": "external",
+      "badge": "Institucional",
+      "category": "Institucional",
+      "icon": "building",
+      "accent": "emerald",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": false,
+        "search": true
+      },
+      "emoji": "🏫"
     },
     {
       "id": "suap",
+      "label": "SUAP",
+      "shortLabel": "SUAP",
       "title": "SUAP",
       "url": "https://suap.ifba.edu.br",
-      "emoji": "🔐",
-      "icon": "🔐"
+      "kind": "external",
+      "badge": "Institucional",
+      "category": "Institucional",
+      "icon": "lock",
+      "accent": "sky",
+      "external": true,
+      "openMode": "new-tab",
+      "placement": {
+        "sidebar": true,
+        "home": false,
+        "search": true
+      },
+      "emoji": "🔐"
     }
   ]
 }

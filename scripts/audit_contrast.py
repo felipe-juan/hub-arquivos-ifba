@@ -502,7 +502,11 @@ def main() -> int:
                 {"label": "Preview texto (.preview-paper)", "chain": [make_el("div", ["preview-paper"])], "min_ratio": 4.5},
                 {"label": "Tabela final faixa vermelha (.grade-group.g5 td)", "chain": [make_el("table", ["grade-group", "g5"]), make_el("tbody"), make_el("tr"), make_el("td")], "min_ratio": 4.5},
                 *[
-                    {"label": f"Ícone semântico ({tone})", "chain": [make_el("div", ["hub-card"]), make_el("span", ["emoji-thumb"], attrs={"data-icon-tone": tone})], "min_ratio": 3.0}
+                    {"label": f"Ícone semântico card ({tone})", "chain": [make_el("div", ["hub-card"]), make_el("span", ["emoji-thumb"], attrs={"data-icon-tone": tone})], "min_ratio": 3.0}
+                    for tone in ("emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate")
+                ],
+                *[
+                    {"label": f"Ícone semântico link rápido ({tone})", "chain": [make_el("a", ["linktree-item"]), make_el("span", ["linktree-emoji"], attrs={"data-icon-tone": tone})], "min_ratio": 3.0}
                     for tone in ("emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate")
                 ],
             ],
@@ -519,6 +523,14 @@ def main() -> int:
                 {"label": "Sidebar busca (.sidebar-search-trigger)", "chain": [make_el("aside", ["site-sidebar"]), make_el("button", ["sidebar-search-trigger"])], "min_ratio": 4.5},
                 {"label": "Sidebar botão tema ativo (.sidebar-theme-btn.is-active)", "chain": [make_el("aside", ["site-sidebar"]), make_el("div", ["sidebar-theme-group"]), make_el("button", ["sidebar-theme-btn", "is-active"])], "min_ratio": 4.5},
                 {"label": "Sidebar botão rodapé (.sidebar-footer-btn)", "chain": [make_el("aside", ["site-sidebar"]), make_el("a", ["sidebar-footer-btn"])], "min_ratio": 4.5},
+                *[
+                    {"label": f"Sidebar ícone semântico ({tone})", "chain": [make_el("aside", ["site-sidebar"]), make_el("div", ["sidebar-submenu"]), make_el("a"), make_el("span", ["sidebar-sub-icon"], attrs={"data-icon-tone": tone})], "min_ratio": 3.0}
+                    for tone in ("emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate")
+                ],
+                *[
+                    {"label": f"Sidebar ícone semântico :hover ({tone})", "chain": [make_el("aside", ["site-sidebar"]), make_el("div", ["sidebar-submenu"]), make_el("a", states=["hover"]), make_el("span", ["sidebar-sub-icon"], attrs={"data-icon-tone": tone})], "min_ratio": 3.0}
+                    for tone in ("emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate")
+                ],
             ],
         ),
         (

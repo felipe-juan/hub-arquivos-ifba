@@ -79,17 +79,17 @@ body {
 .hub-icon--md { width: 18px; height: 18px; }
 .hub-icon--lg { width: 22px; height: 22px; }
 
-/* Semantic icon tone tokens (consumed by cards, recents & search results) */
-[data-icon-tone="emerald"] { --tone-fg: var(--icon-emerald); --tone-bg: var(--icon-emerald-bg); }
-[data-icon-tone="amber"] { --tone-fg: var(--icon-amber); --tone-bg: var(--icon-amber-bg); }
-[data-icon-tone="teal"] { --tone-fg: var(--icon-teal); --tone-bg: var(--icon-teal-bg); }
-[data-icon-tone="coral"] { --tone-fg: var(--icon-coral); --tone-bg: var(--icon-coral-bg); }
-[data-icon-tone="blue"] { --tone-fg: var(--icon-blue); --tone-bg: var(--icon-blue-bg); }
-[data-icon-tone="gold"] { --tone-fg: var(--icon-gold); --tone-bg: var(--icon-gold-bg); }
-[data-icon-tone="violet"] { --tone-fg: var(--icon-violet); --tone-bg: var(--icon-violet-bg); }
-[data-icon-tone="sky"] { --tone-fg: var(--icon-sky); --tone-bg: var(--icon-sky-bg); }
-[data-icon-tone="orange"] { --tone-fg: var(--icon-orange); --tone-bg: var(--icon-orange-bg); }
-[data-icon-tone="slate"] { --tone-fg: var(--icon-slate); --tone-bg: var(--icon-slate-bg); }
+/* Semantic icon tone tokens (consumed by cards, links, sidebar & search results) */
+[data-icon-tone="emerald"] { --tone-fg: var(--icon-emerald); --tone-bg: var(--icon-emerald-bg); --sb-tone-fg: var(--sb-icon-emerald); }
+[data-icon-tone="amber"] { --tone-fg: var(--icon-amber); --tone-bg: var(--icon-amber-bg); --sb-tone-fg: var(--sb-icon-amber); }
+[data-icon-tone="teal"] { --tone-fg: var(--icon-teal); --tone-bg: var(--icon-teal-bg); --sb-tone-fg: var(--sb-icon-teal); }
+[data-icon-tone="coral"] { --tone-fg: var(--icon-coral); --tone-bg: var(--icon-coral-bg); --sb-tone-fg: var(--sb-icon-coral); }
+[data-icon-tone="blue"] { --tone-fg: var(--icon-blue); --tone-bg: var(--icon-blue-bg); --sb-tone-fg: var(--sb-icon-blue); }
+[data-icon-tone="gold"] { --tone-fg: var(--icon-gold); --tone-bg: var(--icon-gold-bg); --sb-tone-fg: var(--sb-icon-gold); }
+[data-icon-tone="violet"] { --tone-fg: var(--icon-violet); --tone-bg: var(--icon-violet-bg); --sb-tone-fg: var(--sb-icon-violet); }
+[data-icon-tone="sky"] { --tone-fg: var(--icon-sky); --tone-bg: var(--icon-sky-bg); --sb-tone-fg: var(--sb-icon-sky); }
+[data-icon-tone="orange"] { --tone-fg: var(--icon-orange); --tone-bg: var(--icon-orange-bg); --sb-tone-fg: var(--sb-icon-orange); }
+[data-icon-tone="slate"] { --tone-fg: var(--icon-slate); --tone-bg: var(--icon-slate-bg); --sb-tone-fg: var(--sb-icon-slate); }
 
 .hub-search-group h3 {
   display: inline-flex;

@@ -62,6 +62,18 @@
   --icon-slate: #cbd5e1;
   --icon-slate-bg: rgba(203, 213, 225, 0.13);
 
+  /* Restrained semantic icon tones for the institutional sidebar rail (Dark Mode) */
+  --sb-icon-emerald: var(--icon-emerald);
+  --sb-icon-amber: var(--icon-amber);
+  --sb-icon-teal: var(--icon-teal);
+  --sb-icon-coral: var(--icon-coral);
+  --sb-icon-blue: var(--icon-blue);
+  --sb-icon-gold: var(--icon-gold);
+  --sb-icon-violet: var(--icon-violet);
+  --sb-icon-sky: var(--icon-sky);
+  --sb-icon-orange: var(--icon-orange);
+  --sb-icon-slate: var(--icon-slate);
+
   /* Elevation (restrained institutional borders + subtle depth) */
   --ifba-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
   --ifba-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.34);
@@ -232,6 +244,18 @@ html[data-theme="light"] {
   --icon-orange-bg: rgba(194, 65, 12, 0.11);
   --icon-slate: #334155;
   --icon-slate-bg: rgba(51, 65, 85, 0.10);
+
+  /* Restrained luminous semantic icon tones for the green Light Mode sidebar rail (WCAG >= 3:1 hover / >= 6:1 rest) */
+  --sb-icon-emerald: #86efac;
+  --sb-icon-amber: #fcd34d;
+  --sb-icon-teal: #5eead4;
+  --sb-icon-coral: #fecaca;
+  --sb-icon-blue: #bfdbfe;
+  --sb-icon-gold: #fde047;
+  --sb-icon-violet: #ddd6fe;
+  --sb-icon-sky: #bae6fd;
+  --sb-icon-orange: #fed7aa;
+  --sb-icon-slate: #e2e8f0;
 
   --ifba-shadow-sm: 0 1px 2px rgba(18, 29, 25, 0.07);
   --ifba-shadow-md: 0 6px 18px rgba(18, 29, 25, 0.11);

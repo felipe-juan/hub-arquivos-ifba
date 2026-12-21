@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-d9fa5aed";
+const VERSION = "hub-ifba-v0.4.0-49e87fee";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,13 +11,13 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.ad0499aa7096.css",
-  "assets/build/hub-ui.2945a42ef0fe.css",
-  "assets/build/styles.10932707fe6e.css",
-  "assets/build/data.ff68c94f2f1a.js",
-  "assets/build/app.4eccca18947f.js",
+  "assets/build/hub-tokens.f1659a1a3a19.css",
+  "assets/build/hub-ui.84d7691e5e03.css",
+  "assets/build/styles.475f7a0b0c29.css",
+  "assets/build/data.64e0ca7a4ed7.js",
+  "assets/build/app.46d6833cd099.js",
   "assets/build/storage.aade70adc118.js",
-  "assets/build/design-system.35f5f5173752.js",
+  "assets/build/design-system.00ec2ce43218.js",
   "assets/build/where-data.a73613f02048.js",
   "./assets/logo-pixel.png",
   "./assets/logo-pixel-64.png",
@@ -86,8 +86,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.ad0499aa7096.css", "assets/build/hub-ui.2945a42ef0fe.css", "assets/build/styles.10932707fe6e.css",
-  "assets/build/data.ff68c94f2f1a.js", "assets/build/app.4eccca18947f.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.35f5f5173752.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.f1659a1a3a19.css", "assets/build/hub-ui.84d7691e5e03.css", "assets/build/styles.475f7a0b0c29.css",
+  "assets/build/data.64e0ca7a4ed7.js", "assets/build/app.46d6833cd099.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.00ec2ce43218.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

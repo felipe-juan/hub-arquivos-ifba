@@ -179,18 +179,20 @@ assert registry.get("sourceOfTruth") is True
 assert (sidebar / "apps-registry.json").read_text(encoding="utf-8") == (sidebar / "hub-registry.json").read_text(encoding="utf-8")
 assert registry.get("apps") and registry["apps"][0].get("title") == "Assistente do HUB"
 assert registry["apps"][0].get("emoji") == "🤖"
-expected_sidebar_emojis = {
-    "app-assistente-hub": "🤖",
-    "app-media-final": "🧮",
-    "app-tccs-bsi": "📜",
-    "barema": "🎓",
-    "calendario": "📅",
-    "fluxogramas": "🗺️",
+expected_sidebar_icons = {
+    "app-assistente-hub": ("🤖", "chat", "emerald"),
+    "app-media-final": ("🧮", "calc", "blue"),
+    "app-tccs-bsi": ("📜", "book", "sky"),
+    "barema": ("🎓", "award", "gold"),
+    "calendario": ("📅", "calendar", "coral"),
+    "fluxogramas": ("🗺️", "flow", "teal"),
 }
 for item in registry["apps"]:
-    if item.get("id") in expected_sidebar_emojis:
-        assert item.get("emoji") == expected_sidebar_emojis[item["id"]]
-        assert item.get("icon") == expected_sidebar_emojis[item["id"]]
+    if item.get("id") in expected_sidebar_icons:
+        exp_emoji, exp_icon, exp_accent = expected_sidebar_icons[item["id"]]
+        assert item.get("emoji") == exp_emoji
+        assert item.get("icon") == exp_icon
+        assert item.get("accent") == exp_accent
 assert all("onde resolvo" not in f"{item.get('id','')} {item.get('title','')} {item.get('url','')}".casefold() for item in registry["apps"])
 assert len(registry.get("externalLinks", [])) == 2
 external_by_id = {item.get("id"): item for item in registry.get("externalLinks", [])}
@@ -238,7 +240,7 @@ assert raw.startswith(prefix) and raw.endswith(';')
 data = json.loads(raw[len(prefix):-1])
 assert data.get("apps") and data["apps"][0].get("title") == "Assistente do HUB"
 assert data["apps"][0].get("emoji") == "🤖"
-assert all(item.get("emoji") and item.get("icon") == item.get("emoji") for item in data["apps"])
+assert all(item.get("emoji") and item.get("icon") and item.get("accent") for item in data["apps"])
 assert all("onde resolvo" not in f"{item.get('id','')} {item.get('title','')} {item.get('url','')}".casefold() for item in data["apps"])
 
 # Offline vem somente do catálogo central gerado.

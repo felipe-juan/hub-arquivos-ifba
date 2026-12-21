@@ -362,6 +362,18 @@
   opacity: 1;
 }
 
+.sidebar-submenu a > .sidebar-sub-icon[data-icon-tone],
+.sidebar-favorite-static > .sidebar-sub-icon[data-icon-tone],
+.sidebar-external-link > [data-icon-tone] {
+  color: var(--sb-tone-fg, var(--sb-text));
+}
+
+.sidebar-submenu a.active > .sidebar-sub-icon[data-icon-tone],
+.sidebar-submenu a:hover > .sidebar-sub-icon[data-icon-tone] {
+  color: var(--sb-tone-fg, var(--sb-accent));
+  opacity: 1;
+}
+
 .sidebar-empty {
   margin: 6px 0;
   padding: 6px;

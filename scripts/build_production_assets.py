@@ -146,7 +146,140 @@ def generate_sitemap() -> list[str]:
     SITEMAP_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return [loc for loc, _, _ in urls]
 
+def load_valid_icon_and_accent_keys() -> tuple[set[str], set[str]]:
+    ds = (ROOT / "js" / "design-system.js").read_text(encoding="utf-8")
+    m = re.search(r"const SVG_PATHS\s*=\s*Object\.freeze\(\{(.*?)\}\);", ds, re.S)
+    if not m:
+        raise RuntimeError("SVG_PATHS não encontrado em js/design-system.js")
+    icons = set(re.findall(r"\b([A-Za-z][A-Za-z0-9_]*)\s*:\s*['\"]<", m.group(1)))
+    tokens_css = (ROOT / "css" / "hub-tokens.css").read_text(encoding="utf-8")
+    accents = {
+        name for name in re.findall(r"--icon-([a-z0-9-]+)\s*:", tokens_css)
+        if not name.endswith("-bg")
+    }
+    return icons, accents
+
+
+def sync_hub_registry() -> dict:
+    """Validate sidebar/hub-registry.json and deterministically sync derived targets."""
+    reg_path = ROOT / "sidebar" / "hub-registry.json"
+    registry = json.loads(reg_path.read_text(encoding="utf-8"))
+    valid_icons, valid_accents = load_valid_icon_and_accent_keys()
+
+    apps = registry.get("apps", [])
+    links = registry.get("links", [])
+    external_links = registry.get("externalLinks", [])
+    app_ids = {item.get("id") for item in apps if item.get("id")}
+    seen_ids: set[str] = set()
+
+    for bucket_name, items in (("apps", apps), ("links", links), ("externalLinks", external_links)):
+        for item in items:
+            iid = str(item.get("id") or "").strip()
+            if not iid:
+                raise RuntimeError(f"Registro inválido ({bucket_name}): item sem id")
+            if iid in seen_ids:
+                raise RuntimeError(f"Registro inválido: id duplicado '{iid}'")
+            seen_ids.add(iid)
+            for req in ("label", "shortLabel", "url", "kind", "badge", "icon", "accent"):
+                if not str(item.get(req) or "").strip():
+                    raise RuntimeError(f"Registro inválido ({iid}): campo obrigatório ausente '{req}'")
+            if not isinstance(item.get("external"), bool):
+                raise RuntimeError(f"Registro inválido ({iid}): campo 'external' deve ser booleano")
+            if not isinstance(item.get("placement"), dict):
+                raise RuntimeError(f"Registro inválido ({iid}): campo 'placement' ausente")
+            if item["icon"] not in valid_icons:
+                raise RuntimeError(f"Registro inválido ({iid}): ícone desconhecido '{item['icon']}'")
+            if item["accent"] not in valid_accents:
+                raise RuntimeError(f"Registro inválido ({iid}): accent desconhecido '{item['accent']}'")
+            ref_app = item.get("appId")
+            if ref_app and ref_app not in app_ids:
+                raise RuntimeError(f"Registro inválido ({iid}): appId inexistente '{ref_app}'")
+
+    # 1. Exact mirror to sidebar/apps-registry.json
+    serialized = json.dumps(registry, ensure_ascii=False, indent=2) + "\n"
+    (ROOT / "sidebar" / "apps-registry.json").write_text(serialized, encoding="utf-8")
+
+    # 2. Ultra-compact fallback inside sidebar/sidebar.js (only pre-fetch essentials)
+    default_icon_tones = {
+        "fileCheck": "amber", "briefcase": "amber", "wallet": "amber",
+        "flow": "teal", "compass": "teal", "calendar": "coral",
+        "table": "blue", "clock": "blue", "calc": "blue", "chart": "blue",
+        "award": "gold", "sheet": "gold", "star": "gold", "lightbulb": "gold",
+        "mail": "violet", "instagram": "violet", "link": "violet", "users": "violet",
+        "book": "sky", "folder": "sky", "code": "sky", "globe": "sky",
+        "notion": "slate", "file": "slate", "external": "slate",
+        "bus": "orange", "gamepad": "orange",
+    }
+
+    def compact_entry(item: dict, *, keep_id: bool = True, keep_icon: bool = True) -> dict:
+        out = {}
+        if keep_id:
+            out["id"] = item["id"]
+        out["title"] = item["label"]
+        out["url"] = item["url"]
+        if keep_icon:
+            out["icon"] = item["icon"]
+            if item["accent"] != default_icon_tones.get(item["icon"], "emerald"):
+                out["accent"] = item["accent"]
+        if item.get("openMode") == "new-tab" and not item.get("external"):
+            out["openMode"] = "new-tab"
+        if (item.get("placement") or {}).get("sidebar") is False:
+            out["placement"] = {"sidebar": False}
+        return out
+
+    fallback = {
+        "apps": [compact_entry(a, keep_id=True, keep_icon=True) for a in apps],
+        "links": [],
+        "externalLinks": [compact_entry(e, keep_id=True, keep_icon=True) for e in external_links],
+    }
+    sb_path = ROOT / "sidebar" / "sidebar.js"
+    sb_text = sb_path.read_text(encoding="utf-8")
+    start_marker = "    /* HUB REGISTRY FALLBACK START */"
+    end_marker = "    /* HUB REGISTRY FALLBACK END */"
+    if start_marker in sb_text and end_marker in sb_text:
+        before, rest = sb_text.split(start_marker, 1)
+        _, after = rest.split(end_marker, 1)
+        compact_json = json.dumps(fallback, ensure_ascii=False, separators=(",", ":"))
+        sb_path.write_text(f"{before}{start_marker}\n    {compact_json}\n{end_marker}{after}", encoding="utf-8")
+
+    # 3. Sync lean canonical projection of apps & usefulLinks into data.js
+    def project_for_data(item: dict, *, keep_accent: bool = False) -> dict:
+        out = dict(item)
+        if out.get("label") == out.get("title"):
+            out.pop("label", None)
+        out.pop("shortLabel", None)
+        out.pop("appId", None)
+        if out.get("badge") == out.get("category"):
+            out.pop("badge", None)
+        pl = out.get("placement")
+        if isinstance(pl, dict) and all(pl.get(k, True) is True for k in ("sidebar", "home", "search")):
+            out.pop("placement", None)
+        out.pop("kind", None)
+        is_ext = bool(re.match(r"^(?:https?:|mailto:|tel:)", str(out.get("url") or "").strip(), re.I))
+        if out.get("external") == is_ext:
+            out.pop("external", None)
+        if not keep_accent:
+            out.pop("emoji", None)
+            if is_ext and out.get("openMode") == "new-tab":
+                out.pop("openMode", None)
+            if out.get("accent") == default_icon_tones.get(out.get("icon"), "emerald"):
+                out.pop("accent", None)
+        return out
+
+    data_path = ROOT / "data.js"
+    raw_data = data_path.read_text(encoding="utf-8").strip()
+    prefix = "window.HUB_DATA = "
+    if not raw_data.startswith(prefix) or not raw_data.endswith(";"):
+        raise RuntimeError("Formato inesperado em data.js")
+    hub_data = json.loads(raw_data[len(prefix):-1])
+    hub_data["apps"] = [project_for_data(a, keep_accent=True) for a in apps]
+    hub_data["usefulLinks"] = [project_for_data(l, keep_accent=False) for l in links]
+    data_path.write_text(prefix + json.dumps(hub_data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return registry
+
+
 def main():
+    sync_hub_registry()
     restore_previous()
     shutil.rmtree(ROOT_BUILD,ignore_errors=True);shutil.rmtree(APP_BUILD,ignore_errors=True)
     files={}

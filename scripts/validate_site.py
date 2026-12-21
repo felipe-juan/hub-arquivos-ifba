@@ -100,8 +100,123 @@ for ref in re.findall(r'["\']url["\']\s*:\s*["\']([^"\']+)', data_js):
 for stale in ("app-media\"", "app-tabela-final"):
     if stale in data_js:
         errors.append(f"Identificador antigo ainda presente em data.js: {stale}")
-if data_js.count('"id": "app-media-final"') != 2:
+if data_js.count('"id": "app-media-final"') != 2 and data_js.count('"id":"app-media-final"') != 2:
     warnings.append("A referência app-media-final deveria aparecer no catálogo e no grupo principal.")
+
+# Validação canônica do registro unificado (sidebar/hub-registry.json -> apps-registry.json & data.js).
+try:
+    hub_registry_path = ROOT / "sidebar/hub-registry.json"
+    apps_registry_path = ROOT / "sidebar/apps-registry.json"
+    hub_registry_raw = hub_registry_path.read_text(encoding="utf-8")
+    hub_registry = json.loads(hub_registry_raw)
+    if apps_registry_path.read_text(encoding="utf-8") != hub_registry_raw:
+        errors.append("sidebar/apps-registry.json divergiu de sidebar/hub-registry.json")
+    if hub_registry.get("sourceOfTruth") is not True:
+        errors.append("sidebar/hub-registry.json deve declarar sourceOfTruth: true")
+
+    ds_text = (ROOT / "js/design-system.js").read_text(encoding="utf-8")
+    svg_block = re.search(r"const SVG_PATHS\s*=\s*Object\.freeze\(\{(.*?)\}\);", ds_text, re.S)
+    valid_icon_keys = set(re.findall(r"\b([A-Za-z][A-Za-z0-9_]*)\s*:\s*['\"]<", svg_block.group(1))) if svg_block else set()
+    tokens_text = (ROOT / "css/hub-tokens.css").read_text(encoding="utf-8")
+    valid_accent_keys = {k for k in re.findall(r"--icon-([a-z0-9-]+)\s*:", tokens_text) if not k.endswith("-bg")}
+    ui_css_text = (ROOT / "css/hub-ui.css").read_text(encoding="utf-8")
+    ui_tone_keys = set(re.findall(r'\[data-icon-tone="([a-z0-9-]+)"\]', ui_css_text))
+    missing_ui_tones = sorted(valid_accent_keys - ui_tone_keys)
+    if missing_ui_tones:
+        errors.append(f"css/hub-ui.css sem seletores data-icon-tone para: {', '.join(missing_ui_tones)}")
+
+    reg_apps = hub_registry.get("apps", [])
+    reg_links = hub_registry.get("links", [])
+    reg_ext = hub_registry.get("externalLinks", [])
+    reg_apps_by_id = {item.get("id"): item for item in reg_apps if item.get("id")}
+    seen_reg_ids: set[str] = set()
+
+    for bucket_name, bucket in (("apps", reg_apps), ("links", reg_links), ("externalLinks", reg_ext)):
+        for item in bucket:
+            iid = str(item.get("id") or "").strip()
+            if not iid:
+                errors.append(f"hub-registry.json ({bucket_name}): item sem id")
+                continue
+            if iid in seen_reg_ids:
+                errors.append(f"hub-registry.json: id duplicado '{iid}'")
+            seen_reg_ids.add(iid)
+            for req in ("label", "shortLabel", "url", "kind", "badge", "icon", "accent"):
+                if not str(item.get(req) or "").strip():
+                    errors.append(f"hub-registry.json ({iid}): campo obrigatório ausente '{req}'")
+            if not isinstance(item.get("external"), bool):
+                errors.append(f"hub-registry.json ({iid}): campo 'external' deve ser booleano")
+            if not isinstance(item.get("placement"), dict):
+                errors.append(f"hub-registry.json ({iid}): campo 'placement' ausente")
+            icon_key = item.get("icon")
+            if icon_key not in valid_icon_keys:
+                errors.append(f"hub-registry.json ({iid}): ícone desconhecido '{icon_key}'")
+            accent_key = item.get("accent")
+            if accent_key not in valid_accent_keys:
+                errors.append(f"hub-registry.json ({iid}): accent desconhecido '{accent_key}'")
+            ref_app = item.get("appId")
+            if ref_app:
+                if ref_app not in reg_apps_by_id:
+                    errors.append(f"hub-registry.json ({iid}): appId inexistente '{ref_app}'")
+                else:
+                    target_app = reg_apps_by_id[ref_app]
+                    if item.get("icon") != target_app.get("icon") or item.get("accent") != target_app.get("accent"):
+                        errors.append(f"hub-registry.json ({iid}): icon/accent divergem do app referenciado '{ref_app}'")
+            url = str(item.get("url") or "").strip()
+            if url.startswith("#"):
+                if url[1:] and url[1:] not in index_ids:
+                    errors.append(f"hub-registry.json ({iid}): âncora interna ausente '{url}'")
+            elif not url.startswith(("http:", "https:", "mailto:", "tel:")):
+                clean = url.split("#")[0].split("?")[0]
+                target = (ROOT / clean).resolve()
+                if clean.endswith("/"):
+                    target = target / "index.html"
+                if clean and not target.exists():
+                    errors.append(f"hub-registry.json ({iid}): rota interna ausente '{url}'")
+
+    default_icon_tones = {
+        "fileCheck": "amber", "briefcase": "amber", "wallet": "amber",
+        "flow": "teal", "compass": "teal", "calendar": "coral",
+        "table": "blue", "clock": "blue", "calc": "blue", "chart": "blue",
+        "award": "gold", "sheet": "gold", "star": "gold", "lightbulb": "gold",
+        "mail": "violet", "instagram": "violet", "link": "violet", "users": "violet",
+        "book": "sky", "folder": "sky", "code": "sky", "globe": "sky",
+        "notion": "slate", "file": "slate", "external": "slate",
+        "bus": "orange", "gamepad": "orange",
+    }
+
+    def project_for_data(item: dict, *, keep_accent: bool = False) -> dict:
+        out = dict(item)
+        if out.get("label") == out.get("title"):
+            out.pop("label", None)
+        out.pop("shortLabel", None)
+        out.pop("appId", None)
+        if out.get("badge") == out.get("category"):
+            out.pop("badge", None)
+        pl = out.get("placement")
+        if isinstance(pl, dict) and all(pl.get(k, True) is True for k in ("sidebar", "home", "search")):
+            out.pop("placement", None)
+        out.pop("kind", None)
+        is_ext = bool(re.match(r"^(?:https?:|mailto:|tel:)", str(out.get("url") or "").strip(), re.I))
+        if out.get("external") == is_ext:
+            out.pop("external", None)
+        if not keep_accent:
+            out.pop("emoji", None)
+            if is_ext and out.get("openMode") == "new-tab":
+                out.pop("openMode", None)
+            if out.get("accent") == default_icon_tones.get(out.get("icon"), "emerald"):
+                out.pop("accent", None)
+        return out
+
+    data_prefix = "window.HUB_DATA = "
+    stripped_data = data_js.strip()
+    if stripped_data.startswith(data_prefix) and stripped_data.endswith(";"):
+        parsed_data = json.loads(stripped_data[len(data_prefix):-1])
+        if parsed_data.get("apps") != [project_for_data(a, keep_accent=True) for a in reg_apps]:
+            errors.append("data.js (apps) divergiu de sidebar/hub-registry.json")
+        if parsed_data.get("usefulLinks") != [project_for_data(l, keep_accent=False) for l in reg_links]:
+            errors.append("data.js (usefulLinks) divergiu de sidebar/hub-registry.json")
+except Exception as exc:
+    errors.append(f"Falha ao validar registro canônico: {exc}")
 
 sw_text = (ROOT / "service-worker.js").read_text(encoding="utf-8")
 if release_version and f'hub-ifba-v{release_version}' not in sw_text:

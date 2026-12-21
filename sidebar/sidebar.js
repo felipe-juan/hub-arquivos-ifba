@@ -22,12 +22,15 @@
   const ISSUE_REPORT_WHATSAPP = '5577981357782';
   const hubSvg = (name, size = 16) => window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(name, size) : '';
   const ifbaBrandMarkSvg = (size = 24) => window.HUB_ICONS?.brand ? window.HUB_ICONS.brand(size) : '';
-  const svgKeyForItem = (item = {}) => window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item) : 'external';
+  const svgKeyForItem = (item = {}, type = '') => window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item, type) : 'external';
+  const accentForItem = (item = {}, type = '') => window.HUB_ICONS?.tone ? window.HUB_ICONS.tone(item, type) : 'emerald';
+  const entryLabel = (item = {}, fallback = '') => window.HUB_REGISTRY?.label ? (window.HUB_REGISTRY.label(item) || fallback) : String(item.label || item.title || fallback);
+  const canShowInSidebar = (item = {}) => window.HUB_REGISTRY?.canShowIn ? window.HUB_REGISTRY.canShowIn(item, 'sidebar') : true;
   const issueReportHref = (options = {}) => window.HUB_UI?.issueUrl ? window.HUB_UI.issueUrl(options) : `https://wa.me/${ISSUE_REPORT_WHATSAPP}`;
   const setupIssueReportButton = (button, options = {}) => window.HUB_UI?.setupReportButton?.(button, options);
   const FALLBACK_REGISTRY = Object.freeze(
     /* HUB REGISTRY FALLBACK START */
-    {"schemaVersion":2,"version":"2.0.51","hubVersion":"0.4.0","sourceOfTruth":true,"apps":[{"id":"app-assistente-hub","title":"Assistente do HUB","url":"apps/assistente/","openMode":"new-tab"},{"id":"app-tccs-bsi","title":"TCCs BSI — RI-IFBA","url":"apps/tccs/","openMode":"new-tab"},{"id":"grade","title":"Montador de Grade BSI","url":"apps/grade/","openMode":"new-tab"},{"id":"protocolos","title":"Protocolos e Requerimentos","url":"apps/protocolos/","openMode":"new-tab"},{"id":"app-media-final","title":"Média e Prova Final","url":"#media-final"},{"id":"barema","title":"Barema (ACC)","url":"apps/barema/","openMode":"new-tab"},{"id":"calendario","title":"Calendário Acadêmico 2027","url":"apps/calendario/","openMode":"new-tab"},{"id":"fluxogramas","title":"Fluxogramas Curriculares","url":"apps/fluxogramas/","openMode":"new-tab"}],"links":[{"title":"Protocolo","url":"https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1"},{"title":"Fluxograma atual","url":"apps/fluxogramas/#sistemas-de-informacao/matriz-2024"},{"title":"Fluxograma antigo","url":"apps/fluxogramas/#sistemas-de-informacao/matriz-2017"},{"title":"Quadro de horários 2027.1","url":"https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g"},{"title":"Calendário Acadêmico 2027","url":"apps/calendario/","openMode":"new-tab"},{"title":"Média e Prova Final","url":"#media-final"},{"title":"Barema (ACC)","url":"apps/barema/","openMode":"new-tab"},{"title":"Barema atual (2024)","url":"apps/barema/docs/barema-ppc-2024.xlsx","openMode":"new-tab"},{"title":"Barema antigo (2010–17)","url":"apps/barema/docs/barema-ppc-2010-2017.xlsx","openMode":"new-tab"},{"title":"E-mail da Coordenação","url":"mailto:csi.vdc@ifba.edu.br"},{"title":"Instagram do Curso","url":"https://www.instagram.com/bsi.vdc/"},{"title":"Instagram DASI","url":"https://www.instagram.com/dasi.ifba/"},{"title":"Instagram BTECH","url":"https://www.instagram.com/btechjr/"},{"title":"Instagram SINISTRA","url":"https://www.instagram.com/sinistraifba/"},{"title":"Instagram GruPy-VCA","url":"https://www.instagram.com/grupy_vca/"},{"title":"Coletivo Lovelace","url":"https://linktr.ee/coletivo.lovelace"},{"title":"Instagram ENAC IFBA","url":"https://www.instagram.com/enac.ifba/"},{"title":"CAENS — Estágios","url":"https://ifbaconquista.blogspot.com/?m=1"},{"title":"WhatsApp do CAPNE","url":"https://wa.me/5577998447168"},{"title":"WhatsApp do CAENS","url":"https://wa.me/5577991318174"},{"title":"WhatsApp da CORES","url":"https://wa.me/5577999299331"},{"title":"WhatsApp de Serviços Sociais","url":"https://wa.me/5577991318185"},{"title":"Linktree DASI","url":"https://linktr.ee/dasi.ifba"},{"title":"Linktree BTECH","url":"https://linktr.ee/btechjr"},{"title":"LinkMe SINISTRA","url":"https://linkme.bio/Sinistra"},{"title":"Ensalamento dos Professores","url":"https://app.powerbi.com/view?r=eyJrIjoiN2JhMWNmYjMtOWRiNy00OTFlLTg5ODItMWU1ZWZhYzVhNWFjIiwidCI6IjZmZjM3NGY1LWUzZWItNGM2Zi1iN2I1LTUwOTE2NDA5MzdmOCJ9"},{"title":"Provas e Atividades Passadas","url":"https://drive.google.com/drive/folders/1WC7rQ6et4OiSq_4eZ9rLbKqGNeUm37dA"},{"title":"TCCs — RI-IFBA","url":"https://repositorio.ifba.edu.br/jspui/handle/120/114"},{"title":"Biblioteca (Pergamum)","url":"https://biblioteca.ifba.edu.br/biblioteca/index.php"},{"title":"Certificados de Eventos","url":"http://certificados.conquista.ifba.edu.br/"},{"title":"Vodebuzu (Ônibus)","url":"https://vodebuzu.pmvc.ba.gov.br/"},{"title":"Manual do DASI","url":"https://enchanting-jackfruit-c87.notion.site/Manual-de-sobreviv-ncia-universit-ria-do-DASI-1ae70489ece280a88192e254a978fad7"},{"title":"Notion BSI","url":"https://app.notion.com/p/felipejuan/Reposit-rio-BSI-2-0-2d71fedecab280bfb1d6e2a466724fb4"}],"externalLinks":[{"id":"portal","title":"Portal","url":"https://portal.ifba.edu.br/conquista"},{"id":"suap","title":"SUAP","url":"https://suap.ifba.edu.br"}]}
+    {"apps":[{"id":"app-assistente-hub","title":"Assistente do HUB","url":"apps/assistente/","icon":"chat","openMode":"new-tab"},{"id":"app-tccs-bsi","title":"TCCs BSI — RI-IFBA","url":"apps/tccs/","icon":"book","openMode":"new-tab"},{"id":"grade","title":"Montador de Grade BSI","url":"apps/grade/","icon":"table","openMode":"new-tab"},{"id":"protocolos","title":"Protocolos e Requerimentos","url":"apps/protocolos/","icon":"fileCheck","openMode":"new-tab"},{"id":"app-media-final","title":"Média e Prova Final","url":"#media-final","icon":"calc"},{"id":"barema","title":"Barema (ACC)","url":"apps/barema/","icon":"award","openMode":"new-tab"},{"id":"calendario","title":"Calendário Acadêmico 2027","url":"apps/calendario/","icon":"calendar","openMode":"new-tab"},{"id":"fluxogramas","title":"Fluxogramas Curriculares","url":"apps/fluxogramas/","icon":"flow","openMode":"new-tab"}],"links":[],"externalLinks":[{"id":"portal","title":"Portal","url":"https://portal.ifba.edu.br/conquista","icon":"building"},{"id":"suap","title":"SUAP","url":"https://suap.ifba.edu.br","icon":"lock","accent":"sky"}]}
     /* HUB REGISTRY FALLBACK END */
   );
 
@@ -59,7 +62,9 @@
     catch { return location.pathname; }
   })();
 
-  let registry = FALLBACK_REGISTRY;
+  let registry = window.HUB_DATA?.apps
+    ? { apps: window.HUB_DATA.apps, links: window.HUB_DATA.usefulLinks || FALLBACK_REGISTRY.links, externalLinks: FALLBACK_REGISTRY.externalLinks }
+    : FALLBACK_REGISTRY;
   let width = 276;
 
   function currentAppId() {
@@ -155,25 +160,29 @@
     const box = document.getElementById('appsMenu');
     if (!box) return;
     const current = currentAppId();
-    const apps = (Array.isArray(registry.apps) ? registry.apps : []).filter(item => !isObsoleteApp(item));
+    const apps = (Array.isArray(registry.apps) ? registry.apps : []).filter(item => !isObsoleteApp(item)).filter(canShowInSidebar);
     box.innerHTML = apps.map(item => {
       const href = rootHref(item.url);
       const active = item.id === current;
-      const title = escapeHtml(item.title || 'App');
-      const tip = escapeHtml(item.fullTitle || item.description || item.title || 'App');
-      return `<a class="${active ? 'active' : ''}" href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon aria-hidden="true">${hubSvg(svgKeyForItem(item), 15)}</span><span class="sidebar-label">${title}</span></a>`;
+      const label = entryLabel(item, 'App');
+      const title = escapeHtml(label);
+      const tip = escapeHtml(item.fullTitle || item.description || label);
+      const tone = escapeHtml(accentForItem(item, 'app'));
+      return `<a class="${active ? 'active' : ''}" href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${hubSvg(svgKeyForItem(item, 'app'), 15)}</span><span class="sidebar-label">${title}</span></a>`;
     }).join('');
   }
 
   function renderLinks() {
     const box = document.getElementById('sidebarLinksList');
     if (!box) return;
-    const items = registry.links || [];
+    const items = (Array.isArray(registry.links) ? registry.links : []).filter(canShowInSidebar);
     box.innerHTML = items.length ? items.map(item => {
       const href = rootHref(item.url);
-      const title = escapeHtml(item.title || 'Link');
-      const tip = escapeHtml(item.fullTitle || item.description || item.title || 'Link');
-      return `<a href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon aria-hidden="true">${hubSvg(svgKeyForItem(item), 15)}</span><span class="sidebar-label">${title}</span></a>`;
+      const label = entryLabel(item, 'Link');
+      const title = escapeHtml(label);
+      const tip = escapeHtml(item.fullTitle || item.description || label);
+      const tone = escapeHtml(accentForItem(item, 'link'));
+      return `<a href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${hubSvg(svgKeyForItem(item, 'link'), 15)}</span><span class="sidebar-label">${title}</span></a>`;
     }).join('') : '<p class="sidebar-empty">Nenhum atalho cadastrado.</p>';
   }
 
@@ -191,11 +200,12 @@
     box.innerHTML = items.length ? items.slice(0, 30).map(item => {
       const fallbackAssistant = item.kind === 'answer' && item.messageId ? `apps/assistente/?favorite=${encodeURIComponent(item.messageId)}` : '';
       const href = rootHref(item.url || fallbackAssistant);
-      const iconSvg = hubSvg(svgKeyForItem(item), 15);
-      const title = escapeHtml(item.title || 'Favorito');
+      const iconSvg = hubSvg(svgKeyForItem(item, item.kind || ''), 15);
+      const tone = escapeHtml(accentForItem(item, item.kind || ''));
+      const title = escapeHtml(entryLabel(item, 'Favorito'));
       const content = href
-        ? `<a href="${escapeHtml(href)}" title="${title}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon aria-hidden="true">${iconSvg}</span><span class="sidebar-label">${title}</span></a>`
-        : `<span class="sidebar-favorite-static" title="${title}"><span class="sidebar-sub-icon" data-nav-icon aria-hidden="true">${iconSvg}</span><span class="sidebar-label">${title}</span></span>`;
+        ? `<a href="${escapeHtml(href)}" title="${title}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${iconSvg}</span><span class="sidebar-label">${title}</span></a>`
+        : `<span class="sidebar-favorite-static" title="${title}"><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${iconSvg}</span><span class="sidebar-label">${title}</span></span>`;
       return `<div class="sidebar-favorite-row">${content}<button class="sidebar-favorite-remove" type="button" data-remove-favorite="${escapeHtml(item.id || '')}" aria-label="Remover favorito">×</button></div>`;
     }).join('') : '<p class="sidebar-empty">Nenhum favorito salvo.</p>';
   }
@@ -203,7 +213,11 @@
   function renderExternalLinks() {
     const box = document.getElementById('sidebarExternalLinks');
     if (!box) return;
-    box.innerHTML = mergedExternalLinks().map(item => `<a class="campus-portal sidebar-external-link" href="${escapeHtml(rootHref(item.url))}" target="_blank" rel="noopener" title="${escapeHtml(item.title || '')}"><span data-nav-icon aria-hidden="true">${hubSvg(svgKeyForItem(item), 15)}</span><span class="sidebar-label">${escapeHtml(item.title || 'Link')}</span></a>`).join('');
+    box.innerHTML = mergedExternalLinks().map(item => {
+      const label = entryLabel(item, 'Link');
+      const tone = escapeHtml(accentForItem(item, 'external'));
+      return `<a class="campus-portal sidebar-external-link" href="${escapeHtml(rootHref(item.url))}" target="_blank" rel="noopener" title="${escapeHtml(label)}"><span data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${hubSvg(svgKeyForItem(item, 'external'), 15)}</span><span class="sidebar-label">${escapeHtml(label)}</span></a>`;
+    }).join('');
   }
 
   function setGroup(buttonId, panelId, key, defaultOpen) {

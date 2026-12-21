@@ -2993,24 +2993,27 @@ function setupSearch() {
 
 
 function renderResourceCard(resource, kind) {
+  const reg = window.HUB_REGISTRY;
+  const title = reg?.label?.(resource) || resource.title || "Item";
+  const badge = reg?.badge?.(resource) || resource.category || "";
   const action = kind === "document"
     ? `<button type="button" data-doc-preview="${escapeHtml(resource.id)}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(resource))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(resource)}`
     : `<a class="small-action" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir</a>`;
   const subtitle = kind === "document"
     ? [resource.documentType || resource.kind || resource.category, resource.correspondent].filter(Boolean).join(" · ")
-    : (resource.category || "Atalho");
+    : (badge || "Atalho");
   const infoRow = kind === "document"
     ? documentInfoBadges(resource)
-    : itemInfoBadges(kind, resource.category || inferFormat({ ...resource, type: kind }));
+    : itemInfoBadges(kind, badge || inferFormat({ ...resource, type: kind }));
 
   const favoriteUrl = kind === "document" ? openPdfAtPage(resource) : (resource.url || "#");
-  const favoriteMeta = kind === "document" ? documentInfoInline(resource) : (resource.category || "Atalho");
+  const favoriteMeta = kind === "document" ? documentInfoInline(resource) : (badge || "Atalho");
   return `
     <article class="resource-card resource-${escapeHtml(kind)}" id="${escapeHtml(resource.id)}">
-      <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resource.id)}" data-favorite-kind="${escapeHtml(kind)}" data-favorite-title="${escapeHtml(resource.title || "Item")}" data-favorite-url="${escapeHtml(favoriteUrl)}" data-favorite-meta="${escapeHtml(favoriteMeta)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
+      <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resource.id)}" data-favorite-kind="${escapeHtml(kind)}" data-favorite-title="${escapeHtml(title)}" data-favorite-url="${escapeHtml(favoriteUrl)}" data-favorite-meta="${escapeHtml(favoriteMeta)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
       ${thumbnailHtml(resource, kind)}
       <div class="badge-row">${infoRow}</div>
-      <h3>${escapeHtml(resource.title)}</h3>
+      <h3>${escapeHtml(title)}</h3>
       <p class="result-subtitle">${escapeHtml(subtitle || "")}</p>
       <p>${escapeHtml(compactText(resource.summary || resource.description || resource.body || "", 132))}</p>
       <footer class="card-footer">${action}</footer>
@@ -3340,30 +3343,36 @@ function moveDraggedLink(dragId, targetId) {
 }
 
 function renderLinktreeItem(link) {
-  const roleLabel = /^apps\//.test(link.url || "") || /^#/.test(link.url || "") || link.category === "App"
-    ? "Ferramenta do HUB"
-    : "Link externo";
+  const reg = window.HUB_REGISTRY;
+  const title = reg?.label?.(link) || link.title || "Link";
+  const badge = reg?.badge?.(link) || link.category || "Link externo";
+  const isExt = reg?.isExternal ? reg.isExternal(link) : !(/^apps\//.test(link.url || "") || /^#/.test(link.url || "") || badge === "App");
+  const tone = window.HUB_ICONS?.tone?.(link, "link") || "emerald";
   return `
     <article class="linktree-shell">
-      <a class="linktree-item" href="${escapeHtml(link.url || "#")}"${linkTargetAttrs({ ...link, newTab: true })}>
-        <span class="linktree-emoji" aria-hidden="true">${resourceIconSvg(link, "link", 16)}</span>
-        <span class="linktree-copy"><strong>${escapeHtml(link.title)}</strong><small>${roleLabel}</small></span>
+      <a class="linktree-item" href="${escapeHtml(link.url || "#")}"${linkTargetAttrs({ ...link, newTab: isExt || link.openMode === "new-tab" })}>
+        <span class="linktree-emoji" data-icon-tone="${escapeHtml(tone)}" aria-hidden="true">${resourceIconSvg(link, "link", 18)}</span>
+        <span class="linktree-copy"><strong>${escapeHtml(title)}</strong><small>${isExt ? "Link externo" : "Ferramenta do HUB"}</small></span>
       </a>
-      <button type="button" class="favorite-toggle linktree-favorite" data-favorite-toggle data-favorite-id="${escapeHtml(link.id)}" data-favorite-kind="link" data-favorite-title="${escapeHtml(link.title || "Link")}" data-favorite-url="${escapeHtml(link.url || "#")}" data-favorite-meta="${escapeHtml(link.category || "Link externo")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
+      <button type="button" class="favorite-toggle linktree-favorite" data-favorite-toggle data-favorite-id="${escapeHtml(link.id)}" data-favorite-kind="link" data-favorite-title="${escapeHtml(title)}" data-favorite-url="${escapeHtml(link.url || "#")}" data-favorite-meta="${escapeHtml(badge)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
     </article>
   `;
 }
 
 function renderEditableLinkItem(link, index, total) {
+  const reg = window.HUB_REGISTRY;
+  const title = reg?.label?.(link) || link.title || "Link";
+  const badge = reg?.badge?.(link) || link.category || "Atalho";
+  const tone = window.HUB_ICONS?.tone?.(link, "link") || "emerald";
   return `
     <article class="link-order-item" draggable="true" data-link-order-id="${escapeHtml(link.id)}">
-      <button type="button" class="drag-handle" draggable="true" aria-label="Arrastar ${escapeHtml(link.title)}">☰</button>
-      <span class="linktree-emoji" aria-hidden="true">${resourceIconSvg(link, "link", 16)}</span>
+      <button type="button" class="drag-handle" draggable="true" aria-label="Arrastar ${escapeHtml(title)}">☰</button>
+      <span class="linktree-emoji" data-icon-tone="${escapeHtml(tone)}" aria-hidden="true">${resourceIconSvg(link, "link", 18)}</span>
       <div class="link-order-text">
-        <strong>${escapeHtml(link.title)}</strong>
-        <small>${escapeHtml(link.category || "Atalho")}</small>
+        <strong>${escapeHtml(title)}</strong>
+        <small>${escapeHtml(badge)}</small>
       </div>
-      <div class="link-order-actions" aria-label="Mover ${escapeHtml(link.title)}">
+      <div class="link-order-actions" aria-label="Mover ${escapeHtml(title)}">
         <button type="button" data-link-move="up" data-link-id="${escapeHtml(link.id)}" ${index === 0 ? "disabled" : ""}>↑</button>
         <button type="button" data-link-move="down" data-link-id="${escapeHtml(link.id)}" ${index === total - 1 ? "disabled" : ""}>↓</button>
       </div>
@@ -3412,7 +3421,7 @@ function renderLinks() {
   if (!grid) return;
 
   const view = state.linksView || defaultLinksView();
-  const links = orderedUsefulLinks();
+  const links = orderedUsefulLinks().filter(item => window.HUB_REGISTRY?.canShowIn ? window.HUB_REGISTRY.canShowIn(item, "home") : true);
   applyLinksView(view, { persist: false });
   document.body.classList.toggle("links-editing", state.linksEditMode);
   document.querySelectorAll("[data-links-edit-toggle]").forEach(button => {
@@ -3590,7 +3599,7 @@ function applyAppsLimit() {
 function renderApps() {
   const grid = document.getElementById("appsGrid");
   if (!grid) return;
-  const visibleApps = apps.filter(app => !app.hideInHome);
+  const visibleApps = apps.filter(app => window.HUB_REGISTRY?.canShowIn ? window.HUB_REGISTRY.canShowIn(app, "home") : !app.hideInHome);
   grid.innerHTML = visibleApps.length
     ? visibleApps.map(app => renderResourceCard(app, "app")).join("")
     : emptyStateHtml("Nenhum app cadastrado", "Os apps internos do hub aparecerão aqui.");
