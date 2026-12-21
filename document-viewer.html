@@ -6,16 +6,16 @@
   <meta name="color-scheme" content="dark light" />
   <title>Visualizador de documento · HUB SI</title>
   <style>
-    :root{color-scheme:dark;--bg:#0f1316;--panel:#151a1f;--soft:#20272d;--text:#f1f5f8;--muted:#92a0ad;--line:#2a333c;--accent:#1f8052;--hit:rgba(255,210,72,.5);--toolbar-h:58px}
+    :root{--radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-pill:999px;color-scheme:dark;--bg:#0f1316;--panel:#151a1f;--soft:#20272d;--text:#f1f5f8;--muted:#92a0ad;--line:#2a333c;--accent:#1f8052;--hit:rgba(255,210,72,.5);--toolbar-h:58px}
     @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f5f7f6;--panel:#ffffff;--soft:#f0f3f2;--text:#14201c;--muted:#556660;--line:#d6dedb;--accent:#1b7a4a;--hit:rgba(255,193,7,.42)}}
     html[data-theme="light"]{color-scheme:light;--bg:#f5f7f6;--panel:#ffffff;--soft:#f0f3f2;--text:#14201c;--muted:#556660;--line:#d6dedb;--accent:#1b7a4a;--hit:rgba(255,193,7,.42)}
-    *{box-sizing:border-box}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a,input{font:inherit}.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.58rem .8rem;padding-top:max(.58rem,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);transition:transform .2s ease,opacity .2s ease}.title{min-width:0;display:flex;align-items:center;gap:.55rem}.back-link{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--text);text-decoration:none;font-weight:750}.title-copy{min-width:0}.title strong{display:block;max-width:min(48vw,700px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}.title small{display:block;color:var(--muted);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.actions button,.actions a{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.38rem .58rem;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--text);text-decoration:none;cursor:pointer}.actions button:disabled{opacity:.38;cursor:not-allowed}.actions .primary{background:var(--accent);color:#fff;border-color:transparent}.page-input{width:60px;min-height:36px;padding:.32rem .42rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);text-align:center}.stage{position:relative;display:grid;place-items:start center;min-height:0;padding:1rem;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-gutter:stable}.paper{position:relative;width:max-content;min-width:180px;min-height:240px;display:grid;place-items:center;transform-origin:0 0;will-change:transform}.paper canvas{display:block;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.16);transition:opacity .16s ease}.paper.is-refining canvas{opacity:.96}.textLayer{position:absolute;inset:0;z-index:2;overflow:hidden;line-height:1;text-align:initial;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none}.textLayer span,.textLayer br{position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0}.textLayer span::selection,.textLayer mark::selection{background:rgba(27,122,74,.32)}.textLayer .search-hit{background:var(--hit);box-shadow:0 0 0 2px color-mix(in srgb,var(--hit) 65%,transparent);border-radius:2px}.textLayer mark.search-hit{position:static;display:inline;margin:0;padding:0;font:inherit;color:transparent}.status{position:absolute;top:1rem;left:50%;z-index:8;width:min(calc(100% - 2rem),720px);transform:translateX(-50%);padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);text-align:center}.status strong{display:block;color:var(--text);margin-bottom:.25rem}.status[hidden]{display:none}.error-actions{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.error-actions a{color:var(--text)}.page-skeleton{width:min(92vw,760px);aspect-ratio:1/1.414;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--soft)}.page-skeleton[hidden]{display:none}.match-note{position:fixed;right:1rem;bottom:1rem;z-index:15;max-width:min(360px,calc(100vw - 2rem));padding:.52rem .75rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:.74rem;box-shadow:0 4px 16px rgba(0,0,0,.22);pointer-events:none;transition:opacity .2s ease}.match-note strong{color:var(--text)}.match-note[hidden]{display:none}.gesture-help{display:none}.viewer.is-gesture-active .paper{transition:none}.viewer:not(.is-gesture-active) .paper{transition:transform .12s ease}
-    @media(max-width:760px){:root{--toolbar-h:72px}.viewer{display:block;height:100vh;height:100dvh;overflow:hidden}.toolbar{position:fixed;top:auto;right:0;bottom:0;left:0;min-height:var(--toolbar-h);padding:.42rem max(.45rem,env(safe-area-inset-right)) max(.42rem,env(safe-area-inset-bottom)) max(.45rem,env(safe-area-inset-left));border-top:1px solid var(--line);border-bottom:0;align-items:center;flex-wrap:nowrap}.viewer.controls-hidden .toolbar{transform:translateY(calc(100% + env(safe-area-inset-bottom)));opacity:.15;pointer-events:none}.title{flex:0 1 auto;max-width:34vw}.title-copy small{display:none}.title strong{max-width:24vw;font-size:.72rem}.back-link{min-width:42px;min-height:42px}.actions{flex:1;justify-content:flex-end;gap:.22rem;flex-wrap:nowrap}.actions button,.actions a{min-width:42px;min-height:42px;padding:.35rem .45rem}.actions .label{display:none}.page-input{width:50px;min-height:42px}.zoom-secondary{display:none}.stage{height:100%;min-height:0;padding:.5rem .5rem calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .7rem)}.paper canvas{box-shadow:0 8px 24px rgba(0,0,0,.28)}.page-skeleton{width:min(94vw,620px)}.match-note{right:.55rem;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);max-width:calc(100vw - 1.1rem);border-radius:12px}.gesture-help{display:block;position:fixed;left:50%;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);z-index:12;transform:translateX(-50%);padding:.35rem .55rem;border-radius:999px;background:rgba(0,0,0,.58);color:#fff;font-size:.66rem;pointer-events:none;opacity:0;transition:opacity .2s ease}.gesture-help.visible{opacity:1}}
+    *{box-sizing:border-box}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a,input{font:inherit}.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.58rem .8rem;padding-top:max(.58rem,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);transition:transform .2s ease,opacity .2s ease}.title{min-width:0;display:flex;align-items:center;gap:.55rem}.back-link{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);color:var(--text);text-decoration:none;font-weight:750}.title-copy{min-width:0}.title strong{display:block;max-width:min(48vw,700px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}.title small{display:block;color:var(--muted);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.actions button,.actions a{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.38rem .58rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);color:var(--text);text-decoration:none;cursor:pointer}.actions button:disabled{opacity:.38;cursor:not-allowed}.actions .primary{background:var(--accent);color:#fff;border-color:transparent}.page-input{width:60px;min-height:36px;padding:.32rem .42rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);text-align:center}.stage{position:relative;display:grid;place-items:start center;min-height:0;padding:1rem;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-gutter:stable}.paper{position:relative;width:max-content;min-width:180px;min-height:240px;display:block;background:#fff;box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.16);transform-origin:0 0;will-change:transform}.paper canvas{display:block;border:0;background:#fff;transition:opacity .16s ease}.paper.is-refining canvas{opacity:.96}.highlightLayer{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;mix-blend-mode:multiply}.highlightLayer .highlight-rect{position:absolute;background:var(--hit);box-shadow:0 0 0 1px color-mix(in srgb,var(--hit) 72%,transparent);border-radius:2px;pointer-events:none}.textLayer{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:1;line-height:1;text-align:initial;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none}.textLayer :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0% 0%}.textLayer span.markedContent{top:0;height:0}.textLayer span::selection,.textLayer mark::selection{background:rgba(27,122,74,.32)}.textLayer .search-hit{background:transparent;box-shadow:none;border-radius:0}.textLayer mark.search-hit{position:static;display:inline;margin:0;padding:0;font:inherit;color:transparent;background:transparent;box-shadow:none}.status{position:absolute;top:1rem;left:50%;z-index:8;width:min(calc(100% - 2rem),720px);transform:translateX(-50%);padding:1rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);color:var(--muted);text-align:center}.status strong{display:block;color:var(--text);margin-bottom:.25rem}.status[hidden]{display:none}.error-actions{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.error-actions a{color:var(--text)}.page-skeleton{width:min(92vw,760px);aspect-ratio:1/1.414;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-xs);background:var(--soft)}.page-skeleton[hidden]{display:none}.match-note{position:fixed;right:1rem;bottom:1rem;z-index:15;max-width:min(360px,calc(100vw - 2rem));padding:.52rem .75rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--muted);font-size:.74rem;box-shadow:0 4px 16px rgba(0,0,0,.22);pointer-events:none;transition:opacity .2s ease}.match-note strong{color:var(--text)}.match-note[hidden]{display:none}.gesture-help{display:none}.viewer.is-gesture-active .paper{transition:none}.viewer:not(.is-gesture-active) .paper{transition:transform .12s ease}
+    @media(max-width:760px){:root{--toolbar-h:72px}.viewer{display:block;height:100vh;height:100dvh;overflow:hidden}.toolbar{position:fixed;top:auto;right:0;bottom:0;left:0;min-height:var(--toolbar-h);padding:.42rem max(.45rem,env(safe-area-inset-right)) max(.42rem,env(safe-area-inset-bottom)) max(.45rem,env(safe-area-inset-left));border-top:1px solid var(--line);border-bottom:0;align-items:center;flex-wrap:nowrap}.viewer.controls-hidden .toolbar{transform:translateY(calc(100% + env(safe-area-inset-bottom)));opacity:.15;pointer-events:none}.title{flex:0 1 auto;max-width:34vw}.title-copy small{display:none}.title strong{max-width:24vw;font-size:.72rem}.back-link{min-width:42px;min-height:42px}.actions{flex:1;justify-content:flex-end;gap:.22rem;flex-wrap:nowrap}.actions button,.actions a{min-width:42px;min-height:42px;padding:.35rem .45rem}.actions .label{display:none}.page-input{width:50px;min-height:42px}.zoom-secondary{display:none}.stage{height:100%;min-height:0;padding:.5rem .5rem calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .7rem)}.paper canvas{box-shadow:0 8px 24px rgba(0,0,0,.28)}.page-skeleton{width:min(94vw,620px)}.match-note{right:.55rem;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);max-width:calc(100vw - 1.1rem);border-radius:var(--radius-md)}.gesture-help{display:block;position:fixed;left:50%;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);z-index:12;transform:translateX(-50%);padding:.35rem .55rem;border-radius:var(--radius-pill);background:rgba(0,0,0,.58);color:#fff;font-size:.66rem;pointer-events:none;opacity:0;transition:opacity .2s ease}.gesture-help.visible{opacity:1}}
     @media(max-width:430px){.title-copy{display:none}.title{max-width:none}.back-link{min-width:36px;min-height:38px}.actions{justify-content:space-between}.actions .download-action{display:none}.page-input{width:42px;min-height:38px}.actions button,.actions a{min-width:35px;min-height:38px;padding:.22rem .3rem}}
     @media(prefers-reduced-motion:reduce){.toolbar,.paper,.match-note,.gesture-help{transition:none}.page-skeleton::after{animation:none;transform:none;background:rgba(255,255,255,.06)}}
 
     .view-mode-toggle[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 72%,var(--line));background:color-mix(in srgb,var(--accent) 18%,var(--soft));color:var(--text)}
-    .continuous-stack{display:grid;justify-items:center;align-content:start;gap:1.15rem;min-width:100%;width:max-content;padding:.15rem 0 1.25rem}.continuous-stack[hidden]{display:none}.continuous-page{position:relative;display:grid;place-items:center;min-width:180px;min-height:240px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.16);overflow:hidden}.continuous-page canvas{display:block;background:#fff}.continuous-page .textLayer{inset:0}.continuous-page-number{position:absolute;right:.5rem;top:.5rem;z-index:4;display:grid;place-items:center;min-width:2rem;height:1.65rem;padding:0 .45rem;border-radius:6px;background:rgba(15,19,22,.78);color:#fff;font-size:.7rem;font-weight:750;pointer-events:none}.continuous-page-skeleton{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--soft)}.continuous-page-skeleton[hidden]{display:none}.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom;scroll-behavior:smooth}.viewer.continuous-mode .paper,.viewer.continuous-mode>.stage>.page-skeleton{display:none!important}.viewer.continuous-mode .gesture-help{display:none!important}
+    .continuous-stack{display:grid;justify-items:center;align-content:start;gap:1.15rem;min-width:100%;width:max-content;padding:.15rem 0 1.25rem}.continuous-stack[hidden]{display:none}.continuous-page{position:relative;display:block;min-width:180px;min-height:240px;background:#fff;border:0;box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.16);overflow:hidden}.continuous-page canvas{display:block;border:0;background:#fff}.continuous-page .highlightLayer,.continuous-page .textLayer{inset:0}.continuous-page-number{position:absolute;right:.5rem;top:.5rem;z-index:4;display:grid;place-items:center;min-width:2rem;height:1.65rem;padding:0 .45rem;border-radius:var(--radius-xs);background:rgba(15,19,22,.78);color:#fff;font-size:.7rem;font-weight:750;pointer-events:none}.continuous-page-skeleton{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--soft)}.continuous-page-skeleton[hidden]{display:none}.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom;scroll-behavior:smooth}.viewer.continuous-mode .paper,.viewer.continuous-mode>.stage>.page-skeleton{display:none!important}.viewer.continuous-mode .gesture-help{display:none!important}
     @media(max-width:760px){.continuous-stack{gap:.72rem;padding-top:.1rem}.continuous-page{box-shadow:0 1px 6px rgba(0,0,0,.14)}.view-mode-toggle .mode-label{display:none}}
     @media(prefers-reduced-motion:reduce){.viewer.continuous-mode .stage{scroll-behavior:auto}}
   </style>
@@ -33,6 +33,7 @@
         <span id="pageCount" aria-live="polite">/ —</span>
         <button id="nextPage" type="button" aria-label="Próxima página">→</button>
         <button id="zoomOut" class="zoom-secondary" type="button" aria-label="Diminuir zoom">−</button>
+        <button id="zoomReset" class="zoom-secondary" type="button" aria-label="Zoom 100%" title="Restaurar zoom para 100%">100%</button>
         <button id="fitPage" type="button" aria-label="Ajustar à largura">↔</button>
         <button id="viewMode" class="view-mode-toggle" type="button" aria-pressed="false" aria-label="Exibir todas as páginas em uma coluna"><span class="mode-label">Contínuo</span><span aria-hidden="true">☷</span></button>
         <button id="zoomIn" type="button" aria-label="Aumentar zoom">＋</button>
@@ -45,6 +46,7 @@
       <div id="pageSkeleton" class="page-skeleton" aria-hidden="true"></div>
       <div id="paper" class="paper" hidden>
         <canvas id="pdfCanvas"></canvas>
+        <div id="highlightLayer" class="highlightLayer" aria-hidden="true"></div>
         <div id="textLayer" class="textLayer" aria-label="Texto selecionável do PDF"></div>
       </div>
       <div id="continuousStack" class="continuous-stack" hidden aria-label="Todas as páginas do PDF em uma coluna"></div>
@@ -80,7 +82,9 @@
       const skeleton = document.getElementById("pageSkeleton");
       const canvas = document.getElementById("pdfCanvas");
       const ctx = canvas.getContext("2d", { alpha: false });
+      const highlightLayerEl = document.getElementById("highlightLayer");
       const textLayer = document.getElementById("textLayer");
+      const zoomResetButton = document.getElementById("zoomReset");
       const continuousStack = document.getElementById("continuousStack");
       const viewModeButton = document.getElementById("viewMode");
       const pageInput = document.getElementById("pageNumber");
@@ -383,12 +387,21 @@
         return clamp(width / baseViewport.width, .35, 2.2);
       }
 
+      function updateZoomIndicator() {
+        if (!zoomResetButton) return;
+        const pct = viewMode === "continuous"
+          ? Math.round(continuousZoom * 100)
+          : Math.round((scale / Math.max(0.01, fitScale)) * 100);
+        zoomResetButton.textContent = `${pct}%`;
+      }
+
       function updateNavigationControls() {
         const total = pdf?.numPages || 0;
         pageInput.value = String(page);
         countEl.textContent = total ? `/ ${total}` : "/ —";
         prevButton.disabled = !total || page <= 1;
         nextButton.disabled = !total || page >= total;
+        updateZoomIndicator();
       }
 
       function updateLocation() {
@@ -434,9 +447,76 @@
         return { norm, map };
       }
 
-      function highlightLayer(layer, allowPendingScroll = false) {
+      function syncHighlightOverlay(pageContainer, layer, overlay) {
+        if (!pageContainer || !layer || !overlay) return { count: 0, first: null };
+        overlay.replaceChildren();
+        const marks = layer.querySelectorAll("mark.search-hit");
+        if (!marks.length) return { count: 0, first: null };
+        const containerRect = pageContainer.getBoundingClientRect();
+        if (containerRect.width <= 0 || containerRect.height <= 0) return { count: marks.length, first: null };
+        const frag = document.createDocumentFragment();
+        let first = null;
+        for (const mark of marks) {
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const rects = range.getClientRects();
+          for (const rect of rects) {
+            if (rect.width <= 0.25 || rect.height <= 0.25) continue;
+            const leftPct = clamp(((rect.left - containerRect.left) / containerRect.width) * 100, 0, 100);
+            const topPct = clamp(((rect.top - containerRect.top) / containerRect.height) * 100, 0, 100);
+            const rightPct = clamp(((rect.right - containerRect.left) / containerRect.width) * 100, 0, 100);
+            const bottomPct = clamp(((rect.bottom - containerRect.top) / containerRect.height) * 100, 0, 100);
+            const widthPct = rightPct - leftPct;
+            const heightPct = bottomPct - topPct;
+            if (widthPct <= 0 || heightPct <= 0) continue;
+            const box = document.createElement("span");
+            box.className = "highlight-rect";
+            box.style.left = `${leftPct.toFixed(4)}%`;
+            box.style.top = `${topPct.toFixed(4)}%`;
+            box.style.width = `${widthPct.toFixed(4)}%`;
+            box.style.height = `${heightPct.toFixed(4)}%`;
+            frag.append(box);
+            if (!first) first = box;
+          }
+        }
+        overlay.append(frag);
+        return { count: marks.length, first };
+      }
+
+      function repositionVisibleHighlights() {
+        if (!hasHighlightQuery) return;
+        if (viewMode === "page") {
+          if (!paper.hidden && textLayer.childElementCount) {
+            syncHighlightOverlay(paper, textLayer, highlightLayerEl);
+          }
+          return;
+        }
+        for (const entry of continuousEntries.values()) {
+          if (entry.renderedKey && !entry.canvas.hidden && entry.textLayer.childElementCount) {
+            syncHighlightOverlay(entry.shell, entry.textLayer, entry.highlightLayer);
+          }
+        }
+      }
+
+      let highlightResizeFrame = 0;
+      const highlightResizeObserver = ("ResizeObserver" in window)
+        ? new ResizeObserver(() => {
+          if (!hasHighlightQuery || highlightResizeFrame) return;
+          highlightResizeFrame = requestAnimationFrame(() => {
+            highlightResizeFrame = 0;
+            repositionVisibleHighlights();
+          });
+        })
+        : null;
+      highlightResizeObserver?.observe(paper);
+      document.fonts?.ready?.then(() => {
+        if (hasHighlightQuery) requestAnimationFrame(repositionVisibleHighlights);
+      }).catch(() => {});
+
+      function highlightLayer(layer, allowPendingScroll = false, pageContainer = paper, overlay = highlightLayerEl) {
         let count = 0;
         let first = null;
+        if (overlay) overlay.replaceChildren();
         if (!highlightRegex) return { count, first };
         const spans = [...layer.querySelectorAll("span")];
         if (!spans.length) return { count, first };
@@ -484,8 +564,10 @@
           if (cursor < raw.length) frag.append(document.createTextNode(raw.slice(cursor)));
           span.replaceChildren(frag);
         }
-        if (first && allowPendingScroll && firstHighlightScroll) pendingHighlight = first;
-        return { count, first };
+        const synced = syncHighlightOverlay(pageContainer, layer, overlay);
+        const anchor = synced.first || first;
+        if (anchor && allowPendingScroll && firstHighlightScroll) pendingHighlight = anchor;
+        return { count, first: anchor };
       }
 
       function showMatchNote(hits, pageNumber = page) {
@@ -505,20 +587,27 @@
       async function renderText(pdfPage, viewport, serial, pageNumber) {
         try { textRenderTask?.cancel?.(); } catch (_) {}
         textRenderTask = null;
+        highlightLayerEl.replaceChildren();
         textLayer.replaceChildren();
         textLayer.style.width = `${viewport.width}px`;
         textLayer.style.height = `${viewport.height}px`;
+        textLayer.style.setProperty("--scale-factor", String(viewport.scale));
         try {
           const content = await getTextContent(pdfPage, pageNumber);
           if (serial !== renderSerial || viewMode !== "page") return;
           const nextLayer = document.createElement("div");
+          nextLayer.className = "textLayer";
+          nextLayer.style.setProperty("--scale-factor", String(viewport.scale));
           const task = pdfjsLib.renderTextLayer({ textContentSource: content, container: nextLayer, viewport, textDivs: [] });
           textRenderTask = task;
           await task.promise;
           if (textRenderTask === task) textRenderTask = null;
           if (serial !== renderSerial || viewMode !== "page") return;
           textLayer.replaceChildren(...nextLayer.childNodes);
-          const hits = highlightLayer(textLayer, true).count;
+          const hits = highlightLayer(textLayer, true, paper, highlightLayerEl).count;
+          requestAnimationFrame(() => {
+            if (serial === renderSerial && viewMode === "page") syncHighlightOverlay(paper, textLayer, highlightLayerEl);
+          });
           if (hasHighlightQuery) showMatchNote(hits, pageNumber);
         } catch (error) {
           if (error?.name !== "RenderingCancelledException" && serial === renderSerial) console.warn("Camada de texto indisponível:", error);
@@ -553,6 +642,7 @@
             scaleInitialized = true;
           } else scale = clamp(scale, .45, 4);
           const viewport = pdfPage.getViewport({ scale });
+          updateZoomIndicator();
           const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, 2.5));
           canvas.style.width = `${viewport.width}px`;
           canvas.style.height = `${viewport.height}px`;
@@ -567,7 +657,7 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(cachedBitmap, 0, 0, canvas.width, canvas.height);
             setLoading(false);
-            renderText(pdfPage, viewport, serial, requestedPage);
+            await renderText(pdfPage, viewport, serial, requestedPage);
           } else {
             const previewRatio = Math.min(1, Math.max(.45, ratio * .42));
             canvas.width = Math.floor(viewport.width * previewRatio);
@@ -640,6 +730,9 @@
           shell.style.aspectRatio = "1 / 1.414";
           const pageCanvas = document.createElement("canvas");
           pageCanvas.hidden = true;
+          const hlLayer = document.createElement("div");
+          hlLayer.className = "highlightLayer";
+          hlLayer.setAttribute("aria-hidden", "true");
           const layer = document.createElement("div");
           layer.className = "textLayer";
           layer.setAttribute("aria-label", `Texto selecionável da página ${number}`);
@@ -649,12 +742,14 @@
           const badge = document.createElement("span");
           badge.className = "continuous-page-number";
           badge.textContent = String(number);
-          shell.append(pageCanvas, layer, pageSkeleton, badge);
+          shell.append(pageCanvas, hlLayer, layer, pageSkeleton, badge);
           continuousStack.append(shell);
+          highlightResizeObserver?.observe(shell);
           continuousEntries.set(number, {
             number,
             shell,
             canvas: pageCanvas,
+            highlightLayer: hlLayer,
             textLayer: layer,
             skeleton: pageSkeleton,
             renderTask: null,
@@ -680,6 +775,7 @@
           entry.canvas.hidden = true;
           entry.canvas.width = 0;
           entry.canvas.height = 0;
+          entry.highlightLayer.replaceChildren();
           entry.textLayer.replaceChildren();
           entry.skeleton.hidden = false;
           entry.shell.style.aspectRatio = "1 / 1.414";
@@ -710,13 +806,17 @@
       }
 
       async function renderContinuousText(entry, pdfPage, viewport, generation) {
+        entry.highlightLayer.replaceChildren();
         entry.textLayer.replaceChildren();
         entry.textLayer.style.width = `${viewport.width}px`;
         entry.textLayer.style.height = `${viewport.height}px`;
+        entry.textLayer.style.setProperty("--scale-factor", String(viewport.scale));
         try {
           const content = await getTextContent(pdfPage, entry.number);
           if (viewMode !== "continuous" || generation !== continuousGeneration || generation !== entry.generation) return;
           const nextLayer = document.createElement("div");
+          nextLayer.className = "textLayer";
+          nextLayer.style.setProperty("--scale-factor", String(viewport.scale));
           const task = pdfjsLib.renderTextLayer({ textContentSource: content, container: nextLayer, viewport, textDivs: [] });
           entry.textTask = task;
           await task.promise;
@@ -724,11 +824,16 @@
           if (viewMode !== "continuous" || generation !== continuousGeneration || generation !== entry.generation) return;
           entry.textLayer.replaceChildren(...nextLayer.childNodes);
           const shouldScroll = entry.number === page && firstHighlightScroll;
-          const result = highlightLayer(entry.textLayer, false);
-          if (shouldScroll && result.first) {
-            firstHighlightScroll = false;
-            requestAnimationFrame(() => result.first.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }));
-          }
+          const result = highlightLayer(entry.textLayer, false, entry.shell, entry.highlightLayer);
+          requestAnimationFrame(() => {
+            if (viewMode === "continuous" && generation === continuousGeneration && generation === entry.generation) {
+              const synced = syncHighlightOverlay(entry.shell, entry.textLayer, entry.highlightLayer);
+              if (shouldScroll && (synced.first || result.first)) {
+                firstHighlightScroll = false;
+                (synced.first || result.first).scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+              }
+            }
+          });
           if (hasHighlightQuery && entry.number === page) showMatchNote(result.count, entry.number);
         } catch (error) {
           if (error?.name !== "RenderingCancelledException") console.warn(`Camada de texto indisponível na página ${entry.number}:`, error);
@@ -749,6 +854,9 @@
           const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, mobileQuery.matches ? 1.75 : 2));
           const renderKey = `${pageScale.toFixed(3)}:${ratio.toFixed(2)}`;
           if (entry.renderedKey === renderKey && !entry.canvas.hidden) {
+            if (hasHighlightQuery && entry.textLayer.childElementCount) {
+              syncHighlightOverlay(entry.shell, entry.textLayer, entry.highlightLayer);
+            }
             markContinuousRendered(entry.number);
             return;
           }
@@ -881,6 +989,7 @@
           metaEl.textContent = `${pdf.numPages} página${pdf.numPages === 1 ? "" : "s"} · página ${page} · modo contínuo`;
           scheduleContinuousPage(page, true);
           scheduleContinuousNeighbors(page, 2);
+          repositionVisibleHighlights();
         }
       }
 
@@ -951,6 +1060,7 @@
           setupContinuousObserver();
           scrollToContinuousPage(current, { behavior: "auto" });
           scheduleContinuousPage(current, true);
+          scheduleContinuousNeighbors(current, 2);
         });
       }
 
@@ -970,7 +1080,10 @@
 
       function setScale(next, { x = stage.clientWidth / 2, y = stage.clientHeight / 2 } = {}) {
         if (viewMode === "continuous") {
-          continuousZoom = clamp(next, .65, 2.5);
+          const targetZoom = clamp(next, .65, 2.5);
+          if (Math.abs(targetZoom - continuousZoom) < .01) return;
+          continuousZoom = targetZoom;
+          updateZoomIndicator();
           rerenderContinuous();
           return;
         }
@@ -979,6 +1092,7 @@
         if (Math.abs(target - oldScale) < .02) return;
         const preservePoint = { oldScale, x, y, scrollLeft: stage.scrollLeft, scrollTop: stage.scrollTop };
         scale = target;
+        updateZoomIndicator();
         render({ preservePoint });
       }
 
@@ -990,6 +1104,7 @@
       function fitWidth() {
         if (viewMode === "continuous") {
           continuousZoom = 1;
+          updateZoomIndicator();
           rerenderContinuous();
         } else setScale(fitScale, { x: stage.clientWidth / 2, y: stage.clientHeight / 2 });
       }
@@ -1018,6 +1133,7 @@
       prevButton.addEventListener("click", () => changePage(-1));
       nextButton.addEventListener("click", () => changePage(1));
       document.getElementById("zoomOut").addEventListener("click", () => zoomBy(-.18));
+      zoomResetButton?.addEventListener("click", fitWidth);
       document.getElementById("zoomIn").addEventListener("click", () => zoomBy(.18));
       document.getElementById("fitPage").addEventListener("click", fitWidth);
       viewModeButton.addEventListener("click", () => setViewMode(viewMode === "continuous" ? "page" : "continuous"));
@@ -1264,6 +1380,7 @@
         viewerDisposed = true;
         resetGestureState();
         cancelRenderTasks();
+        highlightResizeObserver?.disconnect();
         continuousObserver?.disconnect();
         cancelContinuousTasks({ clear: true });
         try { pdfLoadingTask?.destroy(); } catch (_) {}

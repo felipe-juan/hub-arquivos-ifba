@@ -1,9 +1,14 @@
 /* HUB Arquivos IFBA — design system compartilhado v0.2.30 */
 :root{
-  --hub-radius-xs:6px;
-  --hub-radius-sm:8px;
-  --hub-radius-md:10px;
-  --hub-radius-lg:12px;
+  --radius-xs:6px;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-pill:999px;
+  --hub-radius-xs:var(--radius-xs);
+  --hub-radius-sm:var(--radius-sm);
+  --hub-radius-md:var(--radius-md);
+  --hub-radius-lg:var(--radius-lg);
   --hub-control-h:2.4rem;
   --hub-control-h-sm:2.1rem;
   --hub-space-1:.25rem;
@@ -61,7 +66,7 @@
   place-items:center;
   align-self:center;
   margin:0;
-  border-radius:11px;
+  border-radius:var(--radius-md);
   background:var(--surface-2,rgba(255,255,255,.055));
   font-size:1.35rem;
   line-height:1;

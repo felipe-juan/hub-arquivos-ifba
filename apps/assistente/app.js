@@ -1747,7 +1747,7 @@
       const aliases = [professor.identifier, professor.name, ...(data.professorAliases?.[professor.name] || [])]
         .map(normalizeOffline).filter(Boolean).sort((a,b) => b.length-a.length);
       const queryTokens = query.split(/\s+/u).filter(Boolean);
-      const professorCue = /\b(?:professor|professora|docente|sala|horario|horarios|aula|classroom|contato|email)\b/u.test(query);
+      const professorCue = /\b(?:prof|professor|professora|docente|sala|horario|horarios|aula|classroom|contato|email)\b/u.test(query);
       const matched = aliases.find(alias => {
         if (!containsNormalizedPhrase(query, alias)) return false;
         if (alias.length <= 4 && queryTokens.length > 3 && !professorCue) return false;
@@ -1779,7 +1779,7 @@
   function localSemesterFor(query) {
     // Nunca trate um número solto como semestre. "aula dia 4" é uma data,
     // não uma consulta ao 4º semestre.
-    const direct = query.match(/(?:^|\s)(?:semestre|periodo)\s*([1-8])(?:\s|$)|(?:^|\s)([1-8])\s*(?:semestre|periodo)(?:\s|$)/u);
+    const direct = query.match(/(?:^|\s)(?:semestre|periodo)\s*([1-8])(?:\s|$)|(?:^|\s)([1-8])\s*(?:o\s*)?(?:semestre|periodo)(?:\s|$)/u);
     const directNumber = Number(direct?.[1] || direct?.[2] || 0);
     if (directNumber >= 1 && directNumber <= 8) return directNumber;
     const words = { primeiro:1, segundo:2, terceiro:3, quarto:4, quinto:5, sexto:6, setimo:7, oitavo:8, i:1, ii:2, iii:3, iv:4, v:5, vi:6, vii:7, viii:8 };
@@ -1862,7 +1862,7 @@
   function isSimpleLocalBaremaRequest(query = '') {
     if (!/\bbarema\b/u.test(query)) return false;
     if (/\b(?:atual|novo|antigo|anterior|2010|2017|2024|ppc|matriz|comprovante|comprovacao|comprovação|classificar|encaixar|item)\b/u.test(query)) return false;
-    return /^(?:barema|abrir barema|abre o barema|quero o barema|link do barema|planilha do barema|barema de atividades complementares)$/u.test(query);
+    return /^(?:barema|abrir barema|abre o barema|quero o barema|link do barema|planilha do barema)$/u.test(query);
   }
 
   function isSimpleLocalPpcRequest(query = '') {
@@ -1880,7 +1880,85 @@
   }
 
   function hasLocalAcademicCue(query = '') {
-    return /\b(?:sala|salas|classroom|horario|horarios|aula|aulas|dia|dias|professor|professora|quem da|quem ensina|email|e mail|contato|segunda|terca|quarta|quinta|sexta|sabado|domingo|hoje|amanha)\b/u.test(query);
+    return /\b(?:sala|salas|classroom|horario|horarios|aula|aulas|dia|dias|prof|professor|professora|quem da|quem ensina|email|e mail|contato|segunda|terca|quarta|quinta|sexta|sabado|domingo|hoje|amanha)\b/u.test(query);
+  }
+
+  function isLocalReligiousExemptionQuery(query = '') {
+    return /\b(?:guarda\s+religiosa|crenca\s+religiosa|motivo\s+religioso|por\s+religiao|prestacao\s+alternativa|adventista|sabatista)\b/u.test(query)
+      || (/\b(?:religiao|religioso|religiosa|crenca)\b/u.test(query) && /\b(?:sabado|aula|prova|falta|faltar|abono|dispensa)\b/u.test(query));
+  }
+
+  function isLocalTccSearchQuery(query = '') {
+    if (/\b(?:regras?|regulamento|etapas?|prazo|prazos|notas?|horario|horarios|sala|sup42|sisv34|sisv35)\b/u.test(query)) return false;
+    return /\b(?:ver|buscar|pesquisar|procurar|encontrar|consultar|listar|exemplos?\s+de)\b.*\b(?:tccs?|monografias?|trabalhos?\s+de\s+conclusao)\b/u.test(query)
+      || /\b(?:tccs?|monografias?)\b.*\b(?:publicados?|defendidos?|anteriores?|antigos?|sobre|ri\s*ifba|repositorio)\b/u.test(query);
+  }
+
+  function matchLocalFaqGuide(query = '', data = null) {
+    const guides = [...(Array.isArray(data?.faqGuides) ? data.faqGuides : [])]
+      .sort((a, b) => Number(b?.priority || 0) - Number(a?.priority || 0));
+    for (const guide of guides) {
+      const excludes = Array.isArray(guide?.exclude) ? guide.exclude : [];
+      const excluded = excludes.some(raw => {
+        try { return new RegExp(raw, 'iu').test(query); } catch { return false; }
+      });
+      if (excluded) continue;
+      const patterns = Array.isArray(guide?.patterns) ? guide.patterns : [];
+      for (const rawPattern of patterns) {
+        try {
+          if (new RegExp(rawPattern, 'iu').test(query)) return guide;
+        } catch {}
+      }
+    }
+    return null;
+  }
+
+  function localCalendarSubAnswer(query = '', data = null, localAction = null) {
+    const cal = data?.calendar2027;
+    if (!cal) return null;
+    const s1 = cal.semesters?.['2027.1'];
+    const s2 = cal.semesters?.['2027.2'];
+    const rec = cal.recessosEventos || {};
+    if (!s1 || !s2) return null;
+    if (isLocalReligiousExemptionQuery(query) || isLocalTccSearchQuery(query)) return null;
+    const isFaqPriority = /\b(?:quanto\s+preciso\s+tirar|quanto\s+tira\s+na\s+final|nota\s+p(?:ra|ara)\s+passar|passar\s+na\s+final|nota\s+na\s+final|media\s+final|segunda\s+chamada|2a\s+chamada|revisao\s+de\s+prova|atestado\s+medico|quebra\s+de\s+pre|sem\s+pre\s*requisito|declaracao\s+de\s+matricula|atestado\s+de\s+matricula|comprovante\s+de\s+matricula|como\s+funciona|onde\s+ver|onde\s+abrir|como\s+pedir|como\s+emitir)\b/u.test(query);
+    if (isFaqPriority && !/\bcalendario\b/u.test(query)) return null;
+    const hasCalCue = /\b(?:feriado|feriados|ferias|recesso|carnaval|semana\s+santa|sao\s+joao|sactec|novembro\s+negro|colacao|formatura|diploma|trancamento|trancar|reintegracao|provas?\s+finais|renovacao|rematricula|reajuste|acolhimento|sabados?\s+letivos?|2028)\b/u.test(query)
+      || /\b(?:inicio|comeca|comecam|comeco|termino|termina|fim|volta|voltam|retorno)\b.*\b(?:semestre|aulas|ano\s+letivo)\b/u.test(query)
+      || /\b(?:quando|datas?|prazo)\b.*\b(?:matricula|aulas|provas?\s+finais|ferias)\b/u.test(query)
+      || /\b(?:notas?|pfc|tcc)\b.*\b(?:suap|prazo|limite|2026\s*2)\b/u.test(query)
+      || /\b(?:prazo|limite)\b.*\b(?:notas?|pfc|tcc)\b/u.test(query);
+    if (!hasCalCue) return null;
+    const item = data.shortcuts?.calendar || {};
+    const appUrl = String(item.url || 'apps/calendario/').trim();
+    const pdfUrl = String(item.pdfUrl || '').trim();
+    const sourceTitle = String(item.sourceTitle || `Calendário Acadêmico IFBA VCA 2027 — Graduação (Processo SEI ${cal.processoSei})`).trim();
+    const components = appUrl && localAction ? [localAction('Calendário Acadêmico 2027', appUrl, 'Abrir Calendário')] : [];
+    const knowledge = localSourceKnowledge({ title: sourceTitle, url: pdfUrl || appUrl, verifiedAt: item.verifiedAt || data.updatedAt });
+    const wrap = (cardId, subject, text) => ({ text, cardId, intent:'calendar', components, knowledge, context:null, clearsContext:true, titleHint:subject, sync:true, subject });
+
+    if (/\b(?:sabados?\s+letivos?)\b/u.test(query)) {
+      return wrap('calendar-sabados', 'Sábados letivos 2027', `*Sábados Letivos — Graduação 2027 (IFBA VCA · Processo SEI ${cal.processoSei})*\n\n• *2027.1:* *${s1.sabadosLetivos} sábados letivos* (${s1.diasLetivos} dias letivos, ${s1.inicio} a ${s1.termino}).\n• *2027.2:* *${s2.sabadosLetivos} sábados letivos* (${s2.diasLetivos} dias letivos, ${s2.inicio} a ${s2.termino}).\n\nPara ver as disciplinas com aula aos sábados na prévia 2027.1, pergunte _"aulas de sábado"_.`);
+    }
+    if (/\b(?:feriado|feriados)\b/u.test(query)) {
+      return wrap('calendar-feriados', 'Feriados 2027', `*Feriados no Calendário Acadêmico 2027 (IFBA VCA)*\n\n${(cal.feriados || []).map(f => `• ${f}`).join('\n')}`);
+    }
+    if (/\b(?:ferias|recesso|carnaval|semana\s+santa|sao\s+joao|sactec|novembro\s+negro)\b/u.test(query)) {
+      return wrap('calendar-recessos', 'Recessos e eventos 2027', `*Recessos, férias docentes e eventos — Calendário 2027*\n\n• Férias docentes (1ª): ${rec.feriasDocentes1}\n• Férias docentes (2ª): ${rec.feriasDocentes2}\n• Carnaval: ${rec.carnaval} · Semana Santa: ${rec.semanaSanta} · São João: ${rec.saoJoao}\n• SACTEC: ${rec.sactec} · Novembro Negro: ${rec.novembroNegro}\n• Previsão 2028.1: ${rec.previsaoInicio2028_1}`);
+    }
+    if (/\b(?:trancamento|trancar|reintegracao)\b/u.test(query)) {
+      return wrap('calendar-trancamento', 'Prazos de trancamento 2027', `*Prazos de Trancamento, ACP e Reintegração — Graduação 2027 (Processo SEI ${cal.processoSei})*\n\n• *2027.1:* Trancamento (25%) e Conhecimentos Prévios até *${s1.limiteTrancamento25}*; guarda religiosa até *${s1.limiteGuardaReligiosa}*.\n• *2027.2:* Trancamento (25%) e Conhecimentos Prévios até *${s2.limiteTrancamento25}*; guarda religiosa até *${s2.limiteGuardaReligiosa}*.\n• *Reintegração:* até *18/06/2027* (2027.2) e *26/11/2027* (2028.1).`);
+    }
+    if (/\b(?:colacao|formatura|diploma)\b/u.test(query)) {
+      return wrap('calendar-colacao', 'Colação de Grau 2027', `*Colação de Grau Ordinária — Graduação 2027*\n\n• *1ª Colação:* ${s1.colacaoGrauOrdinaria} (requerimento até ${s1.requerimentoColacaoGrau}).\n• *2ª Colação:* ${s2.colacaoGrauOrdinaria} (requerimento até ${s2.requerimentoColacaoGrau}).`);
+    }
+    if (/\b(?:prova\s+final|provas\s+finais|notas\s+suap|resultado|resultados|pfc)\b/u.test(query) || (/\btcc\b/u.test(query) && /\b(?:nota|notas|prazo|limite)\b/u.test(query))) {
+      return wrap('calendar-provas-finais', 'Provas finais e notas 2027', `*Provas Finais, Resultados e Notas — Graduação 2027*\n\n• *2027.1:* Parciais ${s1.resultadosParciais} · Provas Finais *${s1.provasFinais}* · Finais/SUAP *${s1.resultadosFinais}*.\n• *2027.2:* Parciais ${s2.resultadosParciais} · Provas Finais *${s2.provasFinais}* · Finais *${s2.resultadosFinais}* · SUAP *${s2.ultimoDiaNotasSuap}*.\n• *Notas PFC/TCC:* 2026.2 até ${s1.limiteNotasPfcTccAnterior2026_2} · 2027.1 até ${s1.limiteNotasPfcTcc} · 2027.2 até ${s2.limiteNotasPfcTcc}.`);
+    }
+    if (/\b(?:renovacao|rematricula|reajuste|acolhimento)\b/u.test(query) || (/\bmatricula\b/u.test(query) && /\b(?:quando|data|datas|prazo|2027)\b/u.test(query))) {
+      return wrap('calendar-matriculas', 'Matrículas 2027', `*Matrículas e Acolhimento — Graduação 2027*\n\n• *2027.1:* Renovação ${s1.renovacaoMatricula} · Reajustes ${s1.reajustesMatricula} · Orientação ${s1.orientacaoCoordenacao} · Acolhimento ${s1.acolhimentoIngressantes}.\n• *2027.2:* Renovação ${s2.renovacaoMatricula} · Reajustes ${s2.reajustesMatricula} · Orientação ${s2.orientacaoCoordenacao} · Acolhimento ${s2.acolhimentoIngressantes}.`);
+    }
+    return wrap('calendar-geral', 'Calendário Acadêmico 2027', `📅 *Calendário Acadêmico 2027 — Graduação (IFBA VCA)*\n\n• *2027.1:* aulas de *${s1.inicio}* a *${s1.termino}* (${s1.diasLetivos} dias letivos).\n• *2027.2:* aulas de *${s2.inicio}* a *${s2.termino}* (${s2.diasLetivos} dias letivos).\n• *Previsão 2028.1:* ${rec.previsaoInicio2028_1}.`);
   }
 
   function localSourceKnowledge({ title = '', url = '', verifiedAt = '', status = 'vigente' } = {}) {
@@ -1899,6 +1977,7 @@
     if (allowShortcuts && isLocalCalculusHumorRequest(query)) {
       return {
         text:'Depende da sua religião:\n- Se católico, apele para todos os santos;\n- Se evangélico, faça jejum e campanha de oração;\n- Se for umbanda/candomblé, faça despacho pras entidades e pros orixás;\n- Se for ateu, apenas lamento.',
+        intent:'humor', cardId:'calculo-humor',
         attachment:{ kind:'gif', mime:'image/gif', mimeType:'image/gif', fileName:'d9luxe-cry.gif', url:'https://media1.tenor.com/m/BCrME2FPFTYAAAAd/d9luxe-cry.gif' },
         context:null, clearsContext:true, titleHint:'Como passar em Cálculo?', sync:true, subject:'Como Passar em Cálculo?'
       };
@@ -1906,12 +1985,12 @@
 
     if (allowShortcuts && isSimpleLocalAssistanceRequest(query)) {
       const a = data.assistance || {};
-      return { text:a.text || 'Consulte o PAAE e o Serviço Social do campus.', components:a.sourceUrl ? [localAction('Assistência estudantil', a.sourceUrl, 'Abrir página oficial')] : [], knowledge:localSourceKnowledge({title:a.sourceTitle,url:a.sourceUrl,verifiedAt:a.verifiedAt}), context:null, clearsContext:true, titleHint:'Auxílios estudantis', sync:true, subject:'Auxílios estudantis' };
+      return { text:a.text || 'Consulte o PAAE e o Serviço Social do campus.', intent:'assistance', cardId:'auxilios-paae', components:a.sourceUrl ? [localAction('Assistência estudantil', a.sourceUrl, 'Abrir página oficial')] : [], knowledge:localSourceKnowledge({title:a.sourceTitle,url:a.sourceUrl,verifiedAt:a.verifiedAt}), context:null, clearsContext:true, titleHint:'Auxílios estudantis', sync:true, subject:'Auxílios estudantis' };
     }
     if (allowShortcuts && isSimpleLocalSuapRequest(query)) {
       const item=data.shortcuts?.suap || {};
       const suapUrl=String(item.url || '').trim();
-      return { text:'O SUAP é o sistema acadêmico do IFBA. Você pode abrir o portal diretamente pelo botão abaixo.', components:suapUrl ? [localAction('SUAP', suapUrl, 'Abrir SUAP')] : [], context:null, clearsContext:true, titleHint:'SUAP', sync:true, subject:'SUAP' };
+      return { text:'O SUAP é o sistema acadêmico do IFBA. Você pode abrir o portal diretamente pelo botão abaixo.', intent:'faq', cardId:'suap-acessos', components:suapUrl ? [localAction('SUAP', suapUrl, 'Abrir SUAP')] : [], context:null, clearsContext:true, titleHint:'SUAP', sync:true, subject:'SUAP' };
     }
     if (allowShortcuts && isSimpleLocalBaremaRequest(query)) {
       const item=data.shortcuts?.barema || {};
@@ -1925,12 +2004,12 @@
       const text=spreadsheetUrl
         ? 'Você pode abrir o app do Barema no HUB e também a planilha oficial.'
         : 'Você pode abrir o app do Barema no HUB. A URL de uma planilha oficial separada ainda não está cadastrada neste pacote; por isso, o Assistente mostra o regulamento oficial da matriz atual em vez de inventar um link.';
-      return { text, components, context:null, clearsContext:true, titleHint:'Barema de atividades complementares', sync:true, subject:'Barema' };
+      return { text, intent:'faq', cardId:'barema-atividades-complementares', components, context:null, clearsContext:true, titleHint:'Barema de atividades complementares', sync:true, subject:'Barema' };
     }
     if (allowShortcuts && isSimpleLocalPpcRequest(query)) {
       const matches=findOfflineItems('PPC BSI',3).filter(item=>item.kind==='document');
       const first=matches[0];
-      if (first) return { text:`Encontrei *${first.title}* no conteúdo local do HUB.`, components:[{type:'document',title:first.title,url:first.url,page:Number(first.page||0),heading:first.summary||''}], context:null, clearsContext:true, titleHint:'PPC do BSI', sync:true, subject:`Documento — ${first.title}` };
+      if (first) return { text:`Encontrei *${first.title}* no conteúdo local do HUB.`, intent:'catalog', cardId:'ppc-bsi', components:[{type:'document',title:first.title,url:first.url,page:Number(first.page||0),heading:first.summary||''}], context:null, clearsContext:true, titleHint:'PPC do BSI', sync:true, subject:`Documento — ${first.title}` };
     }
     if (allowShortcuts && isSimpleLocalCalendarRequest(query)) {
       const item=data.shortcuts?.calendar || {};
@@ -1950,6 +2029,7 @@
         : `📅 *Calendário Acadêmico 2027*\n\nO calendário de 2027 está disponível no app de calendário do HUB para consulta de datas específicas.`;
       return {
         text: summaryText,
+        intent:'calendar', cardId:'calendar-geral',
         attachment:{ kind:'image', mime:'image/png', mimeType:'image/png', fileName:'calendario-academico-2027.png', url:'apps/assistente/assets/calendario-academico-2027.png' },
         components,
         sources:source ? [source] : [], knowledge:localSourceKnowledge({title:sourceTitle,url:pdfUrl || appUrl,verifiedAt:item.verifiedAt || data.updatedAt}),
@@ -1957,18 +2037,30 @@
       };
     }
 
-    let professor=localProfessorFor(query);
-    let discipline=localDisciplineFor(query);
-    let semester=localSemesterFor(query);
-    const day=localDayFor(query);
+    if (allowShortcuts) {
+      const calSub = localCalendarSubAnswer(query, data, localAction);
+      if (calSub) return calSub;
+    }
+
+    const blockedScheduleQuery = isLocalReligiousExemptionQuery(query)
+      || isLocalTccSearchQuery(query)
+      || /\b(?:trancar|trancamento|segunda\s+chamada|2a\s+chamada|revisao\s+de\s+prova|atestado\s+medico|abono\s+de\s+faltas?|justificar\s+faltas?|limite\s+de\s+faltas?|reprovado\s+por\s+falta|frequencia\s+minima|nota\s+p(?:ra|ara)\s+passar|passar\s+na\s+final|quanto\s+preciso\s+tirar|media\s+final|barema|hora\s+complementar|horas\s+complementares|atividade\s+complementar|sabados?\s+letivos?)\b/u.test(query);
+
+    let professor=blockedScheduleQuery ? null : localProfessorFor(query);
+    let discipline=blockedScheduleQuery ? null : localDisciplineFor(query);
+    let semester=blockedScheduleQuery ? 0 : localSemesterFor(query);
+    const day=blockedScheduleQuery ? '' : localDayFor(query);
+    const asksRuleNotSchedule = /\b(?:como\s+funciona|regras?|regulamento|banca|defesa|etapas?|requisitos?|tce|caens|convalidar|comunidade\s+externa)\b/u.test(query)
+      && !/\b(?:horario|horarios|sala|salas|dia|dias|sup42|sisv34|sisv35|ext25|ext32|ext39|ext45|sisv80)\b/u.test(query);
+    if (discipline && asksRuleNotSchedule) discipline = null;
     const wantsClassroom=has('classroom','google classroom','codigo do classroom');
     const asksWhere=has('onde fica','onde encontro','onde acho','localizacao','local de atendimento','gabinete');
     const wantsRoom=wantsClassroom || has('sala','salas','local da aula');
     const wantsSchedule=has('horario','horarios','aula','aulas','dias','quando');
-    const wantsProfessor=has('professor','professora','quem da','quem ensina');
+    const wantsProfessor=has('prof','professor','professora','quem da','quem ensina');
     const wantsContact=has('email','e mail','contato');
     const localFollowup = query.length <= 80 && /^(?:e\s+)?(?:(?:qual|quais)\s+)?(?:a\s+|o\s+|os\s+|as\s+)?(?:sala|salas|classroom|horario|horarios|professor|professora|email|contato|hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b/u.test(query);
-    if (localFollowup && !professor && !discipline && !semester) {
+    if (localFollowup && !blockedScheduleQuery && !professor && !discipline && !semester) {
       const active=activeContextFromConversation()?.context || {};
       const activeProfessor=String(active.professor || active.lastProfessor || '').trim();
       const activeDiscipline=String(active.discipline || active.lastDiscipline || '').trim();
@@ -1984,7 +2076,7 @@
     // frase só menciona uma entidade ("ementa de IHM", "Liojes é
     // coordenador?", "quero trancar Cálculo"), deixe o backend/catálogo
     // canônico decidir. Isso evita a resposta instantânea errada de sala.
-    if ((professor || discipline) && !hasAcademicCue) return null;
+    if ((professor || discipline) && !hasAcademicCue && !allowShortcuts) return null;
     // "onde fica Liojes" é localização de atendimento do professor, não sala
     // da aula. O backend possui uma resposta própria para isso.
     if (professor && asksWhere && !wantsRoom && !has('aula','turma')) return null;
@@ -1998,7 +2090,7 @@
       return false;
     };
 
-    if (professor) {
+    if (professor && hasAcademicCue) {
       const professorRows=rows.filter(row => rowHasProfessor(row, professor.name) && (!day || row.day === day));
       const formatted=formatLocalScheduleRows(professorRows, { includeClassroom:wantsRoom, groupMultiDay:!day });
       let body='';
@@ -2006,10 +2098,10 @@
       else if (wantsRoom) body=`*Salas de ${professor.name} — ${periodLabel}*\n\n${formatted || 'Não encontrei aulas cadastradas para esse filtro.'}${professorRows.length ? prelimNote : ''}`;
       else if (wantsSchedule || day) body=`*Horários de ${professor.name} — ${periodLabel}*\n\n${formatted || 'Não encontrei aulas cadastradas para esse filtro.'}${professorRows.length ? prelimNote : ''}`;
       else body=`*${professor.name}*\n\n📧 ${professor.email || 'E-mail não informado.'}\n\n${formatted}${professorRows.length ? prelimNote : ''}`;
-      return { text:body, context:{kind:'professor',professor:professor.name,lastProfessor:professor.name,title:professor.name}, titleHint:`Professor ${professor.name.split(' ')[0]}`, sync:true, subject:`Professor — ${professor.name}` };
+      return { text:body, intent:'professor', cardId:'professor', context:{kind:'professor',professor:professor.name,lastProfessor:professor.name,title:professor.name}, titleHint:`Professor ${professor.name.split(' ')[0]}`, sync:true, subject:`Professor — ${professor.name}` };
     }
 
-    if (discipline) {
+    if (discipline && hasAcademicCue) {
       let disciplineRows=rows.filter(row => rowMatchesDiscipline(row, discipline) && (!day || row.day === day));
       if (disciplineRows.length > 1) {
         const byOfferCode = disciplineRows.filter(row => row.code && containsNormalizedPhrase(query, row.code));
@@ -2023,14 +2115,44 @@
         body=`*Professor${names.length>1?'es':''} de ${discipline} (${periodLabel})*\n\n${names.map(name=>`• ${name}`).join('\n')}${prelimNote}`;
       } else if (disciplineWantsRoom) body=`*Sala de ${discipline} — ${periodLabel}*\n\n${formatted}${prelimNote}`;
       else body=`*Horários de ${discipline} — ${periodLabel}*\n\n${formatted}${prelimNote}`;
-      return { text:body, context:{kind:'discipline',discipline,lastDiscipline:discipline,title:discipline}, titleHint:disciplineWantsRoom?`Sala de ${discipline}`:wantsProfessor?`Professor de ${discipline}`:`Horários de ${discipline}`, sync:true, subject:disciplineWantsRoom?`Sala — ${discipline}`:`Horários — ${discipline}` };
+      return { text:body, intent:'schedule', cardId:'schedule-discipline', context:{kind:'discipline',discipline,lastDiscipline:discipline,title:discipline}, titleHint:disciplineWantsRoom?`Sala de ${discipline}`:wantsProfessor?`Professor de ${discipline}`:`Horários de ${discipline}`, sync:true, subject:disciplineWantsRoom?`Sala — ${discipline}`:`Horários — ${discipline}` };
     }
 
     if (semester && (wantsSchedule || has('semestre'))) {
       const semesterRows=rows.filter(row => Number(row.semesterNumber)===semester && (!day || row.day===day));
       if (!semesterRows.length) return null;
       const title=day ? `Aulas de ${day} — ${semester}º semestre` : `Horários — ${semester}º semestre`;
-      return { text:`*${day ? `Aulas de ${day}` : `Aulas e horários`} do ${semester}º semestre — ${periodLabel}*\n\n${formatLocalScheduleRows(semesterRows, { groupMultiDay:!day })}${prelimNote}`, context:{kind:'semester',semester,title:`${semester}º semestre`}, titleHint:day?`Aulas de ${day} — ${semester}º semestre`:`Horários do ${semester}º semestre`, sync:true, subject:title };
+      return { text:`*${day ? `Aulas de ${day}` : `Aulas e horários`} do ${semester}º semestre — ${periodLabel}*\n\n${formatLocalScheduleRows(semesterRows, { groupMultiDay:!day })}${prelimNote}`, intent:'schedule', cardId:'schedule-semester', context:{kind:'semester',semester,title:`${semester}º semestre`}, titleHint:day?`Aulas de ${day} — ${semester}º semestre`:`Horários do ${semester}º semestre`, sync:true, subject:title };
+    }
+
+    if (day && !blockedScheduleQuery && (wantsSchedule || has('tem','quais','disciplina','disciplinas'))) {
+      const dayRows=rows.filter(row => row.day === day);
+      if (dayRows.length) {
+        return { text:`*Aulas de ${day} — BSI (${periodLabel})*\n\n${formatLocalScheduleRows(dayRows, { groupMultiDay:false })}${prelimNote}`, intent:'schedule', cardId:'schedule-day', context:{kind:'day',day,title:`Aulas de ${day}`}, titleHint:`Aulas de ${day}`, sync:true, subject:`Aulas de ${day}` };
+      }
+    }
+
+    if (allowShortcuts) {
+      const guide = matchLocalFaqGuide(query, data);
+      if (guide) {
+        const actions = Array.isArray(guide.actions) ? guide.actions.filter(item => item?.url) : [];
+        const components = actions.length
+          ? [{ type:'hub-actions', title:guide.title || 'Atalhos relacionados', actions:actions.map((item, idx) => ({ id:`faq-${guide.id}-${idx}`, label:item.label || 'Abrir', kind:'open-url', url:item.url })) }]
+          : [];
+        const src = guide.source?.title ? localSourceKnowledge({ title:guide.source.title, url:guide.source.url || '', verifiedAt:data.updatedAt }) : null;
+        return {
+          text: guide.text,
+          intent: guide.id === 'horarios-visao-geral' ? 'schedule' : 'faq',
+          cardId: guide.id,
+          components,
+          knowledge: src,
+          context: null,
+          clearsContext: true,
+          titleHint: guide.title || guide.subject || 'Guia do HUB',
+          sync: true,
+          subject: guide.subject || guide.title || 'Guia do HUB'
+        };
+      }
     }
     return null;
   }
