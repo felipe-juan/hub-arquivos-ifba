@@ -430,7 +430,7 @@ def audit_page(page_name: str, css_files: list[str], cases: list[dict]) -> list[
     results = []
     for theme in ("dark", "light"):
         vars_map = collect_theme_vars(all_rules, theme)
-        canvas = resolve_color(vars_map.get("--ifba-bg", "#0f1112"), vars_map) or (15, 17, 18, 1.0)
+        canvas = resolve_color(vars_map.get("--ifba-bg", "#0c0f0d"), vars_map) or (15, 17, 18, 1.0)
         for case in cases:
             chain = html_chain(theme, *case["chain"])
             # Resolve background stack bottom-up across ancestors + target

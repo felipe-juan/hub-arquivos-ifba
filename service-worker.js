@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-3e4fec4d";
+const VERSION = "hub-ifba-v0.4.0-d9fa5aed";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,9 +11,9 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.914a4e551c4d.css",
+  "assets/build/hub-tokens.ad0499aa7096.css",
   "assets/build/hub-ui.2945a42ef0fe.css",
-  "assets/build/styles.9ed1d056c229.css",
+  "assets/build/styles.10932707fe6e.css",
   "assets/build/data.ff68c94f2f1a.js",
   "assets/build/app.4eccca18947f.js",
   "assets/build/storage.aade70adc118.js",
@@ -59,7 +59,7 @@ const CORE = [
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.501f8c3c43ae.css",
+  "apps/build/fluxogramas-app.54a650e1f44b.css",
   "apps/build/fluxogramas-data.a37b87063d78.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
@@ -69,9 +69,9 @@ const CORE = [
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
   "./apps/grade/index.html",
-  "apps/build/grade-app.53dc1b057b74.css",
-  "apps/build/planner-core.444a67c54583.js",
-  "apps/build/grade-app.4dc71c27567b.js",
+  "apps/build/grade-app.e80c4d44960d.css",
+  "apps/build/planner-core.6833ba57caf7.js",
+  "apps/build/grade-app.dba1f1f14c1c.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
   "apps/build/protocolos-app.87dc68b2cf8f.css",
@@ -86,7 +86,7 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.914a4e551c4d.css", "assets/build/hub-ui.2945a42ef0fe.css", "assets/build/styles.9ed1d056c229.css",
+  "assets/build/hub-tokens.ad0499aa7096.css", "assets/build/hub-ui.2945a42ef0fe.css", "assets/build/styles.10932707fe6e.css",
   "assets/build/data.ff68c94f2f1a.js", "assets/build/app.4eccca18947f.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.35f5f5173752.js", "assets/build/where-data.a73613f02048.js",
 ]);
 

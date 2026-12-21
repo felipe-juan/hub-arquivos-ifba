@@ -1013,3 +1013,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Pendências de semestres anteriores + reconciliação de histórico */
+.grade-pending-block {
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-bg-subtle);
+}
+.grade-pending-block summary {
+  padding: 9px 11px;
+  cursor: pointer;
+  color: var(--ifba-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.grade-pending-block summary:hover { background: var(--ifba-surface-2); }
+.grade-pending-list {
+  display: grid;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+.grade-reconcile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid var(--ifba-border);
+  border-left: 3px solid var(--ifba-warn);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-surface-2);
+  color: var(--ifba-text);
+  font-size: 0.76rem;
+}
+.grade-reconcile[hidden] { display: none; }
+.grade-reconcile-actions { display: inline-flex; gap: 12px; flex-wrap: wrap; }

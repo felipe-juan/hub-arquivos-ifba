@@ -15,21 +15,21 @@
   --ifba-red: #f06a6a;
   --ifba-red-soft: rgba(240, 106, 106, 0.15);
 
-  --ifba-bg: #0f1112;
-  --ifba-bg-subtle: #141719;
-  --ifba-surface: #171a1c;
-  --ifba-surface-2: #1f2427;
-  --ifba-surface-3: #282e32;
-  --ifba-input-bg: #121517;
-  --ifba-input-border: #30373c;
+  --ifba-bg: #0c0f0d;
+  --ifba-bg-subtle: #0f1311;
+  --ifba-surface: #131715;
+  --ifba-surface-2: #1a201d;
+  --ifba-surface-3: #212925;
+  --ifba-input-bg: #0a0d0b;
+  --ifba-input-border: #333f39;
 
-  --ifba-border: #2c3236;
-  --ifba-border-strong: #3d454b;
+  --ifba-border: #262f2a;
+  --ifba-border-strong: #333f39;
 
-  --ifba-ink: #f3f5f6;
-  --ifba-text: #dde2e6;
-  --ifba-muted: #c2c9ce;
-  --ifba-faint: #949ea6;
+  --ifba-ink: #eff3f1;
+  --ifba-text: #d7dedb;
+  --ifba-muted: #bfc8c3;
+  --ifba-faint: #8e9b94;
 
   --ifba-info: #68b0f0;
   --ifba-info-soft: rgba(104, 176, 240, 0.15);

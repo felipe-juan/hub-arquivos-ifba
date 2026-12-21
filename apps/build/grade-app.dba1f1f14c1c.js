@@ -7,6 +7,7 @@
   const STORAGE_DRAFT_KEY = 'hubBsiGradeDraftV1';
   const STORAGE_MODE_KEY = 'hubBsiGradeModeV1';
   const STORAGE_COMPLETED_KEY = 'hubBsiCompletedV1';
+  const STORAGE_RECONCILE_KEY = 'hubBsiReconcileDismissedV1';
   const FLUXAPP_PREFIX = 'fluxapp:';
   const LEGACY_FLUX_PREFIX = 'flux_done_v1_';
   const ACADEMIC_JSON_URL = '../assistente/offline-academic.json';
@@ -17,6 +18,7 @@
     modeExplicitlyChosen: false,
     completedPanelOpen: false,
     completedSearch: '',
+    pendingOpen: false,
     semester: 'all',
     day: 'all',
     query: '',
@@ -52,6 +54,10 @@
     prereqFilterSummary: document.getElementById('prereqFilterSummary'),
     prereqSummaryText: document.getElementById('prereqSummaryText'),
     editCompletedBtn: document.getElementById('editCompletedBtn'),
+    reconcileNotice: document.getElementById('reconcileNotice'),
+    reconcileText: document.getElementById('reconcileText'),
+    reconcileApplyBtn: document.getElementById('reconcileApplyBtn'),
+    reconcileDismissBtn: document.getElementById('reconcileDismissBtn'),
     lockedPeekDetails: document.getElementById('lockedPeekDetails'),
     lockedPeekSummary: document.getElementById('lockedPeekSummary'),
     lockedPeekList: document.getElementById('lockedPeekList'),
@@ -252,10 +258,33 @@
       if (state.hideClashes && wouldClashWithCurrent(o)) return false;
       return true;
     });
-    return { modeResult, filtered };
+    const flatten = state.semester !== 'all' || Boolean(q);
+    let partition;
+    if (state.mode === 'prereq') {
+      partition = CORE.partitionCatalog(filtered, {
+        completedSet: state.completed,
+        prereqMap: state.prereqMap,
+        fluxData: window.FLUXOGRAMA_DATA?.DATA || null,
+        matrixId: state.matrix,
+        selectedOfferings: selectedOfferings(),
+        flatten,
+      });
+    } else {
+      partition = { main: filtered, pending: [] };
+    }
+    const full = state.mode === 'prereq'
+      ? CORE.partitionCatalog(modeResult.available, {
+        completedSet: state.completed,
+        prereqMap: state.prereqMap,
+        fluxData: window.FLUXOGRAMA_DATA?.DATA || null,
+        matrixId: state.matrix,
+        selectedOfferings: selectedOfferings(),
+      })
+      : { main: [], pending: [] };
+    return { modeResult, filtered, partition, full };
   }
 
-  function renderModeControls(modeResult) {
+  function renderModeControls(modeResult, full = { main: [], pending: [] }) {
     const isPrereq = state.mode === 'prereq';
     if (els.modePrereqBtn) {
       els.modePrereqBtn.classList.toggle('active', isPrereq);
@@ -283,10 +312,8 @@
     if (els.prereqFilterSummary) {
       els.prereqFilterSummary.hidden = !isPrereq;
       if (isPrereq) {
-        const parts = [`Mostrando ${modeResult.available.length} disponíveis`];
-        if (modeResult.hiddenPrereq.length) parts.push(`${modeResult.hiddenPrereq.length} ocultas por pré-requisito`);
-        if (modeResult.hiddenCompleted.length) parts.push(`${modeResult.hiddenCompleted.length} já cursadas`);
-        els.prereqSummaryText.textContent = parts.join(' · ');
+        const hidden = modeResult.hiddenPrereq.length + modeResult.hiddenCompleted.length;
+        els.prereqSummaryText.textContent = `Mostrando ${full.main.length} próximas disponíveis · ${full.pending.length} pendências anteriores · ${hidden} ocultas (concluídas ou pré-req.)`;
         if (els.lockedPeekDetails && els.lockedPeekList && els.lockedPeekSummary) {
           els.lockedPeekDetails.hidden = modeResult.hiddenPrereq.length === 0;
           els.lockedPeekSummary.textContent = `Ver por que ${modeResult.hiddenPrereq.length} disciplina(s) estão ocultas`;
@@ -366,7 +393,7 @@
       return;
     }
 
-    els.offeringsList.innerHTML = list.map(o => {
+    const renderCard = o => {
       const selected = state.selectedCodes.has(o.offerCode);
       const clashed = selected && evaluation.clashedCodes.has(o.offerCode);
       const willClash = !selected && wouldClashWithCurrent(o);
@@ -407,7 +434,13 @@
             <span class="offering-code">${escapeHtml(o.code || o.offerCode)} · ${Number(o.credits) || 4} cr.</span>
           </div>
         </article>`;
-    }).join('');
+    };
+    const { main, pending } = catalogView.partition;
+    let html = main.map(renderCard).join('');
+    if (pending.length) {
+      html += `<details class="grade-pending-block" id="pendingBlock"${state.pendingOpen ? ' open' : ''}><summary>Pendências de semestres anteriores (${pending.length})</summary><div class="grade-pending-list">${pending.map(renderCard).join('')}</div></details>`;
+    }
+    els.offeringsList.innerHTML = html;
   }
 
   function renderTimetable(selected, evaluation) {
@@ -556,6 +589,23 @@
     if (els.capDrawerMeta) els.capDrawerMeta.textContent = `CAP estimado: ${formatted} · Art. 120 NAES`;
   }
 
+  function reconcileSignature(names) { return names.slice().sort().join('|'); }
+
+  function renderReconcile() {
+    if (!els.reconcileNotice) return;
+    const names = state.mode === 'prereq' && state.completed.size
+      ? CORE.missingAncestorNames(window.FLUXOGRAMA_DATA?.DATA || null, state.matrix, state.completed)
+      : [];
+    let dismissed = '';
+    try { dismissed = localStorage.getItem(STORAGE_RECONCILE_KEY) || ''; } catch (_) {}
+    const hide = !names.length || dismissed === reconcileSignature(names);
+    els.reconcileNotice.hidden = hide;
+    if (hide) return;
+    els.reconcileText.textContent = 'Histórico salvo tem disciplinas concluídas sem alguns pré-requisitos marcados.';
+    els.reconcileApplyBtn.textContent = `Completar pré-requisitos automaticamente (${names.length})`;
+    els.reconcileNotice.dataset.names = JSON.stringify(names);
+  }
+
   function renderAll() {
     const selected = selectedOfferings();
     const evaluation = CORE.evaluateSchedule(selected, {
@@ -564,7 +614,7 @@
       prereqMap: state.prereqMap,
     });
     const catalogView = computeCatalogView();
-    renderModeControls(catalogView.modeResult);
+    renderModeControls(catalogView.modeResult, catalogView.full);
     if (state.mode === 'prereq' && state.completedPanelOpen) {
       renderCompletedSelector();
     }
@@ -573,6 +623,7 @@
     renderOfferings(evaluation, catalogView);
     renderTimetable(selected, evaluation);
     renderAbsences(evaluation);
+    renderReconcile();
   }
 
   function setMode(nextMode, { openSelectorIfEmpty = false } = {}) {
@@ -662,6 +713,23 @@
       persistCompletedCourses();
       renderAll();
     });
+
+    els.reconcileApplyBtn?.addEventListener('click', () => {
+      const names = JSON.parse(els.reconcileNotice.dataset.names || '[]');
+      names.forEach(n => state.completed.add(n));
+      persistCompletedCourses();
+      renderAll();
+      showToast(`${names.length} pré-requisito(s) marcados como concluídos.`);
+    });
+    els.reconcileDismissBtn?.addEventListener('click', () => {
+      const names = JSON.parse(els.reconcileNotice.dataset.names || '[]');
+      try { localStorage.setItem(STORAGE_RECONCILE_KEY, reconcileSignature(names)); } catch (_) {}
+      renderReconcile();
+    });
+
+    els.offeringsList?.addEventListener('toggle', event => {
+      if (event.target && event.target.id === 'pendingBlock') state.pendingOpen = event.target.open;
+    }, true);
 
     els.alerts?.addEventListener('click', event => {
       if (!event.target.closest('[data-remove-incompatible]')) return;

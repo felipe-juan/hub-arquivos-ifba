@@ -49,9 +49,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.914a4e551c4d.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.ad0499aa7096.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.2945a42ef0fe.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.501f8c3c43ae.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.54a650e1f44b.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -111,6 +111,7 @@
 </section>
 </div><div class="toast" id="toast"></div>
 <script src="../build/fluxogramas-data.a37b87063d78.js"></script>
+<script src="../build/planner-core.6833ba57caf7.js"></script>
 <script>
 const FLUXOGRAMA_DATA = window.FLUXOGRAMA_DATA;
 if (!FLUXOGRAMA_DATA || !Array.isArray(FLUXOGRAMA_DATA.COURSES) || !FLUXOGRAMA_DATA.DATA) {
@@ -860,7 +861,18 @@ function forwardChains(d,trail=[],seen=new Set()){
 }
 function chainHtml(names,currentName){return uniqueNames(names).map((name,i)=>`${i?'<span class="path-arrow">→</span>':''}<span class="path-node ${norm(name)===norm(currentName)?'current':''}">${name}</span>`).join('')}
 function renderFocusBar(){}
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+let toastTimer=0;
+function toast(msg,undo){const t=$('#toast');t.textContent=msg;clearTimeout(toastTimer);
+  if(undo){const b=document.createElement('button');b.type='button';b.className='toast-undo';b.textContent='Desfazer';b.onclick=()=>{clearTimeout(toastTimer);t.classList.remove('show');undo()};t.append(' · ',b)}
+  t.classList.add('show');toastTimer=setTimeout(()=>t.classList.remove('show'),undo?7000:1800)}
+function applyMark(targetIds,label){
+  const core=window.HUB_GRADE_CORE;const cur=loadDone();
+  const {next,added}=core?core.markWithPrereqs(DATA,state.version,cur,targetIds):{next:new Set([...cur,...targetIds]),added:targetIds.filter(i=>!cur.has(i))};
+  if(!added.length){toast('Nada novo para marcar.');return}
+  saveDone(next);renderBoard();
+  const extra=added.length-1;
+  toast(`${label}${extra>0?` + ${extra} pré-requisito${extra>1?'s':''}`:''} marcad${extra>0?'os':'a'} como concluíd${extra>0?'os':'a'}`,()=>{const back=loadDone();added.forEach(i=>back.delete(i));saveDone(back);renderBoard()});
+}
 function renderCourses(){
   const sel=$('#courseSelect');
   if(!sel) return;
@@ -922,8 +934,8 @@ function renderBoard(){
       const filterCls=filterOnlyAvailable ? (avail ? 'is-avail-highlight' : 'is-filtered-out') : '';
       return `<article tabindex="0" role="button" class="disc-card type-${norm(tKey)} ${opt?'opt':''} ${done?'done':''} ${filterCls} ${rel.cls}" style="${tVars}" data-id="${id}" data-si="${si}" data-di="${di}"><div class="disc-head-row"><div class="disc-title">${d.name}</div><button type="button" class="disc-done-btn" data-toggle-done="${id}" aria-pressed="${done?'true':'false'}" aria-label="Marcar ${d.name} como concluída" title="${done?'Desmarcar concluída':'Marcar concluída'}">✓</button></div><div class="disc-meta"><span class="badge ${norm(tKey)}">${tKey}</span><span>${d.h||0}h</span></div>${rel.label}</article>`
     }).join('');
-    const officialHours=(matrixTotals().semesterHours||[])[si]; const shownHours=officialHours||sem.reduce((a,b)=>a+(Number(b.h)||0),0);
-    return `<section id="sem-${si}" class="sem-col ${si===state.semester?'mobile-active':''}"><div class="sem-head"><strong>${si+1}º Semestre</strong><span>${shownHours}h</span></div><div class="disc-list">${cards||'<div class="empty">Nada neste filtro.</div>'}</div></section>`
+    const semAllDone=sem.length>0&&sem.every((d,di)=>doneSet.has(discId(si,di,d)));const officialHours=(matrixTotals().semesterHours||[])[si]; const shownHours=officialHours||sem.reduce((a,b)=>a+(Number(b.h)||0),0);
+    return `<section id="sem-${si}" class="sem-col ${si===state.semester?'mobile-active':''}"><div class="sem-head"><strong>${si+1}º Semestre</strong><span>${shownHours}h</span><button type="button" class="sem-mark-btn${semAllDone?' is-on':''}" data-sem-mark="${si}" aria-pressed="${semAllDone}" aria-label="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre`}" title="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre (com pré-requisitos)`}">✓</button></div><div class="disc-list">${cards||'<div class="empty">Nada neste filtro.</div>'}</div></section>`
   }).join('');
   const board=$('#board');board.style.gridTemplateColumns=`repeat(${data.semesters.length}, minmax(0, 1fr))`;board.innerHTML=cols;
   $$('.disc-done-btn').forEach(btn=>{
@@ -931,11 +943,22 @@ function renderBoard(){
       e.stopPropagation();
       const id=btn.dataset.toggleDone;
       const cur=loadDone();
-      if(cur.has(id))cur.delete(id); else cur.add(id);
-      saveDone(cur);
-      renderBoard();
+      if(cur.has(id)){cur.delete(id);saveDone(cur);renderBoard();return}
+      const hit=flatDiscs().find(x=>x.id===id);
+      applyMark([id],hit?hit.d.name:'Disciplina');
     });
   });
+  $$('.sem-mark-btn').forEach(btn=>btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const si=Number(btn.dataset.semMark);const core=window.HUB_GRADE_CORE;
+    if(btn.getAttribute('aria-pressed')==='true'){
+      const cur=loadDone();const ids=core?core.semesterTargetIds(DATA,state.version,si,false):[];
+      const removed=ids.filter(i=>cur.has(i));ids.forEach(i=>cur.delete(i));saveDone(cur);renderBoard();
+      toast(`${si+1}º semestre desmarcado`,()=>{const back=loadDone();removed.forEach(i=>back.add(i));saveDone(back);renderBoard()});
+      return;
+    }
+    applyMark(core?core.semesterTargetIds(DATA,state.version,si,true):[],`Até o ${si+1}º semestre`);
+  }));
   $$('.disc-card').forEach(card=>{
     let pressTimer=null;
     card.addEventListener('pointerdown',()=>{card.dataset.longpress=''; pressTimer=setTimeout(()=>{card.dataset.longpress='1';selectDisc(card,{path:true,scroll:false,force:true});},560)});

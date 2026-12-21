@@ -483,7 +483,130 @@
     return lines.join('\r\n') + '\r\n';
   }
 
+  /* ── Fecho transitivo de pré-requisitos e organização do catálogo ───────── */
+  function matrixGraph(fluxData, matrixId) {
+    const sems = listMatrixSemesters(fluxData, matrixId);
+    const byNorm = new Map();
+    const byId = new Map();
+    sems.forEach(sem => sem.courses.forEach(course => {
+      if (!byNorm.has(course.normName)) byNorm.set(course.normName, course);
+      byId.set(course.id, { ...course, semIdx: sem.semIdx });
+    }));
+    const resolve = name => {
+      const n = normalizeCourseName(name);
+      if (byNorm.has(n)) return byNorm.get(n);
+      for (const [key, course] of byNorm) if (key.includes(n) || n.includes(key)) return course;
+      return null;
+    };
+    return { sems, byNorm, byId, resolve };
+  }
+
+  function transitivePrereqIds(graph, id) {
+    const out = new Set();
+    const walk = currentId => {
+      const node = graph.byId.get(currentId);
+      if (!node) return;
+      node.prereqs.forEach(name => {
+        const pre = graph.resolve(name);
+        if (!pre || pre.id === id || out.has(pre.id)) return;
+        out.add(pre.id);
+        walk(pre.id);
+      });
+    };
+    walk(id);
+    return out;
+  }
+
+  /** Marca `targetIds` + todos os pré-requisitos diretos/transitivos. `added` = lote exato (para Desfazer). */
+  function markWithPrereqs(fluxData, matrixId, doneIds, targetIds) {
+    const graph = matrixGraph(fluxData, matrixId);
+    const next = new Set(doneIds || []);
+    const added = [];
+    (targetIds || []).forEach(target => {
+      [target, ...transitivePrereqIds(graph, target)].forEach(id => {
+        if (graph.byId.has(id) && !next.has(id)) { next.add(id); added.push(id); }
+      });
+    });
+    return { next, added };
+  }
+
+  /** Ids do semestre `semIdx` (0-based) ou de todos os semestres até ele (`upTo`). */
+  function semesterTargetIds(fluxData, matrixId, semIdx, upTo = false) {
+    return listMatrixSemesters(fluxData, matrixId)
+      .filter(sem => (upTo ? sem.semIdx <= semIdx : sem.semIdx === semIdx))
+      .flatMap(sem => sem.courses.map(c => c.id));
+  }
+
+  /** Ancestrais (por nome normalizado) de disciplinas concluídas que ainda não estão marcados. */
+  function missingAncestorNames(fluxData, matrixId, completedSet) {
+    const graph = matrixGraph(fluxData, matrixId);
+    const done = new Set([...(completedSet || [])].map(normalizeCourseName));
+    const missing = new Set();
+    graph.byId.forEach((node, id) => {
+      if (!done.has(node.normName)) return;
+      transitivePrereqIds(graph, id).forEach(preId => {
+        const pre = graph.byId.get(preId);
+        if (pre && !done.has(pre.normName)) missing.add(pre.normName);
+      });
+    });
+    return [...missing];
+  }
+
+  /**
+   * Separa o catálogo disponível em `main` (próximas / recém-desbloqueadas) e `pending`
+   * (pendências de semestres anteriores). Nunca descarta ofertas: main + pending === available.
+   */
+  function partitionCatalog(available, options = {}) {
+    const prereqMap = options.prereqMap || new Map();
+    const completedNorm = new Set([...(options.completedSet || [])].map(normalizeCourseName));
+    const selected = Array.isArray(options.selectedOfferings) ? options.selectedOfferings : [];
+    const list = Array.isArray(available) ? available.slice() : [];
+    const semOf = o => {
+      const meta = prereqMap.get(normalizeCourseName(o.discipline));
+      if (meta) return meta.semester;
+      const n = Number(o.semesterNumber);
+      return n > 0 ? n : null;
+    };
+    const rank = o => { const s = semOf(o); return s == null ? 99 : s; };
+    const byOrder = (a, b) => rank(a) - rank(b) || String(a.discipline).localeCompare(String(b.discipline), 'pt-BR');
+    const completedCount = completedNorm.size;
+    let maxDone = 0;
+    completedNorm.forEach(n => { const meta = prereqMap.get(n); if (meta && meta.semester > maxDone) maxDone = meta.semester; });
+
+    if (completedCount === 0 || options.flatten) {
+      return { main: list.sort(byOrder), pending: [], completedCount, maxDone };
+    }
+
+    const redundant = new Set();
+    if (options.fluxData && options.matrixId) {
+      missingAncestorNames(options.fluxData, options.matrixId, completedNorm).forEach(n => redundant.add(n));
+      const graph = matrixGraph(options.fluxData, options.matrixId);
+      selected.forEach(o => {
+        const node = graph.byNorm.get(normalizeCourseName(o.discipline));
+        if (node) transitivePrereqIds(graph, node.id).forEach(id => {
+          const pre = graph.byId.get(id);
+          if (pre && !completedNorm.has(pre.normName)) redundant.add(pre.normName);
+        });
+      });
+    }
+
+    const main = [];
+    const pending = [];
+    list.forEach(o => {
+      const sem = semOf(o);
+      const isPending = redundant.has(normalizeCourseName(o.discipline)) || (sem != null && sem < maxDone);
+      (isPending ? pending : main).push(o);
+    });
+    return { main: main.sort(byOrder), pending: pending.sort(byOrder), completedCount, maxDone };
+  }
+
   return Object.freeze({
+    matrixGraph,
+    transitivePrereqIds,
+    markWithPrereqs,
+    semesterTargetIds,
+    missingAncestorNames,
+    partitionCatalog,
     DAYS,
     BANDS,
     normalizeCourseName,

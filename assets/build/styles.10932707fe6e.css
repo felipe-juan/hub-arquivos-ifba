@@ -906,7 +906,7 @@ h2 { font-size: clamp(1.35rem, 4vw, 2rem); }
 .doc-thumb.thumb-pdf.thumb-rendered .thumb-page {
   z-index: 4;
   border-color: rgba(255,255,255,.18);
-  background: rgba(15,17,18,.86);
+  background: rgba(12,15,13,.88);
   color: #ffffff;
 }
 .result-snippet {
