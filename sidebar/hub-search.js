@@ -162,15 +162,13 @@
     const cleanKind = kind || item.kind || 'link';
     const title = String(item.label || item.title || item.name || '').trim();
     if (!title) return null;
-    const shortLabel = String(item.shortLabel || '').trim();
     const badge = String(item.badge || item.category || '').trim();
     const summary = String(item.summary || item.description || '').trim();
-    const tags = Array.isArray(item.tags) ? item.tags.map(String).filter(Boolean) : [];
-    const snippets = Array.isArray(item.snippets) ? item.snippets.slice(0, 6) : [];
-    const snippetText = snippets.map(chunk => `${chunk.heading || ''} ${chunk.text || ''}`).join(' ');
-    const searchText = normalize([title, shortLabel, item.fullTitle || '', summary, badge, ...tags, searchAliases(item, cleanKind), snippetText].join(' '));
+    const tags = [...new Set((window.HUB_REGISTRY?.keywords ? window.HUB_REGISTRY.keywords(item) : (item.tags || [])).map(String).filter(Boolean))];
+    const snippetText = (Array.isArray(item.snippets) ? item.snippets.slice(0, 6) : []).map(c => `${c.heading || ''} ${c.text || ''}`).join(' ');
+    const searchText = normalize([title, item.subtitle || '', summary, badge, item.group || '', ...tags, searchAliases(item, cleanKind), snippetText].join(' '));
     const titleNorm = normalize(title);
-    const words = [...new Set(searchText.split(' ').filter(word => word.length > 2))];
+    const words = [...new Set(searchText.split(' ').filter(w => w.length > 2))];
     const url = cleanKind === 'professor' || cleanKind === 'discipline'
       ? assistantHref(item.query || `${cleanKind === 'professor' ? 'professor' : 'informações sobre'} ${title}`)
       : resolveHref(item.url || item.href || '');
@@ -178,13 +176,10 @@
     return {
       id: String(item.id || `${cleanKind}-${titleNorm}`).trim(),
       kind: cleanKind,
-      label: title,
-      shortLabel: shortLabel || title,
       title, summary, badge, tags, url,
       icon: String(item.icon || '').trim(),
       accent: String(item.accent || '').trim(),
-      external: typeof item.external === 'boolean' ? item.external : undefined,
-      emoji: String(item.emoji || '').trim(),
+      openMode: String(item.openMode || '').trim(),
       titleNorm, searchText, words,
       query: String(item.query || '').trim()
     };
@@ -348,16 +343,10 @@
 
   function resultRow(entry, icon) {
     const item = entry.item;
-    let external = typeof item.external === 'boolean' ? item.external : false;
-    if (typeof item.external !== 'boolean') {
-      try {
-        const target = new URL(item.url, rootUrl);
-        external = /^https?:$/iu.test(target.protocol) && target.origin !== rootUrl.origin;
-      } catch {}
-    }
+    const attrs = window.HUB_REGISTRY?.targetAttrs ? window.HUB_REGISTRY.targetAttrs(item, item.url) : '';
     const rowIconKey = window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item, item.kind) : icon;
     const rowTone = window.HUB_ICONS?.tone ? window.HUB_ICONS.tone(item, item.kind) : 'emerald';
-    return `<a class="hub-search-result" href="${escapeHtml(item.url)}"${external ? ' target="_blank" rel="noopener"' : ''} data-search-kind="${escapeHtml(item.kind)}">
+    return `<a class="hub-search-result" href="${escapeHtml(item.url)}"${attrs} data-search-kind="${escapeHtml(item.kind)}">
       <span class="hub-search-result-icon" data-icon-tone="${escapeHtml(rowTone)}" aria-hidden="true">${iconSvg(rowIconKey, 16)}</span>
       <span class="hub-search-result-copy"><strong>${escapeHtml(item.title)}</strong>${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ''}</span>
       <span class="hub-search-result-arrow" aria-hidden="true">›</span>

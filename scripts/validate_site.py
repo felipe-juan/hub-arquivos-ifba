@@ -132,6 +132,7 @@ try:
     seen_reg_ids: set[str] = set()
 
     for bucket_name, bucket in (("apps", reg_apps), ("links", reg_links), ("externalLinks", reg_ext)):
+        seen_orders: set[int] = set()
         for item in bucket:
             iid = str(item.get("id") or "").strip()
             if not iid:
@@ -140,13 +141,21 @@ try:
             if iid in seen_reg_ids:
                 errors.append(f"hub-registry.json: id duplicado '{iid}'")
             seen_reg_ids.add(iid)
-            for req in ("label", "shortLabel", "url", "kind", "badge", "icon", "accent"):
+            for req in ("label", "shortLabel", "url", "kind", "subtitle", "badge", "category", "group", "icon", "accent"):
                 if not str(item.get(req) or "").strip():
                     errors.append(f"hub-registry.json ({iid}): campo obrigatório ausente '{req}'")
-            if not isinstance(item.get("external"), bool):
-                errors.append(f"hub-registry.json ({iid}): campo 'external' deve ser booleano")
-            if not isinstance(item.get("placement"), dict):
-                errors.append(f"hub-registry.json ({iid}): campo 'placement' ausente")
+            if item.get("kind") not in {"internal", "external"}:
+                errors.append(f"hub-registry.json ({iid}): kind inválido '{item.get('kind')}'")
+            for flag in ("showInSidebar", "showInLinks", "showInFerramentas"):
+                if not isinstance(item.get(flag), bool):
+                    errors.append(f"hub-registry.json ({iid}): campo '{flag}' deve ser booleano")
+            order = item.get("order")
+            if not isinstance(order, int) or order < 1 or order in seen_orders:
+                errors.append(f"hub-registry.json ({iid}): campo 'order' inválido ou duplicado ({order!r})")
+            else:
+                seen_orders.add(order)
+            if not isinstance(item.get("keywords"), list) or not isinstance(item.get("aliases"), list):
+                errors.append(f"hub-registry.json ({iid}): 'keywords' e 'aliases' devem ser listas")
             icon_key = item.get("icon")
             if icon_key not in valid_icon_keys:
                 errors.append(f"hub-registry.json ({iid}): ícone desconhecido '{icon_key}'")
@@ -159,8 +168,8 @@ try:
                     errors.append(f"hub-registry.json ({iid}): appId inexistente '{ref_app}'")
                 else:
                     target_app = reg_apps_by_id[ref_app]
-                    if item.get("icon") != target_app.get("icon") or item.get("accent") != target_app.get("accent"):
-                        errors.append(f"hub-registry.json ({iid}): icon/accent divergem do app referenciado '{ref_app}'")
+                    if item.get("icon") != target_app.get("icon") or item.get("accent") != target_app.get("accent") or item.get("kind") != target_app.get("kind"):
+                        errors.append(f"hub-registry.json ({iid}): icon/accent/kind divergem do app referenciado '{ref_app}'")
             url = str(item.get("url") or "").strip()
             if url.startswith("#"):
                 if url[1:] and url[1:] not in index_ids:
@@ -184,22 +193,35 @@ try:
         "bus": "orange", "gamepad": "orange",
     }
 
-    def project_for_data(item: dict, *, keep_accent: bool = False) -> dict:
+    def project_for_data(item: dict, *, is_app: bool = False) -> dict:
         out = dict(item)
         if out.get("label") == out.get("title"):
             out.pop("label", None)
         out.pop("shortLabel", None)
-        out.pop("appId", None)
+        if out.get("subtitle") == out.get("category"):
+            out.pop("subtitle", None)
         if out.get("badge") == out.get("category"):
             out.pop("badge", None)
-        pl = out.get("placement")
-        if isinstance(pl, dict) and all(pl.get(k, True) is True for k in ("sidebar", "home", "search")):
-            out.pop("placement", None)
-        out.pop("kind", None)
+        if out.get("keywords") == out.get("tags"):
+            out.pop("keywords", None)
+        derived_aliases = [v for v in (item.get("shortLabel"), item.get("fullTitle")) if v and v != item.get("label")]
+        if not out.get("aliases") or out.get("aliases") == list(dict.fromkeys(derived_aliases)):
+            out.pop("aliases", None)
+        out.pop("group", None)
+        out.pop("appId", None)
+        out.pop("order", None)
+        if out.get("showInSidebar") is True:
+            out.pop("showInSidebar", None)
+        if is_app and out.get("showInFerramentas") is True and out.get("showInLinks") is False:
+            out.pop("showInFerramentas", None)
+            out.pop("showInLinks", None)
+        elif not is_app and out.get("showInLinks") is True and out.get("showInFerramentas") is False:
+            out.pop("showInLinks", None)
+            out.pop("showInFerramentas", None)
         is_ext = bool(re.match(r"^(?:https?:|mailto:|tel:)", str(out.get("url") or "").strip(), re.I))
-        if out.get("external") == is_ext:
-            out.pop("external", None)
-        if not keep_accent:
+        if (out.get("kind") == "external") == is_ext:
+            out.pop("kind", None)
+        if not is_app:
             out.pop("emoji", None)
             if is_ext and out.get("openMode") == "new-tab":
                 out.pop("openMode", None)
@@ -211,9 +233,9 @@ try:
     stripped_data = data_js.strip()
     if stripped_data.startswith(data_prefix) and stripped_data.endswith(";"):
         parsed_data = json.loads(stripped_data[len(data_prefix):-1])
-        if parsed_data.get("apps") != [project_for_data(a, keep_accent=True) for a in reg_apps]:
+        if parsed_data.get("apps") != [project_for_data(a, is_app=True) for a in sorted(reg_apps, key=lambda x: x["order"])]:
             errors.append("data.js (apps) divergiu de sidebar/hub-registry.json")
-        if parsed_data.get("usefulLinks") != [project_for_data(l, keep_accent=False) for l in reg_links]:
+        if parsed_data.get("usefulLinks") != [project_for_data(l, is_app=False) for l in sorted(reg_links, key=lambda x: x["order"])]:
             errors.append("data.js (usefulLinks) divergiu de sidebar/hub-registry.json")
 except Exception as exc:
     errors.append(f"Falha ao validar registro canônico: {exc}")

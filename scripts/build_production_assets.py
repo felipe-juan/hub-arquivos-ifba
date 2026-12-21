@@ -169,10 +169,11 @@ def sync_hub_registry() -> dict:
     apps = registry.get("apps", [])
     links = registry.get("links", [])
     external_links = registry.get("externalLinks", [])
-    app_ids = {item.get("id") for item in apps if item.get("id")}
+    apps_by_id = {item.get("id"): item for item in apps if item.get("id")}
     seen_ids: set[str] = set()
 
     for bucket_name, items in (("apps", apps), ("links", links), ("externalLinks", external_links)):
+        seen_orders: set[int] = set()
         for item in items:
             iid = str(item.get("id") or "").strip()
             if not iid:
@@ -180,20 +181,31 @@ def sync_hub_registry() -> dict:
             if iid in seen_ids:
                 raise RuntimeError(f"Registro inválido: id duplicado '{iid}'")
             seen_ids.add(iid)
-            for req in ("label", "shortLabel", "url", "kind", "badge", "icon", "accent"):
+            for req in ("label", "shortLabel", "url", "kind", "subtitle", "badge", "category", "group", "icon", "accent"):
                 if not str(item.get(req) or "").strip():
                     raise RuntimeError(f"Registro inválido ({iid}): campo obrigatório ausente '{req}'")
-            if not isinstance(item.get("external"), bool):
-                raise RuntimeError(f"Registro inválido ({iid}): campo 'external' deve ser booleano")
-            if not isinstance(item.get("placement"), dict):
-                raise RuntimeError(f"Registro inválido ({iid}): campo 'placement' ausente")
+            if item["kind"] not in {"internal", "external"}:
+                raise RuntimeError(f"Registro inválido ({iid}): kind inválido '{item['kind']}'")
+            for flag in ("showInSidebar", "showInLinks", "showInFerramentas"):
+                if not isinstance(item.get(flag), bool):
+                    raise RuntimeError(f"Registro inválido ({iid}): campo '{flag}' deve ser booleano")
+            order = item.get("order")
+            if not isinstance(order, int) or order < 1 or order in seen_orders:
+                raise RuntimeError(f"Registro inválido ({iid}): campo 'order' inválido ou duplicado ({order!r})")
+            seen_orders.add(order)
+            if not isinstance(item.get("keywords"), list) or not isinstance(item.get("aliases"), list):
+                raise RuntimeError(f"Registro inválido ({iid}): 'keywords' e 'aliases' devem ser listas")
             if item["icon"] not in valid_icons:
                 raise RuntimeError(f"Registro inválido ({iid}): ícone desconhecido '{item['icon']}'")
             if item["accent"] not in valid_accents:
                 raise RuntimeError(f"Registro inválido ({iid}): accent desconhecido '{item['accent']}'")
-            ref_app = item.get("appId")
-            if ref_app and ref_app not in app_ids:
-                raise RuntimeError(f"Registro inválido ({iid}): appId inexistente '{ref_app}'")
+            ref_app_id = item.get("appId")
+            if ref_app_id:
+                if ref_app_id not in apps_by_id:
+                    raise RuntimeError(f"Registro inválido ({iid}): appId inexistente '{ref_app_id}'")
+                ref_app = apps_by_id[ref_app_id]
+                if item["icon"] != ref_app["icon"] or item["accent"] != ref_app["accent"] or item["kind"] != ref_app["kind"]:
+                    raise RuntimeError(f"Registro inválido ({iid}): icon/accent/kind divergem do app '{ref_app_id}'")
 
     # 1. Exact mirror to sidebar/apps-registry.json
     serialized = json.dumps(registry, ensure_ascii=False, indent=2) + "\n"
@@ -221,10 +233,8 @@ def sync_hub_registry() -> dict:
             out["icon"] = item["icon"]
             if item["accent"] != default_icon_tones.get(item["icon"], "emerald"):
                 out["accent"] = item["accent"]
-        if item.get("openMode") == "new-tab" and not item.get("external"):
-            out["openMode"] = "new-tab"
-        if (item.get("placement") or {}).get("sidebar") is False:
-            out["placement"] = {"sidebar": False}
+        if item.get("showInSidebar") is False:
+            out["showInSidebar"] = False
         return out
 
     fallback = {
@@ -243,22 +253,35 @@ def sync_hub_registry() -> dict:
         sb_path.write_text(f"{before}{start_marker}\n    {compact_json}\n{end_marker}{after}", encoding="utf-8")
 
     # 3. Sync lean canonical projection of apps & usefulLinks into data.js
-    def project_for_data(item: dict, *, keep_accent: bool = False) -> dict:
+    def project_for_data(item: dict, *, is_app: bool = False) -> dict:
         out = dict(item)
         if out.get("label") == out.get("title"):
             out.pop("label", None)
         out.pop("shortLabel", None)
-        out.pop("appId", None)
+        if out.get("subtitle") == out.get("category"):
+            out.pop("subtitle", None)
         if out.get("badge") == out.get("category"):
             out.pop("badge", None)
-        pl = out.get("placement")
-        if isinstance(pl, dict) and all(pl.get(k, True) is True for k in ("sidebar", "home", "search")):
-            out.pop("placement", None)
-        out.pop("kind", None)
+        if out.get("keywords") == out.get("tags"):
+            out.pop("keywords", None)
+        derived_aliases = [v for v in (item.get("shortLabel"), item.get("fullTitle")) if v and v != item.get("label")]
+        if not out.get("aliases") or out.get("aliases") == list(dict.fromkeys(derived_aliases)):
+            out.pop("aliases", None)
+        out.pop("group", None)
+        out.pop("appId", None)
+        out.pop("order", None)
+        if out.get("showInSidebar") is True:
+            out.pop("showInSidebar", None)
+        if is_app and out.get("showInFerramentas") is True and out.get("showInLinks") is False:
+            out.pop("showInFerramentas", None)
+            out.pop("showInLinks", None)
+        elif not is_app and out.get("showInLinks") is True and out.get("showInFerramentas") is False:
+            out.pop("showInLinks", None)
+            out.pop("showInFerramentas", None)
         is_ext = bool(re.match(r"^(?:https?:|mailto:|tel:)", str(out.get("url") or "").strip(), re.I))
-        if out.get("external") == is_ext:
-            out.pop("external", None)
-        if not keep_accent:
+        if (out.get("kind") == "external") == is_ext:
+            out.pop("kind", None)
+        if not is_app:
             out.pop("emoji", None)
             if is_ext and out.get("openMode") == "new-tab":
                 out.pop("openMode", None)
@@ -272,8 +295,8 @@ def sync_hub_registry() -> dict:
     if not raw_data.startswith(prefix) or not raw_data.endswith(";"):
         raise RuntimeError("Formato inesperado em data.js")
     hub_data = json.loads(raw_data[len(prefix):-1])
-    hub_data["apps"] = [project_for_data(a, keep_accent=True) for a in apps]
-    hub_data["usefulLinks"] = [project_for_data(l, keep_accent=False) for l in links]
+    hub_data["apps"] = [project_for_data(a, is_app=True) for a in sorted(apps, key=lambda x: x["order"])]
+    hub_data["usefulLinks"] = [project_for_data(l, is_app=False) for l in sorted(links, key=lambda x: x["order"])]
     data_path.write_text(prefix + json.dumps(hub_data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     return registry
 

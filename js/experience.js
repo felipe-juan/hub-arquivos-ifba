@@ -32,9 +32,12 @@
     const clean = {
       id: item.id || item.url,
       kind: item.kind || "item",
-      title: item.title,
+      title: item.label || item.title,
       url: item.url,
-      meta: item.meta || "Acesso recente",
+      meta: item.meta || item.subtitle || item.badge || item.category || "Acesso recente",
+      icon: item.icon || item.iconKey || "",
+      accent: item.accent || "",
+      openMode: item.openMode || "",
       emoji: item.emoji || (item.kind === "document" ? "📄" : item.kind === "matrix" ? "🗺️" : item.kind === "app" ? "🧰" : "🔗"),
       timestamp: Date.now()
     };
@@ -48,14 +51,11 @@
   window.HUB_RECENTS = { add: addRecent, list: readRecents, render: renderRecents };
 
   const recentSvg = (item = {}) => {
-    const key = item.iconKey || window.HUB_ICONS?.forItem?.(item, item.kind) || (item.kind === "document" ? "file" : item.kind === "matrix" ? "flow" : item.kind === "app" ? "grid" : "external");
+    const key = item.icon || item.iconKey || window.HUB_ICONS?.forItem?.(item, item.kind) || (item.kind === "document" ? "file" : item.kind === "matrix" ? "flow" : item.kind === "app" ? "grid" : "external");
     return window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(key, 16) : "";
   };
 
-  const recentTone = (item = {}) => {
-    const key = item.iconKey || window.HUB_ICONS?.forItem?.(item, item.kind) || (item.kind === "document" ? "file" : item.kind === "matrix" ? "flow" : item.kind === "app" ? "grid" : "external");
-    return window.HUB_ICONS?.toneForKey?.(key) || "emerald";
-  };
+  const recentTone = (item = {}) => window.HUB_ICONS?.tone?.(item, item.kind) || "emerald";
 
   function renderRecents() {
     const panel = qs("#recentItemsPanel");
@@ -63,12 +63,17 @@
     if (!panel || !list) return;
     const items = readRecents();
     panel.hidden = items.length === 0;
-    list.innerHTML = items.map(item => `
-      <a class="recent-item" href="${escapeHtml(item.url)}"${/^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url) ? ' target="_blank" rel="noopener"' : ""} data-recent-open="${escapeHtml(recentKey(item))}">
+    list.innerHTML = items.map(item => {
+      const attrs = window.HUB_REGISTRY?.targetAttrs
+        ? window.HUB_REGISTRY.targetAttrs(item, item.url)
+        : (/^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url) ? ' target="_blank" rel="noopener"' : "");
+      return `
+      <a class="recent-item" href="${escapeHtml(item.url)}"${attrs} data-recent-open="${escapeHtml(recentKey(item))}">
         <span class="recent-item-icon" data-icon-tone="${escapeHtml(recentTone(item))}" aria-hidden="true">${recentSvg(item)}</span>
         <span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span>
       </a>
-    `).join("");
+    `;
+    }).join("");
   }
 
   qs("#clearRecentItems")?.addEventListener("click", () => {
@@ -87,11 +92,11 @@
       }
       if (typeof apps !== "undefined") {
         const app = apps.find(item => item.id === id);
-        if (app) return { id: app.id, kind: "app", title: app.title, url: app.url, meta: app.category || "App acadêmico", emoji: app.emoji || app.icon || "🧰" };
+        if (app) return { ...app, kind: "app", title: app.label || app.title, meta: app.subtitle || app.badge || app.category || "App acadêmico" };
       }
       if (typeof usefulLinks !== "undefined") {
         const link = usefulLinks.find(item => item.id === id);
-        if (link) return { id: link.id, kind: "link", title: link.title, url: link.url, meta: link.category || "Atalho", emoji: link.emoji || link.icon || "🔗" };
+        if (link) return { ...link, kind: "link", title: link.label || link.title, meta: link.subtitle || link.badge || link.category || "Atalho" };
       }
     }
 
@@ -129,11 +134,11 @@
     if (!href || href === "#" || href.startsWith("javascript:")) return null;
     if (typeof apps !== "undefined") {
       const app = apps.find(item => item.url === href || sameOriginUrl(item.url || "") === anchor.href);
-      if (app) return { id: app.id, kind: "app", title: app.title, url: app.url, meta: app.category || "App acadêmico", emoji: "🧰" };
+      if (app) return { ...app, kind: "app", title: app.label || app.title, meta: app.subtitle || app.badge || app.category || "App acadêmico" };
     }
     if (typeof usefulLinks !== "undefined") {
       const link = usefulLinks.find(item => item.url === href || item.url === anchor.href);
-      if (link) return { id: link.id, kind: "link", title: link.title, url: link.url, meta: link.category || "Atalho", emoji: "🔗" };
+      if (link) return { ...link, kind: "link", title: link.label || link.title, meta: link.subtitle || link.badge || link.category || "Atalho" };
     }
     if (/\.(pdf|xlsx?|docx?)($|[?#])/i.test(href)) return { id: href, kind: "document", title: anchor.textContent.trim() || href.split("/").pop(), url: href, meta: "Arquivo", emoji: "📄" };
     return null;
@@ -160,8 +165,9 @@
       ["Onde resolvo isso?", "#onde-resolvo", "compass", "App"],
       ["Links", "#links", "link", "Seção"]
     ].map(([title, url, iconKey, meta]) => ({ id: `section:${url}`, title, url, iconKey, meta, kind: "section" }));
-    const appItems = (typeof apps !== "undefined" ? apps : (window.HUB_DATA?.apps || [])).map(app => ({ id: app.id, title: app.title, url: app.url, meta: app.category || "App", kind: "app" }));
-    const links = (typeof usefulLinks !== "undefined" ? usefulLinks : (window.HUB_DATA?.usefulLinks || [])).map(link => ({ id: link.id, title: link.title, url: link.url, meta: link.category || "Atalho", kind: "link" }));
+    const reg = window.HUB_REGISTRY;
+    const appItems = (typeof apps !== "undefined" ? apps : (window.HUB_DATA?.apps || [])).map(app => ({ ...app, title: reg?.label?.(app) || app.title, meta: reg?.subtitle?.(app, "App") || "App", searchExtra: (reg?.keywords?.(app) || []).join(" "), kind: "app" }));
+    const links = (typeof usefulLinks !== "undefined" ? usefulLinks : (window.HUB_DATA?.usefulLinks || [])).map(link => ({ ...link, title: reg?.label?.(link) || link.title, meta: reg?.subtitle?.(link, "Atalho") || "Atalho", searchExtra: (reg?.keywords?.(link) || []).join(" "), kind: "link" }));
     const docs = (typeof documents !== "undefined" ? documents : []).map(doc => ({ id: doc.id, title: doc.title, url: doc.pdfUrl || doc.sourceUrl || "#", iconKey: "file", meta: doc.group || doc.category || "Documento", kind: "document" }));
     const actions = [
       { id: "action:theme", title: "Alternar tema", iconKey: "contrast", meta: "Ação", action: "theme", kind: "action" },
@@ -178,12 +184,12 @@
     return source
       .map(item => {
         const title = normalizeText(item.title);
-        const meta = normalizeText(item.meta);
+        const meta = normalizeText(`${item.meta || ""} ${item.searchExtra || ""}`);
         let score = 0;
         if (title === normalized) score += 100;
         if (title.startsWith(normalized)) score += 50;
         if (title.includes(normalized)) score += 25;
-        if (meta.includes(normalized)) score += 5;
+        if (meta.includes(normalized)) score += 8;
         return { ...item, score };
       })
       .filter(item => item.score > 0)
@@ -197,7 +203,7 @@
     activePaletteIndex = Math.min(activePaletteIndex, Math.max(0, paletteItems.length - 1));
     paletteResults.innerHTML = paletteItems.length ? paletteItems.map((item, index) => `
       <button type="button" class="command-palette-item${index === activePaletteIndex ? " active" : ""}" data-command-index="${index}" role="option" aria-selected="${index === activePaletteIndex}">
-        <span aria-hidden="true">${recentSvg(item)}</span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span><kbd>↵</kbd>
+        <span data-icon-tone="${escapeHtml(recentTone(item))}" aria-hidden="true">${recentSvg(item)}</span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span><kbd>↵</kbd>
       </button>
     `).join("") : '<p class="command-palette-empty">Nenhum comando ou item encontrado.</p>';
     qsa(".command-palette-item", paletteResults)[activePaletteIndex]?.scrollIntoView({ block: "nearest" });

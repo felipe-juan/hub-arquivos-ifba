@@ -108,17 +108,6 @@ let deferredSearchIndexPromise = null;
 let deferredSearchIndexLoaded = false;
 let deferredSearchIndexRetryAt = 0;
 const SEARCH_INDEX_RETRY_DELAY_MS = 30000;
-const DEFAULT_LINK_ORDER = [
-  "link-protocolo",
-  "link-fluxograma-atual",
-  "link-fluxograma-antigo",
-  "link-quadro-horario-2026-2",
-  "link-calendario-app",
-  "link-calculadora-media-app",
-  "link-barema-app",
-  "link-barema-atual-planilha",
-  "link-barema-antigo-planilha"
-];
 
 function setLoadingStatus(message = "", kind = "info") {
   const box = document.getElementById("loadingStatus");
@@ -751,16 +740,12 @@ function documentInfoInline(resource = {}) {
 }
 
 function linkTargetAttrs(resource = {}) {
-  const url = resource.url || resource.sourceUrl || resource.pdfUrl || resource.fileUrl || "";
-  const cleanUrl = String(url || "").trim();
+  const cleanUrl = String(resource.url || resource.sourceUrl || resource.pdfUrl || resource.fileUrl || "").trim();
   if (cleanUrl.startsWith("#")) return "";
-  const webUrl = /^https?:\/\//i.test(cleanUrl);
-  const mailOrPhone = /^(mailto:|tel:)/i.test(cleanUrl);
+  if (globalThis.HUB_REGISTRY?.targetAttrs) return globalThis.HUB_REGISTRY.targetAttrs(resource, cleanUrl);
   const newTab = resource.openMode === "new-tab" || resource.target === "_blank" || resource.newTab === true;
-
-  if (mailOrPhone && !newTab) return "";
-  if (newTab || webUrl) return ' target="_blank" rel="noopener"';
-  return "";
+  if (/^(mailto:|tel:)/i.test(cleanUrl) && !newTab) return "";
+  return (newTab || /^https?:\/\//i.test(cleanUrl)) ? ' target="_blank" rel="noopener"' : "";
 }
 
 
@@ -2286,7 +2271,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("assets/build/search-worker.a29920076ec2.js");
+    const worker = new Worker("assets/build/search-worker.2350ba9f8cea.js");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2390,7 +2375,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./search-engine.ca6fa9854220.js");
+    if (!window.HubSearchEngine) await import("./search-engine.241e64c24623.js");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -2507,12 +2492,9 @@ function buildVocabulary() {
     (doc.aliases || []).forEach(item => addSuggestion(phrases, item));
   });
 
-  usefulLinks.forEach(link => {
-    [link.title, link.category, ...(link.tags || [])].forEach(item => addSuggestion(phrases, item));
-  });
-
-  apps.forEach(app => {
-    [app.title, app.category, ...(app.keywords || [])].forEach(item => addSuggestion(phrases, item));
+  const reg = window.HUB_REGISTRY;
+  [...usefulLinks, ...apps].forEach(entry => {
+    [reg?.label?.(entry) || entry.title, reg?.badge?.(entry) || entry.category, ...(reg?.keywords?.(entry) || entry.tags || [])].forEach(item => addSuggestion(phrases, item));
   });
 
   answerCards.forEach(answer => {
@@ -3001,7 +2983,7 @@ function renderResourceCard(resource, kind) {
     : `<a class="small-action" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir</a>`;
   const subtitle = kind === "document"
     ? [resource.documentType || resource.kind || resource.category, resource.correspondent].filter(Boolean).join(" · ")
-    : (badge || "Atalho");
+    : (reg?.subtitle?.(resource) || badge || "Atalho");
   const infoRow = kind === "document"
     ? documentInfoBadges(resource)
     : itemInfoBadges(kind, badge || inferFormat({ ...resource, type: kind }));
@@ -3287,28 +3269,13 @@ function applyLinksView(value, { persist = true } = {}) {
 }
 
 function orderedUsefulLinks() {
-  const byId = new Map(usefulLinks.map(link => [link.id, link]));
+  const reg = window.HUB_REGISTRY;
+  const base = (reg?.sortByOrder || (x => x))(usefulLinks.filter(item => !reg?.canShowIn || reg.canShowIn(item, "links")));
   const saved = prefGetJson(LINKS_ORDER_STORAGE_KEY, null);
-  const order = Array.isArray(saved) && saved.length ? saved : DEFAULT_LINK_ORDER;
+  if (!Array.isArray(saved) || !saved.length) return base;
+  const byId = new Map(base.map(l => [l.id, l]));
   const seen = new Set();
-  const ordered = [];
-
-  order.forEach(id => {
-    const item = byId.get(id);
-    if (item && !seen.has(id)) {
-      ordered.push(item);
-      seen.add(id);
-    }
-  });
-
-  usefulLinks.forEach(item => {
-    if (!seen.has(item.id)) {
-      ordered.push(item);
-      seen.add(item.id);
-    }
-  });
-
-  return ordered;
+  return [...saved.map(id => byId.get(id)).filter(l => l && !seen.has(l.id) && seen.add(l.id)), ...base.filter(l => !seen.has(l.id))];
 }
 
 function saveLinksOrder(links = orderedUsefulLinks()) {
@@ -3346,13 +3313,13 @@ function renderLinktreeItem(link) {
   const reg = window.HUB_REGISTRY;
   const title = reg?.label?.(link) || link.title || "Link";
   const badge = reg?.badge?.(link) || link.category || "Link externo";
-  const isExt = reg?.isExternal ? reg.isExternal(link) : !(/^apps\//.test(link.url || "") || /^#/.test(link.url || "") || badge === "App");
+  const roleLabel = reg?.roleLabel?.(link) || "Link externo";
   const tone = window.HUB_ICONS?.tone?.(link, "link") || "emerald";
   return `
     <article class="linktree-shell">
-      <a class="linktree-item" href="${escapeHtml(link.url || "#")}"${linkTargetAttrs({ ...link, newTab: isExt || link.openMode === "new-tab" })}>
+      <a class="linktree-item" href="${escapeHtml(link.url || "#")}"${linkTargetAttrs(link)}>
         <span class="linktree-emoji" data-icon-tone="${escapeHtml(tone)}" aria-hidden="true">${resourceIconSvg(link, "link", 18)}</span>
-        <span class="linktree-copy"><strong>${escapeHtml(title)}</strong><small>${isExt ? "Link externo" : "Ferramenta do HUB"}</small></span>
+        <span class="linktree-copy"><strong>${escapeHtml(title)}</strong><small>${roleLabel}</small></span>
       </a>
       <button type="button" class="favorite-toggle linktree-favorite" data-favorite-toggle data-favorite-id="${escapeHtml(link.id)}" data-favorite-kind="link" data-favorite-title="${escapeHtml(title)}" data-favorite-url="${escapeHtml(link.url || "#")}" data-favorite-meta="${escapeHtml(badge)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
     </article>
@@ -3421,7 +3388,7 @@ function renderLinks() {
   if (!grid) return;
 
   const view = state.linksView || defaultLinksView();
-  const links = orderedUsefulLinks().filter(item => window.HUB_REGISTRY?.canShowIn ? window.HUB_REGISTRY.canShowIn(item, "home") : true);
+  const links = orderedUsefulLinks();
   applyLinksView(view, { persist: false });
   document.body.classList.toggle("links-editing", state.linksEditMode);
   document.querySelectorAll("[data-links-edit-toggle]").forEach(button => {
@@ -3599,7 +3566,8 @@ function applyAppsLimit() {
 function renderApps() {
   const grid = document.getElementById("appsGrid");
   if (!grid) return;
-  const visibleApps = apps.filter(app => window.HUB_REGISTRY?.canShowIn ? window.HUB_REGISTRY.canShowIn(app, "home") : !app.hideInHome);
+  const reg = window.HUB_REGISTRY;
+  const visibleApps = (reg?.sortByOrder || (x => x))(apps.filter(app => (reg?.canShowIn ? reg.canShowIn(app, "ferramentas") : !app.hideInHome)));
   grid.innerHTML = visibleApps.length
     ? visibleApps.map(app => renderResourceCard(app, "app")).join("")
     : emptyStateHtml("Nenhum app cadastrado", "Os apps internos do hub aparecerão aqui.");
@@ -4718,7 +4686,7 @@ function waitForInitialPaint() {
 function loadDeferredFeatureScripts() {
   const scripts = [
     "assets/build/enhancements.fa08602c27f5.js",
-    "assets/build/experience.ac997114cd52.js",
+    "assets/build/experience.9f9a3dad790c.js",
     "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "assets/build/performance-monitor.fc01eeddbd53.js"
   ];

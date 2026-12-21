@@ -573,20 +573,25 @@
     }
 
     linkResource(item) {
+      const isExt = item.kind === "external" || (item.kind !== "internal" && /^(?:https?:|mailto:|tel:)/i.test(String(item.url || "")));
+      const badge = item.badge || item.category || "Link";
+      const tags = [...new Set([...(item.keywords || []), ...(item.tags || []), ...(item.aliases || []), item.shortLabel].filter(Boolean))];
       return {
-        type: "link", id: item.id, title: item.title,
-        subtitle: `${item.category || "Link"} · atalho externo`,
-        text: item.description || "", tags: item.tags || [],
+        type: "link", id: item.id, title: item.label || item.title,
+        subtitle: `${item.subtitle || badge} · ${isExt ? "Link externo" : "Ferramenta do HUB"}`,
+        text: item.description || "", tags,
         status: item.status || "review", url: item.url, scoreBase: 4,
-        fileFormat: item.fileFormat || "Link", correspondent: item.correspondent || "Link externo"
+        fileFormat: item.fileFormat || item.format || "Link", correspondent: item.correspondent || (isExt ? "Link externo" : "HUB SI")
       };
     }
 
     appResource(item) {
+      const badge = item.badge || item.category || "App";
+      const tags = [...new Set([...(item.keywords || []), ...(item.tags || []), ...(item.aliases || []), item.shortLabel].filter(Boolean))];
       return {
-        type: "app", id: item.id, title: item.title,
-        subtitle: `${item.category || "App"} · ferramenta do hub`,
-        text: item.description || "", tags: item.tags || [],
+        type: "app", id: item.id, title: item.label || item.title,
+        subtitle: `${item.subtitle || badge} · Ferramenta do HUB`,
+        text: item.description || "", tags,
         status: item.status || "verified", url: item.url, scoreBase: 5,
         fileFormat: "App", correspondent: "HUB SI"
       };

@@ -15,22 +15,18 @@
     theme: 'hubThemeMode',
     favoritesData: 'hubFavoritesV2'
   });
-  const DEFAULT_EXTERNAL_LINKS = Object.freeze([
-    { id: 'portal', title: 'Portal', url: 'https://portal.ifba.edu.br/conquista' },
-    { id: 'suap', title: 'SUAP', url: 'https://suap.ifba.edu.br' }
-  ]);
-  const ISSUE_REPORT_WHATSAPP = '5577981357782';
   const hubSvg = (name, size = 16) => window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(name, size) : '';
   const ifbaBrandMarkSvg = (size = 24) => window.HUB_ICONS?.brand ? window.HUB_ICONS.brand(size) : '';
   const svgKeyForItem = (item = {}, type = '') => window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item, type) : 'external';
-  const accentForItem = (item = {}, type = '') => window.HUB_ICONS?.tone ? window.HUB_ICONS.tone(item, type) : 'emerald';
-  const entryLabel = (item = {}, fallback = '') => window.HUB_REGISTRY?.label ? (window.HUB_REGISTRY.label(item) || fallback) : String(item.label || item.title || fallback);
-  const canShowInSidebar = (item = {}) => window.HUB_REGISTRY?.canShowIn ? window.HUB_REGISTRY.canShowIn(item, 'sidebar') : true;
-  const issueReportHref = (options = {}) => window.HUB_UI?.issueUrl ? window.HUB_UI.issueUrl(options) : `https://wa.me/${ISSUE_REPORT_WHATSAPP}`;
+  const accentForItem = (item = {}, type = '') => window.HUB_ICONS?.tone?.(item, type) || 'emerald';
+  const entryLabel = (item = {}, fb = '', compact = false) => window.HUB_REGISTRY?.label?.(item, { compact }) || String(item.title || fb);
+  const canShowInSidebar = (item = {}) => !window.HUB_REGISTRY?.canShowIn || window.HUB_REGISTRY.canShowIn(item, 'sidebar');
+  const sortEntries = (items = []) => window.HUB_REGISTRY?.sortByOrder ? window.HUB_REGISTRY.sortByOrder(items) : items;
+  const issueReportHref = (options = {}) => window.HUB_UI?.issueUrl ? window.HUB_UI.issueUrl(options) : 'https://wa.me/5577981357782';
   const setupIssueReportButton = (button, options = {}) => window.HUB_UI?.setupReportButton?.(button, options);
   const FALLBACK_REGISTRY = Object.freeze(
     /* HUB REGISTRY FALLBACK START */
-    {"apps":[{"id":"app-assistente-hub","title":"Assistente do HUB","url":"apps/assistente/","icon":"chat","openMode":"new-tab"},{"id":"app-tccs-bsi","title":"TCCs BSI — RI-IFBA","url":"apps/tccs/","icon":"book","openMode":"new-tab"},{"id":"grade","title":"Montador de Grade BSI","url":"apps/grade/","icon":"table","openMode":"new-tab"},{"id":"protocolos","title":"Protocolos e Requerimentos","url":"apps/protocolos/","icon":"fileCheck","openMode":"new-tab"},{"id":"app-media-final","title":"Média e Prova Final","url":"#media-final","icon":"calc"},{"id":"barema","title":"Barema (ACC)","url":"apps/barema/","icon":"award","openMode":"new-tab"},{"id":"calendario","title":"Calendário Acadêmico 2027","url":"apps/calendario/","icon":"calendar","openMode":"new-tab"},{"id":"fluxogramas","title":"Fluxogramas Curriculares","url":"apps/fluxogramas/","icon":"flow","openMode":"new-tab"}],"links":[],"externalLinks":[{"id":"portal","title":"Portal","url":"https://portal.ifba.edu.br/conquista","icon":"building"},{"id":"suap","title":"SUAP","url":"https://suap.ifba.edu.br","icon":"lock","accent":"sky"}]}
+    {"apps":[{"id":"app-assistente-hub","title":"Assistente do HUB","url":"apps/assistente/","icon":"chat"},{"id":"app-tccs-bsi","title":"TCCs BSI — RI-IFBA","url":"apps/tccs/","icon":"book"},{"id":"grade","title":"Montador de Grade BSI","url":"apps/grade/","icon":"table"},{"id":"protocolos","title":"Protocolos e Requerimentos","url":"apps/protocolos/","icon":"fileCheck"},{"id":"app-media-final","title":"Média e Prova Final","url":"#media-final","icon":"calc"},{"id":"barema","title":"Barema (ACC)","url":"apps/barema/","icon":"award"},{"id":"calendario","title":"Calendário Acadêmico 2027","url":"apps/calendario/","icon":"calendar"},{"id":"fluxogramas","title":"Fluxogramas Curriculares","url":"apps/fluxogramas/","icon":"flow"}],"links":[],"externalLinks":[{"id":"portal","title":"Portal","url":"https://portal.ifba.edu.br/conquista","icon":"building"},{"id":"suap","title":"SUAP","url":"https://suap.ifba.edu.br","icon":"lock","accent":"sky"}]}
     /* HUB REGISTRY FALLBACK END */
   );
 
@@ -44,12 +40,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
   const isExternal = value => window.HUB_URLS?.isExternal?.(value) ?? /^(?:https?:|mailto:|tel:)/i.test(String(value || ''));
-  const linkTargetAttrs = (item = {}, href = '') => {
-    const raw = String(item.url || item.href || '').trim();
-    if (raw.startsWith('#')) return '';
-    const newTab = item.openMode === 'new-tab' || item.target === '_blank' || item.newTab === true || isExternal(href);
-    return newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
-  };
+  const linkTargetAttrs = (item = {}, href = '') => window.HUB_REGISTRY?.targetAttrs ? window.HUB_REGISTRY.targetAttrs(item, item.url || href) : (String(item.url || '').startsWith('#') ? '' : (item.openMode === 'new-tab' || isExternal(href) ? ' target="_blank" rel="noopener noreferrer"' : ''));
   const rootHref = value => window.HUB_URLS?.resolve?.(value, { root:rootUrl }) || (() => {
     const raw = String(value || '').trim();
     if (!raw) return '';
@@ -150,40 +141,33 @@
   function mergedExternalLinks() {
     const configured = Array.isArray(registry.externalLinks) ? registry.externalLinks : [];
     const byKind = new Map(configured.map(item => [externalLinkKind(item), item]).filter(([kind]) => kind));
-    const result = DEFAULT_EXTERNAL_LINKS.map(item => ({ ...item, ...(byKind.get(item.id) || {}), id: item.id, emoji: item.emoji }));
+    const result = (FALLBACK_REGISTRY.externalLinks || []).map(item => ({ ...item, ...(byKind.get(item.id) || {}), id: item.id }));
     const known = new Set(result.map(item => normalized(item.url)));
     for (const item of configured) if (!externalLinkKind(item) && !known.has(normalized(item.url))) result.push(item);
     return result;
+  }
+
+  function renderRow(item, kind, active = false) {
+    const href = rootHref(item.url);
+    const fb = kind === 'app' ? 'App' : 'Link';
+    const full = entryLabel(item, fb, false);
+    const tip = escapeHtml(item.fullTitle || (item.description ? `${full} — ${item.description}` : full));
+    return `<a${active ? ' class="active"' : ''} href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${escapeHtml(accentForItem(item, kind))}" aria-hidden="true">${hubSvg(svgKeyForItem(item, kind), 15)}</span><span class="sidebar-label">${escapeHtml(entryLabel(item, fb, true))}</span></a>`;
   }
 
   function renderApps() {
     const box = document.getElementById('appsMenu');
     if (!box) return;
     const current = currentAppId();
-    const apps = (Array.isArray(registry.apps) ? registry.apps : []).filter(item => !isObsoleteApp(item)).filter(canShowInSidebar);
-    box.innerHTML = apps.map(item => {
-      const href = rootHref(item.url);
-      const active = item.id === current;
-      const label = entryLabel(item, 'App');
-      const title = escapeHtml(label);
-      const tip = escapeHtml(item.fullTitle || item.description || label);
-      const tone = escapeHtml(accentForItem(item, 'app'));
-      return `<a class="${active ? 'active' : ''}" href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${hubSvg(svgKeyForItem(item, 'app'), 15)}</span><span class="sidebar-label">${title}</span></a>`;
-    }).join('');
+    const apps = sortEntries((Array.isArray(registry.apps) ? registry.apps : []).filter(item => !isObsoleteApp(item)).filter(canShowInSidebar));
+    box.innerHTML = apps.map(item => renderRow(item, 'app', item.id === current)).join('');
   }
 
   function renderLinks() {
     const box = document.getElementById('sidebarLinksList');
     if (!box) return;
-    const items = (Array.isArray(registry.links) ? registry.links : []).filter(canShowInSidebar);
-    box.innerHTML = items.length ? items.map(item => {
-      const href = rootHref(item.url);
-      const label = entryLabel(item, 'Link');
-      const title = escapeHtml(label);
-      const tip = escapeHtml(item.fullTitle || item.description || label);
-      const tone = escapeHtml(accentForItem(item, 'link'));
-      return `<a href="${escapeHtml(href)}" title="${tip}"${linkTargetAttrs(item, href)}><span class="sidebar-sub-icon" data-nav-icon data-icon-tone="${tone}" aria-hidden="true">${hubSvg(svgKeyForItem(item, 'link'), 15)}</span><span class="sidebar-label">${title}</span></a>`;
-    }).join('') : '<p class="sidebar-empty">Nenhum atalho cadastrado.</p>';
+    const items = sortEntries((Array.isArray(registry.links) ? registry.links : []).filter(canShowInSidebar));
+    box.innerHTML = items.length ? items.map(item => renderRow(item, 'link')).join('') : '<p class="sidebar-empty">Nenhum atalho cadastrado.</p>';
   }
 
   function readFavorites() {

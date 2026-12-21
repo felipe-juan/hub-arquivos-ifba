@@ -68,44 +68,25 @@
 
   const ICON_KEYS = Object.freeze(Object.keys(SVG_PATHS));
   const ACCENT_KEYS = Object.freeze(["emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate"]);
-  const VALID_ICONS = new Set(ICON_KEYS);
-  const VALID_ACCENTS = new Set(ACCENT_KEYS);
-
   const ICON_TONES = Object.fromEntries(
     "amber:fileCheck,briefcase,wallet|teal:flow,compass|coral:calendar|blue:table,clock,calc,chart|gold:award,sheet,star,lightbulb|violet:mail,instagram,link,users|sky:book,folder,code,globe|slate:notion,file,external|orange:bus,gamepad"
       .split("|")
       .flatMap(g => { const [t, ks] = g.split(":"); return ks.split(",").map(k => [k, t]); })
   );
-
-  function isValidIcon(key) {
-    return typeof key === "string" && VALID_ICONS.has(key);
-  }
-
-  function isValidAccent(key) {
-    return typeof key === "string" && VALID_ACCENTS.has(key);
-  }
-
+  const isValidIcon = k => typeof k === "string" && Object.hasOwn(SVG_PATHS, k);
+  const isValidAccent = k => typeof k === "string" && ACCENT_KEYS.includes(k);
   const TYPE_ICONS = Object.freeze({ document: "file", professor: "users", discipline: "book", workflow: "compass", answer: "lightbulb", app: "grid", matrix: "flow" });
 
   function iconKeyForItem(item = {}, type = "") {
     if (isValidIcon(item?.icon)) return item.icon;
     const url = String(item?.url || item?.sourceUrl || "").toLowerCase();
-    if (url.startsWith("mailto:")) return "mail";
-    if (url.includes("wa.me")) return "phone";
-    return TYPE_ICONS[type || item?.kind] || "external";
+    return url.startsWith("mailto:") ? "mail" : url.includes("wa.me") ? "phone" : (TYPE_ICONS[type || item?.kind] || "external");
   }
 
-  function iconToneForItem(item = {}, type = "") {
-    return isValidAccent(item?.accent) ? item.accent : (ICON_TONES[iconKeyForItem(item, type)] || "emerald");
-  }
+  const iconToneForItem = (item = {}, type = "") => isValidAccent(item?.accent) ? item.accent : (ICON_TONES[iconKeyForItem(item, type)] || "emerald");
 
-  const isExternalEntry = (item = {}) => typeof item?.external === "boolean"
-    ? item.external
-    : /^(?:https?:|mailto:|tel:)/i.test(String(item?.url || item?.href || item?.sourceUrl || "").trim());
-  const displayLabelForEntry = (item = {}, { compact = false } = {}) =>
-    String((compact ? item?.shortLabel : "") || item?.label || item?.title || item?.shortLabel || item?.name || "").trim();
-  const badgeLabelForEntry = (item = {}, fallback = "") => String(item?.badge || item?.category || fallback || "").trim();
-  const canShowInSurface = (item = {}, surface = "home") => Boolean(item) && !(surface === "home" && item.hideInHome) && item?.placement?.[surface] !== false;
+  const isExt = (i = {}) => i?.kind === "external" ? true : i?.kind === "internal" ? false : /^(?:https?:|mailto:|tel:)/i.test(String(i?.url || i?.href || i?.sourceUrl || "").trim());
+  const SKEY = { sidebar: "showInSidebar", links: "showInLinks", ferramentas: "showInFerramentas", home: "showInFerramentas" };
 
   window.HUB_ICONS = Object.freeze({
     paths: SVG_PATHS,
@@ -121,12 +102,20 @@
   });
 
   window.HUB_REGISTRY = Object.freeze({
-    icons: ICON_KEYS,
-    accents: ACCENT_KEYS,
-    isExternal: isExternalEntry,
-    label: displayLabelForEntry,
-    badge: badgeLabelForEntry,
-    canShowIn: canShowInSurface
+    isExternal: isExt,
+    roleLabel: (i = {}) => isExt(i) ? "Link externo" : "Ferramenta do HUB",
+    targetAttrs: (i = {}, h = "") => {
+      const r = String(h || i?.url || i?.href || i?.sourceUrl || "").trim();
+      if (!r || r.startsWith("#")) return "";
+      const nt = i?.openMode === "new-tab" || i?.target === "_blank" || i?.newTab === true;
+      return (/^(?:mailto:|tel:)/i.test(r) && !nt) ? "" : (nt || isExt(i) || /^https?:\/\//i.test(r)) ? ' target="_blank" rel="noopener noreferrer"' : "";
+    },
+    label: (i = {}, o = {}) => String((o?.compact ? i?.shortLabel : "") || i?.label || i?.title || i?.shortLabel || i?.name || "").trim(),
+    badge: (i = {}, f = "") => String(i?.badge || i?.category || f || "").trim(),
+    subtitle: (i = {}, f = "") => String(i?.subtitle || i?.badge || i?.category || f || "").trim(),
+    keywords: (i = {}) => [...(i?.keywords || []), ...(i?.tags || []), ...(i?.aliases || []), i?.shortLabel, i?.fullTitle].filter(Boolean),
+    canShowIn: (i = {}, s = "home") => Boolean(i) && !((s === "home" || s === "ferramentas") && i.hideInHome) && (typeof i[SKEY[s]] === "boolean" ? i[SKEY[s]] : i?.placement?.[s] !== false),
+    sortByOrder: (a = []) => [...a].sort((x, y) => (Number(x?.order) || 1e4) - (Number(y?.order) || 1e4))
   });
 
   function toast(message, options = {}) {
