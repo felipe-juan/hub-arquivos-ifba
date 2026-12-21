@@ -1125,6 +1125,7 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
   min-width: 0;
   height: 38px;
   border: 0;
+  border-radius: var(--radius-sm);
   outline: 0;
   background: transparent;
   color: inherit;
