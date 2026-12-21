@@ -62,21 +62,21 @@ window.HUB_DATA = {
     },
     {
       "id": "link-quadro-horario-2026-2",
-      "title": "Quadro de horários 2026.2",
-      "description": "Planilha oficial compartilhada com o quadro de horários do semestre 2026.2.",
-      "url": "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/IQCqjeOoMcvWQoiikRSUwWOxAZSOwJaih1qWmWFq5Vxa73Y",
+      "title": "Quadro de horários 2027.1",
+      "description": "Planilha oficial compartilhada com o quadro de horários do semestre 2027.1.",
+      "url": "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g",
       "category": "Planilha",
       "tags": [
         "quadro de horário",
         "quadro de horarios",
         "horário",
-        "2026.2",
         "aulas",
         "disciplinas",
         "planilha",
         "sharepoint",
         "semestre",
-        "horários"
+        "horários",
+        "2027.1"
       ],
       "format": "XLSX",
       "openMode": "new-tab",
@@ -584,6 +584,25 @@ window.HUB_DATA = {
         "horários",
         "pmvc",
         "passe estudantil"
+      ]
+    },
+    {
+      "id": "link-manual-calouros-dasi",
+      "title": "Manual de Sobrevivência — DASI",
+      "description": "Guia feito por veteranos do DASI com dicas para calouros e informações básicas sobre o IFBA VCA.",
+      "url": "https://enchanting-jackfruit-c87.notion.site/Manual-de-sobreviv-ncia-universit-ria-do-DASI-1ae70489ece280a88192e254a978fad7",
+      "category": "Guia",
+      "openMode": "new-tab",
+      "emoji": "🧭",
+      "icon": "🧭",
+      "tags": [
+        "manual",
+        "calouros",
+        "sobrevivência",
+        "DASI",
+        "notion",
+        "guia",
+        "BSI"
       ]
     }
   ],

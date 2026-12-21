@@ -53,6 +53,7 @@
     messageFingerprints: new Map(),
     editingMessageId: '',
     feedbackMenuMessageId: '',
+    feedbackDraft: { reason: '', note: '' },
     offline: !navigator.onLine
   };
   const historyStore = {
@@ -1134,20 +1135,26 @@
     const negativeClass = message.feedback === 'not-helpful' ? 'selected negative' : '';
     const favoriteClass = isFavoriteMessage(message) ? 'selected favorite' : '';
     const pinnedClass = currentConversation().pinnedMessageId === message.id ? 'selected pinned' : '';
+    const selectedReason = state.feedbackMenuMessageId === message.id ? String(state.feedbackDraft?.reason || '') : '';
+    const draftNote = state.feedbackMenuMessageId === message.id ? String(state.feedbackDraft?.note || '') : '';
+    const canSubmitFeedback = Boolean(selectedReason || draftNote.trim());
     const feedbackMenu = state.feedbackMenuMessageId === message.id ? `
-      <div class="feedback-reasons" role="menu" aria-label="O que deu errado?">
-        <strong>O que deu errado?</strong>
-        ${[
-          ['wrong-information','Informação errada'],
-          ['misunderstood','Não entendeu a pergunta'],
-          ['incomplete','Resposta incompleta'],
-          ['wrong-source','Fonte errada'],
-          ['wrong-link','Link errado'],
-          ['outdated','Informação desatualizada'],
-          ['confusing','Resposta confusa'],
-          ['other','Outro problema']
-        ].map(([value,label]) => `<button type="button" role="menuitem" data-feedback-reason="${value}" data-message="${escapeHtml(message.id)}">${label}</button>`).join('')}
-        <button type="button" role="menuitem" data-correction-message="${escapeHtml(message.id)}">Informar correção</button>
+      <div class="feedback-reasons" role="region" aria-label="O que deu errado?">
+        <div class="feedback-reasons-head">
+          <strong>O que deu errado?</strong>
+          <small>Selecione um motivo e/ou escreva os detalhes para enviar no WhatsApp.</small>
+        </div>
+        <div class="feedback-chips" role="group" aria-label="Motivos do problema">
+          ${FEEDBACK_CHIPS.map(([value, label]) => {
+            const active = selectedReason === value;
+            return `<button type="button" class="feedback-chip${active ? ' selected' : ''}" data-feedback-reason="${value}" data-message="${escapeHtml(message.id)}" aria-pressed="${active}">${label}</button>`;
+          }).join('')}
+        </div>
+        <textarea class="feedback-note-input" data-feedback-note="${escapeHtml(message.id)}" rows="2" maxlength="500" placeholder="Descreva o problema ou informe a correção (opcional)..." aria-label="Descreva o problema ou informe a correção">${escapeHtml(draftNote)}</textarea>
+        <div class="feedback-popover-actions">
+          <button type="button" class="feedback-cancel-btn" data-feedback-cancel="${escapeHtml(message.id)}">Cancelar</button>
+          <button type="button" class="feedback-whatsapp-btn" data-feedback-submit="${escapeHtml(message.id)}"${canSubmitFeedback ? '' : ' disabled'}>Enviar no WhatsApp</button>
+        </div>
       </div>` : '';
     return `
       <div class="message-toolbar" aria-label="Ações da resposta">
@@ -1333,9 +1340,13 @@
     for (const source of Array.isArray(sources) ? sources : []) {
       if (!source) continue;
       const href = sourceHref(source);
+      const rawUrl = String(source.url || source.pdfUrl || '').trim();
+      if (rawUrl && !href) continue;
       const title = String(source.title || 'Documento').trim();
       const page = Number(source.page || 0);
-      const key = `${href || ''}|${title.toLocaleLowerCase('pt-BR')}|${page}`;
+      const key = href
+        ? `${href.replace(/\/$/, '').toLowerCase()}|${page}`
+        : `|${title.toLocaleLowerCase('pt-BR')}|${page}`;
       if (seen.has(key)) continue;
       seen.add(key);
       unique.push(source);
@@ -2011,7 +2022,7 @@
     const rec = cal.recessosEventos || {};
     if (!s1 || !s2) return null;
     if (isLocalReligiousExemptionQuery(query) || isLocalTccSearchQuery(query)) return null;
-    const isFaqPriority = /\b(?:quanto\s+preciso\s+tirar|quanto\s+tira\s+na\s+final|nota\s+p(?:ra|ara)\s+passar|passar\s+na\s+final|nota\s+na\s+final|media\s+final|media\s+minima|reprovacao\s+direta|quantas?\s+faltas?|teto\s+de\s+faltas?|segunda\s+chamada|2a\s+chamada|revisao\s+de\s+(?:prova|exame|nota)|atestado\s+medico|atestado\b.*\b(?:final|falta|protocolo)|exercicios?\s+domiciliares?|atendimento\s+domiciliar|regime\s+domiciliar|quebra\s+de\s+pre|sem\s+pre\s*requisito|co\s*requisito|declaracao\s+de\s+(?:matricula|vinculo)|atestado\s+de\s+matricula|comprovante\s+de\s+(?:matricula|vinculo)|como\s+funciona|onde\s+ver|onde\s+abrir|como\s+pedir|como\s+emitir|aproveitamento|reaproveitamento|conhecimentos?\s+previos?|\bacp\b|dispensa\s+de\s+(?:disciplina|materia|componente)|transferencia\s+(?:interna|externa)|portador\s+de\s+diploma|jubilamento|jubilad[oa]|jubilar|prazo\s+maximo\s+(?:de\s+integralizacao|para\s+(?:formar|concluir))|tempo\s+maximo|integralizacao\s+curricular|perda\s+de\s+matricula|cancelamento\s+de\s+matricula|trancamento\s+(?:total|parcial)|posso\s+trancar|quantos?\s+(?:semestres?|anos?|vezes?)\s+.*\b(?:trancar|trancamento|formar|concluir)|destrancar|provas?\s+(?:passadas?|antigas?|anteriores?)|atividades?\s+(?:passadas?|antigas?)|ementa|ementas|ementario|plano\s+de\s+ensino|caracterizacao\s+de\s+experiencia|aproveitamento\s+profissional|convalida\w*\s+(?:de\s+)?estagio|estagio\b[^?!]{0,40}\b(?:obrigatorio|nao\s+obrigatorio|clt|trabalho|emprego|autonomo|orientador|convenio|termo\s+aditivo|prorrogacao|2024)|termo\s+de\s+aceite|sumula\s+de\s+projeto|trocar\s+(?:de\s+)?orientador|banca\s+de\s+tcc|coeficiente\s+de\s+(?:rendimento|aproveitamento)|\bcre\b|\bcap\b|prioridade\s+(?:de\s+|na\s+)?matricula|turma\s+lotada|choque\s+de\s+horario|minimo\s+de\s+disciplinas|capne|napne|acessibilidade|nome\s+social|ausencia\s+docente|reposicao\s+de\s+aulas?|repor\s+aulas?|btech|b\s+tech|empresa\s+junior|sinistra|atletica|grupy(?:\s*vca)?|comunidade\s+python|coletivo\s+lovelace|lovelace|\benac\b|colegiado|representante\s+discente|\bnde\b|caac|\bacc\b|pesquisa\s+publica\s+sei|acompanhar\s+(?:o\s+)?(?:processo|protocolo)|consultar\s+(?:o\s+)?(?:processo|protocolo)|protocolo|protocolar|requerimento|certificados?\s+(?:de|do|da|dos|das)\s+(?:eventos?|week\s*it|sactec|grupy|minicursos?|palestras?|participacao|ifba)|portal\s+(?:de|dos?)\s+certificados?|site\s+(?:de|dos?)\s+certificados?|emitir\s+certificados?|baixar\s+certificados?|certificados\s+conquista|email\s+institucional|e\s+mail\s+institucional|conta\s+institucional|beneficios?\s+(?:do\s+email|estudantis?|de\s+estudante)|github\s+(?:student|education|pack)|jetbrains|office\s*365|microsoft\s*365|azure\s+for\s+students|canva\s+(?:pro|education)|figma\s+education|notion\s+education|eduroam|onibus|buzu|busao|vodebuzu|passe\s+estudantil|carteirinha|\bdne\b|meia\s+entrada|refeitorio|cantina|\bru\b|catraca|biometria|quantas?\s+optativas?|grupos?\s+de\s+optativas?)\b/u.test(query);
+    const isFaqPriority = /\b(?:quanto\s+preciso\s+tirar|quanto\s+tira\s+na\s+final|nota\s+p(?:ra|ara)\s+passar|passar\s+na\s+final|nota\s+na\s+final|media\s+final|media\s+minima|reprovacao\s+direta|quantas?\s+faltas?|teto\s+de\s+faltas?|segunda\s+chamada|2a\s+chamada|revisao\s+de\s+(?:prova|exame|nota)|atestado\s+medico|atestado\b.*\b(?:final|falta|protocolo)|exercicios?\s+domiciliares?|atendimento\s+domiciliar|regime\s+domiciliar|quebra\s+de\s+pre|sem\s+pre\s*requisito|co\s*requisito|declaracao\s+de\s+(?:matricula|vinculo)|atestado\s+de\s+matricula|comprovante\s+de\s+(?:matricula|vinculo)|como\s+funciona|onde\s+ver|onde\s+abrir|como\s+pedir|como\s+emitir|aproveitamento|reaproveitamento|conhecimentos?\s+previos?|\bacp\b|dispensa\s+de\s+(?:disciplina|materia|componente)|transferencia\s+(?:interna|externa)|portador\s+de\s+diploma|jubilamento|jubilad[oa]|jubilar|prazo\s+maximo\s+(?:de\s+integralizacao|para\s+(?:formar|concluir))|tempo\s+maximo|integralizacao\s+curricular|perda\s+de\s+matricula|cancelamento\s+de\s+matricula|trancamento\s+(?:total|parcial)|posso\s+trancar|quantos?\s+(?:semestres?|anos?|vezes?)\s+.*\b(?:trancar|trancamento|formar|concluir)|destrancar|provas?\s+(?:passadas?|antigas?|anteriores?)|atividades?\s+(?:passadas?|antigas?)|ementa|ementas|ementario|plano\s+de\s+ensino|caracterizacao\s+de\s+experiencia|aproveitamento\s+profissional|convalida\w*\s+(?:de\s+)?estagio|termo\s+de\s+compromisso|grupos?\s+de\s+estagio|vagas?\s+de\s+estagio|(?:quero|onde|achar|encontrar|procurar|buscar|conseguir|vagas?|grupos?|documentos?|como\s+fazer|regras?)\b[^?!]{0,40}\bestagio|estagio\b[^?!]{0,40}\b(?:vaga|vagas|grupo|grupos|whatsapp|iel|ciee|nube|solides|obrigatorio|nao\s+obrigatorio|clt|trabalho|emprego|autonomo|orientador|convenio|termo|documentos?|regras?|prorrogacao|2024|onde|achar|encontrar)|(?:quero|como|preciso)\s+fazer\s+(?:o\s+)?(?:tcc|pfc|acex|extensao)|termo\s+de\s+aceite|sumula\s+de\s+projeto|trocar\s+(?:de\s+)?orientador|banca\s+de\s+tcc|coeficiente\s+de\s+(?:rendimento|aproveitamento)|\bcre\b|\bcap\b|prioridade\s+(?:de\s+|na\s+)?matricula|turma\s+lotada|choque\s+de\s+horario|minimo\s+de\s+disciplinas|capne|napne|acessibilidade|nome\s+social|ausencia\s+docente|reposicao\s+de\s+aulas?|repor\s+aulas?|btech|b\s+tech|empresa\s+junior|sinistra|atletica|grupy(?:\s*vca)?|comunidade\s+python|coletivo\s+lovelace|lovelace|\benac\b|colegiado|representante\s+discente|\bnde\b|caac|\bacc\b|pesquisa\s+publica\s+sei|acompanhar\s+(?:o\s+)?(?:processo|protocolo)|consultar\s+(?:o\s+)?(?:processo|protocolo)|protocolo|protocolar|requerimento|certificados?\s+(?:de|do|da|dos|das)\s+(?:eventos?|week\s*it|sactec|grupy|minicursos?|palestras?|participacao|ifba)|portal\s+(?:de|dos?)\s+certificados?|site\s+(?:de|dos?)\s+certificados?|emitir\s+certificados?|baixar\s+certificados?|certificados\s+conquista|email\s+institucional|e\s+mail\s+institucional|conta\s+institucional|beneficios?\s+(?:do\s+email|estudantis?|de\s+estudante)|github\s+(?:student|education|pack)|jetbrains|office\s*365|microsoft\s*365|azure\s+for\s+students|canva\s+(?:pro|education)|figma\s+education|notion\s+education|eduroam|onibus|buzu|busao|vodebuzu|passe\s+estudantil|carteirinha|\bdne\b|meia\s+entrada|refeitorio|cantina|\bru\b|catraca|biometria|quantas?\s+optativas?|grupos?\s+de\s+optativas?|manual\s+(?:de\s+)?sobrevivencia|guia\s+d[eo]s?\s+calouros?|dicas?\s+(?:para|pra)\s+calouros?|manual\s+do\s+dasi|sou\s+calour[oa]|matematica\s+para\s+gente\s+grande|(?:videoaulas?|canal|youtube)\s+(?:do\s+)?(?:prof(?:essor)?\s+)?allan|khan\s+academy|professor\s+ferretto|ferretto)\b/u.test(query);
     if (isFaqPriority && !/\bcalendario\b/u.test(query)) return null;
     const hasCalCue = /\b(?:feriado|feriados|ferias|recesso|carnaval|semana\s+santa|sao\s+joao|sactec|novembro\s+negro|colacao|formatura|diploma|trancamento|trancar|reintegracao|provas?\s+finais|renovacao|rematricula|reajuste|acolhimento|sabados?\s+letivos?|2028)\b/u.test(query)
       || /\b(?:inicio|comeca|comecam|comeco|termino|termina|fim|volta|voltam|retorno)\b.*\b(?:semestre|aulas|ano\s+letivo)\b/u.test(query)
@@ -2024,8 +2035,9 @@
     const pdfUrl = String(item.pdfUrl || '').trim();
     const sourceTitle = String(item.sourceTitle || `Calendário Acadêmico IFBA VCA 2027 — Graduação (Processo SEI ${cal.processoSei})`).trim();
     const components = appUrl && localAction ? [localAction('Calendário Acadêmico 2027', appUrl, 'Abrir Calendário')] : [];
+    const sources = localCalendarSources(data);
     const knowledge = localSourceKnowledge({ title: sourceTitle, url: pdfUrl || appUrl, verifiedAt: item.verifiedAt || data.updatedAt });
-    const wrap = (cardId, subject, text) => ({ text, cardId, intent:'calendar', components, knowledge, context:null, clearsContext:true, titleHint:subject, sync:true, subject });
+    const wrap = (cardId, subject, text) => ({ text, cardId, intent:'calendar', components, sources, knowledge, context:null, clearsContext:true, titleHint:subject, sync:true, subject });
 
     if (/\b(?:sabados?\s+letivos?)\b/u.test(query)) {
       return wrap('calendar-sabados', 'Sábados letivos 2027', `📅 **Sábados Letivos — Graduação 2027**\nProcesso SEI \`${cal.processoSei}\`\n\n- **2027.1:** **${s1.sabadosLetivos} sábados letivos** (${s1.diasLetivos} dias letivos, de ${s1.inicio} a ${s1.termino})\n- **2027.2:** **${s2.sabadosLetivos} sábados letivos** (${s2.diasLetivos} dias letivos, de ${s2.inicio} a ${s2.termino})\n\nPara consultar as disciplinas com aula aos sábados na prévia 2027.1, pergunte _"aulas de sábado"_.`);
@@ -2051,9 +2063,259 @@
     return wrap('calendar-geral', 'Calendário Acadêmico 2027', `📅 **Calendário Acadêmico 2027 — Graduação (IFBA VCA)**\nProcesso SEI \`${cal.processoSei}\`\n\n**2027.1** (${s1.diasLetivos} dias letivos)\n- Renovação de matrícula: ${s1.renovacaoMatricula}\n- Reajustes: ${s1.reajustesMatricula}\n- Período de aulas: **${s1.inicio}** a **${s1.termino}**\n- Trancamento (25%) e Conhecimentos Prévios: até **${s1.limiteTrancamento25}**\n- Provas finais: ${s1.provasFinais}\n- Resultados finais e SUAP: ${s1.resultadosFinais}\n- 1ª Colação de Grau: ${s1.colacaoGrauOrdinaria} (requerimento até ${s1.requerimentoColacaoGrau})\n\n**2027.2** (${s2.diasLetivos} dias letivos)\n- Renovação de matrícula: ${s2.renovacaoMatricula}\n- Reajustes: ${s2.reajustesMatricula}\n- Período de aulas: **${s2.inicio}** a **${s2.termino}**\n- Trancamento (25%) e Conhecimentos Prévios: até **${s2.limiteTrancamento25}**\n- Provas finais: ${s2.provasFinais}\n- Resultados finais: ${s2.resultadosFinais} (SUAP até ${s2.ultimoDiaNotasSuap})\n- 2ª Colação de Grau: ${s2.colacaoGrauOrdinaria} (requerimento até ${s2.requerimentoColacaoGrau})\n\n**Recessos e eventos**\n- Férias docentes: ${rec.feriasDocentes1} e ${rec.feriasDocentes2}\n- Carnaval: ${rec.carnaval}\n- Semana Santa: ${rec.semanaSanta}\n- São João: ${rec.saoJoao}\n- SACTEC: ${rec.sactec}\n- Novembro Negro: ${rec.novembroNegro}\n- Previsão de início de 2028.1: **${rec.previsaoInicio2028_1}**`);
   }
 
+  function dedupeLocalSources(items = [], limit = 3) {
+    const seen = new Set();
+    const out = [];
+    for (const item of Array.isArray(items) ? items : []) {
+      if (!item || !item.url) continue;
+      const rawUrl = String(item.url).trim();
+      if (!rawUrl || /^apps\/assistente\/?$/i.test(rawUrl)) continue;
+      const key = `${rawUrl.replace(/\/$/, '').toLowerCase()}|${Number(item.page || 0)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        title: String(item.title || 'Fonte oficial').trim(),
+        url: rawUrl,
+        ...(item.pdfUrl ? { pdfUrl: String(item.pdfUrl).trim() } : {}),
+        ...(item.page ? { page: Number(item.page) } : {}),
+        kind: item.kind || (/\.pdf$/i.test(rawUrl) ? 'document' : /^apps\//i.test(rawUrl) ? 'app' : 'link'),
+        verification: item.verification || { verified: true }
+      });
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  function localScheduleSources(data = state.offlineAcademic) {
+    const url = String(data?.source?.url || data?.shortcuts?.schedule?.url || '').trim();
+    const title = String(data?.source?.title || data?.shortcuts?.schedule?.title || 'Quadro de Horários BSI 2027.1').trim();
+    return url ? dedupeLocalSources([{ title, url, kind: 'spreadsheet', verification: { verified: true } }], 1) : [];
+  }
+
+  function localCalendarSources(data = state.offlineAcademic) {
+    const item = data?.shortcuts?.calendar || {};
+    const cal = data?.calendar2027 || {};
+    const pdfUrl = String(item.pdfUrl || 'apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf').trim();
+    const appUrl = String(item.url || 'apps/calendario/').trim();
+    const sourceTitle = String(item.sourceTitle || `Calendário Acadêmico IFBA VCA 2027 — Graduação (Processo SEI ${cal.processoSei || '23281.008223/2026-59'})`).trim();
+    return dedupeLocalSources([
+      pdfUrl ? { title: sourceTitle, url: pdfUrl, pdfUrl, kind: 'document', verification: { verified: true } } : null,
+      appUrl ? { title: 'App Calendário Acadêmico 2027', url: appUrl, kind: 'app', verification: { verified: true } } : null
+    ], 2);
+  }
+
+  function localFaqSources(guide) {
+    const list = [];
+    if (guide?.source?.title && guide?.source?.url) {
+      list.push({
+        title: guide.source.title,
+        url: guide.source.url,
+        kind: /\.pdf$/i.test(guide.source.url) ? 'document' : /^apps\//i.test(guide.source.url) ? 'app' : 'link',
+        verification: { verified: true }
+      });
+    }
+    for (const extra of Array.isArray(guide?.extraSources) ? guide.extraSources : []) {
+      if (extra?.title && extra?.url) {
+        list.push({
+          title: extra.title,
+          url: extra.url,
+          kind: extra.kind || (/\.pdf$/i.test(extra.url) ? 'document' : /^apps\//i.test(extra.url) ? 'app' : 'link'),
+          verification: { verified: true }
+        });
+      }
+    }
+    return dedupeLocalSources(list, 3);
+  }
+
   function localSourceKnowledge({ title = '', url = '', verifiedAt = '', status = 'vigente' } = {}) {
     if (!title) return null;
     return { source:{ title, url, verified:true, status }, lastReviewedAt:verifiedAt || state.offlineAcademic?.updatedAt || '', validity:'vigente' };
+  }
+
+  function isLocalGreetingQuery(query = '') {
+    return /^(?:oi|ola|bom\s+dia|boa\s+tarde|boa\s+noite|eae|e\s+ai|salve|hello|hi|tudo\s+bem|obrigado|obrigada|valeu|vlw|tchau|ate\s+mais)$/u.test(query);
+  }
+
+  function localTopicDisambiguationOrClass(query = '', data = null) {
+    if (!data || isLocalReligiousExemptionQuery(query) || isLocalTccSearchQuery(query)) return null;
+    const rows = data.scheduleEntries || [];
+    const periodLabel = localSchedulePeriodLabel(data);
+    const prelimNote = localPreliminaryNotice(data);
+    const day = localDayFor(query);
+    const scheduleCue = /\b(?:horario|horarios|sala|salas|aula|aulas|dia|dias|prof|professor|professora|docente|quem\s+da|quem\s+ensina|disciplina|disciplinas|turma|turmas|creditos|oferta)\b/u.test(query);
+
+    const isBaremaEstagio = /\b(?:barema|hora\s+complementar|horas\s+complementares|atividade\s+complementar|atividades\s+complementares)\b/u.test(query);
+    if (!isBaremaEstagio && (/\bestagios?\b/u.test(query) || /\bsisv80\b/u.test(query))) {
+      const hasGeneralEstagioCue = /\b(?:vaga|vagas|oportunidade|oportunidades|grupo|grupos|whatsapp|iel|ciee|nube|solides|caens|tce|termo|plano|relatorio|60|obrigatorio|nao\s+obrigatorio|regulamento|regras?|documentos?|como\s+(?:funciona|fazer|conseguir|arrumar|achar|encontrar)|quero|onde\s+(?:encontrar|achar|procurar|buscar)|convalida\w*|caracterizacao|clt|mei|pj|trabalho|emprego|autonomo|convenio|prorrogacao)\b/u.test(query);
+      const isEstagioClass = /\bsisv80\b/u.test(query) || (scheduleCue && !hasGeneralEstagioCue);
+      if (isEstagioClass) {
+        const discRows = rows.filter(row => row.discipline === 'Estágio Supervisionado' && (!day || row.day === day));
+        if (discRows.length) {
+          const formatted = formatLocalScheduleRows(discRows, { includeClassroom: false, groupMultiDay: !day });
+          return {
+            text: `**Estágio Supervisionado — ${periodLabel}**\n\n${formatted}${prelimNote}`,
+            intent: 'schedule',
+            cardId: 'schedule-discipline',
+            options: [
+              { id: 'estagio-regras-grupos', label: '💼 Regras, documentos e grupos de estágio', value: 'Regras, documentos e onde encontrar estágio', kind: 'choice' }
+            ],
+            sources: localScheduleSources(data),
+            context: { kind: 'discipline', discipline: 'Estágio Supervisionado', lastDiscipline: 'Estágio Supervisionado', title: 'Estágio Supervisionado' },
+            titleHint: 'Horários de Estágio Supervisionado',
+            sync: true,
+            subject: 'Estágio Supervisionado'
+          };
+        }
+      }
+      if (/^(?:estagio|estagios|estagio\s+bsi|sobre\s+estagio|estagio\s+supervisionado|duvida\s+(?:sobre\s+)?estagio)$/u.test(query)) {
+        return {
+          text: [
+            '💼 **Estágio — o que você procura?**',
+            '',
+            'Escolha uma das opções abaixo para ir direto ao ponto:',
+            '- **Regras, documentos e vagas:** grupos de WhatsApp de estágio, plataformas (IEL, CIEE, Nube, Sólides), CAENS, requisito de 60%, TCE e convalidação',
+            '- **Horário da disciplina:** turma de **Estágio Supervisionado** (`SISV80`, 7º sem. / 2027.1)'
+          ].join('\n'),
+          intent: 'disambiguation',
+          cardId: 'estagio-disambiguation',
+          options: [
+            { id: 'estagio-geral', label: '💼 Regras, documentos e onde encontrar estágio (grupos/vagas)', value: 'Regras, documentos e onde encontrar estágio', kind: 'choice' },
+            { id: 'estagio-horario', label: '🕒 Horário de Estágio Supervisionado (7º sem. / 2027.1)', value: 'Horário da disciplina Estágio Supervisionado', kind: 'choice' }
+          ],
+          sources: [],
+          context: null,
+          clearsContext: true,
+          titleHint: 'Estágio',
+          sync: true,
+          subject: 'Estágio — escolher assunto'
+        };
+      }
+    }
+
+    const isTccDeadlineCal = /\b(?:prazo|limite|quando|data|datas)\b/u.test(query) && /\b(?:nota|notas|suap|2026\s*2|2027)\b/u.test(query);
+    if (!isTccDeadlineCal && /\b(?:tcc|pfc|trabalho\s+de\s+conclusao|sup42|sisv34|sisv35)\b/u.test(query)) {
+      const hasGeneralTccCue = /\b(?:como\s+(?:funciona|fazer)|quero\s+fazer|preciso\s+fazer|regras?|regulamento|etapas?|prazos?|banca|defesa|deposito|orientador|termo\s+de\s+aceite|sumula|monografia|artigo|cep|trocar)\b/u.test(query);
+      const hasTccCode = /\b(?:sup42|sisv34|sisv35)\b/u.test(query);
+      const isTcc1 = /\b(?:tcc\s*(?:i|1)|tcci|tcc1|trabalho\s+de\s+conclusao\s+de\s+curso\s*(?:i|1)|sup42|sisv34)\b/u.test(query);
+      const isTcc2 = /\b(?:tcc\s*(?:ii|2)|tccii|tcc2|trabalho\s+de\s+conclusao\s+de\s+curso\s*(?:ii|2)|sisv35)\b/u.test(query);
+      if (hasTccCode || (scheduleCue && !hasGeneralTccCue)) {
+        let discNames = [];
+        if (isTcc1) discNames.push('Trabalho de Conclusão de Curso I');
+        if (isTcc2) discNames.push('Trabalho de Conclusão de Curso II');
+        if (!discNames.length) discNames = ['Trabalho de Conclusão de Curso I', 'Trabalho de Conclusão de Curso II'];
+        let discRows = rows.filter(row => discNames.includes(row.discipline) && (!day || row.day === day));
+        if (discRows.length > 1) {
+          const byOfferCode = discRows.filter(row => row.code && containsNormalizedPhrase(query, row.code));
+          if (byOfferCode.length && byOfferCode.length < discRows.length) discRows = byOfferCode;
+        }
+        if (discRows.length) {
+          const heading = discNames.length === 1 ? discNames[0] : 'TCC I e TCC II';
+          const formatted = formatLocalScheduleRows(discRows, { includeClassroom: false, groupMultiDay: !day });
+          return {
+            text: `**${heading} — ${periodLabel}**\n\n${formatted}${prelimNote}`,
+            intent: 'schedule',
+            cardId: 'schedule-discipline',
+            options: [
+              { id: 'tcc-regras', label: '📜 Regras, etapas e prazos do TCC', value: 'Regras e prazos do TCC', kind: 'choice' }
+            ],
+            sources: localScheduleSources(data),
+            context: { kind: 'discipline', discipline: heading, lastDiscipline: heading, title: heading },
+            titleHint: `Horários de ${heading}`,
+            sync: true,
+            subject: heading
+          };
+        }
+      }
+      if (/^(?:tcc|pfc|trabalho\s+de\s+conclusao(?:\s+de\s+curso)?|sobre\s+tcc|duvida\s+(?:sobre\s+)?tcc)$/u.test(query)) {
+        return {
+          text: [
+            '📜 **TCC / PFC — o que você procura?**',
+            '',
+            'Escolha uma opção abaixo:',
+            '- **Regras, matrícula e prazos:** Termo de Aceite, Súmula, banca, cálculo da nota e prazos 2027',
+            '- **Buscar TCCs publicados:** consultar monografias do BSI no Repositório Institucional (RI-IFBA)',
+            '- **Horários das disciplinas:** turmas de **TCC I** (`SUP42` / `SISV34`) e **TCC II** (`SISV35`) em 2027.1'
+          ].join('\n'),
+          intent: 'disambiguation',
+          cardId: 'tcc-disambiguation',
+          options: [
+            { id: 'tcc-regras', label: '📜 Regras, matrícula, banca e prazos do TCC', value: 'Regras e prazos do TCC', kind: 'choice' },
+            { id: 'tcc-publicados', label: '🔎 Buscar TCCs publicados do BSI (RI-IFBA)', value: 'Ver TCCs publicados', kind: 'choice' },
+            { id: 'tcc-horarios', label: '🕒 Horários de TCC I e TCC II (2027.1)', value: 'Horário de TCC I e TCC II', kind: 'choice' }
+          ],
+          sources: [],
+          context: null,
+          clearsContext: true,
+          titleHint: 'TCC / PFC',
+          sync: true,
+          subject: 'TCC / PFC — escolher assunto'
+        };
+      }
+    }
+
+    const isBaremaAcex = /\b(?:barema|hora\s+complementar|horas\s+complementares|atividade\s+complementar|atividades\s+complementares)\b/u.test(query);
+    if (!isBaremaAcex && /\b(?:acex|extensao|curricularizacao|ext25|ext32|ext39|ext45)\b/u.test(query)) {
+      const hasGeneralAcexCue = /\b(?:como\s+(?:funciona|fazer)|quero\s+fazer|preciso\s+fazer|regras?|regulamento|o\s+que\s+e|horas?\s+de|comunidade\s+externa|obrigatori\w*)\b/u.test(query);
+      const hasAcexCode = /\b(?:ext25|ext32|ext39|ext45)\b/u.test(query);
+      const acexTargets = [];
+      if (/\b(?:acex\s*(?:i|1)|ace\s*(?:i|1)|extensao\s*(?:i|1)|ext25)\b/u.test(query) && !/\b(?:acex\s*i\s+a\s+iv)\b/u.test(query)) acexTargets.push('Atividades Curriculares de Extensão I');
+      if (/\b(?:acex\s*(?:ii|2)|ace\s*(?:ii|2)|extensao\s*(?:ii|2)|ext32)\b/u.test(query)) acexTargets.push('Atividades Curriculares de Extensão II');
+      if (/\b(?:acex\s*(?:iii|3)|ace\s*(?:iii|3)|extensao\s*(?:iii|3)|ext39)\b/u.test(query)) acexTargets.push('Atividades Curriculares de Extensão III');
+      if (/\b(?:acex\s*(?:iv|4)|ace\s*(?:iv|4)|extensao\s*(?:iv|4)|ext45)\b/u.test(query) && !/\b(?:acex\s*i\s+a\s+iv)\b/u.test(query)) acexTargets.push('Atividades Curriculares de Extensão IV');
+      if (hasAcexCode || (scheduleCue && !hasGeneralAcexCue)) {
+        const targetNames = acexTargets.length
+          ? acexTargets
+          : [
+              'Atividades Curriculares de Extensão I',
+              'Atividades Curriculares de Extensão II',
+              'Atividades Curriculares de Extensão III',
+              'Atividades Curriculares de Extensão IV'
+            ];
+        const discRows = rows.filter(row => targetNames.includes(row.discipline) && (!day || row.day === day));
+        if (discRows.length) {
+          const heading = targetNames.length === 1 ? targetNames[0] : 'ACEX I–IV (Extensão)';
+          const formatted = formatLocalScheduleRows(discRows, { includeClassroom: false, groupMultiDay: !day });
+          return {
+            text: `**${heading} — ${periodLabel}**\n\n${formatted}${prelimNote}`,
+            intent: 'schedule',
+            cardId: 'schedule-discipline',
+            options: [
+              { id: 'acex-regras', label: '🤝 Regras da ACEX / Extensão', value: 'Como funciona ACEX / extensão?', kind: 'choice' }
+            ],
+            sources: localScheduleSources(data),
+            context: { kind: 'discipline', discipline: heading, lastDiscipline: heading, title: heading },
+            titleHint: `Horários de ${heading}`,
+            sync: true,
+            subject: heading
+          };
+        }
+      }
+      if (/^(?:acex|extensao|curricularizacao|atividades?\s+curriculares?\s+de\s+extensao|sobre\s+(?:acex|extensao))$/u.test(query)) {
+        return {
+          text: [
+            '🤝 **ACEX / Extensão — o que você procura?**',
+            '',
+            'Escolha uma opção abaixo:',
+            '- **Regras da ACEX / Extensão:** como funciona a curricularização obrigatória, comunidade externa e relação com o Barema',
+            '- **Horários das disciplinas:** turmas de **ACEX I, II, III e IV** na prévia 2027.1'
+          ].join('\n'),
+          intent: 'disambiguation',
+          cardId: 'acex-disambiguation',
+          options: [
+            { id: 'acex-regras', label: '🤝 Regras da ACEX / Curricularização da Extensão', value: 'Como funciona ACEX / extensão?', kind: 'choice' },
+            { id: 'acex-horarios', label: '🕒 Horários de ACEX I–IV (2027.1)', value: 'Horários de ACEX I a IV', kind: 'choice' }
+          ],
+          sources: [],
+          context: null,
+          clearsContext: true,
+          titleHint: 'ACEX / Extensão',
+          sync: true,
+          subject: 'ACEX / Extensão — escolher assunto'
+        };
+      }
+    }
+
+    return null;
   }
 
   function localAcademicAnswer(text, { allowShortcuts = true } = {}) {
@@ -2063,6 +2325,21 @@
     if (!query || query.length > 220 || /\b(?:compare|analise|explique por que|opiniao|interprete|resuma detalhadamente)\b/u.test(query)) return null;
     const has = (...terms) => terms.some(term => containsNormalizedPhrase(query, term));
     const localAction = (title, url, label = 'Abrir') => ({ type:'hub-actions', title, actions:[{ id:`local-${normalizeOffline(title).replace(/\s+/g,'-')}`, label, kind:'open-url', url }] });
+
+    if (allowShortcuts && isLocalGreetingQuery(query)) {
+      return {
+        text: 'Olá! Como posso ajudar hoje? Você pode perguntar sobre **horários 2027.1**, **calendário acadêmico**, **estágio**, **TCC**, **Barema**, **protocolo**, **professores** ou **regulamentos do BSI**.',
+        intent: 'greeting',
+        cardId: 'greeting',
+        sources: [],
+        options: [],
+        context: null,
+        clearsContext: true,
+        titleHint: 'Conversa no Assistente',
+        sync: true,
+        subject: 'Saudação'
+      };
+    }
 
     if (allowShortcuts && isLocalCalculusHumorRequest(query)) {
       return {
@@ -2075,12 +2352,17 @@
 
     if (allowShortcuts && isSimpleLocalAssistanceRequest(query)) {
       const a = data.assistance || {};
-      return { text:a.text || 'Consulte o PAAE e o Serviço Social do campus.', intent:'assistance', cardId:'auxilios-paae', components:a.sourceUrl ? [localAction('Assistência estudantil', a.sourceUrl, 'Abrir página oficial')] : [], knowledge:localSourceKnowledge({title:a.sourceTitle,url:a.sourceUrl,verifiedAt:a.verifiedAt}), context:null, clearsContext:true, titleHint:'Auxílios estudantis', sync:true, subject:'Auxílios estudantis' };
+      const sources = dedupeLocalSources([
+        a.sourceUrl ? { title: a.sourceTitle || 'Serviço Social — IFBA Vitória da Conquista', url: a.sourceUrl, kind: 'link' } : null,
+        a.extraSourceUrl ? { title: a.extraSourceTitle || 'Política de Assistência Estudantil (PDF)', url: a.extraSourceUrl, kind: 'document' } : null
+      ], 2);
+      return { text:a.text || 'Consulte o PAAE e o Serviço Social do campus.', intent:'assistance', cardId:'auxilios-paae', components:a.sourceUrl ? [localAction('Assistência estudantil', a.sourceUrl, 'Abrir página oficial')] : [], sources, knowledge:localSourceKnowledge({title:a.sourceTitle,url:a.sourceUrl,verifiedAt:a.verifiedAt}), context:null, clearsContext:true, titleHint:'Auxílios estudantis', sync:true, subject:'Auxílios estudantis' };
     }
     if (allowShortcuts && isSimpleLocalSuapRequest(query)) {
       const item=data.shortcuts?.suap || {};
       const suapUrl=String(item.url || '').trim();
-      return { text:'O SUAP é o sistema acadêmico do IFBA. Você pode abrir o portal diretamente pelo botão abaixo.', intent:'faq', cardId:'suap-acessos', components:suapUrl ? [localAction('SUAP', suapUrl, 'Abrir SUAP')] : [], context:null, clearsContext:true, titleHint:'SUAP', sync:true, subject:'SUAP' };
+      const sources = suapUrl ? dedupeLocalSources([{ title: 'Portal SUAP — IFBA', url: suapUrl, kind: 'link' }], 1) : [];
+      return { text:'O SUAP é o sistema acadêmico do IFBA. Você pode abrir o portal diretamente pelo botão abaixo.', intent:'faq', cardId:'suap-acessos', components:suapUrl ? [localAction('SUAP', suapUrl, 'Abrir SUAP')] : [], sources, context:null, clearsContext:true, titleHint:'SUAP', sync:true, subject:'SUAP' };
     }
     if (allowShortcuts && isSimpleLocalBaremaRequest(query)) {
       const item=data.shortcuts?.barema || {};
@@ -2091,15 +2373,20 @@
       if (baremaUrl) components.push(localAction('Barema de Atividades Complementares', baremaUrl, 'Abrir Barema'));
       if (spreadsheetUrl) components.push(localAction('Planilha oficial do Barema', spreadsheetUrl, 'Abrir planilha oficial'));
       else if (officialUrl) components.push(localAction('Regulamento oficial de Atividades Complementares', officialUrl, 'Abrir regulamento oficial'));
+      const baremaGuide = (data.faqGuides || []).find(g => g.id === 'barema-atividades-complementares');
+      const sources = dedupeLocalSources([
+        baremaGuide?.source?.url ? { title: baremaGuide.source.title, url: baremaGuide.source.url, kind: 'document' } : null,
+        baremaUrl ? { title: 'App Barema de Atividades Complementares', url: baremaUrl, kind: 'app' } : null
+      ], 2);
       const text=spreadsheetUrl
         ? 'Você pode abrir o app do Barema no HUB e também a planilha oficial.'
         : 'Você pode abrir o app do Barema no HUB. A URL de uma planilha oficial separada ainda não está cadastrada neste pacote; por isso, o Assistente mostra o regulamento oficial da matriz atual em vez de inventar um link.';
-      return { text, intent:'faq', cardId:'barema-atividades-complementares', components, context:null, clearsContext:true, titleHint:'Barema de atividades complementares', sync:true, subject:'Barema' };
+      return { text, intent:'faq', cardId:'barema-atividades-complementares', components, sources, context:null, clearsContext:true, titleHint:'Barema de atividades complementares', sync:true, subject:'Barema' };
     }
     if (allowShortcuts && isSimpleLocalPpcRequest(query)) {
       const matches=findOfflineItems('PPC BSI',3).filter(item=>item.kind==='document');
       const first=matches[0];
-      if (first) return { text:`Encontrei **${first.title}** no conteúdo local do HUB.`, intent:'catalog', cardId:'ppc-bsi', components:[{type:'document',title:first.title,url:first.url,page:Number(first.page||0),heading:first.summary||''}], context:null, clearsContext:true, titleHint:'PPC do BSI', sync:true, subject:`Documento — ${first.title}` };
+      if (first) return { text:`Encontrei **${first.title}** no conteúdo local do HUB.`, intent:'catalog', cardId:'ppc-bsi', components:[{type:'document',title:first.title,url:first.url,page:Number(first.page||0),heading:first.summary||''}], sources: first.url ? dedupeLocalSources([{ title: first.title, url: first.url, kind: 'document' }], 1) : [], context:null, clearsContext:true, titleHint:'PPC do BSI', sync:true, subject:`Documento — ${first.title}` };
     }
     if (allowShortcuts && isSimpleLocalCalendarRequest(query)) {
       const item=data.shortcuts?.calendar || {};
@@ -2122,19 +2409,21 @@
         intent:'calendar', cardId:'calendar-geral',
         attachment:{ kind:'image', mime:'image/png', mimeType:'image/png', fileName:'calendario-academico-2027.png', url:'apps/assistente/assets/calendario-academico-2027.png' },
         components,
-        sources:source ? [source] : [], knowledge:localSourceKnowledge({title:sourceTitle,url:pdfUrl || appUrl,verifiedAt:item.verifiedAt || data.updatedAt}),
+        sources: localCalendarSources(data), knowledge:localSourceKnowledge({title:sourceTitle,url:pdfUrl || appUrl,verifiedAt:item.verifiedAt || data.updatedAt}),
         context:null, clearsContext:true, titleHint:'Calendário acadêmico 2027', sync:true, subject:'Calendário acadêmico'
       };
     }
 
     if (allowShortcuts) {
+      const topicMatch = localTopicDisambiguationOrClass(query, data);
+      if (topicMatch) return topicMatch;
       const calSub = localCalendarSubAnswer(query, data, localAction);
       if (calSub) return calSub;
     }
 
     const blockedScheduleQuery = isLocalReligiousExemptionQuery(query)
       || isLocalTccSearchQuery(query)
-      || /\b(?:trancar|trancamento|jubilamento|jubilad[oa]|jubilar|integralizacao|perda\s+de\s+matricula|cancelamento\s+de\s+matricula|reintegracao|segunda\s+chamada|2a\s+chamada|revisao\s+de\s+(?:prova|exame|nota)|atestado\s+medico|atestado\b.*\b(?:final|falta|protocolo)|exercicios?\s+domiciliares?|atendimento\s+domiciliar|regime\s+domiciliar|abono\s+de\s+faltas?|justificar\s+faltas?|limite\s+de\s+faltas?|teto\s+de\s+faltas?|quantas?\s+faltas?|reprovado\s+por\s+falta|reprovacao\s+direta|frequencia\s+minima|media\s+minima|nota\s+p(?:ra|ara)\s+passar|passar\s+na\s+final|quanto\s+preciso\s+tirar|media\s+final|barema|caac|\bacc\b|hora\s+complementar|horas\s+complementares|atividade\s+complementar|sabados?\s+letivos?|provas?\s+(?:passadas?|antigas?|anteriores?)|atividades?\s+(?:passadas?|antigas?)|banco\s+de\s+provas?|ementa|ementas|ementario|plano\s+de\s+ensino|aproveitamento|reaproveitamento|conhecimentos?\s+previos?|\bacp\b|dispensa\s+de\s+(?:disciplina|materia|componente)|transferencia\s+(?:interna|externa)|portador\s+de\s+diploma|caracterizacao\s+de\s+experiencia|convalida\w*\s+(?:de\s+)?estagio|estagio\b[^?!]{0,40}\b(?:obrigatorio|nao\s+obrigatorio|clt|trabalho|emprego|autonomo|orientador|convenio|termo\s+aditivo|prorrogacao|2024)|termo\s+de\s+aceite|sumula\s+de\s+projeto|trocar\s+(?:de\s+)?orientador|coeficiente\s+de\s+(?:rendimento|aproveitamento)|\bcre\b|\bcap\b|prioridade\s+(?:de\s+|na\s+)?matricula|turma\s+lotada|choque\s+de\s+horario|minimo\s+de\s+disciplinas|co\s*requisito|quebra\s+de\s+pre|capne|napne|acessibilidade|nome\s+social|ausencia\s+docente|reposicao\s+de\s+aulas?|repor\s+aulas?|professor\s+faltou|docente\s+faltou|btech|b\s+tech|empresa\s+junior|sinistra|atletica|grupy(?:\s*vca)?|comunidade\s+python|coletivo\s+lovelace|lovelace|\benac\b|colegiado|representante\s+discente|\bnde\b|pesquisa\s+publica\s+sei|acompanhar\s+(?:o\s+)?(?:processo|protocolo)|consultar\s+(?:o\s+)?(?:processo|protocolo)|protocolo|protocolar|requerimento|certificados?\s+(?:de|do|da|dos|das)\s+(?:eventos?|week\s*it|sactec|grupy|minicursos?|palestras?|participacao|ifba)|portal\s+(?:de|dos?)\s+certificados?|site\s+(?:de|dos?)\s+certificados?|emitir\s+certificados?|baixar\s+certificados?|certificados\s+conquista|email\s+institucional|e\s+mail\s+institucional|conta\s+institucional|beneficios?\s+(?:do\s+email|estudantis?|de\s+estudante)|github\s+(?:student|education|pack)|jetbrains|office\s*365|microsoft\s*365|azure\s+for\s+students|canva\s+(?:pro|education)|figma\s+education|notion\s+education|eduroam|onibus|buzu|busao|vodebuzu|passe\s+estudantil|carteirinha|\bdne\b|meia\s+entrada|refeitorio|cantina|\bru\b|catraca|biometria|quantas?\s+optativas?|grupos?\s+de\s+optativas?)\b/u.test(query);
+      || /\b(?:trancar|trancamento|jubilamento|jubilad[oa]|jubilar|integralizacao|perda\s+de\s+matricula|cancelamento\s+de\s+matricula|reintegracao|segunda\s+chamada|2a\s+chamada|revisao\s+de\s+(?:prova|exame|nota)|atestado\s+medico|atestado\b.*\b(?:final|falta|protocolo)|exercicios?\s+domiciliares?|atendimento\s+domiciliar|regime\s+domiciliar|abono\s+de\s+faltas?|justificar\s+faltas?|limite\s+de\s+faltas?|teto\s+de\s+faltas?|quantas?\s+faltas?|reprovado\s+por\s+falta|reprovacao\s+direta|frequencia\s+minima|media\s+minima|nota\s+p(?:ra|ara)\s+passar|passar\s+na\s+final|quanto\s+preciso\s+tirar|media\s+final|barema|caac|\bacc\b|hora\s+complementar|horas\s+complementares|atividade\s+complementar|sabados?\s+letivos?|provas?\s+(?:passadas?|antigas?|anteriores?)|atividades?\s+(?:passadas?|antigas?)|banco\s+de\s+provas?|ementa|ementas|ementario|plano\s+de\s+ensino|aproveitamento|reaproveitamento|conhecimentos?\s+previos?|\bacp\b|dispensa\s+de\s+(?:disciplina|materia|componente)|transferencia\s+(?:interna|externa)|portador\s+de\s+diploma|caracterizacao\s+de\s+experiencia|convalida\w*\s+(?:de\s+)?estagio|termo\s+de\s+compromisso|grupos?\s+de\s+estagio|vagas?\s+de\s+estagio|(?:quero|onde|achar|encontrar|procurar|buscar|conseguir|vagas?|grupos?|documentos?|como\s+fazer|regras?)\b[^?!]{0,40}\bestagio|estagio\b[^?!]{0,40}\b(?:vaga|vagas|grupo|grupos|whatsapp|iel|ciee|nube|solides|obrigatorio|nao\s+obrigatorio|clt|trabalho|emprego|autonomo|orientador|convenio|termo|documentos?|regras?|prorrogacao|2024|onde|achar|encontrar)|(?:quero|como|preciso)\s+fazer\s+(?:o\s+)?(?:tcc|pfc|acex|extensao)|termo\s+de\s+aceite|sumula\s+de\s+projeto|trocar\s+(?:de\s+)?orientador|coeficiente\s+de\s+(?:rendimento|aproveitamento)|\bcre\b|\bcap\b|prioridade\s+(?:de\s+|na\s+)?matricula|turma\s+lotada|choque\s+de\s+horario|minimo\s+de\s+disciplinas|co\s*requisito|quebra\s+de\s+pre|capne|napne|acessibilidade|nome\s+social|ausencia\s+docente|reposicao\s+de\s+aulas?|repor\s+aulas?|professor\s+faltou|docente\s+faltou|btech|b\s+tech|empresa\s+junior|sinistra|atletica|grupy(?:\s*vca)?|comunidade\s+python|coletivo\s+lovelace|lovelace|\benac\b|colegiado|representante\s+discente|\bnde\b|pesquisa\s+publica\s+sei|acompanhar\s+(?:o\s+)?(?:processo|protocolo)|consultar\s+(?:o\s+)?(?:processo|protocolo)|protocolo|protocolar|requerimento|certificados?\s+(?:de|do|da|dos|das)\s+(?:eventos?|week\s*it|sactec|grupy|minicursos?|palestras?|participacao|ifba)|portal\s+(?:de|dos?)\s+certificados?|site\s+(?:de|dos?)\s+certificados?|emitir\s+certificados?|baixar\s+certificados?|certificados\s+conquista|email\s+institucional|e\s+mail\s+institucional|conta\s+institucional|beneficios?\s+(?:do\s+email|estudantis?|de\s+estudante)|github\s+(?:student|education|pack)|jetbrains|office\s*365|microsoft\s*365|azure\s+for\s+students|canva\s+(?:pro|education)|figma\s+education|notion\s+education|eduroam|onibus|buzu|busao|vodebuzu|passe\s+estudantil|carteirinha|\bdne\b|meia\s+entrada|refeitorio|cantina|\bru\b|catraca|biometria|quantas?\s+optativas?|grupos?\s+de\s+optativas?|manual\s+(?:de\s+)?sobrevivencia|guia\s+d[eo]s?\s+calouros?|dicas?\s+(?:para|pra)\s+calouros?|manual\s+do\s+dasi|sou\s+calour[oa]|matematica\s+para\s+gente\s+grande|(?:videoaulas?|canal|youtube)\s+(?:do\s+)?(?:prof(?:essor)?\s+)?allan|khan\s+academy|professor\s+ferretto|ferretto|(?:onde\s+estudar|materiais?\s+de\s+estudo|dicas?\s+de\s+estudo|revisar)\b[^?!]{0,40}\b(?:matematica\s+basica|pre\s*calculo|calculo|matematica\s+discreta|mdi|mdii))\b/u.test(query);
 
     let professor=blockedScheduleQuery ? null : localProfessorFor(query);
     let discipline=blockedScheduleQuery ? null : localDisciplineFor(query);
@@ -2194,7 +2483,7 @@
         const schedulePart=formatted || `Não encontrei aulas de ${professor.name}${day ? ` em ${day}` : ''} em ${periodLabel}.`;
         body=`${infoLines.join('\n')}\n\n${sectionHeading}\n\n${schedulePart}${professorRows.length ? prelimNote : ''}`;
       }
-      return { text:body, intent:'professor', cardId:'professor', context:{kind:'professor',professor:professor.name,lastProfessor:professor.name,title:professor.name}, titleHint:`Professor ${professor.name.split(' ')[0]}`, sync:true, subject:`Professor — ${professor.name}` };
+      return { text:body, intent:'professor', cardId:'professor', sources:localScheduleSources(data), context:{kind:'professor',professor:professor.name,lastProfessor:professor.name,title:professor.name}, titleHint:`Professor ${professor.name.split(' ')[0]}`, sync:true, subject:`Professor — ${professor.name}` };
     }
 
     if (discipline && hasAcademicCue) {
@@ -2211,7 +2500,7 @@
         body=`**Professor${names.length>1?'es':''} de ${discipline} — ${periodLabel}**\n\n${names.map(name=>`- ${name}`).join('\n')}${prelimNote}`;
       } else if (disciplineWantsRoom) body=`**Sala de ${discipline} — ${periodLabel}**\n\n${formatted}${prelimNote}`;
       else body=`**${discipline} — ${periodLabel}**\n\n${formatted}${prelimNote}`;
-      return { text:body, intent:'schedule', cardId:'schedule-discipline', context:{kind:'discipline',discipline,lastDiscipline:discipline,title:discipline}, titleHint:disciplineWantsRoom?`Sala de ${discipline}`:wantsProfessor?`Professor de ${discipline}`:`Horários de ${discipline}`, sync:true, subject:disciplineWantsRoom?`Sala — ${discipline}`:`Horários — ${discipline}` };
+      return { text:body, intent:'schedule', cardId:'schedule-discipline', sources:localScheduleSources(data), context:{kind:'discipline',discipline,lastDiscipline:discipline,title:discipline}, titleHint:disciplineWantsRoom?`Sala de ${discipline}`:wantsProfessor?`Professor de ${discipline}`:`Horários de ${discipline}`, sync:true, subject:disciplineWantsRoom?`Sala — ${discipline}`:`Horários — ${discipline}` };
     }
 
     if (semester && (wantsSchedule || has('semestre'))) {
@@ -2221,13 +2510,13 @@
       const heading=day
         ? `**Aulas de ${day} — ${semester}º semestre · ${periodLabel}**`
         : `**${semester}º semestre — Horários ${periodLabel}**`;
-      return { text:`${heading}\n\n${formatLocalScheduleRows(semesterRows, { includeSemester:false, groupMultiDay:!day })}${prelimNote}`, intent:'schedule', cardId:'schedule-semester', context:{kind:'semester',semester,title:`${semester}º semestre`}, titleHint:day?`Aulas de ${day} — ${semester}º semestre`:`Horários do ${semester}º semestre`, sync:true, subject:title };
+      return { text:`${heading}\n\n${formatLocalScheduleRows(semesterRows, { includeSemester:false, groupMultiDay:!day })}${prelimNote}`, intent:'schedule', cardId:'schedule-semester', sources:localScheduleSources(data), context:{kind:'semester',semester,title:`${semester}º semestre`}, titleHint:day?`Aulas de ${day} — ${semester}º semestre`:`Horários do ${semester}º semestre`, sync:true, subject:title };
     }
 
     if (day && !blockedScheduleQuery && (wantsSchedule || has('tem','quais','disciplina','disciplinas'))) {
       const dayRows=rows.filter(row => row.day === day);
       if (dayRows.length) {
-        return { text:`**Aulas de ${day} — BSI ${periodLabel}**\n\n${formatLocalScheduleRows(dayRows, { groupMultiDay:false })}${prelimNote}`, intent:'schedule', cardId:'schedule-day', context:{kind:'day',day,title:`Aulas de ${day}`}, titleHint:`Aulas de ${day}`, sync:true, subject:`Aulas de ${day}` };
+        return { text:`**Aulas de ${day} — BSI ${periodLabel}**\n\n${formatLocalScheduleRows(dayRows, { groupMultiDay:false })}${prelimNote}`, intent:'schedule', cardId:'schedule-day', sources:localScheduleSources(data), context:{kind:'day',day,title:`Aulas de ${day}`}, titleHint:`Aulas de ${day}`, sync:true, subject:`Aulas de ${day}` };
       }
     }
 
@@ -2238,12 +2527,15 @@
         const components = actions.length
           ? [{ type:'hub-actions', title:guide.title || 'Atalhos relacionados', actions:actions.map((item, idx) => ({ id:`faq-${guide.id}-${idx}`, label:item.label || 'Abrir', kind:'open-url', url:item.url })) }]
           : [];
+        const sources = guide.id === 'horarios-visao-geral' ? localScheduleSources(data) : localFaqSources(guide);
         const src = guide.source?.title ? localSourceKnowledge({ title:guide.source.title, url:guide.source.url || '', verifiedAt:data.updatedAt }) : null;
         return {
           text: guide.text,
           intent: guide.id === 'horarios-visao-geral' ? 'schedule' : 'faq',
           cardId: guide.id,
           components,
+          sources,
+          options: Array.isArray(guide.options) ? guide.options : [],
           knowledge: src,
           context: null,
           clearsContext: true,
@@ -2328,7 +2620,7 @@
         text: apiUnavailable
           ? `${unavailableLead} Não encontrei esse assunto no conteúdo local.${updated ? `\n\nConteúdo local atualizado em ${updated}.` : ''}`
           : `Estou offline. Não encontrei esse assunto no catálogo local, mas ainda posso abrir documentos, apps e links que já estão armazenados no HUB.${updated ? `\n\nCatálogo local atualizado em ${updated}.` : ''}`,
-        components:[], knowledge:null, presentation:null
+        components:[], sources:[], knowledge:null, presentation:null
       };
     }
     const first = items[0];
@@ -2337,12 +2629,13 @@
     const pageUrl = first.url && page ? `${String(first.url).split('#')[0]}#page=${page}` : first.url;
     const components = [{ type:'hub-results', title:apiUnavailable ? 'Enquanto isso, disponível no HUB' : 'Disponível offline no HUB', items:items.map(item => ({ title:item.title, summary:item.summary, url:item.url, kind:item.kind })) }];
     if (first.kind === 'document') components.unshift({ type:'document', title:first.title, page, url:pageUrl, heading:snippet?.heading || first.summary || '' });
+    const sources = dedupeLocalSources(items.filter(item => item.url).map(item => ({ title:item.title, url:item.url, kind:item.kind })), 3);
     const excerpt = snippet?.text ? `\n\n${safeText(snippet.text).slice(0, 900)}` : (first.summary ? `\n\n${first.summary}` : '');
     return {
       text: apiUnavailable
         ? `${unavailableLead}\n\nEnquanto isso, encontrei **${first.title}** no conteúdo local do HUB.${excerpt}${page ? `\n\n- Trecho local: página ${page}` : ''}${updated ? `\n- Dados locais atualizados em: ${updated}` : ''}`
         : `Estou offline, mas encontrei **${first.title}** no catálogo local do HUB.${excerpt}${page ? `\n\n- Trecho local: página ${page}` : ''}${updated ? `\n- Dados locais atualizados em: ${updated}` : ''}`,
-      components, knowledge:first.knowledge || null, presentation:null
+      components, sources, knowledge:first.knowledge || null, presentation:null
     };
   }
 
@@ -2409,7 +2702,7 @@
     if (local) {
       if (local.clearsContext) markLocalContextBoundary();
       const message = addMessage('assistant', local.text, {
-        attachment:local.attachment || null, components:local.components || [], sources:local.sources || [], context:local.context || null,
+        attachment:local.attachment || null, options:local.options || [], components:local.components || [], sources:local.sources || [], context:local.context || null,
         knowledge:local.knowledge || null, presentation:local.presentation || null,
         meta:{ localInstant:true, localSynced:false, subject:local.subject || '' }
       });
@@ -2480,11 +2773,11 @@
       }
       if (!partial.length) {
         const academic = localAcademicAnswer(text);
-        if (academic) addMessage('assistant', academic.text, { attachment:academic.attachment || null, components:academic.components || [], sources:academic.sources || [], context:academic.context || null, knowledge:academic.knowledge || null, meta:{ localInstant:true, fallback:true } });
+        if (academic) addMessage('assistant', academic.text, { attachment:academic.attachment || null, options:academic.options || [], components:academic.components || [], sources:academic.sources || [], context:academic.context || null, knowledge:academic.knowledge || null, meta:{ localInstant:true, fallback:true } });
         else {
           const apiUnavailable = navigator.onLine !== false;
           const offline = offlineAnswer(text, { apiUnavailable });
-          addMessage('assistant', offline.text, { components:offline.components, knowledge:offline.knowledge, presentation:offline.presentation, error:false });
+          addMessage('assistant', offline.text, { components:offline.components, sources:offline.sources || [], knowledge:offline.knowledge, presentation:offline.presentation, error:false });
         }
       }
       const apiUnavailable = navigator.onLine !== false;
@@ -2572,17 +2865,103 @@
     }
   }
 
+  const FEEDBACK_WHATSAPP_NUMBER = '5577981357782';
+  const FEEDBACK_CHIPS = Object.freeze([
+    ['wrong-information', 'Informação errada'],
+    ['misunderstood', 'Não entendeu a pergunta'],
+    ['incomplete', 'Resposta incompleta'],
+    ['wrong-source', 'Link/fonte errada'],
+    ['outdated', 'Desatualizada'],
+    ['other', 'Outro problema']
+  ]);
   const FEEDBACK_REASONS = Object.freeze({
     'wrong-information':'Informação errada',
     'misunderstood':'Não entendeu a pergunta',
     'incomplete':'Resposta incompleta',
-    'wrong-source':'Fonte errada',
-    'wrong-link':'Link errado',
-    'outdated':'Informação desatualizada',
-    'confusing':'Resposta confusa',
+    'wrong-source':'Link/fonte errada',
+    'wrong-link':'Link/fonte errada',
+    'outdated':'Desatualizada',
+    'confusing':'Outro problema',
     'other':'Outro problema',
     'correction':'Correção sugerida'
   });
+
+  function buildFeedbackWhatsAppUrl({ reasonLabel = '', question = '', note = '' } = {}) {
+    const lines = ['Olá! Encontrei um problema no Assistente do HUB Arquivos IFBA.'];
+    const cleanReason = safeText(reasonLabel).trim();
+    if (cleanReason) lines.push(`Motivo: ${cleanReason}`);
+    const cleanQuestion = safeText(question).replace(/\s+/g, ' ').trim();
+    if (cleanQuestion) {
+      const trimmedQuestion = cleanQuestion.length > 240 ? `${cleanQuestion.slice(0, 237)}...` : cleanQuestion;
+      lines.push(`Pergunta: ${trimmedQuestion}`);
+    }
+    const cleanNote = safeText(note).replace(/\r\n?/g, '\n').trim();
+    if (cleanNote) {
+      const trimmedNote = cleanNote.length > 500 ? `${cleanNote.slice(0, 497)}...` : cleanNote;
+      lines.push(`Detalhes: ${trimmedNote}`);
+    }
+    return `https://wa.me/${FEEDBACK_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function syncFeedbackPopoverControls(messageId) {
+    const container = document.querySelector(`[data-message-id="${CSS.escape(messageId)}"] .feedback-reasons`);
+    if (!container) return;
+    const selected = String(state.feedbackDraft?.reason || '');
+    const note = safeText(state.feedbackDraft?.note || '').trim();
+    container.querySelectorAll('[data-feedback-reason]').forEach(btn => {
+      const active = btn.dataset.feedbackReason === selected;
+      btn.classList.toggle('selected', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const submitBtn = container.querySelector('[data-feedback-submit]');
+    if (submitBtn) submitBtn.disabled = !(selected || note);
+  }
+
+  function toggleFeedbackReasonChip(messageId, reasonCode) {
+    if (state.feedbackMenuMessageId !== messageId) return;
+    const next = state.feedbackDraft.reason === reasonCode ? '' : reasonCode;
+    state.feedbackDraft = { ...state.feedbackDraft, reason: next };
+    syncFeedbackPopoverControls(messageId);
+  }
+
+  function closeNegativeFeedbackMenu() {
+    state.feedbackMenuMessageId = '';
+    state.feedbackDraft = { reason: '', note: '' };
+    renderMessages();
+  }
+
+  async function submitNegativeFeedbackWhatsApp(messageId) {
+    const message = messageById(messageId);
+    if (!message) return;
+    const noteInput = document.querySelector(`[data-feedback-note="${CSS.escape(messageId)}"]`);
+    const note = safeText(noteInput ? noteInput.value : state.feedbackDraft?.note).trim();
+    const reasonCode = String(state.feedbackDraft?.reason || '');
+    const reasonLabel = reasonCode ? (FEEDBACK_REASONS[reasonCode] || '') : '';
+    if (!reasonLabel && !note) {
+      showToast('Selecione um motivo ou escreva os detalhes antes de enviar.');
+      return;
+    }
+    const question = priorUserText(messageId);
+    const whatsappUrl = buildFeedbackWhatsAppUrl({ reasonLabel, question, note });
+    const anchor = document.createElement('a');
+    anchor.href = whatsappUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+
+    message.feedback = 'not-helpful';
+    message.feedbackReason = reasonLabel || 'Relato enviado no WhatsApp';
+    state.feedbackMenuMessageId = '';
+    state.feedbackDraft = { reason: '', note: '' };
+    saveState();
+    renderMessages();
+    showToast('Abrindo WhatsApp para enviar o relato');
+    try {
+      await postFeedbackPayload(message, 'not-helpful', reasonCode || 'other', note || reasonLabel);
+    } catch {}
+  }
 
   async function sendFeedback(messageId, value, reason = '') {
     const message = messageById(messageId);
@@ -2592,6 +2971,7 @@
     message.feedback = nextValue;
     message.feedbackReason = nextValue === 'not-helpful' ? reasonLabel : '';
     state.feedbackMenuMessageId = '';
+    state.feedbackDraft = { reason: '', note: '' };
     saveState();
     renderMessages();
     showToast(nextValue === 'helpful' ? 'Salvo como útil' : nextValue === 'not-helpful' ? `${reasonLabel || 'Problema'} registrado` : 'Feedback removido');
@@ -2626,6 +3006,7 @@
       catch { showToast('Feedback salvo neste dispositivo'); }
     }
     state.feedbackMenuMessageId = opening ? messageId : '';
+    state.feedbackDraft = { reason: '', note: '' };
     renderMessages();
   }
 
@@ -2794,6 +3175,8 @@
       const copy = event.target.closest('[data-copy-message]');
       const feedback = event.target.closest('[data-feedback]');
       const feedbackReason = event.target.closest('[data-feedback-reason]');
+      const feedbackSubmit = event.target.closest('[data-feedback-submit]');
+      const feedbackCancel = event.target.closest('[data-feedback-cancel]');
       const regenerate = event.target.closest('[data-regenerate-message]');
       const favorite = event.target.closest('[data-favorite-message]');
       const pin = event.target.closest('[data-pin-message]');
@@ -2814,7 +3197,9 @@
         if (!state.sending && !openOrSendAction(option.dataset.optionValue)) send(option.dataset.optionValue);
       }
       else if (copy) copyMessage(copy.dataset.copyMessage);
-      else if (feedbackReason) sendFeedback(feedbackReason.dataset.message, 'not-helpful', feedbackReason.dataset.feedbackReason);
+      else if (feedbackReason) toggleFeedbackReasonChip(feedbackReason.dataset.message, feedbackReason.dataset.feedbackReason);
+      else if (feedbackSubmit) submitNegativeFeedbackWhatsApp(feedbackSubmit.dataset.feedbackSubmit);
+      else if (feedbackCancel) closeNegativeFeedbackMenu();
       else if (correction) sendCorrectionForMessage(correction.dataset.correctionMessage);
       else if (favorite) toggleFavoriteMessage(favorite.dataset.favoriteMessage);
       else if (pin) togglePinMessage(pin.dataset.pinMessage);
@@ -2830,7 +3215,18 @@
         if (text) send(text, { appendUser:false, bypassLocal:true });
       }
     });
+    $('messages').addEventListener('input', event => {
+      const noteInput = event.target.closest?.('[data-feedback-note]');
+      if (!noteInput) return;
+      state.feedbackDraft = { ...state.feedbackDraft, note: safeText(noteInput.value).slice(0, 500) };
+      syncFeedbackPopoverControls(noteInput.dataset.feedbackNote);
+    });
     $('messages').addEventListener('keydown', event => {
+      const noteInput = event.target.closest?.('[data-feedback-note]');
+      if (noteInput) {
+        if (event.key === 'Escape') { event.preventDefault(); closeNegativeFeedbackMenu(); }
+        return;
+      }
       const editor = event.target.closest?.('[data-edit-input]');
       if (!editor) return;
       if (event.key === 'Escape') { event.preventDefault(); cancelEditMessage(); }

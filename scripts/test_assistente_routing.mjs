@@ -26,6 +26,8 @@ for (let i = 0; i < args.length; i += 1) {
   }
 }
 
+const OFFICIAL_SCHEDULE_URL = 'https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g';
+
 const CASES = [
   // 1. Sábado schedules vs. Sábados letivos vs. Guarda Religiosa
   {
@@ -797,6 +799,230 @@ const CASES = [
     intent: 'faq',
     cardId: 'entidades-colegiado-representacao',
     mustInclude: ['@enac.ifba']
+  },
+
+  // 10. Phase 2 — Estágio disambiguation & groups, TCC/ACEX disambiguation, and Notion-backed cards
+  {
+    q: 'estágio',
+    intent: 'disambiguation',
+    cardId: 'estagio-disambiguation',
+    minOptions: 2,
+    mustInclude: ['Estágio — o que você procura?', 'Regras, documentos e vagas', 'SISV80']
+  },
+  {
+    q: 'estagio',
+    intent: 'disambiguation',
+    cardId: 'estagio-disambiguation',
+    minOptions: 2,
+    mustInclude: ['Estágio — o que você procura?']
+  },
+  {
+    q: 'quero estagio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['chat.whatsapp.com/IvQ2I6TAmdtLBzPnKUL6Jh', 'chat.whatsapp.com/IpbibLVw00pC8CuHSRhnFD', 'chat.whatsapp.com/LrCkEleE2yV8eo2tZHRqil', 'candidato.ielbahia.com.br', 'web.ciee.org.br']
+  },
+  {
+    q: 'onde achar estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['Grupos de WhatsApp', 'IEL Bahia', 'CIEE', 'Nube', 'Sólides']
+  },
+  {
+    q: 'onde encontrar estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['chat.whatsapp.com/IvQ2I6TAmdtLBzPnKUL6Jh', 'CAENS']
+  },
+  {
+    q: 'grupo de estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['chat.whatsapp.com/IvQ2I6TAmdtLBzPnKUL6Jh', 'chat.whatsapp.com/IpbibLVw00pC8CuHSRhnFD']
+  },
+  {
+    q: 'vagas de estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['IEL Bahia', 'vagas.solides.com.br', 'nube.com.br']
+  },
+  {
+    q: 'como fazer estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['60%', 'CAENS', 'TCE']
+  },
+  {
+    q: 'termo de compromisso',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['Termo de Compromisso de Estágio', 'CAENS']
+  },
+  {
+    q: 'documentos estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['Plano de Estágio', 'CAENS']
+  },
+  {
+    q: 'Regras, documentos e onde encontrar estágio',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    minOptions: 1,
+    mustInclude: ['chat.whatsapp.com/IvQ2I6TAmdtLBzPnKUL6Jh', '60%']
+  },
+  {
+    q: 'horário estágio supervisionado',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['SISV80', 'Stênio Longo Araújo', '16h40–18h20']
+  },
+  {
+    q: 'Horário da disciplina Estágio Supervisionado',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['SISV80', 'Stênio Longo Araújo']
+  },
+  {
+    q: 'horário estágio',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['SISV80', 'Quinta-feira']
+  },
+  {
+    q: 'professor estágio supervisionado',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['Stênio Longo Araújo', 'SISV80']
+  },
+  {
+    q: 'aula estágio',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['SISV80', '16h40–18h20']
+  },
+  {
+    q: 'SISV80',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['Estágio Supervisionado', 'Stênio Longo Araújo']
+  },
+  {
+    q: 'tcc',
+    intent: 'disambiguation',
+    cardId: 'tcc-disambiguation',
+    minOptions: 3,
+    mustInclude: ['TCC / PFC — o que você procura?', 'RI-IFBA', 'SUP42']
+  },
+  {
+    q: 'quero fazer tcc',
+    intent: 'faq',
+    cardId: 'tcc-pfc',
+    minOptions: 2,
+    mustInclude: ['Termo de Aceite', 'TCC I', 'TCC II']
+  },
+  {
+    q: 'horário tcc',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['SUP42', 'SISV35', 'Djan Almeida Santos', 'Leonardo Barreto Campos']
+  },
+  {
+    q: 'extensão',
+    intent: 'disambiguation',
+    cardId: 'acex-disambiguation',
+    minOptions: 2,
+    mustInclude: ['ACEX / Extensão — o que você procura?', 'ACEX I']
+  },
+  {
+    q: 'quero fazer extensao',
+    intent: 'faq',
+    cardId: 'acex-extensao',
+    minOptions: 1,
+    mustInclude: ['comunidade externa', 'ACEX I']
+  },
+  {
+    q: 'horário acex',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    minOptions: 1,
+    mustInclude: ['EXT25', 'EXT32', 'EXT39', 'EXT45']
+  },
+  {
+    q: 'manual de sobrevivencia do dasi',
+    intent: 'faq',
+    cardId: 'manual-calouros-dasi',
+    mustInclude: ['Manual de Sobrevivência Universitária do DASI', 'notion.site']
+  },
+  {
+    q: 'dicas para calouros bsi',
+    intent: 'faq',
+    cardId: 'manual-calouros-dasi',
+    mustInclude: ['DASI', 'notion.site']
+  },
+  {
+    q: 'videoaulas do professor allan',
+    intent: 'faq',
+    cardId: 'materiais-estudo-matematica',
+    mustInclude: ['matematicaparagentegrande', 'Matemática Discreta']
+  },
+  {
+    q: 'onde estudar matematica basica para calculo',
+    intent: 'faq',
+    cardId: 'materiais-estudo-matematica',
+    mustInclude: ['khanacademy.org', 'professorferretto']
+  },
+  {
+    q: 'drive de provas turma 2025 2',
+    intent: 'faq',
+    cardId: 'provas-atividades-ementas',
+    mustInclude: ['1d7RuJsK8dhAFFu1z45nC6nYTscY8aqSl', '1WC7rQ6et4OiSq_4eZ9rLbKqGNeUm37dA'],
+    mustHaveSourceUrl: '1WC7rQ6et4OiSq_4eZ9rLbKqGNeUm37dA'
+  },
+
+  // 11. Phase 4 — Source attribution verification (schedule SharePoint URL, calendar, FAQ, and no bogus sources on greetings/clarifications)
+  {
+    q: 'oi',
+    intent: 'greeting',
+    cardId: 'greeting',
+    mustInclude: ['Como posso ajudar'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'bom dia',
+    intent: 'greeting',
+    cardId: 'greeting',
+    mustInclude: ['horários 2027.1'],
+    mustHaveNoSources: true
+  },
+  {
+    q: 'horário de IHM',
+    intent: 'schedule',
+    cardId: 'schedule-discipline',
+    mustInclude: ['Interface Homem-Máquina', 'Bruno Silvério'],
+    mustHaveSourceUrl: OFFICIAL_SCHEDULE_URL
+  },
+  {
+    q: 'professor allan horarios',
+    intent: 'professor',
+    cardId: 'professor',
+    mustInclude: ['Allan de Sousa Soares', 'Matemática Discreta I'],
+    mustHaveSourceUrl: OFFICIAL_SCHEDULE_URL
   }
 ];
 
@@ -811,7 +1037,7 @@ function loadFrontendEngine(root) {
   const marker = 'bootstrap().catch(error => {';
   const idx = src.lastIndexOf(marker);
   assert.ok(idx > 0, 'bootstrap() hook marker not found in apps/assistente/app.js');
-  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_TEST__ = { state, localAcademicAnswer, offlineAnswer, renderInline, formatMessage };\n})();\n`;
+  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_TEST__ = { state, localAcademicAnswer, offlineAnswer, renderInline, formatMessage, buildFeedbackWhatsAppUrl, uniqueSources };\n})();\n`;
 
   const noop = () => {};
   const storage = new Map();
@@ -875,12 +1101,20 @@ function loadFrontendEngine(root) {
   return {
     runQuery: (query) => {
       const res = hook.localAcademicAnswer(query, { allowShortcuts: true });
-      if (res) return { intent: res.intent || 'unknown', cardId: res.cardId || null, text: String(res.text || '') };
+      if (res) return {
+        intent: res.intent || 'unknown',
+        cardId: res.cardId || null,
+        text: String(res.text || ''),
+        options: Array.isArray(res.options) ? res.options : [],
+        sources: Array.isArray(res.sources) ? res.sources : (res.knowledge?.source?.url ? [res.knowledge.source] : [])
+      };
       const off = hook.offlineAnswer(query);
-      return { intent: 'catalog', cardId: null, text: String(off?.text || '') };
+      return { intent: 'catalog', cardId: null, text: String(off?.text || ''), options: [], sources: Array.isArray(off?.sources) ? off.sources : [] };
     },
     renderInline: hook.renderInline,
-    formatMessage: hook.formatMessage
+    formatMessage: hook.formatMessage,
+    buildFeedbackWhatsAppUrl: hook.buildFeedbackWhatsAppUrl,
+    uniqueSources: hook.uniqueSources
   };
 }
 
@@ -936,6 +1170,38 @@ function checkCase(engineName, testCase, result, formatMessage) {
       errors.push(`unexpectedly contained "${forbidden}"`);
     }
   }
+  if (testCase.minOptions && (!Array.isArray(result.options) || result.options.length < testCase.minOptions)) {
+    errors.push(`options.length=${Array.isArray(result.options) ? result.options.length : 0} (expected >= ${testCase.minOptions})`);
+  }
+  const sources = Array.isArray(result.sources) ? result.sources : [];
+  const sourceUrls = sources.map((s) => String(s?.url || '').trim()).filter(Boolean);
+  const normSourceUrls = sourceUrls.map((u) => u.replace(/\/$/, '').toLowerCase());
+  if (normSourceUrls.length !== new Set(normSourceUrls).size) {
+    errors.push(`duplicate source URLs: ${sourceUrls.join(', ')}`);
+  }
+  if (testCase.mustHaveNoSources || ['greeting', 'disambiguation', 'humor', 'fallback'].includes(testCase.intent)) {
+    if (sources.length !== 0) {
+      errors.push(`expected 0 sources for ${testCase.intent}, got ${sources.length}`);
+    }
+  }
+  if (testCase.intent === 'schedule' || testCase.intent === 'professor') {
+    if (!sourceUrls.includes(OFFICIAL_SCHEDULE_URL)) {
+      errors.push(`missing official Quadro de Horários URL in sources (got: ${sourceUrls.join(', ') || 'none'})`);
+    }
+  }
+  if (testCase.intent === 'calendar') {
+    if (!sourceUrls.some((u) => u.includes('calendario-academico-ifba-vca-2027.pdf') || u.includes('apps/calendario'))) {
+      errors.push(`missing 2027 calendar source (got: ${sourceUrls.join(', ') || 'none'})`);
+    }
+  }
+  if (testCase.intent === 'faq' || testCase.intent === 'assistance') {
+    if (sources.length < 1) {
+      errors.push(`expected at least 1 verified source for ${testCase.intent}/${testCase.cardId}`);
+    }
+  }
+  if (testCase.mustHaveSourceUrl && !sourceUrls.some((u) => u.includes(testCase.mustHaveSourceUrl))) {
+    errors.push(`missing expected source URL "${testCase.mustHaveSourceUrl}" (got: ${sourceUrls.join(', ') || 'none'})`);
+  }
   if (/Prévia \(|\(\(/.test(result.text)) {
     errors.push('contains nested parentheses');
   }
@@ -950,8 +1216,30 @@ function checkCase(engineName, testCase, result, formatMessage) {
 }
 
 async function run() {
-  const { runQuery: runFrontend, renderInline, formatMessage } = loadFrontendEngine(rootDir);
+  const { runQuery: runFrontend, renderInline, formatMessage, buildFeedbackWhatsAppUrl, uniqueSources } = loadFrontendEngine(rootDir);
   verifyMarkdownRenderer(renderInline, formatMessage);
+
+  // Verify Phase 3 WhatsApp dislike URL builder (reason only, text only, both)
+  assert.equal(typeof buildFeedbackWhatsAppUrl, 'function', 'buildFeedbackWhatsAppUrl missing');
+  const waBoth = buildFeedbackWhatsAppUrl({ reasonLabel: 'Informação errada', question: 'estágio', note: 'Faltou grupo X' });
+  assert.ok(waBoth.startsWith('https://wa.me/5577981357782?text='), 'WhatsApp URL must target 5577981357782');
+  const waBothDecoded = decodeURIComponent(waBoth.split('?text=')[1]);
+  assert.ok(waBothDecoded.includes('Olá! Encontrei um problema no Assistente do HUB Arquivos IFBA.'));
+  assert.ok(waBothDecoded.includes('Motivo: Informação errada'));
+  assert.ok(waBothDecoded.includes('Pergunta: estágio'));
+  assert.ok(waBothDecoded.includes('Detalhes: Faltou grupo X'));
+  const waNoteOnly = decodeURIComponent(buildFeedbackWhatsAppUrl({ question: 'horário', note: 'Sala mudou' }).split('?text=')[1]);
+  assert.ok(!waNoteOnly.includes('Motivo:') && waNoteOnly.includes('Detalhes: Sala mudou'));
+  const waReasonOnly = decodeURIComponent(buildFeedbackWhatsAppUrl({ reasonLabel: 'Desatualizada', question: 'calendário' }).split('?text=')[1]);
+  assert.ok(waReasonOnly.includes('Motivo: Desatualizada') && !waReasonOnly.includes('Detalhes:'));
+
+  // Verify uniqueSources deduplicates identical URLs even with different titles
+  const deduped = uniqueSources([
+    { title: 'Fonte A', url: OFFICIAL_SCHEDULE_URL },
+    { title: 'Fonte B duplicada', url: OFFICIAL_SCHEDULE_URL }
+  ]);
+  assert.equal(deduped.length, 1, 'uniqueSources must deduplicate identical URLs');
+
   const failures = [];
 
   for (const testCase of CASES) {
@@ -980,7 +1268,9 @@ async function run() {
       const wkResult = {
         intent: data?.meta?.intent || 'unknown',
         cardId: data?.meta?.cardId || null,
-        text: String(data?.replies?.[0]?.text || '')
+        text: String(data?.replies?.[0]?.text || ''),
+        options: Array.isArray(data?.options) ? data.options : [],
+        sources: Array.isArray(data?.sources) ? data.sources : []
       };
       const wkError = checkCase('worker', testCase, wkResult, formatMessage);
       if (wkError) failures.push(wkError);

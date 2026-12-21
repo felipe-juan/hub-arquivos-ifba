@@ -128,13 +128,16 @@ for label in ("📅 Calendário", "🏫 Salas e horários", "📚 Documentos", "
 for marker in (
     "application/x-ndjson", "requestStream(", "reply-delta", "stream-caret",
     "data-edit-message", "data-regenerate-message", "data-feedback-reason",
-    "Informação errada", "Não entendeu a pergunta", "Fonte errada", "Resposta confusa",
+    "data-feedback-note", "data-feedback-submit", "data-feedback-cancel",
+    "Informação errada", "Não entendeu a pergunta", "Resposta incompleta",
+    "Link/fonte errada", "Desatualizada", "Outro problema",
+    "Enviar no WhatsApp", "5577981357782", "buildFeedbackWhatsAppUrl",
     "renderSources(message)", "pdf-page-preview", "integrated-source", "context-chip",
     "hub-actions", "hub-results", "schedule-mini-table", "bestOfflineSnippet",
     "Modo offline disponível", f"FRONTEND_RELEASE = '{APP_VERSION}-ux-offline-history-v2'",
 ):
     assert marker in app_js or marker in css, marker
-for marker in ("feedback-reasons", "visual-card", "integrated-sources", "pdf-page-preview", "offline-banner"):
+for marker in ("feedback-reasons", "feedback-chips", "feedback-note-input", "feedback-whatsapp-btn", "visual-card", "integrated-sources", "pdf-page-preview", "offline-banner"):
     assert f'.{marker}' in css, marker
 
 # Visualizador PDF: viewport real, contínuo por padrão, roda/trackpad, teclado e acessibilidade.
@@ -355,8 +358,8 @@ with tempfile.TemporaryDirectory(prefix="hub-sidebar-registry-") as temp_dir:
     assert generated_registry["externalLinks"][0]["title"] == "Portal"
     assert generated_registry["externalLinks"][1]["url"] == "https://suap.ifba.edu.br"
     schedule_link = next(item for item in generated_registry["links"] if item.get("id") == installer_module.OFFICIAL_SCHEDULE_LINK_ID)
-    assert schedule_link["url"] == installer_module.OFFICIAL_SCHEDULE_URL_2026_2
-    assert schedule_link["title"] == "Quadro de horários 2026.2"
+    assert schedule_link["url"] == installer_module.OFFICIAL_SCHEDULE_URL
+    assert schedule_link["title"] == installer_module.OFFICIAL_SCHEDULE_TITLE
     assert schedule_link["category"] == "Planilha"
     assert schedule_link["format"] == "XLSX"
     assert schedule_link["openMode"] == "new-tab"
@@ -614,3 +617,17 @@ assert 'confirm(' not in app_js
 assert 'offlineAcademicPath' in config_js
 assert (app / 'assets' / 'calendario-academico-2027.png').is_file()
 assert '.interrupted-state' in css and '.source-details' in css
+
+# Phase 4: Official Quadro de Horários 2027.1 SharePoint URL synced across registry, data.js, offline-academic.json & offline-data.json
+OFFICIAL_SCHEDULE_URL = "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g"
+OLD_SCHEDULE_URL = "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/IQCqjeOoMcvWQoiikRSUwWOxAZSOwJaih1qWmWFq5Vxa73Y"
+academic = json.loads((app / "offline-academic.json").read_text(encoding="utf-8"))
+assert academic.get("source", {}).get("url") == OFFICIAL_SCHEDULE_URL, "offline-academic.json source.url desatualizada"
+assert academic.get("shortcuts", {}).get("schedule", {}).get("url") == OFFICIAL_SCHEDULE_URL, "offline-academic.json shortcuts.schedule.url desatualizada"
+assert any(item.get("url") == OFFICIAL_SCHEDULE_URL for item in registry.get("links", [])), "hub-registry.json sem novo link do Quadro de Horários"
+assert any(item.get("url") == OFFICIAL_SCHEDULE_URL for item in data.get("usefulLinks", [])), "data.js sem novo link do Quadro de Horários"
+assert any(item.get("url") == OFFICIAL_SCHEDULE_URL for item in offline.get("items", [])), "offline-data.json sem novo link do Quadro de Horários"
+assert OLD_SCHEDULE_URL not in (root / "data.js").read_text(encoding="utf-8"), "URL antiga do Quadro de Horários ainda em data.js"
+assert OLD_SCHEDULE_URL not in (sidebar / "hub-registry.json").read_text(encoding="utf-8"), "URL antiga ainda em hub-registry.json"
+assert OLD_SCHEDULE_URL not in (sidebar / "sidebar.js").read_text(encoding="utf-8"), "URL antiga ainda em sidebar.js"
+assert 'localScheduleSources(' in app_js and 'localCalendarSources(' in app_js and 'localFaqSources(' in app_js, "atribuição de fontes offline ausente"

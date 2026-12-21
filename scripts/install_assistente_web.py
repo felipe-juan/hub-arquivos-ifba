@@ -66,7 +66,9 @@ DEFAULT_EXTERNAL_LINKS = (
 )
 
 OFFICIAL_SCHEDULE_LINK_ID = "link-quadro-horario-2026-2"
-OFFICIAL_SCHEDULE_URL_2026_2 = "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/IQCqjeOoMcvWQoiikRSUwWOxAZSOwJaih1qWmWFq5Vxa73Y"
+OFFICIAL_SCHEDULE_TITLE = "Quadro de horários 2027.1"
+OFFICIAL_SCHEDULE_URL = "https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g"
+OFFICIAL_SCHEDULE_URL_2026_2 = OFFICIAL_SCHEDULE_URL
 BAREMA_CURRENT_LINK_ID = "link-barema-atual-planilha"
 BAREMA_CURRENT_URL = "apps/barema/docs/barema-ppc-2024.xlsx"
 BAREMA_LEGACY_LINK_ID = "link-barema-antigo-planilha"
@@ -331,15 +333,15 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
         if identifier == OFFICIAL_SCHEDULE_LINK_ID or "quadro de horario" in title:
             item.update({
                 "id": OFFICIAL_SCHEDULE_LINK_ID,
-                "title": "Quadro de horários 2026.2",
-                "description": str(item.get("description") or "Planilha atual do quadro de horários de aulas."),
-                "url": OFFICIAL_SCHEDULE_URL_2026_2,
+                "title": OFFICIAL_SCHEDULE_TITLE,
+                "description": "Planilha oficial compartilhada com o quadro de horários do semestre 2027.1.",
+                "url": OFFICIAL_SCHEDULE_URL,
                 "category": "Planilha",
                 "format": "XLSX",
                 "openMode": "new-tab",
                 "emoji": "🕒",
                 "icon": "🕒",
-                "tags": normalize_tags(item.get("tags"), add=("horários", "planilha", "sharepoint", "2026.2")),
+                "tags": normalize_tags(item.get("tags"), remove=("2026.2",), add=("horários", "planilha", "sharepoint", "2027.1")),
             })
             identifier = OFFICIAL_SCHEDULE_LINK_ID
         elif identifier == BAREMA_CURRENT_LINK_ID or url.casefold().endswith("barema-ppc-2024.xlsx"):
@@ -404,14 +406,14 @@ def apply_managed_link_overrides(items: list[dict[str, Any]]) -> list[dict[str, 
     required = (
         {
             "id": OFFICIAL_SCHEDULE_LINK_ID,
-            "title": "Quadro de horários 2026.2",
-            "description": "Planilha atual do quadro de horários de aulas.",
-            "url": OFFICIAL_SCHEDULE_URL_2026_2,
+            "title": OFFICIAL_SCHEDULE_TITLE,
+            "description": "Planilha oficial compartilhada com o quadro de horários do semestre 2027.1.",
+            "url": OFFICIAL_SCHEDULE_URL,
             "category": "Planilha",
             "format": "XLSX",
             "openMode": "new-tab",
             "emoji": "🕒", "icon": "🕒",
-            "tags": ["horários", "planilha", "sharepoint", "2026.2"],
+            "tags": ["horários", "planilha", "sharepoint", "2027.1"],
         },
         {
             "id": BAREMA_CURRENT_LINK_ID,
@@ -517,8 +519,8 @@ def embed_sidebar_registry_fallback(registry: dict[str, Any]) -> None:
     end = text.find(end_marker, start + len(start_marker))
     if start < 0 or end < 0:
         fail("Marcadores do fallback canônico da sidebar não encontrados.")
-    body = json.dumps(registry, ensure_ascii=False, indent=2)
-    replacement = start_marker + "\n" + "\n".join("    " + line for line in body.splitlines()) + "\n" + end_marker
+    body = json.dumps(registry, ensure_ascii=False, separators=(",", ":"))
+    replacement = start_marker + "\n    " + body + "\n" + end_marker
     write(path, text[:start] + replacement + text[end + len(end_marker):])
 
 
