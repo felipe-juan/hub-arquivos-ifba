@@ -52,6 +52,11 @@
     return window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(key, 16) : "";
   };
 
+  const recentTone = (item = {}) => {
+    const key = item.iconKey || window.HUB_ICONS?.forItem?.(item, item.kind) || (item.kind === "document" ? "file" : item.kind === "matrix" ? "flow" : item.kind === "app" ? "grid" : "external");
+    return window.HUB_ICONS?.toneForKey?.(key) || "emerald";
+  };
+
   function renderRecents() {
     const panel = qs("#recentItemsPanel");
     const list = qs("#recentItemsList");
@@ -60,7 +65,7 @@
     panel.hidden = items.length === 0;
     list.innerHTML = items.map(item => `
       <a class="recent-item" href="${escapeHtml(item.url)}"${/^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url) ? ' target="_blank" rel="noopener"' : ""} data-recent-open="${escapeHtml(recentKey(item))}">
-        <span class="recent-item-icon" aria-hidden="true">${recentSvg(item)}</span>
+        <span class="recent-item-icon" data-icon-tone="${escapeHtml(recentTone(item))}" aria-hidden="true">${recentSvg(item)}</span>
         <span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span>
       </a>
     `).join("");

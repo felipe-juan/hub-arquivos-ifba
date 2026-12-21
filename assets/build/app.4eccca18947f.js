@@ -654,11 +654,6 @@ function resultSnippet(result) {
   return `<span class="match-reason">Resultado relacionado.</span> ${escapeHtml(fallback)}`;
 }
 
-function statusBadge(status) {
-  // Status badges were intentionally removed from the public UI.
-  return "";
-}
-
 function typeBadge(type) {
   if (type === "answer") return "";
   return `<span class="badge type-${escapeHtml(type)}">${escapeHtml(typeLabel[type] || type)}</span>`;
@@ -673,7 +668,6 @@ function itemInfoBadges(type, secondary = "") {
   const primary = typeLabel[type] || type || "Item";
   const cleanSecondary = (secondary || "").toString().trim();
   if (!cleanSecondary || normalize(cleanSecondary) === normalize(primary)) return typeBadge(type);
-  // For links/apps, show one useful badge instead of duplicated labels like "Link Link".
   if (type === "link" || type === "app") return metaBadge(cleanSecondary);
   return `${typeBadge(type)} ${metaBadge(cleanSecondary)}`;
 }
@@ -759,9 +753,6 @@ function documentInfoInline(resource = {}) {
 function linkTargetAttrs(resource = {}) {
   const url = resource.url || resource.sourceUrl || resource.pdfUrl || resource.fileUrl || "";
   const cleanUrl = String(url || "").trim();
-  // Same-page anchors must always stay in the current tab. Opening #media-final
-  // or #onde-resolvo in a new tab makes the initial history restoration fight
-  // the browser's native anchor scroll and sends the user back to the top.
   if (cleanUrl.startsWith("#")) return "";
   const webUrl = /^https?:\/\//i.test(cleanUrl);
   const mailOrPhone = /^(mailto:|tel:)/i.test(cleanUrl);
@@ -784,9 +775,10 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 
   if (type !== "document") {
     const iconHtml = resourceIconSvg(resource, type, 56);
+    const tone = window.HUB_ICONS?.tone?.(resource, type) || "emerald";
     return `
       <div class="doc-thumb ${kindClass} thumb-emoji" aria-label="Miniatura de ${escapeHtml(title)}">
-        <span class="emoji-thumb" aria-hidden="true">${iconHtml}</span>
+        <span class="emoji-thumb" data-icon-tone="${escapeHtml(tone)}" aria-hidden="true">${iconHtml}</span>
         <span class="doc-format">${escapeHtml(format)}</span>
       </div>
     `;
@@ -4684,8 +4676,6 @@ function skeletonCards(count = 8, label = "Carregando...") {
 function renderInitialLoadingPlaceholders() {
   const docs = document.getElementById("documentGrid");
   const dir = document.getElementById("directoryGrid");
-  // Only asynchronous document metadata receives placeholders. Apps and links
-  // are already embedded and render immediately, so skeletons would add fake delay.
   if (docs && !docs.children.length) docs.innerHTML = skeletonCards(10, "Carregando documentos");
   if (dir && !dir.children.length) dir.innerHTML = skeletonCards(4, "Carregando diretório");
 }
@@ -4719,7 +4709,7 @@ function waitForInitialPaint() {
 function loadDeferredFeatureScripts() {
   const scripts = [
     "assets/build/enhancements.fa08602c27f5.js",
-    "assets/build/experience.3f79be4a660f.js",
+    "assets/build/experience.ac997114cd52.js",
     "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "assets/build/performance-monitor.fc01eeddbd53.js"
   ];
@@ -4738,9 +4728,6 @@ async function boot() {
   renderInitialLoadingPlaceholders();
   setupPwa();
   setLoadingStatus("Carregando interface...");
-
-  // Render immediately available static content first. This keeps the page filled
-  // even if the user scrolls fast on mobile before the document manifest finishes.
   renderApps();
   setupAppsMoreControl();
   renderGuides();
@@ -4762,9 +4749,6 @@ async function boot() {
   window.HUB_UI?.setupReportButton(document.getElementById("reportIssueButton"), { title: "Página inicial" });
   setupNavigation();
   setupDesktopColumnsControl();
-
-  // O manifesto de documentos fica fora do JavaScript inicial e só é solicitado
-  // após a primeira pintura da interface, preservando o orçamento de carregamento.
   await waitForInitialPaint();
   searchWorkerAllowed = true;
   loadDeferredFeatureScripts();

@@ -114,7 +114,7 @@ assert(livePrefix.results.length >= 1, 'Prefixo de digitação "matricul" deveri
 // 4. Test real app.js highlight() & snippetAroundLiteral()
 const appSrc = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
 const escapeFnStart = appSrc.indexOf("function escapeRegExp(");
-const escapeFnEnd = appSrc.indexOf("function statusBadge(");
+const escapeFnEnd = appSrc.indexOf("function typeBadge(");
 assert(escapeFnStart > 0 && escapeFnEnd > escapeFnStart, "Não foi possível isolar funções de destaque em app.js.");
 
 const appHelpersCtx = { console };

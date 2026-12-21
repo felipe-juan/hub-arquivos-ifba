@@ -346,8 +346,9 @@
       external = /^https?:$/iu.test(target.protocol) && target.origin !== rootUrl.origin;
     } catch {}
     const rowIconKey = window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item, item.kind) : icon;
+    const rowTone = window.HUB_ICONS?.toneForKey ? window.HUB_ICONS.toneForKey(rowIconKey) : 'emerald';
     return `<a class="hub-search-result" href="${escapeHtml(item.url)}"${external ? ' target="_blank" rel="noopener"' : ''} data-search-kind="${escapeHtml(item.kind)}">
-      <span class="hub-search-result-icon" aria-hidden="true">${iconSvg(rowIconKey, 16)}</span>
+      <span class="hub-search-result-icon" data-icon-tone="${escapeHtml(rowTone)}" aria-hidden="true">${iconSvg(rowIconKey, 16)}</span>
       <span class="hub-search-result-copy"><strong>${escapeHtml(item.title)}</strong>${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ''}</span>
       <span class="hub-search-result-arrow" aria-hidden="true">›</span>
     </a>`;

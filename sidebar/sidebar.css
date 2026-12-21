@@ -1252,8 +1252,9 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
   display: grid;
   place-items: center;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--ifba-border);
-  background: var(--ifba-surface-2);
+  border: 1px solid color-mix(in srgb, var(--tone-fg, var(--ifba-border-strong)) 28%, var(--ifba-border));
+  background: var(--tone-bg, var(--ifba-surface-2));
+  color: var(--tone-fg, var(--ifba-muted));
   font-size: 0.88rem;
 }
 

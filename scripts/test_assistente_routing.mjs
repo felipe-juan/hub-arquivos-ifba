@@ -402,8 +402,13 @@ const CASES = [
     q: 'como passar em calculo',
     intent: 'humor',
     cardId: 'calculo-humor',
-    mustInclude: ['Depende da sua religião'],
+    mustInclude: [
+      'Depende da sua religião',
+      'Mas se estiver sério, acesse o repositório abaixo para dicas e provas anteriores',
+      'https://app.notion.com/p/felipejuan/Reposit-rio-BSI-2-0-2d71fedecab280bfb1d6e2a466724fb4'
+    ],
     mustNotInclude: ['MATV01'],
+    mustIncludeSourceUrls: ['https://app.notion.com/p/felipejuan/Reposit-rio-BSI-2-0-2d71fedecab280bfb1d6e2a466724fb4'],
     expectAttachment: { kind: 'gif', urlIncludes: 'd9luxe-cry.gif' }
   },
   {
@@ -1446,7 +1451,7 @@ function checkCase(engineName, testCase, result, formatMessage) {
   if (normSourceUrls.length !== new Set(normSourceUrls).size) {
     errors.push(`duplicate source URLs: ${sourceUrls.join(', ')}`);
   }
-  if (testCase.mustHaveNoSources || ['greeting', 'disambiguation', 'humor', 'fallback'].includes(testCase.intent)) {
+  if (testCase.mustHaveNoSources || (!testCase.mustIncludeSourceUrls && ['greeting', 'disambiguation', 'humor', 'fallback'].includes(testCase.intent))) {
     if (sources.length !== 0) {
       errors.push(`expected 0 sources for ${testCase.intent}, got ${sources.length}`);
     }

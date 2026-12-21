@@ -34,6 +34,9 @@
     table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
     fileCheck: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/>',
     file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6"/>',
+    sheet: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8M8 17h5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    phone: '<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3A2 2 0 0 1 18 19.5C10.5 19.5 4.5 13.5 4.5 6A2 2 0 0 1 6.5 4Z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/>',
     external: '<path d="M14 5h5v5M10 14 19 5m0 9v5H5V5h5"/>',
@@ -67,12 +70,19 @@
     return `<svg class="hub-brand-svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="6.6" cy="3.9" r="2.2" fill="var(--ifba-red,#d92b31)"/>${sq(9.8,1.7)}${sq(15.2,1.7)}${sq(4.4,7.1)}${sq(9.8,7.1)}${sq(4.4,12.5)}${sq(9.8,12.5)}${sq(15.2,12.5)}${sq(4.4,17.9)}${sq(9.8,17.9)}</svg>`;
   }
 
+  const ICON_TONES = Object.fromEntries(
+    "amber:fileCheck,briefcase,wallet|teal:flow,compass|coral:calendar|blue:table,clock,calc,chart|gold:award,sheet,star,lightbulb|violet:mail,instagram,link,users|sky:book,folder,code,globe|slate:notion,file,external|orange:bus,gamepad"
+      .split("|")
+      .flatMap(g => { const [t, ks] = g.split(":"); return ks.split(",").map(k => [k, t]); })
+  );
+
   function iconKeyForItem(item = {}, type = "") {
     const url = String(item?.url || item?.sourceUrl || "").toLowerCase();
     const s = normIconKey([item?.id, item?.title, item?.name, item?.category, item?.kind, type, ...(item?.tags || [])].filter(Boolean).join(" "));
+    if (s.includes("grupy") || url.includes("github.com") || s.includes("python") || s.includes("linguagem c") || s.includes("codigo")) return "code";
     if (url.includes("instagram.com")) return "instagram";
     if (url.includes("notion.com") || (s.includes("notion") && !s.includes("manual"))) return "notion";
-    if (url.includes("wa.me") || s.includes("whatsapp")) return "chat";
+    if (url.includes("wa.me") || s.includes("whatsapp")) return "phone";
     if (url.includes("linktr.ee") || url.includes("linkme.bio")) return "link";
     if (url.startsWith("mailto:")) return "mail";
     if (s.includes("assistente") || s.includes("chat")) return "chat";
@@ -80,8 +90,10 @@
     if (s.includes("protocolo") || s.includes("requerimento") || url.includes("docs.google.com/forms") || url.includes("forms.gle")) return "fileCheck";
     if (s.includes("tcc") || s.includes("monografia") || s.includes("pergamum") || s.includes("biblioteca")) return "book";
     if (s.includes("media") || s.includes("prova final") || s.includes("calculadora") || s.includes("nota")) return "calc";
-    if (url.endsWith(".xlsx") || s.includes("quadro de horario") || s.includes("horario") || s.includes("planilha") || url.includes("spreadsheets")) return "table";
+    if (s.includes("quadro de horario") || s.includes("horario")) return "clock";
+    if (url.endsWith(".xlsx") && s.includes("barema")) return "sheet";
     if (s.includes("barema") || s.includes("certificado") || s.includes("atividades complementares")) return "award";
+    if (url.endsWith(".xlsx") || s.includes("planilha") || url.includes("spreadsheets")) return "table";
     if (s.includes("calendario")) return "calendar";
     if (s.includes("fluxograma") || s.includes("matriz curricular") || s.includes("grade atual") || s.includes("grade antiga")) return "flow";
     if (s.includes("onde resolvo") || s.includes("guia") || s.includes("manual")) return "compass";
@@ -93,7 +105,6 @@
     if (s.includes("grupo")) return "chat";
     if (url.includes("powerbi.com") || s.includes("power bi") || s.includes("ensalamento")) return "chart";
     if (url.includes("drive.google.com") || s.includes("drive") || s.includes("provas passadas")) return "folder";
-    if (url.includes("github.com") || s.includes("python") || s.includes("linguagem c") || s.includes("codigo")) return "code";
     if (s.includes("onibus") || s.includes("transporte")) return "bus";
     if (s.includes("dasi") || s.includes("assistencia") || s.includes("capne") || s.includes("napne") || s.includes("coordenacao") || s.includes("professor")) return "users";
     if (s.includes("auxilio") || s.includes("paae") || s.includes("bolsa")) return "wallet";
@@ -104,11 +115,17 @@
     return "external";
   }
 
+  function iconToneForItem(item = {}, type = "") {
+    return ICON_TONES[iconKeyForItem(item, type)] || "emerald";
+  }
+
   window.HUB_ICONS = Object.freeze({
     paths: SVG_PATHS,
     svg: hubSvg,
     brand: ifbaBrandMarkSvg,
-    forItem: iconKeyForItem
+    forItem: iconKeyForItem,
+    tone: iconToneForItem,
+    toneForKey: key => ICON_TONES[key] || "emerald"
   });
 
   function toast(message, options = {}) {

@@ -394,8 +394,8 @@
         <article class="${cls.join(' ')}">
           <div class="offering-top">
             <h3 class="offering-title">${escapeHtml(o.discipline)}</h3>
-            <button type="button" class="hub-button hub-button--sm ${selected ? 'hub-button--danger' : 'hub-button--primary'}" data-toggle-offer="${escapeHtml(o.offerCode)}" aria-pressed="${selected ? 'true' : 'false'}">
-              ${selected ? 'Remover' : 'Adicionar'}
+            <button type="button" class="hub-button hub-button--sm ${selected ? (clashed ? 'hub-button--danger' : 'offering-added-btn') : 'offering-add-btn'}" data-toggle-offer="${escapeHtml(o.offerCode)}" aria-pressed="${selected ? 'true' : 'false'}">
+              ${selected ? 'Na grade ×' : 'Adicionar'}
             </button>
           </div>
           <div class="offering-meta">
@@ -423,6 +423,16 @@
     }
 
     const incompatibleCodes = new Set(incompatibleSelectedOfferings().map(o => o.offerCode));
+    const slotTones = ['blue', 'emerald', 'amber', 'violet', 'teal', 'coral', 'sky', 'orange'];
+    const toneByCode = new Map();
+    selected.forEach((o, idx) => {
+      const semIdx = Number(o.semesterNumber) > 0 ? (Number(o.semesterNumber) - 1) % slotTones.length : idx % slotTones.length;
+      let candidate = slotTones[semIdx];
+      if ([...toneByCode.values()].includes(candidate)) {
+        candidate = slotTones.find(t => ![...toneByCode.values()].includes(t)) || slotTones[idx % slotTones.length];
+      }
+      toneByCode.set(o.offerCode, candidate);
+    });
 
     els.timetableBody.innerHTML = CORE.BANDS.map(band => {
       const cells = CORE.DAYS.map(day => {
@@ -432,8 +442,9 @@
         const cards = items.map(({ offering }) => {
           const isClash = isCellClash || evaluation.clashedCodes.has(offering.offerCode);
           const isIncompat = state.mode === 'prereq' && incompatibleCodes.has(offering.offerCode);
+          const tone = toneByCode.get(offering.offerCode) || 'blue';
           return `
-            <div class="slot-card${isClash || isIncompat ? ' is-clash' : ''}">
+            <div class="slot-card${isClash || isIncompat ? ' is-clash' : ''}" data-slot-tone="${tone}">
               <div class="slot-card-head">
                 <strong>${escapeHtml(offering.discipline)}</strong>
                 <button type="button" class="slot-remove" data-remove-offer="${escapeHtml(offering.offerCode)}" aria-label="Remover ${escapeHtml(offering.discipline)}">×</button>

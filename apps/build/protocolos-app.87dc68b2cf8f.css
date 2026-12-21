@@ -56,9 +56,9 @@
 }
 
 .proto-item.active {
-  border-color: var(--ifba-primary);
+  border-color: var(--ifba-border-strong);
   border-left-color: var(--ifba-primary);
-  background: var(--ifba-primary-soft);
+  background: var(--ifba-surface-3);
   color: var(--ifba-ink);
 }
 
