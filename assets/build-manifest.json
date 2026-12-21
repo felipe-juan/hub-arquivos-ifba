@@ -2,15 +2,15 @@
   "version": "0.3.26",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.f21a9fe4ccae.js",
+    "app.js": "assets/build/app.4f9fb29b40d1.js",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.33efba1c5da4.js",
     "apps/calendario/data/calendar-data.js": "apps/build/calendar-data.c7af92f6d208.js",
-    "apps/doom/doom.css": "apps/build/doom.b2ff5908fd14.css",
+    "apps/doom/doom.css": "apps/build/doom.e0a943095748.css",
     "apps/doom/doom.js": "apps/build/doom.98841ed189c1.js",
     "apps/fluxogramas/data/fluxogramas-data.js": "apps/build/fluxogramas-data.a37b87063d78.js",
     "css/design-system.css": "assets/build/design-system.c6bea54e8964.css",
-    "css/enhancements.css": "assets/build/enhancements.b80ba767b3e6.css",
-    "css/sidebar-quick-search.css": "assets/build/sidebar-quick-search.15bae16aa8f6.css",
+    "css/enhancements.css": "assets/build/enhancements.28829eb40717.css",
+    "css/sidebar-quick-search.css": "assets/build/sidebar-quick-search.2a405d87e397.css",
     "data.js": "assets/build/data.b99a2e4bcac7.js",
     "js/design-system.js": "assets/build/design-system.8100bbabca2e.js",
     "js/enhancements.js": "assets/build/enhancements.9aaad1d9bf82.js",
@@ -22,6 +22,6 @@
     "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.20023476e754.js",
     "js/storage.js": "assets/build/storage.aade70adc118.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.537187c4c204.css"
+    "styles.css": "assets/build/styles.278bf651b76f.css"
   }
 }

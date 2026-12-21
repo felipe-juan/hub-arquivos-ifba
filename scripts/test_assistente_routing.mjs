@@ -416,6 +416,254 @@ const CASES = [
     intent: 'faq',
     cardId: 'barema-atividades-complementares',
     mustInclude: ['Barema']
+  },
+
+  // 8. Phase 4 — Newly added cards & deep WhatsApp student phrasing / collision tests
+  // 8a. Aproveitamento de estudos, Conhecimentos Prévios (ACP) e Transferência
+  {
+    q: 'como funciona prova de conhecimento prévio',
+    intent: 'faq',
+    cardId: 'aproveitamento-conhecimentos-previos',
+    mustInclude: ['CONCAM Res. 004/2025', '31/03/2027', '10 componentes'],
+    mustNotInclude: ['trancamento de matrícula']
+  },
+  {
+    q: 'quero fazer aproveitamento de disciplina de outra faculdade',
+    intent: 'faq',
+    cardId: 'aproveitamento-conhecimentos-previos',
+    mustInclude: ['75%', 'histórico autenticado']
+  },
+  {
+    q: 'quais materias aceitam conhecimentos previos',
+    intent: 'faq',
+    cardId: 'aproveitamento-conhecimentos-previos',
+    mustInclude: ['aptas', 'inaptas']
+  },
+  {
+    q: 'reaproveitamento de calculo',
+    intent: 'faq',
+    cardId: 'aproveitamento-conhecimentos-previos',
+    mustInclude: ['75%'],
+    mustNotInclude: ['MATV15']
+  },
+  {
+    q: 'como funciona transferencia externa pro ifba',
+    intent: 'faq',
+    cardId: 'aproveitamento-conhecimentos-previos',
+    mustInclude: ['35%', '3 semestres']
+  },
+
+  // 8b. Trancamento (regras), Jubilamento e Reintegração (preserving calendar-trancamento for deadline queries!)
+  {
+    q: 'quantos anos ate ser jubilado no bsi',
+    intent: 'faq',
+    cardId: 'trancamento-jubilamento-reintegracao',
+    mustInclude: ['16 semestres', '8 semestres']
+  },
+  {
+    q: 'como funciona trancamento total ou parcial',
+    intent: 'faq',
+    cardId: 'trancamento-jubilamento-reintegracao',
+    mustInclude: ['2 semestres', '3 disciplinas', '1º semestre']
+  },
+  {
+    q: 'posso trancar o curso por motivo de saude fora do prazo',
+    intent: 'faq',
+    cardId: 'trancamento-jubilamento-reintegracao',
+    mustInclude: ['Art. 88', 'atestado']
+  },
+  {
+    q: 'se trancar o semestre conta no prazo maximo de integralizacao?',
+    intent: 'faq',
+    cardId: 'trancamento-jubilamento-reintegracao',
+    mustInclude: ['não entra', '16 semestres']
+  },
+
+  // 8c. Provas passadas, atividades antigas e ementas (must NOT collide with provas finais or discipline schedules!)
+  {
+    q: 'alguem tem provas passadas de redes?',
+    intent: 'faq',
+    cardId: 'provas-atividades-ementas',
+    mustInclude: ['Provas e Atividades Passadas'],
+    mustNotInclude: ['SISV78', '15/07']
+  },
+  {
+    q: 'onde encontro provas antigas de estrutura de dados',
+    intent: 'faq',
+    cardId: 'provas-atividades-ementas',
+    mustInclude: ['Google Drive'],
+    mustNotInclude: ['SISV06']
+  },
+  {
+    q: 'preciso da ementa de banco de dados carimbada',
+    intent: 'faq',
+    cardId: 'provas-atividades-ementas',
+    mustInclude: ['PPC 2024', 'Protocolo'],
+    mustNotInclude: ['SISV10']
+  },
+
+  // 8d. CAPNE, Acessibilidade, Inclusão e Nome Social
+  {
+    q: 'whatsapp do capne',
+    intent: 'faq',
+    cardId: 'capne-inclusao-nome-social',
+    mustInclude: ['CAPNE', 'CONSUP Res. 30/2017']
+  },
+  {
+    q: 'como solicitar uso do nome social no ifba',
+    intent: 'faq',
+    cardId: 'capne-inclusao-nome-social',
+    mustInclude: ['CONSUP Res. 22/2017', '30 dias']
+  },
+  {
+    q: 'tenho tdah consigo tempo extra na prova',
+    intent: 'faq',
+    cardId: 'capne-inclusao-nome-social',
+    mustInclude: ['Art. 121', 'ampliação de tempo']
+  },
+
+  // 8e. Entidades estudantis (BTECH, SINISTRA, DASI), Colegiado e NDE (preserving instagram do dasi -> protocolo-setores!)
+  {
+    q: 'o que e a btech empresa junior',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['@btechjr', '15h/sem']
+  },
+  {
+    q: 'como entrar na atletica sinistra',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['@sinistraifba']
+  },
+  {
+    q: 'quem sao os representantes discentes do colegiado',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['Portaria 184/2025-DG', '2 representantes discentes']
+  },
+  {
+    q: 'o que e o nde do curso',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['Portaria 083/2025-DG', 'Núcleo Docente Estruturante']
+  },
+
+  // 8f. Ausência docente e reposição de aulas
+  {
+    q: 'professor faltou como funciona reposicao de aula',
+    intent: 'faq',
+    cardId: 'ausencia-docente-reposicao',
+    mustInclude: ['CONSUP Res. 178/2025', 'anuência da Coordenação']
+  },
+  {
+    q: 'norma de ausencia docente no ifba',
+    intent: 'faq',
+    cardId: 'ausencia-docente-reposicao',
+    mustInclude: ['15 dias', '48 horas']
+  },
+
+  // 8g. Enriched existing cards — follow-up student questions & triggers
+  {
+    q: 'onde mando os certificados das horas complementares caac',
+    intent: 'faq',
+    cardId: 'barema-atividades-complementares',
+    mustInclude: ['caac.bsi.vdc@ifba.edu.br', '60%']
+  },
+  {
+    q: 'quantas horas complementares na matriz 2017 barema antigo',
+    intent: 'faq',
+    cardId: 'barema-atividades-complementares',
+    mustInclude: ['200 horas', '110 horas']
+  },
+  {
+    q: 'curso da alura conta como hora complementar no barema',
+    intent: 'faq',
+    cardId: 'barema-atividades-complementares',
+    mustInclude: ['Alura', 'caac.bsi.vdc@ifba.edu.br']
+  },
+  {
+    q: 'trabalho clt posso convalidar estagio por caracterizacao de experiencia',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    mustInclude: ['Caracterização de Experiência', 'CTPS', 'Art. 13']
+  },
+  {
+    q: 'estagio e obrigatorio no ppc 2024',
+    intent: 'faq',
+    cardId: 'estagio-caens',
+    mustInclude: ['não obrigatório', 'PPC 2024']
+  },
+  {
+    q: 'como matricular em tcc 1 e termo de aceite de orientador',
+    intent: 'faq',
+    cardId: 'tcc-pfc',
+    mustInclude: ['Termo de Aceite', 'Súmula', 'NF ≥ 7,0']
+  },
+  {
+    q: 'posso trocar de orientador no tcc',
+    intent: 'faq',
+    cardId: 'tcc-pfc',
+    mustInclude: ['Troca de orientador', 'Colegiado']
+  },
+  {
+    q: 'como pedir atendimento domiciliar por atestado medico',
+    intent: 'faq',
+    cardId: 'segunda-chamada-atestado',
+    mustInclude: ['superiores a 15 dias', '60 dias']
+  },
+  {
+    q: 'qual a media minima para fazer a prova final',
+    intent: 'faq',
+    cardId: 'notas-prova-final-frequencia',
+    mustInclude: ['MP ≥ 2,5', 'reprovação direta']
+  },
+  {
+    q: 'quantas faltas reprova em uma materia',
+    intent: 'faq',
+    cardId: 'notas-prova-final-frequencia',
+    mustInclude: ['75%', '18 aulas']
+  },
+  {
+    q: 'qual a diferenca entre cre e cap na prioridade de matricula',
+    intent: 'faq',
+    cardId: 'matricula-reajuste',
+    mustInclude: ['CAP = CRE × ND − RPF × NS', 'concluintes']
+  },
+  {
+    q: 'choque de horario e minimo de disciplinas por semestre',
+    intent: 'faq',
+    cardId: 'matricula-reajuste',
+    mustInclude: ['3 disciplinas', 'choque de horário']
+  },
+  {
+    q: 'como acompanhar o andamento do meu processo no sei',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['Pesquisa Pública do SEI']
+  },
+  {
+    q: 'as 3 optativas precisam ser de grupos diferentes',
+    intent: 'faq',
+    cardId: 'matriz-optativas-migracao',
+    mustInclude: ['180 horas', 'não precisa dividir entre grupos']
+  },
+  {
+    q: 'como funciona o auxilio oculos no paae',
+    intent: 'assistance',
+    cardId: 'auxilios-paae',
+    mustInclude: ['Auxílio para Óculos', 'PAAE']
+  },
+  {
+    q: 'qual o valor do auxilio transporte paae',
+    intent: 'assistance',
+    cardId: 'auxilios-paae',
+    mustInclude: ['R$ 240,00', 'PAAE']
+  },
+  {
+    q: 'contato do servico social',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['servicosocial.ifba@gmail.com']
   }
 ];
 

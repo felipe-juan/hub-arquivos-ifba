@@ -538,7 +538,7 @@ function regexStrictPattern(term = "") {
 }
 
 function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = []) {
-  let safe = escapeHtml(text || "");
+  let safe = escapeHtml(String(text || "").normalize("NFC"));
   const seen = new Set();
   const strictItems = (strictTerms || [])
     .map(term => ({ term, key: `strict:${rawSearchText(term).trim()}` }))

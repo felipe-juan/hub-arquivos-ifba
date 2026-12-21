@@ -11,12 +11,12 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/styles.537187c4c204.css",
-  "assets/build/enhancements.b80ba767b3e6.css",
-  "assets/build/sidebar-quick-search.15bae16aa8f6.css",
+  "assets/build/styles.278bf651b76f.css",
+  "assets/build/enhancements.28829eb40717.css",
+  "assets/build/sidebar-quick-search.2a405d87e397.css",
   "assets/build/design-system.c6bea54e8964.css",
   "assets/build/data.b99a2e4bcac7.js",
-  "assets/build/app.f21a9fe4ccae.js",
+  "assets/build/app.4f9fb29b40d1.js",
   "assets/build/storage.aade70adc118.js",
   "assets/build/design-system.8100bbabca2e.js",
   "assets/build/where-data.a73613f02048.js",
@@ -60,7 +60,7 @@ const CORE = [
   "./apps/barema/data/source-metadata.json",
   "./apps/doom/",
   "./apps/doom/index.html",
-  "apps/build/doom.b2ff5908fd14.css",
+  "apps/build/doom.e0a943095748.css",
   "apps/build/doom.98841ed189c1.js",
   "./apps/doom/vendor/runtime-manifest.json",
   "./apps/doom/coi-serviceworker.js",
@@ -68,8 +68,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/styles.537187c4c204.css", "assets/build/enhancements.b80ba767b3e6.css", "assets/build/sidebar-quick-search.15bae16aa8f6.css", "assets/build/design-system.c6bea54e8964.css",
-  "assets/build/data.b99a2e4bcac7.js", "assets/build/app.f21a9fe4ccae.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.8100bbabca2e.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/styles.278bf651b76f.css", "assets/build/enhancements.28829eb40717.css", "assets/build/sidebar-quick-search.2a405d87e397.css", "assets/build/design-system.c6bea54e8964.css",
+  "assets/build/data.b99a2e4bcac7.js", "assets/build/app.4f9fb29b40d1.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.8100bbabca2e.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

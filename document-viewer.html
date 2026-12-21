@@ -9,9 +9,9 @@
     :root{--radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-pill:999px;color-scheme:dark;--bg:#0f1316;--panel:#151a1f;--soft:#20272d;--text:#f1f5f8;--muted:#92a0ad;--line:#2a333c;--accent:#1f8052;--hit:rgba(255,210,72,.5);--toolbar-h:58px}
     @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f5f7f6;--panel:#ffffff;--soft:#f0f3f2;--text:#14201c;--muted:#556660;--line:#d6dedb;--accent:#1b7a4a;--hit:rgba(255,193,7,.42)}}
     html[data-theme="light"]{color-scheme:light;--bg:#f5f7f6;--panel:#ffffff;--soft:#f0f3f2;--text:#14201c;--muted:#556660;--line:#d6dedb;--accent:#1b7a4a;--hit:rgba(255,193,7,.42)}
-    *{box-sizing:border-box}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a,input{font:inherit}.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.58rem .8rem;padding-top:max(.58rem,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);transition:transform .2s ease,opacity .2s ease}.title{min-width:0;display:flex;align-items:center;gap:.55rem}.back-link{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);color:var(--text);text-decoration:none;font-weight:750}.title-copy{min-width:0}.title strong{display:block;max-width:min(48vw,700px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}.title small{display:block;color:var(--muted);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.actions button,.actions a{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.38rem .58rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);color:var(--text);text-decoration:none;cursor:pointer}.actions button:disabled{opacity:.38;cursor:not-allowed}.actions .primary{background:var(--accent);color:#fff;border-color:transparent}.page-input{width:60px;min-height:36px;padding:.32rem .42rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);text-align:center}.stage{position:relative;display:grid;place-items:start center;min-height:0;padding:1rem;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-gutter:stable}.paper{position:relative;width:max-content;min-width:180px;min-height:240px;display:block;background:#fff;box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.16);transform-origin:0 0;will-change:transform}.paper canvas{display:block;border:0;background:#fff;transition:opacity .16s ease}.paper.is-refining canvas{opacity:.96}.highlightLayer{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;mix-blend-mode:multiply}.highlightLayer .highlight-rect{position:absolute;background:var(--hit);box-shadow:0 0 0 1px color-mix(in srgb,var(--hit) 72%,transparent);border-radius:2px;pointer-events:none}.textLayer{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:1;line-height:1;text-align:initial;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none}.textLayer :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0% 0%}.textLayer span.markedContent{top:0;height:0}.textLayer span::selection,.textLayer mark::selection{background:rgba(27,122,74,.32)}.textLayer .search-hit{background:transparent;box-shadow:none;border-radius:0}.textLayer mark.search-hit{position:static;display:inline;margin:0;padding:0;font:inherit;color:transparent;background:transparent;box-shadow:none}.status{position:absolute;top:1rem;left:50%;z-index:8;width:min(calc(100% - 2rem),720px);transform:translateX(-50%);padding:1rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);color:var(--muted);text-align:center}.status strong{display:block;color:var(--text);margin-bottom:.25rem}.status[hidden]{display:none}.error-actions{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.error-actions a{color:var(--text)}.page-skeleton{width:min(92vw,760px);aspect-ratio:1/1.414;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-xs);background:var(--soft)}.page-skeleton[hidden]{display:none}.match-note{position:fixed;right:1rem;bottom:1rem;z-index:15;max-width:min(360px,calc(100vw - 2rem));padding:.52rem .75rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--muted);font-size:.74rem;box-shadow:0 4px 16px rgba(0,0,0,.22);pointer-events:none;transition:opacity .2s ease}.match-note strong{color:var(--text)}.match-note[hidden]{display:none}.gesture-help{display:none}.viewer.is-gesture-active .paper{transition:none}.viewer:not(.is-gesture-active) .paper{transition:transform .12s ease}
-    @media(max-width:760px){:root{--toolbar-h:72px}.viewer{display:block;height:100vh;height:100dvh;overflow:hidden}.toolbar{position:fixed;top:auto;right:0;bottom:0;left:0;min-height:var(--toolbar-h);padding:.42rem max(.45rem,env(safe-area-inset-right)) max(.42rem,env(safe-area-inset-bottom)) max(.45rem,env(safe-area-inset-left));border-top:1px solid var(--line);border-bottom:0;align-items:center;flex-wrap:nowrap}.viewer.controls-hidden .toolbar{transform:translateY(calc(100% + env(safe-area-inset-bottom)));opacity:.15;pointer-events:none}.title{flex:0 1 auto;max-width:34vw}.title-copy small{display:none}.title strong{max-width:24vw;font-size:.72rem}.back-link{min-width:42px;min-height:42px}.actions{flex:1;justify-content:flex-end;gap:.22rem;flex-wrap:nowrap}.actions button,.actions a{min-width:42px;min-height:42px;padding:.35rem .45rem}.actions .label{display:none}.page-input{width:50px;min-height:42px}.zoom-secondary{display:none}.stage{height:100%;min-height:0;padding:.5rem .5rem calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .7rem)}.paper canvas{box-shadow:0 8px 24px rgba(0,0,0,.28)}.page-skeleton{width:min(94vw,620px)}.match-note{right:.55rem;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);max-width:calc(100vw - 1.1rem);border-radius:var(--radius-md)}.gesture-help{display:block;position:fixed;left:50%;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);z-index:12;transform:translateX(-50%);padding:.35rem .55rem;border-radius:var(--radius-pill);background:rgba(0,0,0,.58);color:#fff;font-size:.66rem;pointer-events:none;opacity:0;transition:opacity .2s ease}.gesture-help.visible{opacity:1}}
-    @media(max-width:430px){.title-copy{display:none}.title{max-width:none}.back-link{min-width:36px;min-height:38px}.actions{justify-content:space-between}.actions .download-action{display:none}.page-input{width:42px;min-height:38px}.actions button,.actions a{min-width:35px;min-height:38px;padding:.22rem .3rem}}
+    *{box-sizing:border-box}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a,input{font:inherit}.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.58rem .8rem;padding-top:max(.58rem,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);transition:transform .2s ease,opacity .2s ease}.title{min-width:0;display:flex;align-items:center;gap:.55rem}.back-link{width:36px;height:36px;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);color:var(--text);text-decoration:none;font-weight:750;line-height:1}.title-copy{min-width:0}.title strong{display:block;max-width:min(48vw,700px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}.title small{display:block;color:var(--muted);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}.actions label{display:inline-flex;align-items:center;margin:0}#pageCount{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 .15rem;color:var(--muted);font-size:.82rem;line-height:1;white-space:nowrap;flex-shrink:0}.actions button,.actions a{height:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:0 .58rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);color:var(--text);text-decoration:none;line-height:1;cursor:pointer}.actions button:disabled{opacity:.38;cursor:not-allowed}.actions .primary{background:var(--accent);color:#fff;border-color:transparent}.page-input{width:60px;height:36px;min-height:36px;padding:0 .42rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);text-align:center;line-height:1}.stage{position:relative;display:grid;place-items:start center;min-height:0;padding:1rem;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-gutter:stable}.paper{position:relative;width:max-content;min-width:180px;min-height:240px;display:block;background:#fff;box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.16);transform-origin:0 0;will-change:transform}.paper canvas{display:block;border:0;background:#fff;transition:opacity .16s ease}.paper.is-refining canvas{opacity:.96}.highlightLayer{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;mix-blend-mode:multiply}.highlightLayer .highlight-rect{position:absolute;background:var(--hit);box-shadow:0 0 0 1px color-mix(in srgb,var(--hit) 72%,transparent);border-radius:2px;pointer-events:none}.textLayer{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:1;line-height:1;text-align:initial;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none}.textLayer :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0% 0%}.textLayer span.markedContent{top:0;height:0}.textLayer span::selection,.textLayer mark::selection{background:rgba(27,122,74,.32)}.textLayer .search-hit{background:transparent;box-shadow:none;border-radius:0}.textLayer mark.search-hit{position:static;display:inline;margin:0;padding:0;font:inherit;letter-spacing:inherit;word-spacing:inherit;color:transparent;background:transparent;box-shadow:none}.status{position:absolute;top:1rem;left:50%;z-index:8;width:min(calc(100% - 2rem),720px);transform:translateX(-50%);padding:1rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);color:var(--muted);text-align:center}.status strong{display:block;color:var(--text);margin-bottom:.25rem}.status[hidden]{display:none}.error-actions{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.error-actions a{color:var(--text)}.page-skeleton{width:min(92vw,760px);aspect-ratio:1/1.414;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-xs);background:var(--soft)}.page-skeleton[hidden]{display:none}.match-note{position:fixed;right:1rem;bottom:1rem;z-index:15;max-width:min(360px,calc(100vw - 2rem));padding:.52rem .75rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);color:var(--muted);font-size:.74rem;box-shadow:0 4px 16px rgba(0,0,0,.22);pointer-events:none;transition:opacity .2s ease}.match-note strong{color:var(--text)}.match-note[hidden]{display:none}.gesture-help{display:none}.viewer.is-gesture-active .paper{transition:none}.viewer:not(.is-gesture-active) .paper{transition:transform .12s ease}
+    @media(max-width:760px){:root{--toolbar-h:72px}.viewer{display:block;height:100vh;height:100dvh;overflow:hidden}.toolbar{position:fixed;top:auto;right:0;bottom:0;left:0;min-height:var(--toolbar-h);padding:.42rem max(.45rem,env(safe-area-inset-right)) max(.42rem,env(safe-area-inset-bottom)) max(.45rem,env(safe-area-inset-left));border-top:1px solid var(--line);border-bottom:0;align-items:center;flex-wrap:nowrap}.viewer.controls-hidden .toolbar{transform:translateY(calc(100% + env(safe-area-inset-bottom)));opacity:.15;pointer-events:none}.title{flex:0 1 auto;max-width:34vw}.title-copy small{display:none}.title strong{max-width:24vw;font-size:.72rem}.back-link{width:42px;height:42px;min-width:42px;min-height:42px}.actions{flex:1;justify-content:flex-end;gap:.22rem;flex-wrap:nowrap}.actions button,.actions a{height:42px;min-width:42px;min-height:42px;padding:0 .45rem}.actions .label{display:none}.page-input{width:50px;height:42px;min-height:42px}#pageCount{height:42px;font-size:.74rem}.zoom-secondary{display:none}.stage{height:100%;min-height:0;padding:.5rem .5rem calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .7rem)}.paper canvas{box-shadow:0 8px 24px rgba(0,0,0,.28)}.page-skeleton{width:min(94vw,620px)}.match-note{right:.55rem;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);max-width:calc(100vw - 1.1rem);border-radius:var(--radius-md)}.gesture-help{display:block;position:fixed;left:50%;bottom:calc(var(--toolbar-h) + env(safe-area-inset-bottom) + .55rem);z-index:12;transform:translateX(-50%);padding:.35rem .55rem;border-radius:var(--radius-pill);background:rgba(0,0,0,.58);color:#fff;font-size:.66rem;pointer-events:none;opacity:0;transition:opacity .2s ease}.gesture-help.visible{opacity:1}}
+    @media(max-width:430px){.title-copy{display:none}.title{max-width:none}.back-link{width:36px;height:38px;min-width:36px;min-height:38px}.actions{justify-content:space-between}.actions .download-action{display:none}.page-input{width:42px;height:38px;min-height:38px}#pageCount{height:38px;font-size:.72rem}.actions button,.actions a{height:38px;min-width:35px;min-height:38px;padding:0 .3rem}}
     @media(prefers-reduced-motion:reduce){.toolbar,.paper,.match-note,.gesture-help{transition:none}.page-skeleton::after{animation:none;transform:none;background:rgba(255,255,255,.06)}}
 
     .view-mode-toggle[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 72%,var(--line));background:color-mix(in srgb,var(--accent) 18%,var(--soft));color:var(--text)}
@@ -417,13 +417,112 @@
         safeSet(storageKey, String(page));
       }
 
-      function buildNormalizedMap(spans) {
+      // HUB_PDF_HIGHLIGHT_ENGINE_START
+      const COMBINING_MARK_RE = /\p{M}/u;
+      const ALL_COMBINING_MARKS_RE = /\p{M}+/gu;
+      const IGNORABLE_FORMAT_RE = /[\u00AD\u200B\u200C\u200D\uFEFF]/;
+
+      function resolvePdfFontStyle(fontObj, styleInfo) {
+        const rawName = String(fontObj?.name || "").replace(/^[A-Z]{6}\+/, "").trim();
+        const lower = rawName.toLowerCase();
+        const fallback = String(styleInfo?.fontFamily || fontObj?.fallbackName || "sans-serif").trim() || "sans-serif";
+        let fontFamily = fallback;
+        if (/(?:arial|helvetica|arimo|liberation\s*sans|nimbus\s*sans)/i.test(rawName)) {
+          fontFamily = 'Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif';
+        } else if (/(?:times|tinos|liberation\s*serif|nimbus\s*roman)/i.test(rawName)) {
+          fontFamily = '"Times New Roman", "Liberation Serif", Times, Georgia, serif';
+        } else if (/(?:courier|cousine|liberation\s*mono|nimbus\s*mono|consolas)/i.test(rawName)) {
+          fontFamily = '"Courier New", "Liberation Mono", Courier, monospace';
+        } else if (/(?:calibri|carlito)/i.test(rawName)) {
+          fontFamily = 'Calibri, Carlito, Arial, "Liberation Sans", sans-serif';
+        } else if (/(?:cambria|caladea)/i.test(rawName)) {
+          fontFamily = 'Cambria, Caladea, "Times New Roman", "Liberation Serif", serif';
+        } else if (lower.includes("verdana")) {
+          fontFamily = 'Verdana, "DejaVu Sans", Arial, sans-serif';
+        } else if (lower.includes("tahoma")) {
+          fontFamily = 'Tahoma, "DejaVu Sans", Arial, sans-serif';
+        } else if (lower.includes("georgia")) {
+          fontFamily = 'Georgia, "Liberation Serif", serif';
+        } else if (fallback === "sans-serif") {
+          fontFamily = 'Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif';
+        } else if (fallback === "serif") {
+          fontFamily = '"Times New Roman", "Liberation Serif", Times, Georgia, serif';
+        } else if (fallback === "monospace") {
+          fontFamily = '"Courier New", "Liberation Mono", Courier, monospace';
+        }
+        const isBold = Boolean(fontObj?.bold || fontObj?.black || /(?:^|[-_\s,])(?:bold|black|heavy|semibold|demibold|extrabold|bd|bx)\b|boldmt|bolditalic|boldoblique/i.test(rawName));
+        const isItalic = Boolean(fontObj?.italic || /(?:italic|oblique|slanted)/i.test(rawName));
+        return {
+          fontFamily,
+          fontWeight: isBold ? "700" : "400",
+          fontStyle: isItalic ? "italic" : "normal"
+        };
+      }
+
+      function getSpanRawText(entry) {
+        if (typeof entry === "string") return entry;
+        if (!entry) return "";
+        return typeof entry.textContent === "string" ? entry.textContent : String(entry.text || "");
+      }
+
+      function getSpanRect(entry) {
+        if (!entry || typeof entry === "string") return null;
+        if (entry.rect && typeof entry.rect.width === "number") return entry.rect;
+        if (typeof entry.getBoundingClientRect === "function") {
+          const rect = entry.getBoundingClientRect();
+          if (rect && (rect.width > 0 || rect.height > 0)) return rect;
+        }
+        return null;
+      }
+
+      function hasLineBreakBetween(prevSpan, currSpan) {
+        if (!prevSpan || !currSpan || typeof prevSpan === "string" || typeof currSpan === "string") return false;
+        if (currSpan.brBefore) return true;
+        let node = prevSpan.nextSibling;
+        let steps = 0;
+        while (node && node !== currSpan && steps < 8) {
+          if (node.nodeName === "BR") return true;
+          node = node.nextSibling;
+          steps += 1;
+        }
+        return false;
+      }
+
+      function shouldInsertSyntheticSpace(prevSpan, currSpan, currRaw, options = {}) {
+        if (!currRaw) return false;
+        if (/^\s/u.test(currRaw) || COMBINING_MARK_RE.test(currRaw[0])) return false;
+        if (currSpan && typeof currSpan === "object" && typeof currSpan.adjacent === "boolean") {
+          return !currSpan.adjacent;
+        }
+        if (hasLineBreakBetween(prevSpan, currSpan)) return true;
+        const prevRect = getSpanRect(prevSpan);
+        const currRect = getSpanRect(currSpan);
+        if (prevRect && currRect && prevRect.height > 0 && currRect.height > 0) {
+          const lineHeight = Math.min(prevRect.height, currRect.height);
+          const sameLine = Math.abs(currRect.top - prevRect.top) <= lineHeight * 0.65
+            && currRect.bottom >= prevRect.top
+            && prevRect.bottom >= currRect.top;
+          if (!sameLine) return true;
+          const horizontalGap = currRect.left - prevRect.right;
+          if (horizontalGap >= -lineHeight * 0.55 && horizontalGap < lineHeight * 0.16) {
+            return false;
+          }
+          return true;
+        }
+        if (options.joinAdjacent) return false;
+        return true;
+      }
+
+      function buildNormalizedMap(spans, options = {}) {
         let norm = "";
         const map = [];
+        const trailingMarks = new Map();
+        let prevSpan = null;
         for (let sIndex = 0; sIndex < spans.length; sIndex += 1) {
-          const raw = spans[sIndex].textContent || "";
+          const span = spans[sIndex];
+          const raw = getSpanRawText(span);
           if (!raw) continue;
-          if (norm.length && !/\s$/.test(norm) && !/^\s/.test(raw)) {
+          if (norm.length && !norm.endsWith(" ") && shouldInsertSyntheticSpace(prevSpan, span, raw, options)) {
             norm += " ";
             map.push(null);
           }
@@ -431,20 +530,199 @@
             const cp = raw.codePointAt(i);
             const step = cp > 0xffff ? 2 : 1;
             const ch = raw.slice(i, i + step);
-            const stripped = ch.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-            if (!stripped) {
+            if (IGNORABLE_FORMAT_RE.test(ch)) {
               const prev = map[map.length - 1];
-              if (prev && prev.spanIndex === sIndex) prev.end = i + step;
-            } else {
-              for (let k = 0; k < stripped.length; k += 1) {
-                norm += stripped[k];
-                map.push({ spanIndex: sIndex, start: i, end: i + step });
+              if (prev && prev.spanIndex === sIndex && !prev.isSpace) prev.end = i + step;
+              i += step;
+              continue;
+            }
+            if (COMBINING_MARK_RE.test(ch)) {
+              const prevIdx = map.length - 1;
+              const prev = map[prevIdx];
+              if (prev && prev.spanIndex === sIndex && !prev.isSpace) {
+                prev.end = i + step;
+              } else if (prev && !prev.isSpace) {
+                let extra = trailingMarks.get(prevIdx);
+                if (!extra) {
+                  extra = [];
+                  trailingMarks.set(prevIdx, extra);
+                }
+                extra.push({ spanIndex: sIndex, start: i, end: i + step });
+              }
+              i += step;
+              continue;
+            }
+            const decomposed = ch.normalize("NFKD").replace(ALL_COMBINING_MARKS_RE, "");
+            if (!decomposed) {
+              const prev = map[map.length - 1];
+              if (prev && prev.spanIndex === sIndex && !prev.isSpace) prev.end = i + step;
+              i += step;
+              continue;
+            }
+            if (/^\s+$/u.test(decomposed)) {
+              if (norm.endsWith(" ")) {
+                const prev = map[map.length - 1];
+                if (prev && prev.spanIndex === sIndex && prev.isSpace) prev.end = i + step;
+              } else {
+                norm += " ";
+                map.push({ spanIndex: sIndex, start: i, end: i + step, isSpace: true });
+              }
+              i += step;
+              continue;
+            }
+            const lowered = decomposed.toLowerCase();
+            for (let k = 0; k < lowered.length; k += 1) {
+              const outChar = lowered[k];
+              if (/\s/u.test(outChar)) {
+                if (!norm.endsWith(" ")) {
+                  norm += " ";
+                  map.push({ spanIndex: sIndex, start: i, end: i + step, isSpace: true });
+                }
+              } else {
+                norm += outChar;
+                map.push({ spanIndex: sIndex, start: i, end: i + step, isSpace: false });
               }
             }
             i += step;
           }
+          prevSpan = span;
         }
-        return { norm, map };
+        return { norm, map, trailingMarks };
+      }
+
+      function computeHighlightRanges(spans, regex, options = {}) {
+        const perSpanRanges = new Map();
+        if (!regex || !spans?.length) return { count: 0, perSpanRanges, norm: "" };
+        const { norm, map, trailingMarks } = buildNormalizedMap(spans, options);
+        if (!norm) return { count: 0, perSpanRanges, norm };
+        regex.lastIndex = 0;
+        let count = 0;
+        const addCell = cell => {
+          if (!cell) return false;
+          let list = perSpanRanges.get(cell.spanIndex);
+          if (!list) {
+            list = [];
+            perSpanRanges.set(cell.spanIndex, list);
+          }
+          list.push({ start: cell.start, end: cell.end });
+          return true;
+        };
+        let match;
+        while ((match = regex.exec(norm)) !== null) {
+          const matchStart = match.index + match[1].length;
+          const matchEnd = matchStart + match[2].length;
+          let matchedAny = false;
+          for (let idx = matchStart; idx < matchEnd; idx += 1) {
+            if (addCell(map[idx])) matchedAny = true;
+            const extras = trailingMarks.get(idx);
+            if (extras) {
+              for (const extra of extras) addCell(extra);
+            }
+          }
+          if (matchedAny) count += 1;
+        }
+        for (const [spanIndex, list] of perSpanRanges.entries()) {
+          const rawLen = getSpanRawText(spans[spanIndex]).length;
+          list.sort((a, b) => a.start - b.start || a.end - b.end);
+          const merged = [];
+          for (const item of list) {
+            const start = clamp(item.start, 0, rawLen);
+            const end = clamp(item.end, start, rawLen);
+            if (end <= start) continue;
+            const last = merged[merged.length - 1];
+            if (last && start <= last.end) last.end = Math.max(last.end, end);
+            else merged.push({ start, end });
+          }
+          if (merged.length) perSpanRanges.set(spanIndex, merged);
+          else perSpanRanges.delete(spanIndex);
+        }
+        return { count, perSpanRanges, norm };
+      }
+
+      function getLeafTextSpans(layer) {
+        if (!layer) return [];
+        return [...layer.querySelectorAll("span")].filter(span => !span.querySelector("span"));
+      }
+      // HUB_PDF_HIGHLIGHT_ENGINE_END
+
+      const layerCalibrationMeta = new WeakMap();
+
+      function pairTextDivsWithItems(textDivs, content) {
+        const textItems = (content?.items || []).filter(item => item && typeof item.str === "string");
+        const pairs = [];
+        let cursor = 0;
+        for (const span of textDivs || []) {
+          if (!span || span.nodeType !== 1) continue;
+          const text = span.textContent || "";
+          let matched = null;
+          for (let probe = cursor; probe < Math.min(textItems.length, cursor + 8); probe += 1) {
+            if (textItems[probe].str === text) {
+              matched = textItems[probe];
+              cursor = probe + 1;
+              break;
+            }
+          }
+          if (matched) pairs.push({ span, item: matched });
+        }
+        return pairs;
+      }
+
+      function calibrateTextLayerSpans(layer) {
+        const meta = layerCalibrationMeta.get(layer);
+        if (!meta || !layer?.isConnected || layer.clientWidth <= 0) return false;
+        const { pdfPage, viewport, content, pairs } = meta;
+        if (!pairs.length) return true;
+        const measurable = [];
+        let missingCommonObj = false;
+        for (const { span, item } of pairs) {
+          if (!span.isConnected) continue;
+          const fontName = item.fontName || "";
+          let fontObj = null;
+          if (fontName && pdfPage?.commonObjs?.has?.(fontName)) {
+            try { fontObj = pdfPage.commonObjs.get(fontName); } catch (_) {}
+          } else if (fontName) {
+            missingCommonObj = true;
+          }
+          const styleInfo = content?.styles?.[fontName];
+          const resolved = resolvePdfFontStyle(fontObj, styleInfo);
+          span.style.fontFamily = resolved.fontFamily;
+          span.style.fontWeight = resolved.fontWeight;
+          span.style.fontStyle = resolved.fontStyle;
+          if (styleInfo?.vertical || !item.str.trim() || !(Number(item.width) > 0)) continue;
+          const pdfWidthPx = Math.abs(item.width * viewport.scale);
+          if (pdfWidthPx <= 0.5) continue;
+          const prevTransform = span.style.transform || "";
+          const rotateMatch = prevTransform.match(/rotate\([^)]+\)/);
+          const rotatePrefix = rotateMatch ? `${rotateMatch[0]} ` : "";
+          span.style.transform = "none";
+          measurable.push({ span, pdfWidthPx, rotatePrefix, prevTransform });
+        }
+        if (measurable.length) {
+          const measureRange = document.createRange();
+          for (const entry of measurable) {
+            let measuredWidth = 0;
+            try {
+              measureRange.selectNodeContents(entry.span);
+              measuredWidth = measureRange.getBoundingClientRect().width;
+            } catch (_) {}
+            if (!(measuredWidth > 0.5)) {
+              measuredWidth = entry.span.getBoundingClientRect().width;
+            }
+            entry.measuredWidth = measuredWidth;
+          }
+          for (const entry of measurable) {
+            if (entry.measuredWidth > 0.5) {
+              const scaleX = entry.pdfWidthPx / entry.measuredWidth;
+              if (Number.isFinite(scaleX) && scaleX >= 0.25 && scaleX <= 4) {
+                entry.span.style.transform = `${entry.rotatePrefix}scaleX(${scaleX.toFixed(6)})`;
+                continue;
+              }
+            }
+            entry.span.style.transform = entry.prevTransform;
+          }
+        }
+        meta.fontsResolved = !missingCommonObj;
+        return meta.fontsResolved;
       }
 
       function syncHighlightOverlay(pageContainer, layer, overlay) {
@@ -462,10 +740,12 @@
           const rects = range.getClientRects();
           for (const rect of rects) {
             if (rect.width <= 0.25 || rect.height <= 0.25) continue;
-            const leftPct = clamp(((rect.left - containerRect.left) / containerRect.width) * 100, 0, 100);
-            const topPct = clamp(((rect.top - containerRect.top) / containerRect.height) * 100, 0, 100);
-            const rightPct = clamp(((rect.right - containerRect.left) / containerRect.width) * 100, 0, 100);
-            const bottomPct = clamp(((rect.bottom - containerRect.top) / containerRect.height) * 100, 0, 100);
+            const padX = clamp(rect.height * 0.055, 0.5, 1.5);
+            const padY = clamp(rect.height * 0.04, 0, 1);
+            const leftPct = clamp(((rect.left - padX - containerRect.left) / containerRect.width) * 100, 0, 100);
+            const topPct = clamp(((rect.top - padY - containerRect.top) / containerRect.height) * 100, 0, 100);
+            const rightPct = clamp(((rect.right + padX - containerRect.left) / containerRect.width) * 100, 0, 100);
+            const bottomPct = clamp(((rect.bottom + padY - containerRect.top) / containerRect.height) * 100, 0, 100);
             const widthPct = rightPct - leftPct;
             const heightPct = bottomPct - topPct;
             if (widthPct <= 0 || heightPct <= 0) continue;
@@ -483,16 +763,18 @@
         return { count: marks.length, first };
       }
 
-      function repositionVisibleHighlights() {
+      function repositionVisibleHighlights(recalibrate = false) {
         if (!hasHighlightQuery) return;
         if (viewMode === "page") {
           if (!paper.hidden && textLayer.childElementCount) {
+            if (recalibrate || layerCalibrationMeta.get(textLayer)?.fontsResolved === false) calibrateTextLayerSpans(textLayer);
             syncHighlightOverlay(paper, textLayer, highlightLayerEl);
           }
           return;
         }
         for (const entry of continuousEntries.values()) {
           if (entry.renderedKey && !entry.canvas.hidden && entry.textLayer.childElementCount) {
+            if (recalibrate || layerCalibrationMeta.get(entry.textLayer)?.fontsResolved === false) calibrateTextLayerSpans(entry.textLayer);
             syncHighlightOverlay(entry.shell, entry.textLayer, entry.highlightLayer);
           }
         }
@@ -504,13 +786,13 @@
           if (!hasHighlightQuery || highlightResizeFrame) return;
           highlightResizeFrame = requestAnimationFrame(() => {
             highlightResizeFrame = 0;
-            repositionVisibleHighlights();
+            repositionVisibleHighlights(false);
           });
         })
         : null;
       highlightResizeObserver?.observe(paper);
       document.fonts?.ready?.then(() => {
-        if (hasHighlightQuery) requestAnimationFrame(repositionVisibleHighlights);
+        if (hasHighlightQuery) requestAnimationFrame(() => repositionVisibleHighlights(true));
       }).catch(() => {});
 
       function highlightLayer(layer, allowPendingScroll = false, pageContainer = paper, overlay = highlightLayerEl) {
@@ -518,36 +800,11 @@
         let first = null;
         if (overlay) overlay.replaceChildren();
         if (!highlightRegex) return { count, first };
-        const spans = [...layer.querySelectorAll("span")];
+        const spans = getLeafTextSpans(layer);
         if (!spans.length) return { count, first };
-        const { norm, map } = buildNormalizedMap(spans);
-        if (!norm) return { count, first };
-        highlightRegex.lastIndex = 0;
-        const perSpanRanges = new Map();
-        let match;
-        while ((match = highlightRegex.exec(norm)) !== null) {
-          const matchStart = match.index + match[1].length;
-          const matchEnd = matchStart + match[2].length;
-          let matchedAny = false;
-          for (let idx = matchStart; idx < matchEnd; idx += 1) {
-            const cell = map[idx];
-            if (!cell) continue;
-            matchedAny = true;
-            let list = perSpanRanges.get(cell.spanIndex);
-            if (!list) {
-              list = [];
-              perSpanRanges.set(cell.spanIndex, list);
-            }
-            const last = list[list.length - 1];
-            if (last && cell.start <= last.end) {
-              last.end = Math.max(last.end, cell.end);
-            } else {
-              list.push({ start: cell.start, end: cell.end });
-            }
-          }
-          if (matchedAny) count += 1;
-        }
-        for (const [spanIndex, ranges] of perSpanRanges.entries()) {
+        const computed = computeHighlightRanges(spans, highlightRegex);
+        count = computed.count;
+        for (const [spanIndex, ranges] of computed.perSpanRanges.entries()) {
           const span = spans[spanIndex];
           const raw = span.textContent || "";
           const frag = document.createDocumentFragment();
@@ -598,15 +855,27 @@
           const nextLayer = document.createElement("div");
           nextLayer.className = "textLayer";
           nextLayer.style.setProperty("--scale-factor", String(viewport.scale));
-          const task = pdfjsLib.renderTextLayer({ textContentSource: content, container: nextLayer, viewport, textDivs: [] });
+          const textDivs = [];
+          const task = pdfjsLib.renderTextLayer({ textContentSource: content, container: nextLayer, viewport, textDivs });
           textRenderTask = task;
           await task.promise;
           if (textRenderTask === task) textRenderTask = null;
           if (serial !== renderSerial || viewMode !== "page") return;
           textLayer.replaceChildren(...nextLayer.childNodes);
+          layerCalibrationMeta.set(textLayer, {
+            pdfPage,
+            viewport,
+            content,
+            pairs: pairTextDivsWithItems(textDivs, content),
+            fontsResolved: false
+          });
+          calibrateTextLayerSpans(textLayer);
           const hits = highlightLayer(textLayer, true, paper, highlightLayerEl).count;
           requestAnimationFrame(() => {
-            if (serial === renderSerial && viewMode === "page") syncHighlightOverlay(paper, textLayer, highlightLayerEl);
+            if (serial === renderSerial && viewMode === "page") {
+              if (layerCalibrationMeta.get(textLayer)?.fontsResolved === false) calibrateTextLayerSpans(textLayer);
+              syncHighlightOverlay(paper, textLayer, highlightLayerEl);
+            }
           });
           if (hasHighlightQuery) showMatchNote(hits, pageNumber);
         } catch (error) {
@@ -681,6 +950,10 @@
             await Promise.all([renderTask.promise, renderText(pdfPage, viewport, serial, requestedPage)]);
             renderTask = null;
             if (serial !== renderSerial || viewMode !== "page") return;
+            if (textLayer.childElementCount && layerCalibrationMeta.get(textLayer)?.fontsResolved === false) {
+              calibrateTextLayerSpans(textLayer);
+              if (hasHighlightQuery) syncHighlightOverlay(paper, textLayer, highlightLayerEl);
+            }
             canvas.width = sharpCanvas.width;
             canvas.height = sharpCanvas.height;
             ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -817,16 +1090,26 @@
           const nextLayer = document.createElement("div");
           nextLayer.className = "textLayer";
           nextLayer.style.setProperty("--scale-factor", String(viewport.scale));
-          const task = pdfjsLib.renderTextLayer({ textContentSource: content, container: nextLayer, viewport, textDivs: [] });
+          const textDivs = [];
+          const task = pdfjsLib.renderTextLayer({ textContentSource: content, container: nextLayer, viewport, textDivs });
           entry.textTask = task;
           await task.promise;
           if (entry.textTask === task) entry.textTask = null;
           if (viewMode !== "continuous" || generation !== continuousGeneration || generation !== entry.generation) return;
           entry.textLayer.replaceChildren(...nextLayer.childNodes);
+          layerCalibrationMeta.set(entry.textLayer, {
+            pdfPage,
+            viewport,
+            content,
+            pairs: pairTextDivsWithItems(textDivs, content),
+            fontsResolved: false
+          });
+          calibrateTextLayerSpans(entry.textLayer);
           const shouldScroll = entry.number === page && firstHighlightScroll;
           const result = highlightLayer(entry.textLayer, false, entry.shell, entry.highlightLayer);
           requestAnimationFrame(() => {
             if (viewMode === "continuous" && generation === continuousGeneration && generation === entry.generation) {
+              if (layerCalibrationMeta.get(entry.textLayer)?.fontsResolved === false) calibrateTextLayerSpans(entry.textLayer);
               const synced = syncHighlightOverlay(entry.shell, entry.textLayer, entry.highlightLayer);
               if (shouldScroll && (synced.first || result.first)) {
                 firstHighlightScroll = false;
@@ -895,6 +1178,10 @@
           ]);
           entry.renderTask = null;
           if (viewMode !== "continuous" || generation !== continuousGeneration || generation !== entry.generation) return;
+          if (entry.textLayer.childElementCount && layerCalibrationMeta.get(entry.textLayer)?.fontsResolved === false) {
+            calibrateTextLayerSpans(entry.textLayer);
+            if (hasHighlightQuery) syncHighlightOverlay(entry.shell, entry.textLayer, entry.highlightLayer);
+          }
           entry.canvas.width = sharpCanvas.width;
           entry.canvas.height = sharpCanvas.height;
           const finalCtx = entry.canvas.getContext("2d", { alpha: false });
