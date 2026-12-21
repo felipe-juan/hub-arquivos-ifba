@@ -41,8 +41,14 @@
     kpiWorkload: document.getElementById('kpiWorkload'),
     kpiClashes: document.getElementById('kpiClashes'),
     kpiClashHint: document.getElementById('kpiClashHint'),
+    kpiClashBadge: document.getElementById('kpiClashBadge'),
     kpiPrereqs: document.getElementById('kpiPrereqs'),
+    kpiPrereqBadge: document.getElementById('kpiPrereqBadge'),
     kpiCompletedSync: document.getElementById('kpiCompletedSync'),
+    timetableEmpty: document.getElementById('timetableEmpty'),
+    absenceDrawerMeta: document.getElementById('absenceDrawerMeta'),
+    prereqDetailsBox: document.getElementById('prereqDetailsBox'),
+    capDrawerMeta: document.getElementById('capDrawerMeta'),
     search: document.getElementById('gradeSearch'),
     dayFilter: document.getElementById('dayFilter'),
     semesterChips: document.getElementById('semesterChips'),
@@ -171,11 +177,10 @@
 
       const badges = [];
       badges.push(`<span class="hub-badge">${escapeHtml(o.semester || '')}</span>`);
-      badges.push(`<span class="hub-badge">${escapeHtml(o.code || '')} · ${Number(o.credits) || 4} cr.</span>`);
       if (isDone) badges.push('<span class="hub-badge hub-badge--primary">Concluída</span>');
       if (clashed) badges.push('<span class="hub-badge hub-badge--danger">Choque</span>');
-      else if (willClash) badges.push('<span class="hub-badge hub-badge--warn">Choca c/ grade</span>');
-      if (!prCheck.ok && !isDone) badges.push(`<span class="hub-badge hub-badge--warn">Falta pré-req. (${prCheck.missing.length})</span>`);
+      else if (willClash) badges.push('<span class="hub-badge hub-badge--warn">Choca</span>');
+      if (!prCheck.ok && !isDone) badges.push(`<span class="hub-badge hub-badge--warn">Pré-req. (${prCheck.missing.length})</span>`);
 
       const cls = ['offering-item'];
       if (clashed) cls.push('is-clashed');
@@ -186,23 +191,24 @@
         <article class="${cls.join(' ')}">
           <div class="offering-top">
             <h3 class="offering-title">${escapeHtml(o.discipline)}</h3>
-          </div>
-          <div class="offering-meta">
-            <span>${escapeHtml(daysText)} · ${escapeHtml(o.hours || '')}</span>
-            <span>Prof. ${escapeHtml(o.professor || 'A definir')}</span>
-          </div>
-          <div class="offering-badges">${badges.join('')}</div>
-          <div class="offering-actions">
-            <span class="hub-kpi-sub">${escapeHtml(o.offerCode)}</span>
             <button type="button" class="hub-button hub-button--sm ${selected ? 'hub-button--danger' : 'hub-button--primary'}" data-toggle-offer="${escapeHtml(o.offerCode)}" aria-pressed="${selected ? 'true' : 'false'}">
               ${selected ? 'Remover' : 'Adicionar'}
             </button>
+          </div>
+          <div class="offering-meta">
+            <span>${escapeHtml(daysText)} · ${escapeHtml(o.hours || '')}</span>
+            <span>${escapeHtml(o.professor || 'Prof. a definir')}</span>
+          </div>
+          <div class="offering-foot">
+            <div class="offering-badges">${badges.join('')}</div>
+            <span class="offering-code">${escapeHtml(o.code || o.offerCode)} · ${Number(o.credits) || 4} cr.</span>
           </div>
         </article>`;
     }).join('');
   }
 
   function renderTimetable(selected, evaluation) {
+    if (els.timetableEmpty) els.timetableEmpty.hidden = selected.length > 0;
     const cellMap = new Map();
     for (const o of selected) {
       const slots = CORE.parseOfferingSlots(o);
@@ -239,27 +245,40 @@
   function renderAlerts(evaluation) {
     const blocks = [];
     for (const clash of evaluation.clashes) {
-      blocks.push(`<div class="hub-callout hub-callout--danger"><div><strong>Choque de horário (Art. 76 NAES):</strong> ${escapeHtml(clash.a.discipline)} e ${escapeHtml(clash.b.discipline)} sobrepõem em ${escapeHtml(clash.overlaps.join(', '))}.</div></div>`);
+      blocks.push(`<div class="hub-callout hub-callout--danger"><div><strong>Choque de horário (Art. 76):</strong> ${escapeHtml(clash.a.discipline)} e ${escapeHtml(clash.b.discipline)} em ${escapeHtml(clash.overlaps.join(', '))}.</div></div>`);
     }
     for (const dup of evaluation.duplicateDisciplines) {
-      blocks.push(`<div class="hub-callout hub-callout--danger"><div><strong>Disciplina duplicada:</strong> você selecionou duas turmas de ${escapeHtml(dup.discipline)} (${escapeHtml(dup.codes.join(' / '))}).</div></div>`);
+      blocks.push(`<div class="hub-callout hub-callout--danger"><div><strong>Disciplina duplicada:</strong> duas turmas de ${escapeHtml(dup.discipline)} (${escapeHtml(dup.codes.join(' / '))}).</div></div>`);
     }
     if (evaluation.minDisciplinesWarning) {
-      blocks.push(`<div class="hub-callout hub-callout--warn"><div><strong>Atenção ao mínimo de matrícula (Art. 73 NAES):</strong> você selecionou ${evaluation.totalDisciplines} disciplina(s). A matrícula regular exige mínimo de 3 componentes (salvo concluintes ou justificativa à Coordenação).</div></div>`);
-    }
-    if (evaluation.prereqWarnings.length) {
-      const detail = evaluation.prereqWarnings
-        .map(w => `${escapeHtml(w.offering.discipline)} (requer: ${escapeHtml(w.missing.join(', '))})`)
-        .join(' · ');
-      blocks.push(`<div class="hub-callout hub-callout--warn"><div><strong>Pré-requisitos não marcados como concluídos:</strong> ${detail}. Se já concluiu, marque no <a href="../fluxogramas/">Fluxograma</a>; se precisa cursar sem o pré-requisito, veja <a href="../protocolos/#quebra-requisito">Quebra de Pré-requisito (Art. 77)</a>.</div></div>`);
+      blocks.push(`<div class="hub-callout hub-callout--warn"><div><strong>Mínimo regular (Art. 73):</strong> ${evaluation.totalDisciplines} disciplina(s) selecionada(s) — a matrícula regular exige ao menos 3 componentes.</div></div>`);
     }
     if (evaluation.totalDisciplines >= 3 && evaluation.isValidForEnrollment) {
-      blocks.push('<div class="hub-callout hub-callout--success"><div><strong>Grade consistente:</strong> sem choques de horário, mínimo de disciplinas atendido e pré-requisitos conferidos com seu progresso salvo.</div></div>');
+      blocks.push('<div class="hub-callout hub-callout--success"><div><strong>Grade consistente:</strong> sem choques, mínimo atendido e pré-requisitos conferidos.</div></div>');
     }
     els.alerts.innerHTML = blocks.join('');
+
+    if (els.prereqDetailsBox) {
+      if (evaluation.prereqWarnings.length) {
+        const detail = evaluation.prereqWarnings
+          .map(w => `<strong>${escapeHtml(w.offering.discipline)}</strong> (requer: ${escapeHtml(w.missing.join(', '))})`)
+          .join(' · ');
+        els.prereqDetailsBox.hidden = false;
+        els.prereqDetailsBox.innerHTML = `Pré-requisitos pendentes: ${detail}. Marque concluídas no <a href="../fluxogramas/">Fluxograma</a> ou veja <a href="../protocolos/#quebra-requisito">Quebra de Pré-requisito</a>.`;
+      } else {
+        els.prereqDetailsBox.hidden = true;
+        els.prereqDetailsBox.innerHTML = '';
+      }
+    }
   }
 
   function renderAbsences(evaluation) {
+    if (els.absenceDrawerMeta) {
+      const parts = [];
+      parts.push(evaluation.totalDisciplines ? `${evaluation.totalDisciplines} disciplina(s)` : 'Selecione disciplinas para calcular');
+      if (evaluation.prereqWarnings.length) parts.push(`${evaluation.prereqWarnings.length} pré-req. pendente(s)`);
+      els.absenceDrawerMeta.textContent = parts.join(' · ');
+    }
     if (!evaluation.absenceBudgets.length) {
       els.absenceBody.innerHTML = '<tr><td colspan="4">Selecione disciplinas para ver o limite de faltas.</td></tr>';
       return;
@@ -275,15 +294,24 @@
 
   function renderKPIs(evaluation) {
     els.kpiDisciplines.textContent = String(evaluation.totalDisciplines);
-    els.kpiMinHint.textContent = evaluation.minDisciplinesWarning
-      ? 'Abaixo do mínimo regular (3)'
-      : (evaluation.totalDisciplines >= 3 ? 'Mínimo regular atendido' : 'Mín. 3 por semestre (Art. 73)');
+    els.kpiMinHint.textContent = evaluation.totalDisciplines === 1 ? 'disciplina' : 'disciplinas';
     els.kpiCredits.textContent = String(evaluation.totalCredits);
-    els.kpiWorkload.textContent = `${evaluation.totalWorkloadHours}h no semestre`;
+    els.kpiWorkload.textContent = `${evaluation.totalWorkloadHours}h`;
     els.kpiClashes.textContent = String(evaluation.clashes.length);
-    els.kpiClashHint.textContent = evaluation.clashes.length ? 'Resolva os choques em vermelho' : 'Nenhum conflito (Art. 76)';
+    els.kpiClashHint.textContent = evaluation.clashes.length === 1 ? 'choque' : 'choques';
+    if (els.kpiClashBadge) {
+      els.kpiClashBadge.className = evaluation.clashes.length
+        ? 'hub-badge hub-badge--danger'
+        : (evaluation.totalDisciplines > 0 ? 'hub-badge hub-badge--primary' : 'hub-badge');
+    }
     els.kpiPrereqs.textContent = String(evaluation.prereqWarnings.length);
-    els.kpiCompletedSync.textContent = `${state.completed.size} concluídas sincronizadas`;
+    if (els.kpiPrereqBadge) {
+      els.kpiPrereqBadge.hidden = evaluation.prereqWarnings.length === 0;
+      els.kpiPrereqBadge.className = 'hub-badge hub-badge--warn';
+    }
+    els.kpiCompletedSync.textContent = state.completed.size
+      ? `${state.completed.size} concluídas sincronizadas`
+      : '';
   }
 
   function renderCAP() {
@@ -292,7 +320,8 @@
     const rpf = els.capRpf.value.trim() || '0';
     const ns = els.capNs.value.trim();
     if (!cre || !nd || !ns) {
-      els.capResult.textContent = 'Informe seu CRE, ND, RPF e NS para calcular seu CAP.';
+      els.capResult.textContent = 'Informe CRE, ND, RPF e NS para estimar seu CAP.';
+      if (els.capDrawerMeta) els.capDrawerMeta.textContent = 'Art. 120 NAES · CAP = CRE × ND − RPF × NS';
       return;
     }
     const res = CORE.computeCAP({ cre, nd, rpf, ns });
@@ -300,7 +329,9 @@
       els.capResult.textContent = 'Verifique os valores numéricos informados.';
       return;
     }
-    els.capResult.innerHTML = `Seu CAP estimado: <strong>${res.cap.toFixed(2).replace('.', ',')}</strong> <span class="hub-kpi-sub">(${res.positive.toFixed(2)} − ${res.penalty.toFixed(2)}) · quanto maior o CAP, maior a prioridade em turmas cheias.</span>`;
+    const formatted = res.cap.toFixed(2).replace('.', ',');
+    els.capResult.innerHTML = `Seu CAP estimado: <strong>${formatted}</strong> <span class="hub-kpi-sub">(${res.positive.toFixed(2)} − ${res.penalty.toFixed(2)}) · quanto maior o CAP, maior a prioridade em turmas cheias.</span>`;
+    if (els.capDrawerMeta) els.capDrawerMeta.textContent = `CAP estimado: ${formatted} · Art. 120 NAES`;
   }
 
   function renderAll() {
@@ -332,9 +363,11 @@
       });
     });
 
+    let searchTimer = 0;
     els.search.addEventListener('input', () => {
       state.query = els.search.value;
-      renderAll();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderAll, 90);
     });
 
     els.dayFilter.addEventListener('change', () => {

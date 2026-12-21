@@ -4,9 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <title>Visualizador de documento · HUB SI</title>
-  <link rel="stylesheet" href="assets/build/hub-tokens.c37617861280.css" />
-  <link rel="stylesheet" href="assets/build/hub-ui.b6c6ccae5e2f.css" />
+  <title>Visualizador de Documentos — HUB SI IFBA Vitória da Conquista</title>
+  <meta name="description" content="Visualizador integrado de documentos PDF oficiais do Bacharelado em Sistemas de Informação do IFBA Campus Vitória da Conquista." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/document-viewer.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="assets/build/hub-tokens.da6df6a13d14.css" />
+  <link rel="stylesheet" href="assets/build/hub-ui.cf23e608fe37.css" />
   <link rel="stylesheet" href="assets/build/document-viewer.dfb82cfe3676.css" />
   <style>.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom;scroll-behavior:smooth}</style>
 </head>
@@ -149,7 +158,8 @@
         "sim", "ser", "sao", "era", "foi", "foram", "seja", "sera", "serao", "ter", "tem",
         "tinha", "pode", "podem", "and", "or", "the", "for", "with", "from"
       ]);
-      const allowedShortTerms = new Set(["si", "ru", "ti", "ia"]);
+      const allowedShortTerms = new Set(["si", "ru", "ti", "ia", "bd", "lp", "so", "sei", "bsi", "tcc", "acc", "ppc", "acp"]);
+      const compoundPrefixes = new Set(["pre", "pos", "co", "sub", "semi", "anti", "auto", "inter", "intra", "micro", "macro", "multi", "recem", "super", "ultra", "vice", "tecnico", "e"]);
       const escapeRegExp = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
       function parseHighlightQuery(raw = "") {
@@ -158,21 +168,29 @@
         const phrases = [];
         const withoutQuotes = source.replace(/"([^"\\]*(?:\\.[^"\\]*)*)"/g, (_, phrase) => {
           const clean = normalize(phrase.replace(/\\"/g, '"'))
-            .replace(/[^a-z0-9\s]/g, " ")
+            .replace(/[^a-z0-9\s-]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
           if (clean.length >= 2) phrases.push(clean);
           return " ";
         });
+        const rawList = normalize(withoutQuotes).replace(/[^a-z0-9\s-]/g, " ").replace(/-{2,}/g, " ").split(/\s+/).map(t => t.replace(/^-+|-+$/g, "")).filter(Boolean);
         const keptTokens = [];
-        for (const rawToken of withoutQuotes.match(/\S+/g) || []) {
-          if (rawToken.startsWith("-") && rawToken.length > 1) continue;
-          const cleanChunk = normalize(rawToken).replace(/[^a-z0-9\s]/g, " ").trim();
-          if (!cleanChunk) continue;
-          for (const token of cleanChunk.split(/\s+/)) {
-            if (!token || viewerStopWords.has(token)) continue;
-            if (token.length >= 3 || allowedShortTerms.has(token)) keptTokens.push(token);
+        for (let i = 0; i < rawList.length; i++) {
+          const tok = rawList[i];
+          if (tok.includes("-")) {
+            const segs = tok.split("-").filter(Boolean);
+            if (segs.length >= 2) { phrases.push(segs.join(" ")); keptTokens.push(segs.join("-")); continue; }
           }
+          if (i < rawList.length - 1 && compoundPrefixes.has(tok) && !viewerStopWords.has(rawList[i + 1]) && rawList[i + 1].length >= 4) {
+            const joined = `${tok}-${rawList[i + 1]}`;
+            phrases.push(`${tok} ${rawList[i + 1]}`);
+            keptTokens.push(joined);
+            i += 1;
+            continue;
+          }
+          if (!tok || viewerStopWords.has(tok)) continue;
+          if (tok.length >= 3 || allowedShortTerms.has(tok)) keptTokens.push(tok);
         }
         return {
           phrases: [...new Set(phrases)].sort((a, b) => b.length - a.length),
@@ -183,10 +201,14 @@
       function buildHighlightRegex(parsed) {
         const patterns = [];
         for (const phrase of parsed.phrases) {
-          patterns.push(phrase.split(" ").map(escapeRegExp).join("\\s+"));
+          patterns.push(phrase.split(/[\s-]+/).map(escapeRegExp).join("[\\s-]+"));
         }
         for (const term of parsed.terms) {
-          if (term.length >= 5 && /[aeo]s$/.test(term)) {
+          if (term.includes("-")) {
+            const [p, s] = term.split("-");
+            const stem = s.length >= 5 && s.endsWith("s") ? `${escapeRegExp(s.slice(0, -1))}s?` : `${escapeRegExp(s)}s?`;
+            patterns.push(`${escapeRegExp(p)}[\\s-]?${stem}`);
+          } else if (term.length >= 5 && /[aeo]s$/.test(term)) {
             patterns.push(`${escapeRegExp(term.slice(0, -1))}s?`);
           } else if (term.length >= 3 && !/s$/.test(term)) {
             patterns.push(`${escapeRegExp(term)}s?`);

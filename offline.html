@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#111518" />
-  <title>Sem conexão · HUB Acadêmico BSI — IFBA</title>
+  <meta name="theme-color" content="#145233" />
+  <title>Modo Offline — HUB SI IFBA Vitória da Conquista</title>
+  <meta name="description" content="Página exibida quando o dispositivo está sem conexão à internet no HUB Acadêmico BSI do IFBA Vitória da Conquista." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/offline.html" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <script>
     (() => {
@@ -18,20 +23,26 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/build/hub-tokens.c37617861280.css" />
-  <link rel="stylesheet" href="assets/build/hub-ui.b6c6ccae5e2f.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="assets/build/hub-tokens.da6df6a13d14.css" />
+  <link rel="stylesheet" href="assets/build/hub-ui.cf23e608fe37.css" />
   <style>
     body{min-height:100vh;display:grid;place-items:center;padding:16px}
-    .offline-card{width:min(520px,100%);display:grid;gap:12px}
+    .offline-card{width:min(680px,100%);display:grid;gap:14px}
     .offline-card h1{margin:0;color:var(--ifba-ink);font-size:1.38rem;letter-spacing:-.02em}
     .offline-card p{margin:0;color:var(--ifba-muted);font-size:.9rem}
+    .offline-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .offline-apps{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid var(--ifba-border)}
+    .offline-runner-slot{display:grid}
   </style>
 </head>
 <body>
   <main class="hub-card offline-card">
     <div class="hub-inst-strip-id">
       <span class="hub-inst-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="5.2" cy="5.2" r="2.7" fill="var(--ifba-red)"/><rect x="9.6" y="2.6" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="16.4" y="2.6" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="2.6" y="9.4" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="9.6" y="9.4" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="2.6" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="9.6" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="16.4" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/></svg>
+        <svg class="hub-brand-svg" viewBox="0 0 24 24" width="20" height="20"><circle cx="6.6" cy="3.9" r="2.2" fill="var(--ifba-red)"/><rect x="9.8" y="1.7" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="15.2" y="1.7" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="4.4" y="7.1" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="9.8" y="7.1" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="4.4" y="12.5" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="9.8" y="12.5" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="15.2" y="12.5" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="4.4" y="17.9" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/><rect x="9.8" y="17.9" width="4.4" height="4.4" rx="0.9" fill="var(--ifba-primary)"/></svg>
       </span>
       <div class="hub-inst-meta">
         <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista</span>
@@ -39,8 +50,34 @@
       </div>
     </div>
     <h1>Você está sem conexão</h1>
-    <p>A página inicial, os apps acadêmicos e os dados essenciais continuam disponíveis offline. PDFs e planilhas funcionam sem internet depois de abertos ao menos uma vez.</p>
-    <div><a class="hub-button hub-button--primary" href="./">Tentar abrir o HUB</a></div>
+    <p>Os aplicativos acadêmicos e dados essenciais do HUB continuam funcionando offline. PDFs já abertos anteriormente também permanecem disponíveis neste dispositivo.</p>
+    <div class="offline-actions">
+      <a class="hub-button hub-button--primary" href="./">Abrir página inicial</a>
+      <button type="button" id="offlinePlayRunnerBtn" class="hub-button hub-button--ghost">Jogar F-Runner offline</button>
+    </div>
+    <div id="offlineRunnerMount" class="offline-runner-slot" hidden></div>
+    <nav class="offline-apps" aria-label="Ferramentas disponíveis offline">
+      <a class="hub-source-chip" href="apps/assistente/">Assistente offline</a>
+      <a class="hub-source-chip" href="apps/grade/">Montador de Grade</a>
+      <a class="hub-source-chip" href="apps/calendario/">Calendário 2027</a>
+      <a class="hub-source-chip" href="apps/barema/">Barema ACC</a>
+      <a class="hub-source-chip" href="apps/fluxogramas/">Fluxogramas</a>
+      <a class="hub-source-chip" href="apps/protocolos/">Protocolos</a>
+      <a class="hub-source-chip" href="./#media-final">Média e Final</a>
+    </nav>
   </main>
+  <script defer src="js/offline-runner.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("offlinePlayRunnerBtn");
+      const mount = document.getElementById("offlineRunnerMount");
+      btn?.addEventListener("click", () => {
+        if (!mount) return;
+        mount.hidden = false;
+        btn.hidden = true;
+        window.HUB_RUNNER?.mountInline?.(mount);
+      });
+    });
+  </script>
 </body>
 </html>

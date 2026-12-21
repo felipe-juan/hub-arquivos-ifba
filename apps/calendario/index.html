@@ -3,21 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Calendário Acadêmico IFBA VCA 2027 — HUB SI</title>
-  <meta name="description" content="App de consulta do calendário acadêmico 2027 do IFBA Vitória da Conquista." />
+  <title>Calendário Acadêmico 2027 — BSI IFBA Vitória da Conquista</title>
+  <meta name="description" content="Consulte o Calendário Acadêmico 2027 do IFBA Vitória da Conquista: dias letivos, feriados, prazos de matrícula, reajuste, trancamento e semestre letivo BSI." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/apps/calendario/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="HUB SI — IFBA Vitória da Conquista" />
+  <meta property="og:url" content="https://felipe-juan.github.io/hub-arquivos-ifba/apps/calendario/" />
+  <meta property="og:title" content="Calendário Acadêmico 2027 — BSI IFBA Vitória da Conquista" />
+  <meta property="og:description" content="Consulte o Calendário Acadêmico 2027 do IFBA Vitória da Conquista: dias letivos, feriados, prazos de matrícula, reajuste, trancamento e semestre letivo BSI." />
+  <meta property="og:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Calendário Acadêmico 2027 — BSI IFBA Vitória da Conquista" />
+  <meta name="twitter:description" content="Consulte o Calendário Acadêmico 2027 do IFBA Vitória da Conquista: dias letivos, feriados, prazos de matrícula, reajuste, trancamento e semestre letivo BSI." />
+  <meta name="twitter:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png" />
+  <meta name="twitter:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Calendário Acadêmico 2027 — IFBA Vitória da Conquista",
+      "alternateName": ["Calendário IFBA VCA 2027", "Calendário BSI IFBA 2027"],
+      "url": "https://felipe-juan.github.io/hub-arquivos-ifba/apps/calendario/",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "description": "Calendário Acadêmico 2027 interativo do IFBA Campus Vitória da Conquista com datas letivas, feriados, prazos de matrícula, reajuste, trancamento, semestre letivo de Sistemas de Informação (BSI) e exportação .ics.",
+      "keywords": "Calendário Acadêmico IFBA Vitória da Conquista 2027, datas letivas IFBA VCA, feriados IFBA 2027, prazos de matrícula BSI, reajuste, trancamento, semestre letivo Sistemas de Informação"
+    }
+  </script>
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
 <meta name="theme-color" content="#0a0f14" />
   <script>
     (()=>{try{const mode=localStorage.getItem("hubThemeMode")||"auto";const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode;}catch{}})();
   </script>
   
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.c37617861280.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.b6c6ccae5e2f.css" />
-  <link rel="stylesheet" href="../build/calendario-app.5cd6cd91c1f4.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.da6df6a13d14.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.cf23e608fe37.css" />
+  <link rel="stylesheet" href="../build/calendario-app.4ba0af55f0a6.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="../../index.html#apps" aria-label="Voltar para o HUB SI"><span class="brand-mark"><img src="../../assets/logo-pixel.png" alt="Logo HUB SI" /></span><span class="brand-text"><strong>📅 Calendário Acadêmico 2027</strong><small>IFBA · VCA · 2027</small></span></a><div class="top-actions"><a class="ghost-btn" href="../../index.html#apps">← HUB</a><button class="primary-btn" id="downloadIcsBtn" type="button">Exportar .ics</button></div></header>
+  <header class="topbar"><a class="brand" href="../../index.html#apps" aria-label="Voltar para o HUB SI"><span class="brand-mark" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="brand-text"><h1>Calendário Acadêmico 2027</h1><small>IFBA · Vitória da Conquista · BSI</small></span></a><div class="top-actions"><a class="ghost-btn" href="../../index.html#apps">← HUB</a><button class="primary-btn" id="downloadIcsBtn" type="button">Exportar .ics</button></div></header>
   <main class="app">
     <section class="panel calendar-overview-card" aria-live="polite">
       <div class="calendar-overview-status"><div class="today-head"><div><div class="today-date" id="todayDate">Hoje</div><h3 id="currentPeriodTitle">Carregando período...</h3></div><div class="status-chip" id="statusChip">Agora</div></div></div>
@@ -26,16 +63,16 @@
     </section>
     <section class="workspace"><section class="content" id="events">
       <div class="panel calendar-query-card">
-        <div class="field compact-track-field"><label for="mobileTrackSelect">Tipo de curso</label><select id="mobileTrackSelect"><option value="grad">🎓 Graduação</option><option value="sub">🧰 Subsequente</option><option value="int">🏫 Integrado</option></select></div>
-        <div class="toolbar-search" role="search" aria-label="Buscar no calendário"><span aria-hidden="true">🔍</span><input id="searchInput" placeholder="Buscar data ou evento..." autocomplete="off" /><button id="searchClear" type="button" aria-label="Limpar busca">×</button></div>
+        <div class="field compact-track-field"><label for="mobileTrackSelect">Tipo de curso</label><select id="mobileTrackSelect"><option value="grad">Graduação</option><option value="sub">Subsequente</option><option value="int">Integrado</option></select></div>
+        <div class="toolbar-search" role="search" aria-label="Buscar no calendário"><span aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="searchInput" placeholder="Buscar data ou evento..." autocomplete="off" /><button id="searchClear" type="button" aria-label="Limpar busca">×</button></div>
         <div class="view-switch" role="tablist" aria-label="Modo de visualização"><button class="view-btn" data-view="timeline" type="button">Linha do tempo</button><button class="view-btn" data-view="calendar" type="button">Mês</button><button class="view-btn active" data-view="year" type="button">Ano</button><button class="view-btn" data-view="cards" type="button">Cards</button><button class="view-btn" data-view="document" type="button">Documento</button></div>
       </div>
-      <section class="search-results-panel" id="searchResultsPanel" aria-live="polite"><div class="search-results-head"><div><span class="search-kicker">🔍 Busca ativa</span><h3 id="searchResultsPanelTitle">Resultados de busca</h3><p id="searchResultsPanelHelp">Digite uma palavra para localizar datas acadêmicas.</p></div><div class="search-results-actions"><div class="search-order-switch" role="group" aria-label="Ordem dos resultados"><button class="search-order-btn active" data-search-order="upcoming" type="button">Próximos primeiro</button><button class="search-order-btn" data-search-order="year" type="button">Ano inteiro</button></div><button class="search-action-btn primary" id="searchShowCalendar" type="button">Ver no calendário</button><button class="search-action-btn" id="searchPanelClear" type="button">Limpar busca</button></div></div><div class="search-chip-row" id="searchChipRow"></div><div class="search-results-list" id="searchResultsList"></div></section>
+      <section class="search-results-panel" id="searchResultsPanel" aria-live="polite"><div class="search-results-head"><div><span class="search-kicker"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Busca ativa</span><h3 id="searchResultsPanelTitle">Resultados de busca</h3><p id="searchResultsPanelHelp">Digite uma palavra para localizar datas acadêmicas.</p></div><div class="search-results-actions"><div class="search-order-switch" role="group" aria-label="Ordem dos resultados"><button class="search-order-btn active" data-search-order="upcoming" type="button">Próximos primeiro</button><button class="search-order-btn" data-search-order="year" type="button">Ano inteiro</button></div><button class="search-action-btn primary" id="searchShowCalendar" type="button">Ver no calendário</button><button class="search-action-btn" id="searchPanelClear" type="button">Limpar busca</button></div></div><div class="search-chip-row" id="searchChipRow"></div><div class="search-results-list" id="searchResultsList"></div></section>
       <section class="section" id="cardsView"><div class="cards-grid" id="cardsGrid"></div></section>
       <section class="section" id="timelineView"><div class="timeline" id="timelineGrid"></div></section>
       <section class="section" id="calendarView"><div class="calendar-wrap"><div class="calendar-head"><h3 id="calendarTitle">Mês</h3><div class="month-nav"><button id="prevMonthBtn" aria-label="Mês anterior" type="button">←</button><button id="todayMonthBtn" type="button">Hoje</button><button id="nextMonthBtn" aria-label="Próximo mês" type="button">→</button></div></div><div class="calendar-grid" id="calendarGrid"></div></div></section>
       <section class="section active" id="yearView">
-        <div class="panel year-summary-card"><div class="year-summary-head"><h3><span aria-hidden="true">📅</span> Calendário Acadêmico 2027</h3><span class="year-hint">Visualização convencional com todos os meses</span></div><div class="stats stats-bottom" id="statsGrid"></div></div>
+        <div class="panel year-summary-card"><div class="year-summary-head"><h3><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Calendário Acadêmico 2027</h3><span class="year-hint">Visualização convencional com todos os meses</span></div><div class="stats stats-bottom" id="statsGrid"></div></div>
         <div class="calendar-wrap year-wrap"><div class="year-calendar-grid" id="yearCalendarGrid"></div></div>
       </section>
       <section id="documentView" class="section document-view">
@@ -1087,12 +1124,12 @@ try {
 }
 
 </script>
-<script src="../../assets/build/data.e5e6acc807dd.js"></script>
-<script src="../../assets/build/design-system.8100bbabca2e.js"></script>
-<script src="../../sidebar/hub-url-resolver.js"></script>
-  <script src="../../sidebar/hub-user-state.js"></script>
-  <script src="../../sidebar/sidebar.js"></script>
-  <script src="../../sidebar/hub-search.js"></script>
-  <script src="../../sidebar/hub-network.js"></script>
+<script defer src="../../assets/build/data.e5e6acc807dd.js"></script>
+<script defer src="../../assets/build/design-system.516d820b7244.js"></script>
+<script defer src="../../sidebar/hub-url-resolver.js"></script>
+  <script defer src="../../sidebar/hub-user-state.js"></script>
+  <script defer src="../../sidebar/sidebar.js"></script>
+  <script defer src="../../sidebar/hub-search.js"></script>
+  <script defer src="../../sidebar/hub-network.js"></script>
 </body>
 </html>

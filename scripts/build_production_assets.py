@@ -80,6 +80,72 @@ def replace_ref(text:str,source:str,built:str,html:Path|None=None)->str:
         text=pattern.sub(replacement,text)
     return text
 
+SITE_BASE_URL = "https://felipe-juan.github.io/hub-arquivos-ifba/"
+SITEMAP_PATH = ROOT / "sitemap.xml"
+
+def deterministic_lastmod() -> str:
+    """Return a deterministic ISO YYYY-MM-DD date from tracked repo metadata (CI shallow-clone safe)."""
+    candidates: list[str] = []
+    academic = ROOT / "apps/assistente/offline-academic.json"
+    if academic.is_file():
+        try:
+            raw = json.loads(academic.read_text(encoding="utf-8")).get("updatedAt", "")
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(raw)):
+                candidates.append(str(raw))
+        except Exception:
+            pass
+    for meta_path in sorted((ROOT / "apps").glob("*/data/source-metadata.json")):
+        try:
+            data = json.loads(meta_path.read_text(encoding="utf-8"))
+            for key in ("updatedAt", "reviewedDate", "collectedDate", "verifiedAt"):
+                val = str(data.get(key, ""))
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", val):
+                    candidates.append(val)
+        except Exception:
+            pass
+    return max(candidates) if candidates else "2026-12-20"
+
+def generate_sitemap() -> list[str]:
+    """Generate sitemap.xml for indexable public pages (excluding noindex utility/easter-egg pages)."""
+    lastmod = deterministic_lastmod()
+    candidates = [ROOT / "index.html", *sorted((ROOT / "apps").glob("*/index.html"))]
+    urls: list[tuple[str, str, str]] = []
+    for page in candidates:
+        if not page.is_file():
+            continue
+        html = page.read_text(encoding="utf-8")
+        robots_match = re.search(r'<meta\s+name=["\']robots["\']\s+content=["\']([^"\']+)["\']', html, re.I)
+        if robots_match and "noindex" in robots_match.group(1).lower():
+            continue
+        canonical_match = re.search(r'<link\s+rel=["\']canonical["\']\s+href=["\']([^"\']+)["\']', html, re.I)
+        if canonical_match:
+            loc = canonical_match.group(1).strip()
+        elif page == ROOT / "index.html":
+            loc = SITE_BASE_URL
+        else:
+            rel_dir = page.parent.relative_to(ROOT).as_posix().strip("/")
+            loc = f"{SITE_BASE_URL}{rel_dir}/"
+        priority = "1.0" if loc == SITE_BASE_URL else "0.8"
+        changefreq = "weekly" if loc == SITE_BASE_URL else "monthly"
+        urls.append((loc, changefreq, priority))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc, changefreq, priority in urls:
+        lines.extend([
+            "  <url>",
+            f"    <loc>{loc}</loc>",
+            f"    <lastmod>{lastmod}</lastmod>",
+            f"    <changefreq>{changefreq}</changefreq>",
+            f"    <priority>{priority}</priority>",
+            "  </url>",
+        ])
+    lines.append("</urlset>")
+    SITEMAP_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return [loc for loc, _, _ in urls]
+
 def main():
     restore_previous()
     shutil.rmtree(ROOT_BUILD,ignore_errors=True);shutil.rmtree(APP_BUILD,ignore_errors=True)
@@ -115,14 +181,26 @@ def main():
             text=replace_ref(text,source,built,html)
         html.write_text(text,encoding='utf-8')
 
-    # Precache exactly the files loaded by the pages; keep source files out of immutable cache paths.
+    # Precache exactly the files loaded by the pages and auto-stamp cache revision hash.
     sw=read_text('service-worker.js')
     for source,built in sorted(files.items(), key=lambda item: -len(item[0])): sw=replace_ref(sw,source,built)
+    sw_hasher = hashlib.sha256()
+    sw_hasher.update(VERSION.encode('utf-8'))
+    for source, built in sorted(files.items()):
+        sw_hasher.update(f'{source}={built}\n'.encode('utf-8'))
+    for extra in ('manifest.webmanifest', 'apps/assistente/offline-academic.json', 'js/offline-runner.js'):
+        p = ROOT / extra
+        if p.is_file():
+            sw_hasher.update(p.read_bytes())
+    sw_stamp = f'hub-ifba-v{VERSION}-{sw_hasher.hexdigest()[:8]}'
+    sw = re.sub(r'const VERSION = "hub-ifba-v[^"]+";', f'const VERSION = "{sw_stamp}";', sw, count=1)
     (ROOT/'service-worker.js').write_text(sw,encoding='utf-8')
 
     payload={'version':VERSION,'generatedBy':'scripts/build_production_assets.py','files':dict(sorted(files.items()))}
     MANIFEST.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    sitemap_urls = generate_sitemap()
     print(f'Generated {len(files)} content-hashed assets.')
     print(f'Manifest: {MANIFEST.relative_to(ROOT)}')
+    print(f'Sitemap: {SITEMAP_PATH.relative_to(ROOT)} ({len(sitemap_urls)} URLs)')
 
 if __name__=='__main__':main()

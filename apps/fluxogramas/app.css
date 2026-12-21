@@ -1,7 +1,7 @@
 /* HUB Acadêmico BSI — Fluxogramas Curriculares (consumes css/hub-tokens.css + css/hub-ui.css) */
 
 :root{--bg2:var(--ifba-bg-subtle);--surface2:var(--ifba-surface-2);--line2:var(--ifba-border-strong);--accent2:var(--ifba-info);--danger:var(--ifba-danger);--warn:var(--ifba-warn);--ok:var(--ifba-primary);--radius2:var(--radius-lg);--font:var(--font-sans)}
-*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;min-height:100vh;font-family:var(--font);background:var(--ifba-bg);color:var(--text);}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;min-height:100vh;font-family:var(--font-sans);background:var(--ifba-bg);color:var(--text);}
 body::before{display:none}
 button,input,select{font:inherit} button{cursor:pointer}.app{width:min(1440px,calc(100% - 24px));margin:0 auto;padding:12px 0 32px}.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -12px 12px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);min-width:0}.brand-mark{width:44px;height:44px;border-radius:var(--radius-lg);display:grid;place-items:center;background:var(--ifba-primary-soft);border:1px solid var(--line2);box-shadow:0 10px 28px rgba(52,245,160,.10);font-size:23px;flex:none}.brand h1{margin:0;font-size:18px;line-height:1.05;letter-spacing:-.04em}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-actions{display:flex;gap:8px;align-items:center}.btn,.icon-btn{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);border-radius:var(--radius-pill);padding:10px 13px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}.btn.primary{background:var(--ifba-primary-fill);border:1px solid transparent;color:var(--ifba-primary-ink);font-weight:800}.btn:hover,.icon-btn:hover{background:rgba(255,255,255,.08)}
@@ -44,7 +44,7 @@ body{
   background:var(--bg);
 }
 .topbar{background:var(--bg2)}
-.brand-mark{background:var(--surface2);border:1px solid var(--line);box-shadow:none}
+.brand-mark{background:var(--ifba-primary-soft);border:1px solid var(--line);color:var(--ifba-primary);box-shadow:none}
 .panel{background:var(--surface)}
 .btn.primary{background:var(--accent-fill);color:#fff;box-shadow:none}
 .eyebrow{color:var(--accent)}
@@ -188,7 +188,7 @@ body{
   flex:none;
 }
 .legend-chip code{
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-family:var(--font-mono);
   color:var(--type-color,var(--accent2));
   font-weight:900;
   letter-spacing:.04em;

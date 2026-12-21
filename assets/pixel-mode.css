@@ -1,0 +1,162 @@
+/* HUB Acadêmico BSI — Modo Pixel / Monocraft Easter Egg (lazy-loaded on activation only) */
+
+@font-face {
+  font-family: "Monocraft";
+  src: url("fonts/Monocraft.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html.hub-pixel-mode {
+  --font-sans: "Monocraft", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono: "Monocraft", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font: "Monocraft", ui-monospace, monospace;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-pill: 0px;
+  --radius: 0px;
+  --ifba-shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  --ifba-shadow-md: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  --ifba-shadow-lg: 4px 4px 0 rgba(0, 0, 0, 0.72);
+  --shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+}
+
+html.hub-pixel-mode[data-theme="light"] {
+  --ifba-shadow-sm: 2px 2px 0 rgba(20, 82, 51, 0.32);
+  --ifba-shadow-md: 3px 3px 0 rgba(20, 82, 51, 0.42);
+  --ifba-shadow-lg: 4px 4px 0 rgba(20, 82, 51, 0.48);
+  --shadow: 2px 2px 0 rgba(20, 82, 51, 0.32);
+}
+
+html.hub-pixel-mode body {
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+}
+
+html.hub-pixel-mode img,
+html.hub-pixel-mode canvas {
+  image-rendering: pixelated;
+}
+
+html.hub-pixel-mode svg {
+  shape-rendering: crispEdges;
+}
+
+html.hub-pixel-mode .site-sidebar {
+  border-right-width: 2px;
+}
+
+html.hub-pixel-mode .hub-card,
+html.hub-pixel-mode .hub-page-header,
+html.hub-pixel-mode .hub-inst-strip,
+html.hub-pixel-mode .search-shell,
+html.hub-pixel-mode .filters-card,
+html.hub-pixel-mode .result-card,
+html.hub-pixel-mode .resource-card,
+html.hub-pixel-mode .tool-card,
+html.hub-pixel-mode .panel,
+html.hub-pixel-mode .offering-item,
+html.hub-pixel-mode .tcc-card,
+html.hub-pixel-mode .modal-card,
+html.hub-pixel-mode .welcome-panel,
+html.hub-pixel-mode .composer {
+  border-width: 2px;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--ifba-border-strong);
+}
+
+html.hub-pixel-mode button,
+html.hub-pixel-mode .hub-button,
+html.hub-pixel-mode .small-action,
+html.hub-pixel-mode .secondary-button,
+html.hub-pixel-mode .hub-source-chip,
+html.hub-pixel-mode .hub-badge,
+html.hub-pixel-mode .badge,
+html.hub-pixel-mode .grade-chip,
+html.hub-pixel-mode .hub-field,
+html.hub-pixel-mode input,
+html.hub-pixel-mode select,
+html.hub-pixel-mode textarea {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+html.hub-pixel-mode .hub-button,
+html.hub-pixel-mode .small-action,
+html.hub-pixel-mode .primary-btn,
+html.hub-pixel-mode .prompt-grid button {
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+html.hub-pixel-mode .hub-button:active,
+html.hub-pixel-mode .small-action:active,
+html.hub-pixel-mode .primary-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+html.hub-pixel-mode .brand-mark,
+html.hub-pixel-mode .hub-inst-mark,
+html.hub-pixel-mode .nav-icon,
+html.hub-pixel-mode .sidebar-sub-icon,
+html.hub-pixel-mode .emoji-thumb,
+html.hub-pixel-mode .assistant-avatar,
+html.hub-pixel-mode .assistant-header-avatar,
+html.hub-pixel-mode .hero-icon {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+/* Unmistakable floating exit pill */
+.hub-pixel-exit {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 10020;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 2px solid var(--ifba-primary);
+  border-radius: 0;
+  background: var(--ifba-surface);
+  color: var(--ifba-ink);
+  font-family: "Monocraft", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  box-shadow: 3px 3px 0 var(--ifba-primary);
+  cursor: pointer;
+}
+
+.hub-pixel-exit:hover {
+  background: var(--ifba-primary-fill);
+  color: var(--ifba-primary-ink);
+}
+
+.hub-pixel-exit-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  background: var(--ifba-primary);
+  flex: 0 0 8px;
+}
+
+.hub-pixel-exit:hover .hub-pixel-exit-dot {
+  background: var(--ifba-primary-ink);
+}
+
+@media (max-width: 640px) {
+  .hub-pixel-exit {
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 10px;
+    font-size: 0.66rem;
+  }
+}

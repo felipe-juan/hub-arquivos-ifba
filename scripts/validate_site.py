@@ -15,10 +15,10 @@ def check_file(path: str) -> None:
 
 
 required = [
-    "index.html", "app.js", "data.js", "styles.css", "service-worker.js", "offline.html", "DESIGN_SYSTEM.md",
+    "index.html", "app.js", "data.js", "styles.css", "service-worker.js", "manifest.webmanifest", "offline.html", "DESIGN_SYSTEM.md", "favicon.svg", "js/offline-runner.js",
     "css/hub-tokens.css", "css/hub-ui.css", "css/document-viewer.css", "css/specificity-baseline.json", "js/storage.js", "js/design-system.js", "js/where-data.js", "js/enhancements.js",
     "js/search-engine.js", "js/search-worker.js", "js/pdf-runtime.js", "js/performance-monitor.js",
-    "scripts/check_inline_scripts.py", "scripts/test_internal_navigation.cjs", "scripts/test_doom_mobile_controls.cjs", "scripts/test_links_columns.cjs", "scripts/test_search_engine.cjs", "scripts/test_runtime_regressions.cjs", "scripts/test_markup_safety.py", "scripts/test_production_asset_resolution.py", "scripts/test_host_verifier.py", "scripts/responsive_smoke_test.mjs", "scripts/update_content.py", "scripts/audit_css.py", "scripts/audit_consistency.py", "scripts/check_performance_budget.py", "scripts/benchmark_search.cjs", "scripts/build_production_assets.py", "scripts/verify_production_host.py", "scripts/vendor_doom_assets.sh", "scripts/check_doom_runtime.py", "performance-budget.json", "PERFORMANCE_HOSTING.md", "PERFORMANCE_DEVICE_TESTING.md", "assets/build-manifest.json", "documents/manifest-summary.json", "documents/search-index.json", ".github/workflows/validate.yml",
+    "scripts/check_inline_scripts.py", "scripts/test_internal_navigation.cjs", "scripts/test_doom_mobile_controls.cjs", "scripts/test_links_columns.cjs", "scripts/test_search_engine.cjs", "scripts/test_hub_search.mjs", "scripts/test_runtime_regressions.cjs", "scripts/test_markup_safety.py", "scripts/test_production_asset_resolution.py", "scripts/test_host_verifier.py", "scripts/responsive_smoke_test.mjs", "scripts/update_content.py", "scripts/audit_css.py", "scripts/audit_consistency.py", "scripts/check_performance_budget.py", "scripts/benchmark_search.cjs", "scripts/build_production_assets.py", "scripts/verify_production_host.py", "scripts/vendor_doom_assets.sh", "scripts/check_doom_runtime.py", "performance-budget.json", "PERFORMANCE_HOSTING.md", "PERFORMANCE_DEVICE_TESTING.md", "assets/build-manifest.json", "assets/og-hub-ifba.png", "sitemap.xml", "robots.txt", "documents/manifest-summary.json", "documents/search-index.json", ".github/workflows/validate.yml",
     "apps/catalog.json", "apps/README.md",
     "apps/barema/index.html", "apps/barema/app.css", "apps/barema/data/barema-data.js", "apps/barema/data/source-metadata.json",
     "apps/calendario/index.html", "apps/calendario/app.css", "apps/calendario/data/calendar-data.js", "apps/calendario/data/source-metadata.json",
@@ -275,6 +275,56 @@ if not exec_branch:
     errors.append("Ramo específico para assets executáveis ausente do service worker")
 elif 'offline.html' in exec_branch.group(1):
     errors.append("Fallback HTML detectado para assets executáveis")
+
+# SEO técnico pt-BR, metadados essenciais e sitemap.xml.
+import xml.etree.ElementTree as ET
+seo_public_pages = [
+    ROOT / "index.html",
+    ROOT / "apps/assistente/index.html",
+    ROOT / "apps/calendario/index.html",
+    ROOT / "apps/barema/index.html",
+    ROOT / "apps/fluxogramas/index.html",
+    ROOT / "apps/tccs/index.html",
+    ROOT / "apps/grade/index.html",
+    ROOT / "apps/protocolos/index.html",
+]
+for seo_page in seo_public_pages:
+    rel = seo_page.relative_to(ROOT).as_posix()
+    text = seo_page.read_text(encoding="utf-8")
+    if not re.search(r'<html\b[^>]*\blang=["\']pt-BR["\']', text, re.I):
+        errors.append(f"SEO: {rel} sem lang=\"pt-BR\"")
+    if not re.search(r'<link\b[^>]*\brel=["\']canonical["\'][^>]*href=["\']https://felipe-juan\.github\.io/hub-arquivos-ifba/', text, re.I):
+        errors.append(f"SEO: {rel} sem link canonical absoluto")
+    if not re.search(r'<meta\b[^>]*\bname=["\']description["\']', text, re.I):
+        errors.append(f"SEO: {rel} sem meta description")
+    if not re.search(r'<meta\b[^>]*\bproperty=["\']og:title["\']', text, re.I):
+        errors.append(f"SEO: {rel} sem tags Open Graph")
+    if not re.search(r'<script\b[^>]*\btype=["\']application/ld\+json["\']', text, re.I):
+        errors.append(f"SEO: {rel} sem JSON-LD estruturado")
+
+sitemap_file = ROOT / "sitemap.xml"
+if sitemap_file.is_file():
+    try:
+        tree = ET.parse(sitemap_file)
+        locs = [el.text.strip() for el in tree.getroot().findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc") if el.text]
+        expected_locs = {
+            "https://felipe-juan.github.io/hub-arquivos-ifba/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/assistente/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/barema/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/calendario/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/fluxogramas/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/grade/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/protocolos/",
+            "https://felipe-juan.github.io/hub-arquivos-ifba/apps/tccs/",
+        }
+        missing = sorted(expected_locs - set(locs))
+        if missing:
+            errors.append(f"sitemap.xml sem URLs esperadas: {', '.join(missing)}")
+        forbidden = [u for u in locs if any(x in u for x in ("document-viewer", "offline.html", "/doom"))]
+        if forbidden:
+            errors.append(f"sitemap.xml contém URLs noindex: {', '.join(forbidden)}")
+    except Exception as exc:
+        errors.append(f"sitemap.xml inválido: {exc}")
 
 print(f"Validação concluída: {len(errors)} erro(s), {len(warnings)} aviso(s).")
 for message in warnings[:100]:

@@ -118,8 +118,8 @@ for (const marker of ['conversation-card-title-row','conversation-current-badge'
 for (const marker of ['.conversation-history-head { grid-template-columns:1fr','.conversation-history-search { width:100%','.conversation-card {','.conversation-card-preview {','.conversation-actions-popover {']) {
   assert.ok(css.includes(marker), `Histórico sem CSS responsivo: ${marker}`);
 }
-assert.ok(html.includes('🔥 Mais perguntadas hoje'), 'Mais perguntadas deve manter emoji no título inicial');
-assert.ok(app.includes("'🔥 Mais perguntadas da semana'") && app.includes("'🔥 Mais perguntadas hoje'"), 'emoji deve persistir ao alternar Hoje/Semana');
+assert.ok(html.includes('id="popularTitle">Mais perguntadas hoje'), 'Mais perguntadas deve exibir o título inicial');
+assert.ok(app.includes("'Mais perguntadas da semana'") && app.includes("'Mais perguntadas hoje'"), 'título de Mais perguntadas deve alternar Hoje/Semana');
 assert.equal(app.includes('class="saved-item conversation-history-row"'), false, 'Conversas não devem herdar o layout genérico de saved-item');
 
 for (const marker of ['/api/assistant/tccs', 'advisor', 'author', 'year', 'BSI/VC confirmado', 'Conferir curso']) {
@@ -128,7 +128,7 @@ for (const marker of ['/api/assistant/tccs', 'advisor', 'author', 'year', 'BSI/V
 assert.ok(tccHtml.includes('../assistente/config.js'), 'TCCs deve reutilizar config canônica do Assistente');
 assert.equal(/fetch\s*\(\s*['"]https:\/\/repositorio\.ifba\.edu\.br/u.test(tccApp), false, 'browser não pode depender de CORS do RI-IFBA');
 assert.ok(registry.apps.some(item => item.id === 'app-tccs-bsi' && item.url === 'apps/tccs/' && item.emoji === '📜'), 'app TCCs ausente ou sem emoji próprio no registry');
-assert.ok(tccHtml.includes('📜') && tccHtml.includes('Pergamum ↗'), 'app TCCs deve ter identidade própria e fallback oficial visível');
+assert.ok(tccHtml.includes('class="hero-icon"') && tccHtml.includes('<svg') && tccHtml.includes('Pergamum ↗'), 'app TCCs deve ter identidade própria com ícone SVG e fallback oficial visível');
 for (const marker of ['safeTitle', 'genericTitles', 'Ver resumo', 'Copiar referência', 'subjects', 'abstract']) assert.ok(tccApp.includes(marker), `app TCCs sem melhoria de robustez: ${marker}`);
 assert.ok(app.includes("component.type === 'tcc-results'") && app.includes('tcc-component-item'), 'Assistente precisa renderizar resultados de TCC como componente estruturado');
 assert.ok(serviceWorker.includes('./apps/tccs/') && serviceWorker.includes('tccs'), 'TCCs ausente do offline/service worker');

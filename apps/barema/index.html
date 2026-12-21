@@ -3,17 +3,54 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Barema de Atividades Complementares — HUB Arquivos IFBA v0.1.12</title>
-  <meta name="description" content="Consulta compacta e simulador do Barema de Atividades Complementares do BSI IFBA VCA, com versões PPC 2024 e PPC 2010-2017." />
-  <link rel="icon" href="../../favicon.ico" />
+  <title>Barema e Calculadora de ACC — BSI IFBA Vitória da Conquista</title>
+  <meta name="description" content="Calculadora e Barema de Atividades Complementares (ACC) de Sistemas de Informação do IFBA VCA: conte horas (110h PPC 2024 ou 200h 2010–2017) e valide CAAC." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/apps/barema/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="HUB SI — IFBA Vitória da Conquista" />
+  <meta property="og:url" content="https://felipe-juan.github.io/hub-arquivos-ifba/apps/barema/" />
+  <meta property="og:title" content="Barema e Calculadora de ACC — BSI IFBA Vitória da Conquista" />
+  <meta property="og:description" content="Calculadora e Barema de Atividades Complementares (ACC) de Sistemas de Informação do IFBA VCA: conte horas (110h PPC 2024 ou 200h 2010–2017) e valide CAAC." />
+  <meta property="og:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Barema e Calculadora de ACC — BSI IFBA Vitória da Conquista" />
+  <meta name="twitter:description" content="Calculadora e Barema de Atividades Complementares (ACC) de Sistemas de Informação do IFBA VCA: conte horas (110h PPC 2024 ou 200h 2010–2017) e valide CAAC." />
+  <meta name="twitter:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png" />
+  <meta name="twitter:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Barema e Calculadora de ACC — BSI IFBA Vitória da Conquista",
+      "alternateName": ["Calculadora de Horas Complementares BSI IFBA", "Barema ACC Sistemas de Informação VCA"],
+      "url": "https://felipe-juan.github.io/hub-arquivos-ifba/apps/barema/",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "description": "Calculadora interativa e tabela oficial do Barema de Atividades Complementares (ACC) do Bacharelado em Sistemas de Informação do IFBA Vitória da Conquista, para as matrizes PPC 2024 (110h) e PPC 2010–2017 (200h), com validador para envio à CAAC.",
+      "keywords": "Barema ACC BSI IFBA, calculadora atividades complementares, horas complementares Sistemas de Informação, CAAC IFBA Vitória da Conquista, PPC 2024 110 horas"
+    }
+  </script>
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
   <meta name="theme-color" content="#0a0f14" />
 <script>
     (()=>{try{const mode=localStorage.getItem("hubThemeMode")||"auto";const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode;}catch{}})();
   </script>
   
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.c37617861280.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.b6c6ccae5e2f.css" />
-  <link rel="stylesheet" href="../build/barema-app.dea3eb1a3434.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.da6df6a13d14.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.cf23e608fe37.css" />
+  <link rel="stylesheet" href="../build/barema-app.58a9f6a95b17.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -113,12 +150,12 @@
     matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{let mode="auto";try{mode=localStorage.getItem("hubThemeMode")||"auto"}catch{}if(mode==="auto")syncSharedTheme();});
     window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();});
 </script>
-<script src="../../assets/build/data.e5e6acc807dd.js"></script>
-<script src="../../assets/build/design-system.8100bbabca2e.js"></script>
-<script src="../../sidebar/hub-url-resolver.js"></script>
-  <script src="../../sidebar/hub-user-state.js"></script>
-  <script src="../../sidebar/sidebar.js"></script>
-  <script src="../../sidebar/hub-search.js"></script>
-  <script src="../../sidebar/hub-network.js"></script>
+<script defer src="../../assets/build/data.e5e6acc807dd.js"></script>
+<script defer src="../../assets/build/design-system.516d820b7244.js"></script>
+<script defer src="../../sidebar/hub-url-resolver.js"></script>
+  <script defer src="../../sidebar/hub-user-state.js"></script>
+  <script defer src="../../sidebar/sidebar.js"></script>
+  <script defer src="../../sidebar/hub-search.js"></script>
+  <script defer src="../../sidebar/hub-network.js"></script>
 </body>
 </html>

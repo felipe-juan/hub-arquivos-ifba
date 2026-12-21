@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.3.26";
+const VERSION = "hub-ifba-v0.4.0-17e560fc";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,18 +11,24 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.c37617861280.css",
-  "assets/build/hub-ui.b6c6ccae5e2f.css",
-  "assets/build/styles.0380f7fc740c.css",
+  "assets/build/hub-tokens.da6df6a13d14.css",
+  "assets/build/hub-ui.cf23e608fe37.css",
+  "assets/build/styles.7be22d0da7b3.css",
   "assets/build/data.e5e6acc807dd.js",
-  "assets/build/app.8dd2584d5453.js",
+  "assets/build/app.4f0067ecf21a.js",
   "assets/build/storage.aade70adc118.js",
-  "assets/build/design-system.8100bbabca2e.js",
+  "assets/build/design-system.516d820b7244.js",
   "assets/build/where-data.a73613f02048.js",
   "./assets/logo-pixel.png",
   "./assets/logo-pixel-64.png",
   "./assets/apple-touch-icon.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./favicon.svg",
   "./favicon.ico",
+  "./manifest.webmanifest",
+  "./documents/manifest-summary.json",
+  "./js/offline-runner.js",
   "./apps/catalog.json",
   "./apps/assistente/",
   "./apps/assistente/index.html?v=2.0.51",
@@ -45,29 +51,29 @@ const CORE = [
   "./sidebar/hub-academic-search.json",
   "./sidebar/hub-registry.json",
   "./sidebar/apps-registry.json",
-  "assets/build/hub-tokens.c37617861280.css?v=2.0.51",
-  "assets/build/hub-ui.b6c6ccae5e2f.css?v=2.0.51",
+  "assets/build/hub-tokens.da6df6a13d14.css?v=2.0.51",
+  "assets/build/hub-ui.cf23e608fe37.css?v=2.0.51",
   "assets/build/document-viewer.dfb82cfe3676.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendario-app.5cd6cd91c1f4.css",
+  "apps/build/calendario-app.4ba0af55f0a6.css",
   "apps/build/calendar-data.c7af92f6d208.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.6955d995c833.css",
+  "apps/build/fluxogramas-app.3ff1439f25f7.css",
   "apps/build/fluxogramas-data.a37b87063d78.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-app.dea3eb1a3434.css",
+  "apps/build/barema-app.58a9f6a95b17.css",
   "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
   "./apps/grade/index.html",
-  "apps/build/grade-app.d3c4cb7c13d1.css",
+  "apps/build/grade-app.41aff89483a5.css",
   "apps/build/planner-core.b2ce2322b611.js",
-  "apps/build/grade-app.e0d02733d53d.js",
+  "apps/build/grade-app.7d021f385568.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
   "apps/build/protocolos-app.ceef3063b1cc.css",
@@ -82,8 +88,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.c37617861280.css", "assets/build/hub-ui.b6c6ccae5e2f.css", "assets/build/styles.0380f7fc740c.css",
-  "assets/build/data.e5e6acc807dd.js", "assets/build/app.8dd2584d5453.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.8100bbabca2e.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.da6df6a13d14.css", "assets/build/hub-ui.cf23e608fe37.css", "assets/build/styles.7be22d0da7b3.css",
+  "assets/build/data.e5e6acc807dd.js", "assets/build/app.4f0067ecf21a.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.516d820b7244.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
@@ -229,20 +235,23 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (request.mode === "navigate") { event.respondWith(networkFirst(request, RUNTIME_CACHE, navigationFallback(url), 20, event, 7000)); return; }
+  if (request.mode === "navigate") { event.respondWith(networkFirst(request, RUNTIME_CACHE, navigationFallback(url), 24, event, 3500)); return; }
 
-  // Recursos externos, inclusive todos os fallbacks do js-dos, seguem diretamente
-  // para a rede e nunca recebem offline.html como substituto.
+  // Recursos externos (incluindo API do Assistente e fallbacks do js-dos) seguem
+  // diretamente para a rede e nunca recebem respostas em cache ou offline.html.
   if (url.origin !== self.location.origin) return;
 
-  if (/\/VERSION$/i.test(url.pathname)) { event.respondWith(networkFirst(new Request(request, { cache: "no-store" }), METADATA_CACHE, null, 2)); return; }
-  if (isMetadata(url)) { event.respondWith(staleWhileRevalidate(request, METADATA_CACHE, 24, event)); return; }
+  if (/\/VERSION$/i.test(url.pathname)) { event.respondWith(networkFirst(new Request(request, { cache: "no-store" }), METADATA_CACHE, null, 2, event, 4000)); return; }
+  if (isMetadata(url) || /\/(?:offline-data|offline-academic|hub-registry|apps-registry|hub-academic-search)\.json$/i.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(request, METADATA_CACHE, 32, event));
+    return;
+  }
   if (isThumbnail(url)) { event.respondWith(cacheFirst(request, IMAGE_CACHE, 120, event)); return; }
-  if (/\.(?:pdf|xlsx?|docx?|pptx?)$/i.test(url.pathname)) { event.respondWith(networkFirst(request, DOCUMENT_CACHE, null, 8, event, 15000)); return; }
+  if (/\.(?:pdf|xlsx?|docx?|pptx?)$/i.test(url.pathname)) { event.respondWith(cacheFirst(request, DOCUMENT_CACHE, 12, event)); return; }
   if (isExecutableAsset(url)) {
     event.respondWith(cacheFirst(request, STATIC_CACHE, 0, event).catch(() => Response.error()));
     return;
   }
-  if (/\.(?:png|jpe?g|webp|avif|gif|ico|svg|woff2?)$/i.test(url.pathname)) { event.respondWith(cacheFirst(request, IMAGE_CACHE, 160, event)); return; }
+  if (/\.(?:png|jpe?g|webp|avif|gif|ico|svg|woff2?|ttf|webmanifest)$/i.test(url.pathname)) { event.respondWith(cacheFirst(request, IMAGE_CACHE, 160, event)); return; }
   event.respondWith(cacheFirst(request, RUNTIME_CACHE, 40, event));
 });

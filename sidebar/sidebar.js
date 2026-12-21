@@ -16,121 +16,18 @@
     favoritesData: 'hubFavoritesV2'
   });
   const DEFAULT_EXTERNAL_LINKS = Object.freeze([
-    { id: 'portal', title: 'Portal', url: 'https://portal.ifba.edu.br/conquista', emoji: '🏫' },
-    { id: 'suap', title: 'SUAP', url: 'https://suap.ifba.edu.br', emoji: '🔐' }
+    { id: 'portal', title: 'Portal', url: 'https://portal.ifba.edu.br/conquista' },
+    { id: 'suap', title: 'SUAP', url: 'https://suap.ifba.edu.br' }
   ]);
   const ISSUE_REPORT_WHATSAPP = '5577981357782';
-  const SVG_PATHS = Object.freeze({
-    home: '<path d="M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5"/>',
-    folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5Z"/>',
-    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    link: '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 1 0 7.1 7.1L13 19.1"/>',
-    star: '<path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 3 1.1-6.2L2.9 9.6l6.3-.9Z"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
-    flag: '<path d="M5 21V4h11l-1.5 4.5L16 13H5"/>',
-    reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8V3m0 5h5"/>',
-    contrast: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" stroke="none"/>',
-    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M5 5l1.4 1.4m11.2 11.2L19 19M2 12h2m16 0h2M5 19l1.4-1.4M17.6 6.4 19 5"/>',
-    building: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 11h2m2 0h2M9 15h2m2 0h2"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    close: '<path d="m6 6 12 12M18 6 6 18"/>',
-    chevLeft: '<path d="m15 6-6 6 6 6"/>',
-    chevRight: '<path d="m9 6 6 6-6 6"/>',
-    chevDown: '<path d="m6 9 6 6 6-6"/>',
-    chat: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4Z"/>',
-    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/>',
-    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>',
-    award: '<circle cx="12" cy="9" r="5"/><path d="M9.5 13.8 8 21l4-2 4 2-1.5-7.2"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-    flow: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M18 8.5v7M6 8.5V15a3 3 0 0 0 3 3h6.5"/>',
-    table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
-    fileCheck: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/>',
-    file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
-    compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/>',
-    external: '<path d="M14 5h5v5M10 14 19 5m0 9v5H5V5h5"/>',
-    gamepad: '<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 10v4M6 12h4"/>'
-  });
-
-  function hubSvg(name, size = 16) {
-    return `<svg class="hub-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${SVG_PATHS[name] || SVG_PATHS.link}</svg>`;
-  }
-
-  function ifbaBrandMarkSvg() {
-    const r = (x, y) => `<rect x="${x}" y="${y}" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary,#196b42)"/>`;
-    return `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="5.2" cy="5.2" r="2.7" fill="var(--ifba-red,#c41e24)"/>${r(9.6,2.6)}${r(16.4,2.6)}${r(2.6,9.4)}${r(9.6,9.4)}${r(2.6,16.2)}${r(9.6,16.2)}${r(16.4,16.2)}</svg>`;
-  }
-
-  function svgKeyForItem(item = {}) {
-    const s = normalized([item.id, item.title, item.name, item.url, item.category, item.kind].filter(Boolean).join(' '));
-    if (s.includes('assistente') || s.includes('chat')) return 'chat';
-    if (s.includes('montador de grade') || s.includes('apps grade') || s.includes('quadro de horario') || s.includes('horario')) return 'table';
-    if (s.includes('protocolo') || s.includes('requerimento')) return 'fileCheck';
-    if (s.includes('tcc')) return 'book';
-    if (s.includes('media') || s.includes('prova final') || s.includes('calc')) return 'calc';
-    if (s.includes('barema') || s.includes('certificado')) return 'award';
-    if (s.includes('calendario')) return 'calendar';
-    if (s.includes('fluxograma') || s.includes('matriz')) return 'flow';
-    if (s.includes('doom') || s.includes('jogo')) return 'gamepad';
-    if (s.includes('suap')) return 'lock';
-    if (s.includes('portal ifba') || s.includes('portal')) return 'building';
-    if (s.includes('mail') || s.includes('e mail') || s.includes('contato')) return 'mail';
-    if (s.includes('manual') || s.includes('guia') || s.includes('onibus')) return 'compass';
-    if (s.includes('document') || s.includes('biblioteca') || s.includes('pergamum')) return 'file';
-    return 'external';
-  }
-  window.HUB_ICONS = Object.freeze({ svg: hubSvg, brand: ifbaBrandMarkSvg, forItem: svgKeyForItem });
-
-  function compactReportText(value, limit = 520) {
-    const clean = String(value || '').replace(/\s+/g, ' ').trim();
-    return clean.length > limit ? `${clean.slice(0, limit - 1)}…` : clean;
-  }
-
-  function buildIssueReportMessage({ title = '', context = '' } = {}) {
-    let extra = {};
-    try { extra = window.HUB_REPORT_CONTEXT?.() || {}; } catch {}
-    const label = compactReportText(extra.area || title || document.title || extra.context || context || currentAppId() || 'HUB SI', 100);
-    const route = `${location.pathname}${location.hash || ''}`;
-    const pageContext = label && !route.includes(label) ? `${label} · ${route}` : (route || label);
-    const base = `Olá! Encontrei um problema no HUB Arquivos IFBA (página: ${pageContext}): `;
-    const details = [
-      extra.diagnosticId ? `Diagnóstico: ${compactReportText(extra.diagnosticId, 80)}` : '',
-      extra.lastUserMessage ? `Última pergunta: ${compactReportText(extra.lastUserMessage, 180)}` : ''
-    ].filter(Boolean);
-    return details.length ? `${base}\n\n(${details.join(' | ')})` : base;
-  }
-
-  function issueReportHref(options = {}) {
-    return `https://wa.me/${ISSUE_REPORT_WHATSAPP}?text=${encodeURIComponent(buildIssueReportMessage(options))}`;
-  }
-
-  function setupIssueReportButton(button, options = {}) {
-    if (!button || button.dataset.whatsappIssueBound || button.dataset.hubReportReady === '1') return;
-    button.dataset.whatsappIssueBound = '1';
-    button.dataset.hubReportReady = '1';
-    if (button.tagName === 'A') {
-      const syncHref = () => { button.href = issueReportHref(options); };
-      button.target = '_blank';
-      button.rel = 'noopener noreferrer';
-      syncHref();
-      button.addEventListener('pointerenter', syncHref);
-      button.addEventListener('focus', syncHref);
-      button.addEventListener('click', syncHref);
-    } else {
-      button.addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.href = issueReportHref(options);
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.click();
-      });
-    }
-  }
+  const hubSvg = (name, size = 16) => window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(name, size) : '';
+  const ifbaBrandMarkSvg = (size = 24) => window.HUB_ICONS?.brand ? window.HUB_ICONS.brand(size) : '';
+  const svgKeyForItem = (item = {}) => window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item) : 'external';
+  const issueReportHref = (options = {}) => window.HUB_UI?.issueUrl ? window.HUB_UI.issueUrl(options) : `https://wa.me/${ISSUE_REPORT_WHATSAPP}`;
+  const setupIssueReportButton = (button, options = {}) => window.HUB_UI?.setupReportButton?.(button, options);
   const FALLBACK_REGISTRY = Object.freeze(
     /* HUB REGISTRY FALLBACK START */
-    {"schemaVersion":2,"version":"2.0.51","hubVersion":"0.3.26","sourceOfTruth":true,"apps":[{"id":"app-assistente-hub","title":"Assistente do HUB","url":"apps/assistente/","category":"Assistente","openMode":"new-tab","emoji":"🤖","icon":"🤖"},{"id":"app-tccs-bsi","title":"TCCs BSI — RI-IFBA","url":"apps/tccs/","category":"Acadêmico","openMode":"new-tab","emoji":"📜","icon":"📜"},{"id":"grade","title":"Montador de Grade BSI","url":"apps/grade/","category":"Matrícula e horários","openMode":"new-tab","emoji":"🗓️","icon":"🗓️"},{"id":"protocolos","title":"Protocolos e Requerimentos","url":"apps/protocolos/","category":"Protocolos e requerimentos","openMode":"new-tab","emoji":"📋","icon":"📋"},{"id":"app-media-final","title":"Média e Prova Final","url":"#media-final","category":"Calculadora e tabela","emoji":"🧮","icon":"🧮"},{"id":"barema","title":"Barema de Atividades Complementares","url":"apps/barema/","category":"Barema","openMode":"new-tab","emoji":"🎓","icon":"🎓"},{"id":"calendario","title":"Calendário Acadêmico 2027","url":"apps/calendario/","category":"Calendário","openMode":"new-tab","emoji":"📅","icon":"📅"},{"id":"fluxogramas","title":"Fluxogramas Curriculares","url":"apps/fluxogramas/","category":"Fluxogramas","openMode":"new-tab","emoji":"🗺️","icon":"🗺️"}],"links":[{"id":"link-protocolo","title":"Protocolo","url":"https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1","category":"Formulário","openMode":"new-tab","emoji":"📝","icon":"📝"},{"id":"link-fluxograma-atual","title":"Fluxograma atual","url":"apps/fluxogramas/#sistemas-de-informacao/matriz-2024","category":"Fluxograma","emoji":"🗺️","icon":"🗺️"},{"id":"link-fluxograma-antigo","title":"Fluxograma antigo","url":"apps/fluxogramas/#sistemas-de-informacao/matriz-2017","category":"Fluxograma","emoji":"🗺️","icon":"🗺️"},{"id":"link-quadro-horario-2026-2","title":"Quadro de horários 2027.1","url":"https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g","category":"Planilha","openMode":"new-tab","emoji":"🕒","icon":"🕒"},{"id":"link-calendario-app","title":"Calendário Acadêmico 2027","url":"apps/calendario/","category":"App","openMode":"new-tab","emoji":"📅","icon":"📅"},{"id":"link-calculadora-media-app","title":"Média e Prova Final","url":"#media-final","category":"App","emoji":"🧮","icon":"🧮"},{"id":"link-barema-app","title":"Barema de Atividades Complementares","url":"apps/barema/","category":"App","openMode":"new-tab","emoji":"🎓","icon":"🎓"},{"id":"link-barema-atual-planilha","title":"Planilha do Barema atual — PPC 2024","url":"apps/barema/docs/barema-ppc-2024.xlsx","category":"Planilha","openMode":"new-tab","emoji":"📗","icon":"📗"},{"id":"link-barema-antigo-planilha","title":"Planilha do Barema antigo — matrizes 2010–2017","url":"apps/barema/docs/barema-ppc-2010-2017.xlsx","category":"Planilha","openMode":"new-tab","emoji":"📗","icon":"📗"},{"id":"link-email-coordenacao","title":"E-mail da Coordenação","url":"mailto:csi.vdc@ifba.edu.br","category":"Contato","emoji":"✉️","icon":"✉️"},{"id":"link-instagram-bsi","title":"Instagram do curso: @bsi.vdc","url":"https://www.instagram.com/bsi.vdc/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-dasi","title":"Instagram DASI","url":"https://www.instagram.com/dasi.ifba/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-btech","title":"Instagram BTECH","url":"https://www.instagram.com/btechjr/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-sinistra","title":"Instagram SINISTRA","url":"https://www.instagram.com/sinistraifba/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-grupy","title":"Instagram GruPy-VCA","url":"https://www.instagram.com/grupy_vca/","category":"Rede social","openMode":"new-tab","emoji":"🐍","icon":"🐍"},{"id":"link-coletivo-lovelace","title":"Coletivo Lovelace","url":"https://linktr.ee/coletivo.lovelace","category":"Linktree","openMode":"new-tab","emoji":"💻","icon":"💻"},{"id":"link-instagram-enac","title":"Instagram ENAC IFBA","url":"https://www.instagram.com/enac.ifba/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-caens-estagios","title":"CAENS — Estágios","url":"https://ifbaconquista.blogspot.com/?m=1","category":"Estágios","openMode":"new-tab","emoji":"💼","icon":"💼"},{"id":"link-whatsapp-capne","title":"WhatsApp do CAPNE","url":"https://wa.me/5577998447168","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-whatsapp-caens","title":"WhatsApp do CAENS","url":"https://wa.me/5577991318174","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-whatsapp-cores","title":"WhatsApp da CORES","url":"https://wa.me/5577999299331","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-whatsapp-servicos-sociais","title":"WhatsApp de Serviços Sociais","url":"https://wa.me/5577991318185","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-linktree-dasi","title":"Linktree DASI","url":"https://linktr.ee/dasi.ifba","category":"Linktree","openMode":"new-tab","emoji":"🌳","icon":"🌳"},{"id":"link-linktree-btech","title":"Linktree BTECH","url":"https://linktr.ee/btechjr","category":"Linktree","openMode":"new-tab","emoji":"🌳","icon":"🌳"},{"id":"link-linktree-sinistra","title":"LinkMe SINISTRA","url":"https://linkme.bio/Sinistra","category":"Linktree","openMode":"new-tab","emoji":"🌳","icon":"🌳"},{"id":"link-ensalamento-professores","title":"Ensalamento dos Professores","url":"https://app.powerbi.com/view?r=eyJrIjoiN2JhMWNmYjMtOWRiNy00OTFlLTg5ODItMWU1ZWZhYzVhNWFjIiwidCI6IjZmZjM3NGY1LWUzZWItNGM2Zi1iN2I1LTUwOTE2NDA5MzdmOCJ9","category":"Power BI","openMode":"new-tab","emoji":"📊","icon":"📊"},{"id":"link-provas-atividades-passadas","title":"Provas e Atividades Passadas","url":"https://drive.google.com/drive/folders/1WC7rQ6et4OiSq_4eZ9rLbKqGNeUm37dA","category":"Drive","openMode":"new-tab","emoji":"📂","icon":"📂"},{"id":"link-tccs-ri-ifba-vca","title":"TCCs de Vitória da Conquista — RI-IFBA","url":"https://repositorio.ifba.edu.br/jspui/handle/120/114","category":"Acadêmico","openMode":"new-tab","emoji":"📜","icon":"📜"},{"id":"link-pergamum-ifba","title":"Catálogo Pergamum — Biblioteca IFBA","url":"https://biblioteca.ifba.edu.br/biblioteca/index.php","category":"Biblioteca","openMode":"new-tab","emoji":"📚","icon":"📚"},{"id":"link-certificados-eventos","title":"Certificados de Eventos — IFBA VCA","url":"http://certificados.conquista.ifba.edu.br/","category":"Certificados","openMode":"new-tab","emoji":"🏅","icon":"🏅"},{"id":"link-vodebuzu-onibus","title":"Vodebuzu — Ônibus e Integração (PMVC)","url":"https://vodebuzu.pmvc.ba.gov.br/","category":"Transporte","openMode":"new-tab","emoji":"🚌","icon":"🚌"},{"id":"link-manual-calouros-dasi","title":"Manual de Sobrevivência — DASI","url":"https://enchanting-jackfruit-c87.notion.site/Manual-de-sobreviv-ncia-universit-ria-do-DASI-1ae70489ece280a88192e254a978fad7","category":"Guia","openMode":"new-tab","emoji":"🧭","icon":"🧭"}],"externalLinks":[{"id":"portal","title":"Portal","url":"https://portal.ifba.edu.br/conquista","emoji":"🏫","icon":"🏫"},{"id":"suap","title":"SUAP","url":"https://suap.ifba.edu.br","emoji":"🔐","icon":"🔐"}]}
+    {"schemaVersion":2,"version":"2.0.51","hubVersion":"0.4.0","sourceOfTruth":true,"apps":[{"id":"app-assistente-hub","title":"Assistente do HUB","url":"apps/assistente/","category":"Assistente","openMode":"new-tab","emoji":"🤖","icon":"🤖"},{"id":"app-tccs-bsi","title":"TCCs BSI — RI-IFBA","url":"apps/tccs/","category":"Acadêmico","openMode":"new-tab","emoji":"📜","icon":"📜"},{"id":"grade","title":"Montador de Grade BSI","url":"apps/grade/","category":"Matrícula e horários","openMode":"new-tab","emoji":"🗓️","icon":"🗓️"},{"id":"protocolos","title":"Protocolos e Requerimentos","url":"apps/protocolos/","category":"Protocolos e requerimentos","openMode":"new-tab","emoji":"📋","icon":"📋"},{"id":"app-media-final","title":"Média e Prova Final","url":"#media-final","category":"Calculadora e tabela","emoji":"🧮","icon":"🧮"},{"id":"barema","title":"Barema de Atividades Complementares","url":"apps/barema/","category":"Barema","openMode":"new-tab","emoji":"🎓","icon":"🎓"},{"id":"calendario","title":"Calendário Acadêmico 2027","url":"apps/calendario/","category":"Calendário","openMode":"new-tab","emoji":"📅","icon":"📅"},{"id":"fluxogramas","title":"Fluxogramas Curriculares","url":"apps/fluxogramas/","category":"Fluxogramas","openMode":"new-tab","emoji":"🗺️","icon":"🗺️"}],"links":[{"id":"link-protocolo","title":"Protocolo","url":"https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1","category":"Formulário","openMode":"new-tab","emoji":"📝","icon":"📝"},{"id":"link-fluxograma-atual","title":"Fluxograma atual","url":"apps/fluxogramas/#sistemas-de-informacao/matriz-2024","category":"Fluxograma","emoji":"🗺️","icon":"🗺️"},{"id":"link-fluxograma-antigo","title":"Fluxograma antigo","url":"apps/fluxogramas/#sistemas-de-informacao/matriz-2017","category":"Fluxograma","emoji":"🗺️","icon":"🗺️"},{"id":"link-quadro-horario-2026-2","title":"Quadro de horários 2027.1","url":"https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g","category":"Planilha","openMode":"new-tab","emoji":"🕒","icon":"🕒"},{"id":"link-calendario-app","title":"Calendário Acadêmico 2027","url":"apps/calendario/","category":"App","openMode":"new-tab","emoji":"📅","icon":"📅"},{"id":"link-calculadora-media-app","title":"Média e Prova Final","url":"#media-final","category":"App","emoji":"🧮","icon":"🧮"},{"id":"link-barema-app","title":"Barema de Atividades Complementares","url":"apps/barema/","category":"App","openMode":"new-tab","emoji":"🎓","icon":"🎓"},{"id":"link-barema-atual-planilha","title":"Planilha do Barema atual — PPC 2024","url":"apps/barema/docs/barema-ppc-2024.xlsx","category":"Planilha","openMode":"new-tab","emoji":"📗","icon":"📗"},{"id":"link-barema-antigo-planilha","title":"Planilha do Barema antigo — matrizes 2010–2017","url":"apps/barema/docs/barema-ppc-2010-2017.xlsx","category":"Planilha","openMode":"new-tab","emoji":"📗","icon":"📗"},{"id":"link-email-coordenacao","title":"E-mail da Coordenação","url":"mailto:csi.vdc@ifba.edu.br","category":"Contato","emoji":"✉️","icon":"✉️"},{"id":"link-instagram-bsi","title":"Instagram do curso: @bsi.vdc","url":"https://www.instagram.com/bsi.vdc/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-dasi","title":"Instagram DASI","url":"https://www.instagram.com/dasi.ifba/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-btech","title":"Instagram BTECH","url":"https://www.instagram.com/btechjr/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-sinistra","title":"Instagram SINISTRA","url":"https://www.instagram.com/sinistraifba/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-instagram-grupy","title":"Instagram GruPy-VCA","url":"https://www.instagram.com/grupy_vca/","category":"Rede social","openMode":"new-tab","emoji":"🐍","icon":"🐍"},{"id":"link-coletivo-lovelace","title":"Coletivo Lovelace","url":"https://linktr.ee/coletivo.lovelace","category":"Linktree","openMode":"new-tab","emoji":"💻","icon":"💻"},{"id":"link-instagram-enac","title":"Instagram ENAC IFBA","url":"https://www.instagram.com/enac.ifba/","category":"Rede social","openMode":"new-tab","emoji":"📸","icon":"📸"},{"id":"link-caens-estagios","title":"CAENS — Estágios","url":"https://ifbaconquista.blogspot.com/?m=1","category":"Estágios","openMode":"new-tab","emoji":"💼","icon":"💼"},{"id":"link-whatsapp-capne","title":"WhatsApp do CAPNE","url":"https://wa.me/5577998447168","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-whatsapp-caens","title":"WhatsApp do CAENS","url":"https://wa.me/5577991318174","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-whatsapp-cores","title":"WhatsApp da CORES","url":"https://wa.me/5577999299331","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-whatsapp-servicos-sociais","title":"WhatsApp de Serviços Sociais","url":"https://wa.me/5577991318185","category":"WhatsApp","openMode":"new-tab","emoji":"💬","icon":"💬"},{"id":"link-linktree-dasi","title":"Linktree DASI","url":"https://linktr.ee/dasi.ifba","category":"Linktree","openMode":"new-tab","emoji":"🌳","icon":"🌳"},{"id":"link-linktree-btech","title":"Linktree BTECH","url":"https://linktr.ee/btechjr","category":"Linktree","openMode":"new-tab","emoji":"🌳","icon":"🌳"},{"id":"link-linktree-sinistra","title":"LinkMe SINISTRA","url":"https://linkme.bio/Sinistra","category":"Linktree","openMode":"new-tab","emoji":"🌳","icon":"🌳"},{"id":"link-ensalamento-professores","title":"Ensalamento dos Professores","url":"https://app.powerbi.com/view?r=eyJrIjoiN2JhMWNmYjMtOWRiNy00OTFlLTg5ODItMWU1ZWZhYzVhNWFjIiwidCI6IjZmZjM3NGY1LWUzZWItNGM2Zi1iN2I1LTUwOTE2NDA5MzdmOCJ9","category":"Power BI","openMode":"new-tab","emoji":"📊","icon":"📊"},{"id":"link-provas-atividades-passadas","title":"Provas e Atividades Passadas","url":"https://drive.google.com/drive/folders/1WC7rQ6et4OiSq_4eZ9rLbKqGNeUm37dA","category":"Drive","openMode":"new-tab","emoji":"📂","icon":"📂"},{"id":"link-tccs-ri-ifba-vca","title":"TCCs de Vitória da Conquista — RI-IFBA","url":"https://repositorio.ifba.edu.br/jspui/handle/120/114","category":"Acadêmico","openMode":"new-tab","emoji":"📜","icon":"📜"},{"id":"link-pergamum-ifba","title":"Catálogo Pergamum — Biblioteca IFBA","url":"https://biblioteca.ifba.edu.br/biblioteca/index.php","category":"Biblioteca","openMode":"new-tab","emoji":"📚","icon":"📚"},{"id":"link-certificados-eventos","title":"Certificados de Eventos — IFBA VCA","url":"http://certificados.conquista.ifba.edu.br/","category":"Certificados","openMode":"new-tab","emoji":"🏅","icon":"🏅"},{"id":"link-vodebuzu-onibus","title":"Vodebuzu — Ônibus e Integração (PMVC)","url":"https://vodebuzu.pmvc.ba.gov.br/","category":"Transporte","openMode":"new-tab","emoji":"🚌","icon":"🚌"},{"id":"link-manual-calouros-dasi","title":"Manual de Sobrevivência — DASI","url":"https://enchanting-jackfruit-c87.notion.site/Manual-de-sobreviv-ncia-universit-ria-do-DASI-1ae70489ece280a88192e254a978fad7","category":"Guia","openMode":"new-tab","emoji":"🧭","icon":"🧭"}],"externalLinks":[{"id":"portal","title":"Portal","url":"https://portal.ifba.edu.br/conquista","emoji":"🏫","icon":"🏫"},{"id":"suap","title":"SUAP","url":"https://suap.ifba.edu.br","emoji":"🔐","icon":"🔐"}]}
     /* HUB REGISTRY FALLBACK END */
   );
 
@@ -380,6 +277,9 @@
         }
       }
     };
+    document.querySelectorAll('#siteSidebar .brand-mark, #mobileTopbar .brand-mark').forEach(node => {
+      window.HUB_PIXEL?.bindLogoTrigger?.(node);
+    });
     document.getElementById('sidebarCollapseButton')?.addEventListener('click', () => setCollapsed(true));
     document.getElementById('sidebarReopenButton')?.addEventListener('click', () => setCollapsed(false));
     document.getElementById('mobileSidebarToggle')?.addEventListener('click', () => setMobileOpen(!document.body.classList.contains('mobile-sidebar-open')));

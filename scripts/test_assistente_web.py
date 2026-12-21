@@ -58,7 +58,7 @@ for removed in ("chatSidebar", "conversationList", "newChat", "openSidebar", "ac
     assert f'id="{removed}"' not in html, removed
 assert '../../sidebar/sidebar.css' in html and '../../sidebar/sidebar.js' in html
 assert 'app-shell.css' not in html and 'app-shell.js' not in html
-assert "🤖" in html and "🧭" not in html
+assert 'assistant-header-avatar' in html and 'hub-icon' in html and "🧭" not in html
 
 # O caminho que funcionava na v1.4.4 deve permanecer direto e observável.
 for marker in (
@@ -123,7 +123,7 @@ assert 'component.pdfUrl || matchingSource?.pdfUrl' in app_js
 # v1.6.0 — UX integrada: streaming, edição/regeneração, fontes, cards, contexto e offline.
 for identifier in ("offlineBanner", "promptGrid"):
     assert f'id="{identifier}"' in html, identifier
-for label in ("📅 Calendário", "🏫 Salas e horários", "📚 Documentos", "🎓 Barema", "🧮 Notas e final", "💰 Auxílios"):
+for label in ("Calendário", "Salas e horários", "Documentos", "Barema", "Notas e final", "Auxílios"):
     assert label in html, label
 for marker in (
     "application/x-ndjson", "requestStream(", "reply-delta", "stream-caret",
@@ -547,8 +547,8 @@ for marker in (
     '.conversation-card-actions { display:grid; grid-template-columns:minmax(0,1fr) 36px',
 ):
     assert marker in css, marker
-assert '🔥 Mais perguntadas hoje' in html
-assert "'🔥 Mais perguntadas da semana'" in app_js and "'🔥 Mais perguntadas hoje'" in app_js
+assert 'id="popularTitle">Mais perguntadas hoje' in html
+assert "'Mais perguntadas da semana'" in app_js and "'Mais perguntadas hoje'" in app_js
 assert 'class="saved-item conversation-history-row"' not in app_js
 
 print(f"Assistente web v{APP_VERSION} / HUB v{HUB_VERSION} instalado: OK")

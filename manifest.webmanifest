@@ -1,0 +1,34 @@
+{
+  "name": "HUB Acadêmico BSI — IFBA Vitória da Conquista",
+  "short_name": "HUB SI IFBA",
+  "description": "Documentos oficiais, horários 2027.1, calendário acadêmico, montador de grade, fluxograma, barema, protocolos e assistente de Sistemas de Informação do IFBA VCA.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111518",
+  "theme_color": "#145233",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -462,69 +462,31 @@ function strictTermIndex(text = "", term = "") {
   return match ? match.index + (match[1] ? match[1].length : 0) : -1;
 }
 
-function resourceSearchFields(resource = {}) {
-  const title = resource.title || "";
-  const text = `${resource.chunk?.heading || ""} ${resource.text || ""}`;
-  const tags = (resource.tags || []).join(" ");
-  const meta = `${resource.subtitle || ""} ${resource.correspondent || ""} ${resource.documentType || ""} ${resource.fileFormat || ""} ${resource.status || ""}`;
-  return { title, text, tags, meta, all: `${title} ${text} ${tags} ${meta}` };
-}
-
-function containsFlexibleTerm(haystackNorm = "", term = "") {
-  return !!term && haystackNorm.includes(normalize(term));
-}
-
-function detectSearchIntent(query = "") {
-  const normalized = normalize(query);
-  const tokens = new Set(tokenize(query));
-  const has = (...terms) => terms.some(term => normalized.includes(normalize(term)) || tokens.has(normalize(term)));
-
-  const intent = {
-    primary: "mixed",
-    app: 0,
-    link: 0,
-    document: 0
-  };
-
-  if (!normalized.trim()) return intent;
-
-  // App/tool intent: the user wants to calculate, simulate, or use an internal tool.
-  if (has("calcular", "calcule", "calculo", "cálculo", "calculadora", "simular", "simule", "quanto preciso", "preciso tirar", "nota necessária", "nota necessaria", "média final", "media final", "média", "media", "nota", "prova final", "tabela da final", "tabela final", "tabela", "consulta rápida", "consulta rapida", "barema", "atividades complementares", "atividade complementar", "horas complementares", "certificados", "certificado", "doação de sangue", "doacao de sangue", "monitoria", "curso de idioma", "onde resolvo", "resolver", "setor", "problema", "dúvida", "duvida")) {
-    intent.app += 18;
-  }
-
-  // Link intent: the user wants to open an external system/page rather than read a PDF.
-  if (has("abrir", "acessar", "acesso", "entrar", "link", "site", "página", "pagina", "sistema", "formulário", "formulario", "instagram", "email", "e-mail", "contato", "protocolo", "horário", "horario", "horários", "horarios", "quadro de horários", "quadro de horarios", "provas passadas", "atividades passadas", "lattes")) {
-    intent.link += 16;
-  }
-
-  // Document intent: the user is probably looking for a formal file/rule/source.
-  if (has("documento", "pdf", "arquivo", "regulamento", "resolução", "resolucao", "lei", "norma", "diretriz", "ppc", "matriz", "ementário", "ementario", "barema", "portaria", "regimento", "projeto pedagógico", "projeto pedagogico")) {
-    intent.document += 14;
-  }
-
-  const scored = [
-    ["app", intent.app],
-    ["link", intent.link],
-    ["document", intent.document]
-  ].sort((a, b) => b[1] - a[1]);
-
-  if (scored[0][1] > 0 && scored[0][1] >= scored[1][1] + 4) {
-    intent.primary = scored[0][0];
-  }
-
-  return intent;
-}
-
-
-
 function regexAccentPattern(term = "") {
-  const escaped = escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const map = {
-    a: "[aàáâãäå]", e: "[eèéêë]", i: "[iìíîï]", o: "[oòóôõö]", u: "[uùúûü]", c: "[cç]",
-    A: "[AÀÁÂÃÄÅ]", E: "[EÈÉÊË]", I: "[IÌÍÎÏ]", O: "[OÒÓÔÕÖ]", U: "[UÙÚÛÜ]", C: "[CÇ]"
+  const base = normalize(term).replace(/\s+/g, " ").trim();
+  const map = { a: "[aàáâãäå]", e: "[eèéêë]", i: "[iìíîï]", o: "[oòóôõö]", u: "[uùúûü]", c: "[cç]" };
+  const accentize = word => {
+    let w = word;
+    let plural = "";
+    if (w.length >= 5 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("is")) { w = w.slice(0, -1); plural = "s?"; }
+    else if (w.length >= 4 && /[aeioulnr]$/.test(w)) { plural = "s?"; }
+    return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[aeiouc]/g, ch => map[ch] || ch) + plural;
   };
-  return escaped.replace(/[aeioucAEIOUC]/g, char => map[char] || char);
+  // Handle hyphenated/spaced phrases & compounds (e.g. "pre-requisito" matches "pré-requisito", "pré requisito", "prerequisito")
+  const tokens = base.split(/\s+/).filter(Boolean);
+  return tokens.map(tok => {
+    if (tok.includes("-")) {
+      const segs = tok.split("-").filter(Boolean);
+      if (segs.length === 2) {
+        const s = accentize(segs[1]);
+        const rawP = segs[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[aeiouc]/g, ch => map[ch] || ch);
+        const doubled = (segs[0] === "co" || segs[0] === "pre" || segs[0] === "semi") && /^[rs]/.test(segs[1])
+          ? `|${rawP}${segs[1][0]}${s}` : "";
+        return `(?:${rawP}[\\s-]?${s}${doubled})`;
+      }
+    }
+    return accentize(tok);
+  }).join("[\\s-]+");
 }
 
 function regexStrictPattern(term = "") {
@@ -537,19 +499,21 @@ function regexStrictPattern(term = "") {
   };
 }
 
-function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = []) {
+function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = [], matchPhrase = "") {
   let safe = escapeHtml(String(text || "").normalize("NFC"));
   const seen = new Set();
+  const wordChars = "A-Za-zÀ-ÖØ-öø-ÿ0-9_";
   const strictItems = (strictTerms || [])
     .map(term => ({ term, key: `strict:${rawSearchText(term).trim()}` }))
     .filter(item => item.term && item.term.length > 1 && item.key && !seen.has(item.key) && (seen.add(item.key) || true))
     .sort((a, b) => b.term.length - a.term.length);
 
-  const allTerms = [
-    ...exactTerms.map(term => ({ term, cls: "" }))
-  ]
-    .map(item => ({ ...item, key: normalize(item.term) }))
-    .filter(item => item.term && item.term.length > 2 && item.key && !seen.has(item.key) && (seen.add(item.key) || true))
+  const phraseClean = String(matchPhrase || "").replace(/\s+/g, " ").trim();
+  const hasMultiWordPhrase = phraseClean.split(/\s+/).length >= 2;
+
+  const allTerms = (exactTerms || [])
+    .map(term => ({ term, cls: "", key: normalize(term) }))
+    .filter(item => item.term && item.term.length >= 2 && item.key && !seen.has(item.key) && (seen.add(item.key) || true))
     .sort((a, b) => b.term.length - a.term.length);
 
   const placeholders = [];
@@ -568,10 +532,27 @@ function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = []) 
     });
   }
 
-  const wordChars = "A-Za-zÀ-ÖØ-öø-ÿ0-9_";
+  if (hasMultiWordPhrase) {
+    try {
+      const pRe = new RegExp(`(^|[^${wordChars}&])(${regexAccentPattern(phraseClean)})(?=[^${wordChars}]|$)`, "gi");
+      safe = safe.replace(pRe, (_, prefix, match) => `${prefix}${hold(`<mark>${match}</mark>`)}`);
+    } catch (_) {}
+  }
+
   for (const { term, cls } of allTerms) {
-    const regex = new RegExp(`(^|[^${wordChars}&])(${regexAccentPattern(term)})`, "gi");
-    safe = safe.replace(regex, (_, prefix, match) => `${prefix}${hold(`<mark${cls ? ` class="${cls}"` : ""}>${match}</mark>`)}`);
+    try {
+      const regex = new RegExp(`(^|[^${wordChars}&])(${regexAccentPattern(term)})(?=[^${wordChars}]|$)`, "gi");
+      safe = safe.replace(regex, (_, prefix, match) => `${prefix}${hold(`<mark${cls ? ` class="${cls}"` : ""}>${match}</mark>`)}`);
+    } catch (_) {}
+  }
+
+  // Prefix highlight ONLY for a single live-typing term >= 4 chars when no whole-word match occurred
+  if (!placeholders.length && allTerms.length === 1 && allTerms[0].term.length >= 4 && !allTerms[0].term.includes("-")) {
+    try {
+      const prefixPat = normalize(allTerms[0].term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[aeiouc]/g, ch => ({ a: "[aàáâãäå]", e: "[eèéêë]", i: "[iìíîï]", o: "[oòóôõö]", u: "[uùúûü]", c: "[cç]" }[ch] || ch));
+      const pRe = new RegExp(`(^|[^${wordChars}&])(${prefixPat}[${wordChars}]+)(?=[^${wordChars}]|$)`, "gi");
+      safe = safe.replace(pRe, (_, prefix, match) => `${prefix}${hold(`<mark>${match}</mark>`)}`);
+    } catch (_) {}
   }
 
   placeholders.forEach((html, index) => {
@@ -580,55 +561,88 @@ function highlight(text, exactTerms = [], semanticTerms = [], strictTerms = []) 
   return safe;
 }
 
-function plainSnippet(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 220) {
+function plainSnippet(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 220, matchPhrase = "") {
   const clean = (text || "").toString().replace(/\s+/g, " ").trim();
   if (!clean) return "";
-  const terms = [...exactTerms, ...semanticTerms].map(normalize).filter(Boolean);
-  const normalized = normalize(clean);
-  let hit = -1;
-
-  for (const term of strictTerms || []) {
-    hit = strictTermIndex(clean, term);
-    if (hit >= 0) break;
-  }
-  if (hit < 0) {
-    for (const term of terms) {
-      hit = normalized.indexOf(term);
-      if (hit >= 0) break;
-    }
-  }
-
+  const hit = literalMatchIndex(clean, exactTerms, semanticTerms, strictTerms, matchPhrase);
   if (hit < 0 || clean.length <= limit) return compactText(clean, limit);
   const start = Math.max(0, hit - Math.floor(limit / 3));
   const end = Math.min(clean.length, start + limit);
   return `${start > 0 ? "…" : ""}${clean.slice(start, end).trim()}${end < clean.length ? "…" : ""}`;
 }
 
-function literalMatchIndex(text = "", exactTerms = [], semanticTerms = [], strictTerms = []) {
+function literalMatchIndex(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], matchPhrase = "") {
   const source = String(text || "");
-  let best = -1;
+  const wordChars = "A-Za-zÀ-ÖØ-öø-ÿ0-9_";
   for (const term of strictTerms || []) {
     const index = strictTermIndex(source, term);
-    if (index >= 0 && (best < 0 || index < best)) best = index;
+    if (index >= 0) return index;
   }
-  for (const term of [...(exactTerms || [])]) {
-    if (!term) continue;
+  const phraseClean = String(matchPhrase || "").replace(/\s+/g, " ").trim();
+  if (phraseClean.split(/\s+/).length >= 2) {
     try {
-      const match = new RegExp(`(^|[^A-Za-zÀ-ÖØ-öø-ÿ0-9_])(${regexAccentPattern(term)})`, "i").exec(source);
-      const index = match ? match.index + match[1].length : -1;
-      if (index >= 0 && (best < 0 || index < best)) best = index;
+      const m = new RegExp(`(^|[^${wordChars}])(${regexAccentPattern(phraseClean)})(?=[^${wordChars}]|$)`, "i").exec(source);
+      if (m) return m.index + m[1].length;
     } catch (_) {}
   }
-  return best;
+  // Find tightest cluster of matched terms (or first whole-word match)
+  const positionsByTerm = [];
+  let firstSingle = -1;
+  for (const term of exactTerms || []) {
+    if (!term) continue;
+    try {
+      const re = new RegExp(`(^|[^${wordChars}])(${regexAccentPattern(term)})(?=[^${wordChars}]|$)`, "gi");
+      const pts = [];
+      let m;
+      while ((m = re.exec(source)) !== null && pts.length < 6) {
+        const idx = m.index + m[1].length;
+        pts.push(idx);
+        if (firstSingle < 0 || idx < firstSingle) firstSingle = idx;
+      }
+      if (pts.length) positionsByTerm.push(pts);
+    } catch (_) {}
+  }
+  if (positionsByTerm.length >= 2) {
+    let bestAnchor = firstSingle;
+    let bestSpan = Infinity;
+    for (const anchor of positionsByTerm[0]) {
+      let lo = anchor, hi = anchor;
+      for (let i = 1; i < positionsByTerm.length; i++) {
+        let closest = positionsByTerm[i][0], dMin = Math.abs(closest - anchor);
+        for (const p of positionsByTerm[i]) {
+          const d = Math.abs(p - anchor);
+          if (d < dMin) { dMin = d; closest = p; }
+        }
+        if (closest < lo) lo = closest;
+        if (closest > hi) hi = closest;
+      }
+      if (hi - lo < bestSpan) { bestSpan = hi - lo; bestAnchor = lo; }
+    }
+    return bestAnchor;
+  }
+  if (firstSingle >= 0) return firstSingle;
+  // Final-token prefix fallback for live search-as-you-type (e.g. "matricul")
+  if ((exactTerms || []).length === 1 && exactTerms[0].length >= 4 && !exactTerms[0].includes("-")) {
+    try {
+      const prefixPat = normalize(exactTerms[0]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[aeiouc]/g, ch => ({ a: "[aàáâãäå]", e: "[eèéêë]", i: "[iìíîï]", o: "[oòóôõö]", u: "[uùúûü]", c: "[cç]" }[ch] || ch));
+      const m = new RegExp(`(^|[^${wordChars}])(${prefixPat}[${wordChars}]+)`, "i").exec(source);
+      if (m) return m.index + m[1].length;
+    } catch (_) {}
+  }
+  return -1;
 }
 
-function snippetAroundLiteral(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 340) {
+function snippetAroundLiteral(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 340, matchPhrase = "") {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   if (!clean) return "";
-  const hit = literalMatchIndex(clean, exactTerms, semanticTerms, strictTerms);
+  const hit = literalMatchIndex(clean, exactTerms, semanticTerms, strictTerms, matchPhrase);
   if (hit < 0) return "";
   if (clean.length <= limit) return clean;
-  const start = Math.max(0, hit - Math.floor(limit * .34));
+  let start = Math.max(0, hit - Math.floor(limit * 0.34));
+  if (start > 0) {
+    const nextSpace = clean.indexOf(" ", start);
+    if (nextSpace > start && nextSpace - start < 24) start = nextSpace + 1;
+  }
   const end = Math.min(clean.length, start + limit);
   return `${start > 0 ? "…" : ""}${clean.slice(start, end).trim()}${end < clean.length ? "…" : ""}`;
 }
@@ -652,12 +666,13 @@ function resultCandidateTexts(result = {}) {
 function resultSnippet(result) {
   const exactTerms = result.exactTerms || [];
   const strictTerms = result.strictTerms || [];
+  const matchPhrase = result.matchPhrase || "";
   const candidates = resultCandidateTexts(result);
 
   for (const candidate of candidates) {
-    const snippet = snippetAroundLiteral(candidate.text, exactTerms, [], strictTerms, 620);
+    const snippet = snippetAroundLiteral(candidate.text, exactTerms, [], strictTerms, 620, matchPhrase);
     if (!snippet) continue;
-    const highlighted = highlight(snippet, exactTerms, [], strictTerms);
+    const highlighted = highlight(snippet, exactTerms, [], strictTerms, matchPhrase);
     if (/<mark\b/i.test(highlighted)) return highlighted;
   }
 
@@ -705,49 +720,10 @@ function resourceFormat(resource, type = "document") {
 
 
 
-function emojiForResource(resource = {}, type = "link") {
-  const explicitEmoji = resource.emoji || resource.icon || resource.app?.emoji || resource.app?.icon || "";
-  if (explicitEmoji) return explicitEmoji;
-  const haystack = normalize(`${resource.title || ""} ${resource.description || ""} ${resource.category || ""} ${(resource.tags || []).join(" ")} ${resource.url || ""}`);
-  const url = (resource.url || "").toLowerCase();
-
-  if (type === "workflow") return resource.emoji || "🧭";
-  if (type === "answer") {
-    if (haystack.includes("coordenador") || haystack.includes("coordenacao")) return "👤";
-    if (haystack.includes("caens") || haystack.includes("estagio")) return "💼";
-    if (haystack.includes("media") || haystack.includes("nota")) return "🧮";
-    return "💡";
-  }
-  if (type === "app") {
-    if (haystack.includes("assistente")) return "🤖";
-    if (haystack.includes("tcc")) return "📜";
-    if (haystack.includes("fluxograma") || haystack.includes("grade curricular") || haystack.includes("matriz curricular")) return "🗺️";
-    if (haystack.includes("calendario") || haystack.includes("calendário") || haystack.includes("datas academicas") || haystack.includes("datas acadêmicas")) return "📅";
-    if (haystack.includes("onde resolvo") || haystack.includes("setor") || haystack.includes("problema")) return "🧭";
-    if (haystack.includes("barema") || haystack.includes("atividades complementares") || haystack.includes("horas complementares") || haystack.includes("certificado")) return "🎓";
-    if (haystack.includes("media") || haystack.includes("nota") || haystack.includes("calculadora")) return "🧮";
-    if (haystack.includes("tabela") || haystack.includes("consulta rapida") || haystack.includes("prova final")) return "📊";
-    return "🧰";
-  }
-  if (url.includes("linktr.ee") || url.includes("linkme.bio") || haystack.includes("linktree")) return "🌳";
-  if (url.startsWith("mailto:") || haystack.includes("email") || haystack.includes("e-mail")) return "✉️";
-  if (url.includes("wa.me") || haystack.includes("whatsapp")) return "💬";
-  if (url.includes("instagram.com") || haystack.includes("instagram")) return "📸";
-  if (url.includes("powerbi.com") || haystack.includes("power bi") || haystack.includes("ensalamento")) return "📊";
-  if (haystack.includes("quadro de horario") || haystack.includes("quadro de horarios")) return "🕒";
-  if (url.includes("docs.google.com/spreadsheets") || haystack.includes("planilha")) return "📗";
-  if (url.includes("drive.google.com") || haystack.includes("drive") || haystack.includes("provas passadas")) return "📂";
-  if (haystack.includes("fluxograma") || haystack.includes("grade atual") || haystack.includes("grade antiga")) return "🗺️";
-  if (haystack.includes("calendario")) return "📅";
-  if (haystack.includes("barema")) return "🎓";
-  if (haystack.includes("media") && haystack.includes("final")) return "🧮";
-  if (haystack.includes("tcc")) return "📜";
-  if (haystack.includes("pergamum") || haystack.includes("biblioteca")) return "📚";
-  if (url.includes("forms.gle") || url.includes("docs.google.com/forms") || haystack.includes("protocolo") || haystack.includes("formulario")) return "📝";
-  if (haystack.includes("estagio") || haystack.includes("caens")) return "💼";
-  if (haystack.includes("assistencia") || haystack.includes("servicos sociais")) return "🤝";
-  if (haystack.includes("capne") || haystack.includes("acessibilidade")) return "♿";
-  return "🔗";
+function resourceIconSvg(resource = {}, type = "link", size = 18) {
+  const icons = window.HUB_ICONS;
+  if (icons?.svg && icons?.forItem) return icons.svg(icons.forItem(resource, type), size);
+  return `<svg class="hub-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5m0 9v5H5V5h5"/></svg>`;
 }
 
 const PT_BR_DATE = new Intl.DateTimeFormat("pt-BR", {
@@ -833,10 +809,10 @@ function thumbnailHtml(resource, type = "document", options = {}) {
   const isPdf = type === "document" && /\.pdf($|[?#])/i.test(href || "");
 
   if (type !== "document") {
-    const emoji = emojiForResource(resource, type);
+    const iconHtml = resourceIconSvg(resource, type, 24);
     return `
       <div class="doc-thumb ${kindClass} thumb-emoji" aria-label="Miniatura de ${escapeHtml(title)}">
-        <span class="emoji-thumb" aria-hidden="true">${emoji}</span>
+        <span class="emoji-thumb" aria-hidden="true">${iconHtml}</span>
         <span class="doc-format">${escapeHtml(format)}</span>
       </div>
     `;
@@ -872,7 +848,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
-  if (!pdfRuntimePromise) pdfRuntimePromise = import("./js/pdf-runtime.js?v=0.3.26");
+  if (!pdfRuntimePromise) pdfRuntimePromise = import("./js/pdf-runtime.js?v=0.4.0");
   return pdfRuntimePromise;
 }
 async function renderSinglePdfThumbnail(el) {
@@ -1817,6 +1793,12 @@ function resultRenderKey(result = {}, index = 0) {
 }
 
 function reconcileKeyedChildren(container, nodes = []) {
+  if (!container.firstElementChild && nodes.length) {
+    const frag = document.createDocumentFragment();
+    nodes.forEach(node => frag.appendChild(node));
+    container.appendChild(frag);
+    return;
+  }
   const desired = new Set(nodes);
   let cursor = container.firstElementChild;
   nodes.forEach(node => {
@@ -2060,7 +2042,7 @@ function resultPassagesHtml(result, index) {
           return `<li>
             <button type="button" data-preview-index="${index}" data-preview-match="${chunkIndex}">
               <strong>p. ${escapeHtml(chunk.page || "—")} · ${escapeHtml(heading)}</strong>
-              <span>${highlight(text, result.exactTerms || [], [], result.strictTerms || [])}</span>
+              <span>${highlight(text, result.exactTerms || [], [], result.strictTerms || [], result.matchPhrase || "")}</span>
             </button>
             <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener" aria-label="Abrir página ${escapeHtml(chunk.page || "")} no PDF">Abrir página</a>
           </li>`;
@@ -2072,7 +2054,7 @@ function resultPassagesHtml(result, index) {
 function renderResultCard(result, index) {
   if (result.type === "doom") return renderDoomResultCard(result, index);
   const openLabel = result.type === "document" ? "Prévia" : result.type === "workflow" ? "Ver passos" : "Abrir";
-  const subtitle = highlight(result.subtitle || "", result.exactTerms || [], [], result.strictTerms || []);
+  const subtitle = highlight(result.subtitle || "", result.exactTerms || [], [], result.strictTerms || [], result.matchPhrase || "");
   const thumbResource = result.type === "document" ? result.doc : result;
   const thumb = thumbnailHtml(thumbResource, result.type, result.type === "document" ? { page: result.chunk?.page } : {});
   const infoRow = result.type === "document"
@@ -2092,10 +2074,10 @@ function renderResultCard(result, index) {
     ? `<a class="secondary-button" href="${escapeHtml(openPdfAtPage(result.doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" }))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(result.doc)}`
     : `<button type="button" class="secondary-button" data-copy-resource="${index}">Copiar</button>`;
 
-  const titleHtml = highlight(result.title, result.exactTerms || [], [], result.strictTerms || []);
+  const titleHtml = highlight(result.title, result.exactTerms || [], [], result.strictTerms || [], result.matchPhrase || "");
   const matchLine = renderMatchLine(result);
   const snippetHtml = result.type === "answer"
-    ? `<strong>${highlight(result.answer?.answer || result.title, result.exactTerms || [], result.strictTerms || [])}</strong><br>${resultSnippet(result)}`
+    ? `<strong>${highlight(result.answer?.answer || result.title, result.exactTerms || [], [], result.strictTerms || [], result.matchPhrase || "")}</strong><br>${resultSnippet(result)}`
     : resultSnippet(result);
   const resultId = result.type === "document" ? (result.doc?.id || result.id) : result.id;
   const resultUrl = result.type === "document" ? openPdfAtPage(result.doc) : (result.url || "#");
@@ -2265,7 +2247,7 @@ function renderSearchDirectory(results = state.lastResults || []) {
         signature: JSON.stringify([doc.id, resultIndex, result.score, result.chunk?.page, snippet, state.effectiveSearchQuery]),
         html: `<tr tabindex="-1" data-search-directory-doc="${escapeHtml(doc.id)}">
           <td class="directory-thumb-cell">${thumbnailHtml(doc, "document", { page: result.chunk?.page })}</td>
-          <td class="directory-name-cell"><strong>${highlight(doc.title || "Documento", result.exactTerms || [], result.semanticTerms || [], result.strictTerms || [])}</strong><small class="search-directory-snippet">${snippet}</small></td>
+          <td class="directory-name-cell"><strong>${highlight(doc.title || "Documento", result.exactTerms || [], result.semanticTerms || [], result.strictTerms || [], result.matchPhrase || "")}</strong><small class="search-directory-snippet">${snippet}</small></td>
           <td><span class="directory-category">${escapeHtml(category)}</span></td>
           <td>${escapeHtml(createdDateText(doc))}</td>
           <td>${escapeHtml(formatFileSize(directoryFileSize(doc)))}</td>
@@ -2446,7 +2428,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=0.3.26");
+    const worker = new Worker("js/search-worker.js?v=0.4.0");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2550,7 +2532,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=0.3.26");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=0.4.0");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -2577,6 +2559,18 @@ async function runSearch(query = document.getElementById("searchInput").value, {
   }
   if (isDoomEasterEggQuery(normalizedQuery)) {
     renderResults([doomSearchResult()], normalizedQuery); updateSuggestions(normalizedQuery); syncSearchHistory(historyMode, { routeHash: "#buscar" }); return;
+  }
+  if (/^(?:monocraft|\/pixel)$/i.test(normalizedQuery)) {
+    window.HUB_PIXEL?.toggle?.();
+    const inputEl = document.getElementById("searchInput");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (/^(?:\/offline|sem\s+internet)$/i.test(normalizedQuery)) {
+    window.HUB_NETWORK?.launchRunner?.();
+    const inputEl = document.getElementById("searchInput");
+    if (inputEl) inputEl.value = "";
+    return;
   }
   if (!searchWorkerAllowed && !normalizedQuery && !filtersAreActive(getFilters())) {
     renderResults(buildBrowseResources().slice(0, 24), normalizedQuery);
@@ -3125,7 +3119,9 @@ function renderResourceCard(resource, kind) {
   const action = kind === "document"
     ? `<button type="button" data-doc-preview="${escapeHtml(resource.id)}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(resource))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(resource)}`
     : `<a class="small-action" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir</a>`;
-  const subtitle = kind === "document" ? documentInfoInline(resource) : (resource.category || "Atalho");
+  const subtitle = kind === "document"
+    ? [resource.documentType || resource.kind || resource.category, resource.correspondent].filter(Boolean).join(" · ")
+    : (resource.category || "Atalho");
   const infoRow = kind === "document"
     ? documentInfoBadges(resource)
     : itemInfoBadges(kind, resource.category || inferFormat({ ...resource, type: kind }));
@@ -3492,7 +3488,7 @@ function renderLinktreeItem(link) {
   return `
     <article class="linktree-shell">
       <a class="linktree-item" href="${escapeHtml(link.url || "#")}"${linkTargetAttrs({ ...link, newTab: true })}>
-        <span class="linktree-emoji" aria-hidden="true">${emojiForResource(link, "link")}</span>
+        <span class="linktree-emoji" aria-hidden="true">${resourceIconSvg(link, "link", 16)}</span>
         <span class="linktree-copy"><strong>${escapeHtml(link.title)}</strong><small>${roleLabel}</small></span>
       </a>
       <button type="button" class="favorite-toggle linktree-favorite" data-favorite-toggle data-favorite-id="${escapeHtml(link.id)}" data-favorite-kind="link" data-favorite-title="${escapeHtml(link.title || "Link")}" data-favorite-url="${escapeHtml(link.url || "#")}" data-favorite-meta="${escapeHtml(link.category || "Link externo")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">☆</button>
@@ -3504,7 +3500,7 @@ function renderEditableLinkItem(link, index, total) {
   return `
     <article class="link-order-item" draggable="true" data-link-order-id="${escapeHtml(link.id)}">
       <button type="button" class="drag-handle" draggable="true" aria-label="Arrastar ${escapeHtml(link.title)}">☰</button>
-      <span class="linktree-emoji" aria-hidden="true">${emojiForResource(link, "link")}</span>
+      <span class="linktree-emoji" aria-hidden="true">${resourceIconSvg(link, "link", 16)}</span>
       <div class="link-order-text">
         <strong>${escapeHtml(link.title)}</strong>
         <small>${escapeHtml(link.category || "Atalho")}</small>
@@ -3761,91 +3757,8 @@ function resourceById(id) {
     || null;
 }
 
-function docsMatchingWorkflow(flow = {}, limit = 4) {
-  const needles = [...(flow.documents || []), flow.title || "", flow.summary || ""].flatMap(item => tokenize(item));
-  if (!needles.length) return [];
-  return documents
-    .map(doc => {
-      const haystack = normalize(`${doc.title} ${doc.documentType} ${doc.correspondent} ${doc.summary} ${(doc.chunks || []).map(chunk => `${chunk.heading} ${chunk.text}`).join(" ")}`);
-      let score = 0;
-      needles.forEach(token => { if (haystack.includes(token)) score += 1; });
-      return { doc, score };
-    })
-    .filter(item => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(item => item.doc);
-}
-
-function renderWorkflows() {
-  const grid = document.getElementById("workflowGrid");
-  if (!grid) return;
-  grid.innerHTML = workflows.length ? workflows.map(flow => `
-    <button class="workflow-card" type="button" data-workflow-open="${escapeHtml(flow.id)}">
-      <span class="workflow-emoji" aria-hidden="true">${escapeHtml(flow.emoji || "🧭")}</span>
-      <strong>${escapeHtml(flow.title)}</strong>
-      <small>${escapeHtml(flow.summary || "")}</small>
-    </button>
-  `).join("") : emptyStateHtml("Nenhum guia cadastrado", "Os fluxos guiados aparecerão aqui.");
-
-  if (workflows[0]) renderWorkflowDetail(workflows[0].id, false);
-}
-
-function renderWorkflowDetail(id, shouldScroll = true) {
-  const flow = workflows.find(item => item.id === id);
-  const box = document.getElementById("workflowDetail");
-  if (!flow || !box) return;
-  const relatedDocs = docsMatchingWorkflow(flow);
-  const linkedResources = (flow.links || []).map(resourceById).filter(Boolean);
-
-  document.querySelectorAll(".workflow-card").forEach(card => {
-    card.classList.toggle("active", card.dataset.workflowOpen === id);
-  });
-
-  box.hidden = false;
-  box.innerHTML = `
-    <div class="workflow-detail-head">
-      <span class="workflow-emoji big" aria-hidden="true">${escapeHtml(flow.emoji || "🧭")}</span>
-      <div>
-        <p class="eyebrow">Passo a passo</p>
-        <h3>${escapeHtml(flow.title)}</h3>
-        <p>${escapeHtml(flow.summary || "")}</p>
-      </div>
-    </div>
-
-    <div class="workflow-columns">
-      <section>
-        <h4>Como resolver</h4>
-        <ol>${(flow.steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
-      </section>
-      <section>
-        <h4>Checklist</h4>
-        <ul>${(flow.checklist || []).map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-      </section>
-    </div>
-
-    <div class="workflow-resources">
-      <section>
-        <h4>Links e apps úteis</h4>
-        ${linkedResources.length ? linkedResources.map(item => {
-          const kind = item.url ? (apps.includes(item) ? "app" : "link") : "answer";
-          return `<a class="workflow-resource" href="${escapeHtml(item.url || '#')}"${linkTargetAttrs(item)}><span>${emojiForResource(item, kind)}</span><strong>${escapeHtml(item.title)}</strong></a>`;
-        }).join("") : `<p class="muted-text">Nenhum link específico cadastrado ainda.</p>`}
-      </section>
-      <section>
-        <h4>Documentos sugeridos</h4>
-        ${relatedDocs.length ? relatedDocs.map(doc => `
-          <button class="workflow-resource" type="button" data-open-doc="${escapeHtml(doc.id)}"><span>📄</span><strong>${escapeHtml(doc.title)}</strong><small>${escapeHtml(documentInfoInline(doc))}</small></button>
-        `).join("") : `<p class="muted-text">Quando documentos relacionados estiverem no acervo, eles aparecerão aqui.</p>`}
-      </section>
-    </div>
-  `;
-  if (shouldScroll) box.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function openWorkflow(id) {
+function openWorkflow() {
   navigateToLocalAnchor("#onde-resolvo", { behavior: "smooth" });
-  renderWorkflowDetail(id, true);
 }
 
 
@@ -3886,29 +3799,6 @@ function copyText(text = "") {
     return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
   }
   return fallbackCopyText(text);
-}
-
-function documentTokens(doc) {
-  return new Set(tokenize(`${doc.title} ${doc.documentType} ${doc.correspondent} ${doc.summary} ${(doc.tags || []).join(" ")} ${(doc.chunks || []).map(c => c.text).join(" ")}`));
-}
-
-function similarDocuments(doc, limit = 6) {
-  const currentTokens = documentTokens(doc);
-  return documents
-    .filter(other => other.id !== doc.id)
-    .map(other => {
-      const otherTokens = documentTokens(other);
-      let overlap = 0;
-      currentTokens.forEach(token => { if (otherTokens.has(token)) overlap += 1; });
-      const tagOverlap = (doc.tags || []).filter(tag => (other.tags || []).includes(tag)).length;
-      const sameType = (doc.documentType === other.documentType) ? 3 : 0;
-      const sameCorrespondent = (doc.correspondent === other.correspondent) ? 2 : 0;
-      return { doc: other, score: overlap + tagOverlap * 4 + sameType + sameCorrespondent };
-    })
-    .filter(item => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(item => item.doc);
 }
 
 
@@ -4021,7 +3911,8 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
     || result.chunk?.page
     || "";
   const citationText = buildCitation({ type: "document", doc, chunk: shownChunks[0] || result.chunk || {} });
-  const titleHtml = highlight(doc.title, exactTerms, semanticTerms, strictTerms);
+  const matchPhrase = result.matchPhrase || "";
+  const titleHtml = highlight(doc.title, exactTerms, semanticTerms, strictTerms, matchPhrase);
   const infoHtml = `${escapeHtml(documentInfoInline(doc))}`;
   const hasSearchTerms = [...exactTerms, ...strictTerms, ...semanticTerms].filter(Boolean).length > 0;
   const previewQuery = hasSearchTerms ? String(result.searchQuery ?? state.effectiveSearchQuery ?? state.lastQuery ?? "").trim() : "";
@@ -4059,7 +3950,7 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
           <h3>Texto encontrado</h3>
           ${shownChunks.map((chunk, i) => {
             const text = chunk.text || doc.summary || doc.title || "Texto não indexado para este documento.";
-            const highlighted = highlight(text, exactTerms, semanticTerms, strictTerms);
+            const highlighted = highlight(text, exactTerms, semanticTerms, strictTerms, matchPhrase);
             const finalText = !hasSearchTerms
               ? escapeHtml(text)
               : /<mark\b/i.test(highlighted)
@@ -4069,7 +3960,7 @@ async function openPreview(result, { historyMode = "push", restorePage = "", req
               <article class="preview-paper" id="preview-chunk-${i}">
                 <div class="result-head">
                   <span class="badge">p. ${escapeHtml(chunk.page || "—")}</span>
-                  <span class="badge">${highlight(chunk.heading || "Trecho", exactTerms, semanticTerms, strictTerms)}</span>
+                  <span class="badge">${highlight(chunk.heading || "Trecho", exactTerms, semanticTerms, strictTerms, matchPhrase)}</span>
                   <a class="preview-passage-open" href="${escapeHtml(openPdfAtPage(doc, chunk.page, { query: previewQuery, section: chunk.heading || "" }))}" target="_blank" rel="noopener">Abrir nesta página</a>
                 </div>
                 <p>${finalText}</p>
@@ -4489,7 +4380,7 @@ function renderWhereResolve() {
     const linksHtml = linked.length
       ? `<div class="where-link-list">${linked.map(({ resource, type }) => `
           <a class="where-card-action" href="${escapeHtml(resource.url || "#")}"${linkTargetAttrs(resource)}>
-            <span>${emojiForResource(resource, type)}</span>
+            <span>${resourceIconSvg(resource, type, 15)}</span>
             <strong>${escapeHtml(resource.title)}</strong>
           </a>
         `).join("")}</div>`
@@ -4498,7 +4389,7 @@ function renderWhereResolve() {
     return `
       <article class="where-help-card" id="where-${escapeHtml(item.id)}">
         <header>
-          <span class="where-help-emoji" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+          <span class="where-help-emoji" aria-hidden="true">${resourceIconSvg(item, "workflow", 18)}</span>
           <div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p></div>
         </header>
         <div class="where-help-grid">
@@ -4764,52 +4655,8 @@ function setupCalculators() {
 
 
 function renderSidebarLinks() {
-  const linksMenu = document.getElementById("sidebarLinksList");
-  if (!linksMenu) return;
-  const links = orderedUsefulLinks();
-  linksMenu.innerHTML = links.length ? links.map(link => `
-    <a href="${escapeHtml(link.url || "#")}"${linkTargetAttrs({ ...link, newTab: true })}>
-      <span aria-hidden="true">${emojiForResource(link, "link")}</span>
-      <span class="sidebar-label">${escapeHtml(link.title)}</span>
-    </a>`).join("") : `<p class="sidebar-empty">Nenhum atalho cadastrado.</p>`;
+  window.HUB_SHARED_SIDEBAR?.renderLinks?.();
 }
-
-function setupSidebarLinksEditing() {}
-
-function setupAppsMenu() {
-  const appsMenu = document.getElementById("appsMenu");
-  const linksMenu = document.getElementById("sidebarLinksList");
-  if (appsMenu) {
-    const items = apps.map(app => ({ ...app, url: app.url || "#apps", emoji: emojiForResource(app, "app") }));
-    appsMenu.innerHTML = items.map(item => {
-      const attrs = linkTargetAttrs(item);
-      return `<a href="${escapeHtml(item.url)}"${attrs}><span aria-hidden="true">${escapeHtml(item.emoji)}</span><span class="sidebar-label">${escapeHtml(item.title)}</span></a>`;
-    }).join("");
-  }
-  if (linksMenu) renderSidebarLinks();
-
-  const groups = [
-    ["appsMenuToggle", "appsMenu", HUB_PREF_KEYS.appsMenuOpen, true],
-    ["favoritesMenuToggle", "sidebarFavoritesList", HUB_PREF_KEYS.favoritesMenuOpen, true],
-    ["linksMenuToggle", "sidebarLinksList", HUB_PREF_KEYS.linksMenuOpen, false]
-  ];
-  groups.forEach(([buttonId, panelId, key, defaultOpen]) => {
-    const button = document.getElementById(buttonId);
-    const panel = document.getElementById(panelId);
-    if (!button || !panel) return;
-    const setOpen = (open, persist = true) => {
-      panel.hidden = !open;
-      button.setAttribute("aria-expanded", open ? "true" : "false");
-      button.closest(".sidebar-menu-group")?.classList.toggle("is-open", open);
-      if (persist) prefSet(key, open ? "1" : "0");
-    };
-    setOpen(prefGet(key, defaultOpen ? "1" : "0") === "1", false);
-    button.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
-  });
-}
-
-
-function setupFixedHeader() {}
 
 function setupNavigation() {
   const navLinks = [...document.querySelectorAll(".sidebar-nav a[href^='#']")];
@@ -4862,137 +4709,6 @@ function setupNavigation() {
   window.addEventListener("hashchange", requestUpdate);
   window.addEventListener("hub:route-changed", requestUpdate);
   requestUpdate();
-}
-
-
-function resolvedTheme(mode = "auto") {
-  if (mode === "light" || mode === "dark") return mode;
-  return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
-function applyThemeMode(mode = "auto", { persist = true } = {}) {
-  const clean = ["auto", "dark", "light"].includes(mode) ? mode : "auto";
-  state.themeMode = clean;
-  document.documentElement.dataset.themeMode = clean;
-  document.documentElement.dataset.theme = resolvedTheme(clean);
-  document.querySelectorAll("[data-theme-choice]").forEach(button => button.classList.toggle("active", button.dataset.themeChoice === clean));
-  const mobile = document.getElementById("mobileThemeButton");
-  if (mobile) {
-    const map = { auto: ["◐", "Tema automático"], dark: ["☾", "Modo escuro"], light: ["☀", "Modo claro"] };
-    mobile.textContent = map[clean][0];
-    mobile.title = map[clean][1];
-    mobile.setAttribute("aria-label", `${map[clean][1]}. Toque para alterar.`);
-  }
-  if (persist) prefSet(HUB_PREF_KEYS.themeMode, clean);
-}
-
-function setupTheme() {
-  const mobileButton = document.getElementById("mobileThemeButton");
-  const mobileMenu = document.getElementById("mobileThemeMenu");
-  const setMobileThemeMenu = open => {
-    if (!mobileMenu || !mobileButton) return;
-    mobileMenu.hidden = !open;
-    mobileButton.setAttribute("aria-expanded", open ? "true" : "false");
-  };
-
-  applyThemeMode(prefGet(HUB_PREF_KEYS.themeMode, "auto"), { persist: false });
-  document.querySelectorAll("[data-theme-choice]").forEach(button => button.addEventListener("click", () => {
-    applyThemeMode(button.dataset.themeChoice);
-    setMobileThemeMenu(false);
-  }));
-  mobileButton?.addEventListener("click", event => {
-    event.stopPropagation();
-    setMobileThemeMenu(mobileMenu?.hidden ?? true);
-  });
-  mobileMenu?.addEventListener("click", event => event.stopPropagation());
-  document.addEventListener("click", () => setMobileThemeMenu(false));
-  document.addEventListener("keydown", event => { if (event.key === "Escape") setMobileThemeMenu(false); });
-
-  const media = window.matchMedia?.("(prefers-color-scheme: light)");
-  media?.addEventListener?.("change", () => { if (state.themeMode === "auto") applyThemeMode("auto", { persist: false }); });
-  window.addEventListener("storage", event => { if (event.key === HUB_PREF_KEYS.themeMode) applyThemeMode(event.newValue || "auto", { persist: false }); });
-}
-
-function setupSidebar() {
-  const sidebar = document.getElementById("siteSidebar");
-  const overlay = document.getElementById("sidebarOverlay");
-  const mobileToggle = document.getElementById("mobileSidebarToggle");
-  const closeButton = document.getElementById("mobileSidebarClose");
-  const collapseButton = document.getElementById("sidebarCollapseButton");
-  const reopenButton = document.getElementById("sidebarReopenButton");
-  if (!sidebar) return;
-
-  const applyCollapsed = collapsed => {
-    document.body.classList.toggle("sidebar-collapsed", collapsed);
-    prefSet(HUB_PREF_KEYS.sidebarCollapsed, collapsed ? "1" : "0");
-    collapseButton?.setAttribute("aria-label", collapsed ? "Mostrar menu" : "Ocultar menu");
-  };
-  const setMobileOpen = open => {
-    document.body.classList.toggle("mobile-sidebar-open", open);
-    mobileToggle?.setAttribute("aria-expanded", open ? "true" : "false");
-    overlay?.setAttribute("aria-hidden", open ? "false" : "true");
-  };
-
-  applyCollapsed(prefGet(HUB_PREF_KEYS.sidebarCollapsed, "0") === "1");
-  collapseButton?.addEventListener("click", () => applyCollapsed(!document.body.classList.contains("sidebar-collapsed")));
-  reopenButton?.addEventListener("click", () => applyCollapsed(false));
-  mobileToggle?.addEventListener("click", () => setMobileOpen(!document.body.classList.contains("mobile-sidebar-open")));
-  closeButton?.addEventListener("click", () => setMobileOpen(false));
-  overlay?.addEventListener("click", () => setMobileOpen(false));
-  sidebar.addEventListener("click", event => {
-    if (event.target.closest("a") && isMobileViewport()) setMobileOpen(false);
-  });
-  document.addEventListener("keydown", event => { if (event.key === "Escape") setMobileOpen(false); });
-  window.addEventListener("resize", () => { if (!isMobileViewport()) setMobileOpen(false); });
-
-  const resizeHandle = document.getElementById("sidebarResizeHandle");
-  const minWidth = 72;
-  const maxWidth = 420;
-  const applyWidth = (value, persist = true) => {
-    const width = Math.min(maxWidth, Math.max(minWidth, Math.round(Number(value) || 276)));
-    state.sidebarWidth = width;
-    document.documentElement.style.setProperty("--sidebar-w", `${width}px`);
-    const iconsOnly = width <= 96;
-    document.body.classList.toggle("sidebar-icons-only", iconsOnly);
-    document.documentElement.classList.toggle("sidebar-icons-only-preload", iconsOnly);
-    resizeHandle?.setAttribute("aria-valuenow", String(width));
-    resizeHandle?.setAttribute("aria-valuemin", String(minWidth));
-    resizeHandle?.setAttribute("aria-valuemax", String(maxWidth));
-    if (persist) prefSet(HUB_PREF_KEYS.sidebarWidth, String(width));
-  };
-  applyWidth(Number(prefGet(HUB_PREF_KEYS.sidebarWidth, "276")), false);
-  if (resizeHandle) {
-    let resizing = false;
-    const onMove = event => {
-      if (!resizing || isMobileViewport()) return;
-      applyWidth(event.clientX, false);
-    };
-    const finish = event => {
-      if (!resizing) return;
-      resizing = false;
-      document.body.classList.remove("sidebar-resizing");
-      try { resizeHandle.releasePointerCapture(event.pointerId); } catch (_) {}
-      applyWidth(state.sidebarWidth, true);
-    };
-    resizeHandle.addEventListener("pointerdown", event => {
-      if (isMobileViewport()) return;
-      resizing = true;
-      document.body.classList.add("sidebar-resizing");
-      resizeHandle.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    });
-    resizeHandle.addEventListener("pointermove", onMove);
-    resizeHandle.addEventListener("pointerup", finish);
-    resizeHandle.addEventListener("pointercancel", finish);
-    resizeHandle.addEventListener("dblclick", () => applyWidth(276, true));
-    resizeHandle.addEventListener("keydown", event => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-      event.preventDefault();
-      if (event.key === "Home") applyWidth(minWidth, true);
-      else if (event.key === "End") applyWidth(maxWidth, true);
-      else applyWidth(state.sidebarWidth + (event.key === "ArrowRight" ? 10 : -10), true);
-    });
-  }
 }
 
 const finalExamGroups = [
@@ -5148,10 +4864,10 @@ function waitForInitialPaint() {
 
 function loadDeferredFeatureScripts() {
   const scripts = [
-    "js/enhancements.js?v=0.3.26",
-    "js/experience.js?v=0.3.26",
-    "js/sidebar-quick-search.js?v=0.3.26",
-    "js/performance-monitor.js?v=0.3.26"
+    "js/enhancements.js?v=0.4.0",
+    "js/experience.js?v=0.4.0",
+    "js/sidebar-quick-search.js?v=0.4.0",
+    "js/performance-monitor.js?v=0.4.0"
   ];
   const load = src => new Promise(resolve => {
     if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
@@ -5188,13 +4904,9 @@ async function boot() {
   setupWhereResolve();
   setupFilterToggle();
   buildFinalExamTable();
-  setupAppsMenu();
-  setupTheme();
-  setupSidebar();
   setupInternalAnchorNavigation();
   window.HUB_UI?.setupReportButton(document.getElementById("reportIssueButton"), { title: "Página inicial" });
   setupNavigation();
-  setupFixedHeader();
   setupDesktopColumnsControl();
 
   // O manifesto de documentos fica fora do JavaScript inicial e só é solicitado
@@ -5221,13 +4933,15 @@ async function boot() {
   window.setTimeout(() => setLoadingStatus(""), 1200);
 
   const scheduleBackgroundIndex = () => {
-    if (navigator.connection?.saveData || document.visibilityState === "hidden") return;
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn?.saveData || ["slow-2g", "2g"].includes(conn?.effectiveType) || document.visibilityState === "hidden") return;
+    ensureDeferredSearchIndex().catch(() => {});
     backgroundIndexMissingPdfText(3).finally(() => {
       if (!state.lastQuery) setLoadingStatus("");
       refreshCurrentSearchIfNeeded();
     });
   };
-  if ("requestIdleCallback" in window) requestIdleCallback(scheduleBackgroundIndex, { timeout: 6000 });
+  if ("requestIdleCallback" in window) requestIdleCallback(scheduleBackgroundIndex, { timeout: 5500 });
   else window.setTimeout(scheduleBackgroundIndex, 3500);
 }
 

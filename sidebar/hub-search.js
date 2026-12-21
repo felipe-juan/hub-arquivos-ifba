@@ -9,14 +9,17 @@
   const academicUrl = new URL('hub-academic-search.json', scriptUrl);
   const offlineUrl = new URL('../apps/assistente/offline-data.json', scriptUrl);
   const GROUPS = Object.freeze([
-    ['document', 'Documentos', '📄'],
-    ['app', 'Apps', '🧰'],
-    ['professor', 'Professores', '👨‍🏫'],
-    ['discipline', 'Disciplinas', '📖'],
-    ['link', 'Links', '🔗']
+    ['document', 'Documentos', 'file'],
+    ['app', 'Apps', 'grid'],
+    ['professor', 'Professores', 'users'],
+    ['discipline', 'Disciplinas', 'book'],
+    ['link', 'Links', 'link']
   ]);
+  const iconSvg = (name, size = 15) => window.HUB_ICONS?.svg ? window.HUB_ICONS.svg(name, size) : '';
   const LIMITS = Object.freeze({ document: 5, app: 4, professor: 4, discipline: 4, link: 4 });
-  const STOPWORDS = new Set(['a','as','o','os','de','da','das','do','dos','e','em','no','na','nos','nas','para','por','um','uma','ao','aos','me','quero','abrir','abre','mostrar','mostra']);
+  const STOPWORDS = new Set(['a','as','o','os','de','da','das','do','dos','e','em','no','na','nos','nas','para','por','com','que','se','um','uma','ao','aos','me','quero','abrir','abre','mostrar','mostra']);
+  const SHORT_ALLOW = new Set(['si','ti','ia','ru','bd','lp','so','sei','bsi','tcc','acc','ppc','acp','cap','cre']);
+  const COMPOUND_PREFIXES = new Set(['pre','pos','co','sub','semi','anti','auto','inter','intra','micro','macro','multi','recem','super','ultra','vice','tecnico','e']);
   const CORE_VOCABULARY = Object.freeze(['trancamento','matricula','calendario','fluxograma','calculo','barema','professor','disciplina','jubilamento','estagio','ppc']);
 
   let index = [];
@@ -47,7 +50,61 @@
   }
 
   function tokens(value = '') {
-    return normalize(value).split(' ').filter(token => token.length > 1 && !STOPWORDS.has(token));
+    const raw = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/\btranacamento\b/g, 'trancamento').replace(/\btrancamneto\b/g, 'trancamento')
+      .replace(/\bmatricual\b/g, 'matricula').replace(/\bmatriucula\b/g, 'matricula')
+      .replace(/\bcauculo\b/g, 'calculo').replace(/\bcaledario\b/g, 'calendario')
+      .replace(/\bfluxogama\b/g, 'fluxograma')
+      .replace(/[^a-z0-9\s-]/g, ' ').replace(/-{2,}/g, ' ').trim();
+    const parts = raw.split(/\s+/).map(t => t.replace(/^-+|-+$/g, '')).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < parts.length; i += 1) {
+      const tok = parts[i];
+      if (tok.includes('-')) {
+        const segs = tok.split('-').filter(Boolean);
+        if (segs.length >= 2) { out.push(segs.join('-')); continue; }
+      }
+      if (i < parts.length - 1 && COMPOUND_PREFIXES.has(tok) && !STOPWORDS.has(parts[i + 1]) && parts[i + 1].length >= 4) {
+        out.push(`${tok}-${parts[i + 1]}`);
+        i += 1;
+        continue;
+      }
+      if (STOPWORDS.has(tok)) continue;
+      if (tok.length >= 3 || SHORT_ALLOW.has(tok) || /^\d{4}$/.test(tok)) out.push(tok);
+    }
+    return [...new Set(out)];
+  }
+
+  function unitVariants(token) {
+    if (token.includes('-')) {
+      const [p, s] = token.split('-');
+      const doubled = (p === 'co' || p === 'pre' || p === 'semi') && /^[rs]/.test(s) ? `${p}${s[0]}${s}` : '';
+      return [...new Set([`${p} ${s}`, `${p}${s}`, doubled].filter(Boolean))];
+    }
+    for (const p of ['pre','pos','co','semi']) {
+      if (token.startsWith(p) && token.length >= p.length + 6) {
+        let rest = token.slice(p.length);
+        if ((p === 'co' || p === 'pre' || p === 'semi') && (rest.startsWith('rr') || rest.startsWith('ss'))) rest = rest.slice(1);
+        if (rest.startsWith('requisit') || rest.startsWith('gradua') || rest.startsWith('presenc')) {
+          return [`${p} ${rest}`, token, `${p}${rest}`];
+        }
+      }
+    }
+    return [token];
+  }
+
+  function hasWordMatch(haystack, wordList, token, allowPrefix) {
+    for (const variant of unitVariants(token)) {
+      if (variant.includes(' ')) {
+        const re = new RegExp(`(?:^| )${variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?(?: |$)`);
+        if (re.test(haystack)) return 'exact';
+      } else {
+        const base = variant.length >= 5 && variant.endsWith('s') ? variant.slice(0, -1) : variant;
+        if (wordList.some(w => w === variant || w === base || w === `${base}s`)) return 'exact';
+        if (allowPrefix && variant.length >= 3 && wordList.some(w => w.startsWith(variant))) return 'prefix';
+      }
+    }
+    return '';
   }
 
   function boundedDistance(a, b, max = 2) {
@@ -190,24 +247,30 @@
     return loading;
   }
 
-  function scoreItem(item, query) {
+  function scoreItem(item, query, rawQuery = query) {
     const q = normalize(query);
-    if (!q) return 0;
-    const qTokens = tokens(q);
-    if (!qTokens.length) return 0;
+    if (!q) return { score: 0, matched: 0, total: 0 };
+    const qTokens = tokens(rawQuery);
+    if (!qTokens.length) return { score: 0, matched: 0, total: 0 };
+    const titleWords = item.titleNorm.split(' ').filter(Boolean);
     let score = 0;
     if (item.titleNorm === q) score += 220;
-    else if (item.titleNorm.startsWith(q)) score += 150;
-    else if (item.titleNorm.includes(q)) score += 110;
-    else if (item.searchText.includes(q)) score += 80;
+    else if (item.titleNorm.startsWith(q) && (item.titleNorm.length === q.length || item.titleNorm[q.length] === ' ')) score += 150;
+    else if (new RegExp(`(?:^| )${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?: |$)`).test(item.titleNorm)) score += 120;
+    else if (new RegExp(`(?:^| )${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?: |$)`).test(item.searchText)) score += 90;
 
     let matched = 0;
-    for (const token of qTokens) {
+    qTokens.forEach((token, idx) => {
+      const isLast = idx === qTokens.length - 1;
+      const allowPrefix = isLast && (qTokens.length === 1 ? token.length >= 3 : token.length >= 4);
       let tokenScore = 0;
-      if (item.titleNorm.split(' ').some(word => word === token)) tokenScore = 55;
-      else if (item.titleNorm.split(' ').some(word => word.startsWith(token) || token.startsWith(word))) tokenScore = 44;
-      else if (item.searchText.includes(token)) tokenScore = 30;
-      else {
+      const titleHit = hasWordMatch(item.titleNorm, titleWords, token, allowPrefix);
+      const bodyHit = titleHit ? '' : hasWordMatch(item.searchText, item.words, token, allowPrefix);
+      if (titleHit === 'exact') tokenScore = 58;
+      else if (titleHit === 'prefix') tokenScore = 36;
+      else if (bodyHit === 'exact') tokenScore = 34;
+      else if (bodyHit === 'prefix') tokenScore = 20;
+      else if (!token.includes('-')) {
         const threshold = token.length >= 8 ? 2 : token.length >= 5 ? 1 : 0;
         if (threshold) {
           let best = threshold + 1;
@@ -217,23 +280,26 @@
             if (distance < best) best = distance;
             if (best === 1) break;
           }
-          if (best <= threshold) tokenScore = 20 - (best * 4);
+          if (best <= threshold) tokenScore = 18 - (best * 4);
         }
       }
       if (tokenScore > 0) matched += 1;
       score += tokenScore;
-    }
-    if (!matched) return 0;
-    if (matched === qTokens.length) score += 35;
-    else if (matched / qTokens.length < .5) score -= 25;
-    if (item.kind === 'app' && q.length <= 6) score += 5;
-    return Math.max(0, score);
+    });
+    if (!matched) return { score: 0, matched: 0, total: qTokens.length };
+    if (matched === qTokens.length) score += 45;
+    if (item.kind === 'app' && q.length <= 6 && matched === qTokens.length) score += 5;
+    return { score: Math.max(0, score), matched, total: qTokens.length };
   }
 
   function search(query) {
-    return index.map(item => ({ item, score: scoreItem(item, query) }))
-      .filter(entry => entry.score > 0)
-      .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, 'pt-BR'));
+    const scored = index.map(item => {
+      const res = scoreItem(item, query, query);
+      return { item, score: res.score, matched: res.matched, total: res.total };
+    }).filter(entry => entry.score > 0);
+    const strict = scored.filter(entry => entry.total <= 1 || entry.matched === entry.total);
+    const pool = strict.length ? strict : scored;
+    return pool.sort((a, b) => (b.matched - a.matched) || (b.score - a.score) || a.item.title.localeCompare(b.item.title, 'pt-BR'));
   }
 
   function bestWordSuggestion(token) {
@@ -279,8 +345,9 @@
       const target = new URL(item.url, rootUrl);
       external = /^https?:$/iu.test(target.protocol) && target.origin !== rootUrl.origin;
     } catch {}
+    const rowIconKey = window.HUB_ICONS?.forItem ? window.HUB_ICONS.forItem(item, item.kind) : icon;
     return `<a class="hub-search-result" href="${escapeHtml(item.url)}"${external ? ' target="_blank" rel="noopener"' : ''} data-search-kind="${escapeHtml(item.kind)}">
-      <span class="hub-search-result-icon" aria-hidden="true">${escapeHtml(item.emoji || icon)}</span>
+      <span class="hub-search-result-icon" aria-hidden="true">${iconSvg(rowIconKey, 16)}</span>
       <span class="hub-search-result-copy"><strong>${escapeHtml(item.title)}</strong>${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ''}</span>
       <span class="hub-search-result-arrow" aria-hidden="true">›</span>
     </a>`;
@@ -301,9 +368,9 @@
     for (const [kind, label, icon] of GROUPS) {
       const items = grouped[kind] || [];
       if (!items.length) continue;
-      sections.push(`<section class="hub-search-group" data-search-group="${kind}"><h3>${icon} ${label}</h3>${items.map(entry => resultRow(entry, icon)).join('')}</section>`);
+      sections.push(`<section class="hub-search-group" data-search-group="${kind}"><h3><span class="hub-search-group-ico" aria-hidden="true">${iconSvg(icon, 14)}</span> ${label}</h3>${items.map(entry => resultRow(entry, icon)).join('')}</section>`);
     }
-    const ask = `<section class="hub-search-group hub-search-ask" data-search-group="assistant"><h3>🤖 Perguntar ao Assistente</h3><a class="hub-search-result hub-search-assistant" href="${escapeHtml(assistantHref(q))}"><span class="hub-search-result-icon" aria-hidden="true">🤖</span><span class="hub-search-result-copy"><strong>Perguntar “${escapeHtml(q)}”</strong><small>Abra o Assistente já com esta pergunta.</small></span><span class="hub-search-result-arrow" aria-hidden="true">›</span></a></section>`;
+    const ask = `<section class="hub-search-group hub-search-ask" data-search-group="assistant"><h3><span class="hub-search-group-ico" aria-hidden="true">${iconSvg('chat', 14)}</span> Perguntar ao Assistente</h3><a class="hub-search-result hub-search-assistant" href="${escapeHtml(assistantHref(q))}"><span class="hub-search-result-icon" aria-hidden="true">${iconSvg('chat', 16)}</span><span class="hub-search-result-copy"><strong>Perguntar “${escapeHtml(q)}”</strong><small>Abra o Assistente já com esta pergunta.</small></span><span class="hub-search-result-arrow" aria-hidden="true">›</span></a></section>`;
     const suggestionMarkup = suggestion && suggestion !== normalize(q)
       ? `<button class="hub-search-suggestion" type="button" data-search-suggestion="${escapeHtml(suggestion)}">Não encontrou exatamente “${escapeHtml(q)}”? <b>Você quis dizer “${escapeHtml(suggestion)}”?</b></button>`
       : '';
@@ -321,7 +388,7 @@
     overlay.className = 'hub-global-search';
     overlay.hidden = true;
     overlay.innerHTML = `<div class="hub-search-backdrop" data-search-close></div><section class="hub-search-panel" role="dialog" aria-modal="true" aria-label="Busca no HUB">
-      <header class="hub-search-header"><span aria-hidden="true">🔍</span><input id="hubGlobalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar documentos, apps, professores, disciplinas e links" aria-label="Buscar no HUB"><button type="button" data-search-close aria-label="Fechar busca">×</button></header>
+      <header class="hub-search-header"><span aria-hidden="true">${iconSvg('search', 16)}</span><input id="hubGlobalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar documentos, apps, professores, disciplinas e links" aria-label="Buscar no HUB"><button type="button" data-search-close aria-label="Fechar busca">×</button></header>
       <div id="hubGlobalSearchResults" class="hub-search-results" aria-live="polite"></div>
       <footer><span>Busca local e tolerante a erros</span><kbd>Esc</kbd><span>fecha</span></footer>
     </section>`;

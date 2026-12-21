@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://felipe-juan.github.io/hub-arquivos-ifba/sitemap.xml

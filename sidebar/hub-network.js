@@ -3,19 +3,27 @@
 
   if (window.HUB_NETWORK?.active) return;
   const scriptUrl = new URL(document.currentScript?.src || 'sidebar/hub-network.js', location.href);
+  const rootUrl = new URL('../', scriptUrl);
   const offlineUrl = new URL('../apps/assistente/offline-data.json', scriptUrl);
   const UPDATED_KEY = 'hubOfflineContentUpdatedAtV1';
+  const CHECKED_AT_KEY = 'hubOfflineContentCheckedAtV1';
+  const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
   let updatedAt = '';
   let previousOnline = navigator.onLine !== false;
+  let bannerDismissed = false;
   let toastTimer = 0;
 
-  function readUpdated() {
-    try { return localStorage.getItem(UPDATED_KEY) || ''; } catch { return ''; }
+  function readStore(key) {
+    try { return localStorage.getItem(key) || ''; } catch { return ''; }
+  }
+  function saveStore(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch {}
   }
   function saveUpdated(value) {
     updatedAt = String(value || '').trim();
     if (!updatedAt) return;
-    try { localStorage.setItem(UPDATED_KEY, updatedAt); } catch {}
+    saveStore(UPDATED_KEY, updatedAt);
+    saveStore(CHECKED_AT_KEY, String(Date.now()));
   }
   function displayDate(value) {
     const raw = String(value || '').trim();
@@ -56,12 +64,64 @@
   function statusText() {
     const online = navigator.onLine !== false;
     if (!online) {
-      const date = displayDate(updatedAt || readUpdated());
+      const date = displayDate(updatedAt || readStore(UPDATED_KEY));
       return { visible: true, state: 'offline', text: date ? `Offline · Conteúdo salvo até ${date}` : 'Offline · Conteúdo local disponível' };
     }
     const info = connectionInfo();
     if (info.slow) return { visible: true, state: 'slow', text: 'Conexão lenta · Conteúdo local disponível' };
     return { visible: false, state: 'online', text: 'Online' };
+  }
+  function ensureOfflineBanner() {
+    let bar = document.getElementById('hubOfflineBanner');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.id = 'hubOfflineBanner';
+    bar.className = 'hub-offline-banner';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.hidden = true;
+    bar.innerHTML =
+      '<div class="hub-offline-banner-copy">' +
+      '<strong>Modo offline</strong>' +
+      '<span>Busca local, Assistente offline, Grade, Calendário, Barema, Fluxograma, Protocolos e Média continuam funcionando.</span>' +
+      '</div>' +
+      '<div class="hub-offline-banner-actions">' +
+      '<button type="button" class="hub-button hub-button--primary hub-button--sm" data-launch-runner>Jogar offline</button>' +
+      '<button type="button" class="hub-offline-banner-close" aria-label="Ocultar aviso offline">×</button>' +
+      '</div>';
+    bar.querySelector('[data-launch-runner]')?.addEventListener('click', () => launchRunner());
+    bar.querySelector('.hub-offline-banner-close')?.addEventListener('click', () => {
+      bannerDismissed = true;
+      bar.hidden = true;
+    });
+    document.body.prepend(bar);
+    return bar;
+  }
+  function launchRunner(options = {}) {
+    if (window.HUB_RUNNER?.open) {
+      window.HUB_RUNNER.open(options);
+      return Promise.resolve();
+    }
+    const runnerUrl = window.HUB_URL_RESOLVER?.resolve
+      ? window.HUB_URL_RESOLVER.resolve('js/offline-runner.js')
+      : new URL('js/offline-runner.js', rootUrl).href;
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-hub-runner]');
+      if (existing) {
+        existing.addEventListener('load', () => { window.HUB_RUNNER?.open?.(options); resolve(); }, { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = runnerUrl;
+      script.defer = true;
+      script.dataset.hubRunner = '1';
+      script.onload = () => { window.HUB_RUNNER?.open?.(options); resolve(); };
+      script.onerror = err => {
+        showToast('Não foi possível abrir o jogo offline agora.', 'offline', 3400);
+        reject(err);
+      };
+      document.head.appendChild(script);
+    });
   }
   function render() {
     const status = statusText();
@@ -73,13 +133,29 @@
       element.textContent = status.text;
     }
     document.documentElement.dataset.hubNetwork = status.state;
+    const onOfflinePage = /\/offline\.html$/i.test(location.pathname);
+    if (!onOfflinePage) {
+      if (status.state === 'offline' && !bannerDismissed) {
+        ensureOfflineBanner().hidden = false;
+      } else {
+        const bar = document.getElementById('hubOfflineBanner');
+        if (bar) bar.hidden = true;
+      }
+    }
   }
-  async function refreshContentStamp({ announce = false } = {}) {
+  async function refreshContentStamp({ announce = false, force = false } = {}) {
+    if (navigator.onLine === false) { render(); return; }
+    const lastChecked = Number(readStore(CHECKED_AT_KEY) || 0);
+    if (!force && lastChecked > 0 && Date.now() - lastChecked < CHECK_INTERVAL_MS && readStore(UPDATED_KEY)) {
+      render();
+      return;
+    }
     try {
-      const response = await fetch(offlineUrl, { cache: 'no-store' });
+      const response = await fetch(offlineUrl, { cache: 'default' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (data?.updatedAt) saveUpdated(data.updatedAt);
+      else saveStore(CHECKED_AT_KEY, String(Date.now()));
       if (announce) showToast('HUB atualizado', 'online');
     } catch {
       // Falhar ao consultar a versão não muda a detecção física da conexão.
@@ -89,14 +165,53 @@
   function onOnline() {
     const wasOffline = previousOnline === false;
     previousOnline = true;
+    bannerDismissed = false;
     render();
-    refreshContentStamp({ announce: wasOffline });
+    if (wasOffline) showToast('Conexão restabelecida · HUB online', 'online', 3600);
+    refreshContentStamp({ announce: false, force: wasOffline });
   }
   function onOffline() {
     previousOnline = false;
+    bannerDismissed = false;
     render();
-    const date = displayDate(updatedAt || readUpdated());
-    showToast(date ? `Offline · Conteúdo salvo até ${date}` : 'Offline · Conteúdo local disponível', 'offline', 5200);
+    const date = displayDate(updatedAt || readStore(UPDATED_KEY));
+    showToast(date ? `Offline · Conteúdo salvo até ${date}` : 'Offline · Conteúdo local disponível', 'offline', 5000);
+  }
+  function bindOfflineLinkGuard() {
+    document.addEventListener('click', event => {
+      if (navigator.onLine !== false) return;
+      const anchor = event.target?.closest?.('a[href]');
+      if (!anchor) return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) return;
+      let targetUrl;
+      try { targetUrl = new URL(anchor.href, location.href); } catch { return; }
+      if (!/^https?:$/i.test(targetUrl.protocol)) return;
+
+      // External links cannot open offline: show clean inline notice instead of a dead tab.
+      if (targetUrl.origin !== location.origin) {
+        event.preventDefault();
+        showToast('Link externo indisponível sem internet. Os apps e documentos salvos do HUB continuam funcionando.', 'offline', 4600);
+        return;
+      }
+
+      // Local PDFs / document-viewer links: allow if already cached, otherwise warn cleanly.
+      const isDoc = /\.pdf(?:$|\?)/i.test(targetUrl.pathname) || /document-viewer\.html$/i.test(targetUrl.pathname);
+      if (!isDoc || typeof caches === 'undefined') return;
+      const pdfParam = targetUrl.searchParams.get('file');
+      const checkUrl = pdfParam ? new URL(pdfParam, rootUrl).href : targetUrl.href;
+      event.preventDefault();
+      caches.match(checkUrl, { ignoreSearch: true }).then(match => {
+        if (match) {
+          if (anchor.target === '_blank') window.open(targetUrl.href, '_blank', 'noopener');
+          else location.href = targetUrl.href;
+        } else {
+          showToast('Documento ainda não salvo offline. Abra-o uma vez com internet para leitura sem conexão.', 'offline', 4800);
+        }
+      }).catch(() => {
+        showToast('Documento indisponível sem internet no momento.', 'offline', 4200);
+      });
+    }, true);
   }
   function bindConnection() {
     const connection = connectionInfo().connection;
@@ -104,15 +219,18 @@
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     document.addEventListener('hub:sidebar-ready', render);
+    bindOfflineLinkGuard();
   }
   function init() {
-    updatedAt = readUpdated();
+    updatedAt = readStore(UPDATED_KEY);
     bindConnection();
     render();
-    refreshContentStamp({ announce: false });
+    const idleRefresh = () => refreshContentStamp({ announce: false, force: false });
+    if ('requestIdleCallback' in window) requestIdleCallback(idleRefresh, { timeout: 4000 });
+    else setTimeout(idleRefresh, 2500);
   }
 
-  window.HUB_NETWORK = Object.freeze({ active: true, render, refreshContentStamp, statusText });
+  window.HUB_NETWORK = Object.freeze({ active: true, render, refreshContentStamp, statusText, showToast, launchRunner });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();

@@ -1,45 +1,75 @@
-/* HUB Acadêmico BSI — Montador de Grade & Simulador de Matrícula
+/* HUB Acadêmico BSI — Montador de Grade BSI ("Less is More" 2-step layout)
  * Consumes css/hub-tokens.css + css/hub-ui.css exclusively.
  */
 
 .grade-shell {
   width: min(1320px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 16px 0 28px;
+  padding: 14px 0 28px;
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
-.grade-prelim-callout {
-  margin: 0;
+.grade-header {
+  margin-bottom: 0;
+  padding: 12px 16px;
 }
 
 .grade-workspace {
   display: grid;
-  grid-template-columns: minmax(310px, 390px) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
 
-/* Left catalog panel */
+.grade-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.grade-step-head h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ifba-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.grade-step-num {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-xs);
+  background: var(--ifba-primary-soft);
+  border: 1px solid color-mix(in srgb, var(--ifba-primary) 35%, var(--ifba-border));
+  color: var(--ifba-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-count-pill {
+  padding: 1px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--ifba-border);
+  background: var(--ifba-surface-2);
+  color: var(--ifba-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step 1: Left catalog panel */
 .grade-catalog {
   display: grid;
   gap: 10px;
   padding: 14px;
-}
-
-.grade-catalog-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.grade-catalog-head h2 {
-  margin: 0;
-  font-size: 0.98rem;
-  color: var(--ifba-ink);
 }
 
 .grade-filters {
@@ -49,8 +79,8 @@
 
 .grade-filter-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 6px;
 }
 
 .grade-sem-chips {
@@ -61,14 +91,15 @@
 
 .grade-chip {
   min-height: 28px;
-  padding: 3px 9px;
+  padding: 3px 8px;
   border: 1px solid var(--ifba-border);
   border-radius: var(--radius-xs);
   background: var(--ifba-surface-2);
   color: var(--ifba-muted);
   font: inherit;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -86,11 +117,9 @@
 .grade-toggle-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 14px;
   flex-wrap: wrap;
-  font-size: 0.78rem;
-  color: var(--ifba-muted);
+  font-size: 0.76rem;
 }
 
 .grade-toggle-label {
@@ -98,8 +127,8 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  color: var(--ifba-text);
-  font-weight: 600;
+  color: var(--ifba-muted);
+  font-weight: 500;
 }
 
 .grade-toggle-label input {
@@ -108,8 +137,8 @@
 
 .grade-offerings-list {
   display: grid;
-  gap: 7px;
-  max-height: min(68vh, 660px);
+  gap: 6px;
+  max-height: min(68vh, 650px);
   overflow-y: auto;
   padding-right: 3px;
 }
@@ -117,11 +146,13 @@
 .offering-item {
   display: grid;
   gap: 5px;
-  padding: 10px 11px;
+  padding: 9px 11px;
   border: 1px solid var(--ifba-border);
   border-left: 3px solid var(--ifba-border-strong);
   border-radius: var(--radius-sm);
   background: var(--ifba-surface-2);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 108px;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
@@ -154,57 +185,50 @@
 
 .offering-title {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 750;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--ifba-ink);
-  line-height: 1.25;
+  line-height: 1.28;
 }
 
 .offering-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px 10px;
+  gap: 3px 8px;
   color: var(--ifba-muted);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
+}
+
+.offering-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
 }
 
 .offering-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-}
-
-.offering-actions {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 2px;
 }
 
-/* Right planner board */
+.offering-code {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ifba-faint);
+}
+
+/* Step 2: Right planner board */
 .grade-board-col {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
-.grade-alerts {
-  display: grid;
-  gap: 8px;
-}
-
-.grade-alerts:empty {
-  display: none;
-}
-
-.grade-alerts a {
-  color: var(--ifba-primary);
-  font-weight: 700;
-}
-
-/* Weekly timetable */
 .timetable-panel {
   display: grid;
   gap: 10px;
@@ -219,16 +243,67 @@
   flex-wrap: wrap;
 }
 
-.timetable-head h2 {
-  margin: 0;
-  font-size: 1rem;
-  color: var(--ifba-ink);
-}
-
 .timetable-actions {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+/* Compact inline summary strip (replaces heavy 4-KPI wall) */
+.grade-summary-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-bg-subtle);
+  font-size: 0.8rem;
+  color: var(--ifba-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-stat strong {
+  color: var(--ifba-ink);
+  font-weight: 700;
+}
+
+.grade-stat-sep {
+  color: var(--ifba-border-strong);
+}
+
+.grade-sync-note {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--ifba-faint);
+}
+
+.grade-alerts {
+  display: grid;
+  gap: 6px;
+}
+
+.grade-alerts:empty {
+  display: none;
+}
+
+.grade-alerts a {
+  color: var(--ifba-primary);
+  font-weight: 600;
+}
+
+.grade-empty-hint {
+  padding: 10px 12px;
+  border: 1px dashed var(--ifba-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-bg-subtle);
+  color: var(--ifba-muted);
+  font-size: 0.82rem;
+}
+
+.grade-empty-hint[hidden] {
+  display: none;
 }
 
 .timetable-grid-wrap {
@@ -240,7 +315,7 @@
 
 .timetable-table {
   width: 100%;
-  min-width: 720px;
+  min-width: 700px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -266,7 +341,7 @@
   background: var(--ifba-surface-2);
   color: var(--ifba-muted);
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   text-align: center;
@@ -295,7 +370,7 @@
 }
 
 .slot-cell {
-  min-height: 68px;
+  min-height: 66px;
   background: var(--ifba-surface);
 }
 
@@ -332,7 +407,7 @@
 
 .slot-card strong {
   font-size: 0.74rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .slot-card small {
@@ -359,35 +434,88 @@
   color: var(--ifba-danger);
 }
 
-/* Bottom analytical cards: Absence budget + CAP calculator */
-.grade-tools-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.grade-tool-card {
+/* Secondary details tucked into clean collapsible drawers */
+.grade-drawers {
   display: grid;
   gap: 10px;
-  padding: 14px;
 }
 
-.grade-tool-card h3 {
-  margin: 0;
-  font-size: 0.96rem;
+.grade-drawer {
+  padding: 0;
+  overflow: hidden;
+}
+
+.grade-drawer-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.grade-drawer-summary::-webkit-details-marker {
+  display: none;
+}
+
+.grade-drawer-summary:hover {
+  background: var(--ifba-surface-2);
+}
+
+.grade-drawer-summary span:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.grade-drawer-summary strong {
+  font-size: 0.88rem;
   color: var(--ifba-ink);
 }
 
-.grade-tool-card p {
-  margin: 0;
-  font-size: 0.8rem;
+.grade-drawer-summary small {
+  font-size: 0.75rem;
   color: var(--ifba-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-drawer-chevron {
+  color: var(--ifba-muted);
+  transition: transform 0.16s ease;
+}
+
+.grade-drawer[open] .grade-drawer-chevron {
+  transform: rotate(180deg);
+}
+
+.grade-drawer-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--ifba-border);
+  padding-top: 12px;
+}
+
+.grade-prereq-box {
+  padding: 9px 11px;
+  border: 1px solid var(--ifba-warn);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-warn-soft);
+  color: var(--ifba-text);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.grade-prereq-box a {
+  color: var(--ifba-primary);
+  font-weight: 600;
 }
 
 .cap-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -395,7 +523,7 @@
   display: grid;
   gap: 4px;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ifba-muted);
 }
 
@@ -410,7 +538,7 @@
 
 .cap-result strong {
   color: var(--ifba-primary);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 .grade-toast {
@@ -424,7 +552,7 @@
   background: var(--ifba-surface);
   color: var(--ifba-ink);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: var(--ifba-shadow-md);
 }
 
@@ -437,10 +565,10 @@
     grid-template-columns: 1fr;
   }
   .grade-offerings-list {
-    max-height: 420px;
+    max-height: 400px;
   }
-  .grade-tools-grid {
-    grid-template-columns: 1fr;
+  .cap-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -449,7 +577,16 @@
     width: min(100% - 1.2rem, 1320px);
     padding-top: 12px;
   }
-  .grade-filter-row,
+  .grade-filter-row {
+    grid-template-columns: 1fr;
+  }
+  .grade-sync-note {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
   .cap-form {
     grid-template-columns: 1fr;
   }
@@ -461,7 +598,7 @@
   .sidebar-reopen,
   .grade-catalog,
   .timetable-actions,
-  .grade-tools-grid,
+  .grade-drawers,
   .hub-source-bar,
   .hub-inst-footer,
   .slot-remove {

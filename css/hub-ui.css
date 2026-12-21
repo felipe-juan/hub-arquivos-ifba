@@ -79,6 +79,21 @@ body {
 .hub-icon--md { width: 18px; height: 18px; }
 .hub-icon--lg { width: 22px; height: 22px; }
 
+.hub-search-group h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-search-group-ico,
+.linktree-emoji,
+.workflow-emoji,
+.where-help-emoji {
+  display: inline-grid;
+  place-items: center;
+  color: var(--ifba-primary);
+}
+
 /* Institutional identity bar & page header */
 .hub-inst-strip {
   display: flex;
@@ -128,8 +143,10 @@ body {
 }
 
 .hub-inst-sub {
+  margin: 0;
   color: var(--ifba-muted);
   font-size: 0.78rem;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -614,6 +631,99 @@ html[data-theme="light"] .hub-field {
 .hub-inst-footer strong {
   color: var(--ifba-ink);
   font-weight: 700;
+}
+
+.hub-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+.hub-footer-nav a {
+  color: var(--ifba-muted);
+  text-decoration: none;
+}
+
+.hub-footer-nav a:hover {
+  color: var(--ifba-primary);
+  text-decoration: underline;
+}
+
+/* Institutional offline status banner */
+.hub-offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 980;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  background: var(--ifba-surface);
+  border-bottom: 1px solid var(--ifba-border-strong);
+  border-left: 3px solid var(--ifba-warn);
+  color: var(--ifba-text);
+  font-size: 0.8rem;
+}
+
+.hub-offline-banner[hidden] {
+  display: none;
+}
+
+.hub-offline-banner-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.hub-offline-banner-copy strong {
+  color: var(--ifba-warn);
+  font-weight: 700;
+}
+
+.hub-offline-banner-copy span {
+  color: var(--ifba-muted);
+}
+
+.hub-offline-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hub-offline-banner-close {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-surface-2);
+  color: var(--ifba-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hub-offline-banner-close:hover {
+  color: var(--ifba-ink);
+  border-color: var(--ifba-border-strong);
+}
+
+@media (max-width: 920px) {
+  .hub-offline-banner {
+    top: var(--mobile-topbar-h);
+  }
 }
 
 /* Update toast */

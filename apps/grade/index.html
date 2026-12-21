@@ -5,8 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#111518" />
-  <title>Montador de Grade &amp; Matrícula BSI — HUB Acadêmico IFBA</title>
-  <meta name="description" content="Monte sua grade semanal de BSI 2027.1 sem choque de horário, valide pré-requisitos do fluxograma, limite de faltas (75%) e calcule seu CAP de matrícula." />
+  <title>Montador de Grade BSI 2027.1 — IFBA Vitória da Conquista</title>
+  <meta name="description" content="Monte sua grade horária de Sistemas de Informação 2027.1 no IFBA Vitória da Conquista sem choques, confira pré-requisitos, limite de faltas (75%) e CAP." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/apps/grade/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="HUB SI — IFBA Vitória da Conquista" />
+  <meta property="og:url" content="https://felipe-juan.github.io/hub-arquivos-ifba/apps/grade/" />
+  <meta property="og:title" content="Montador de Grade BSI 2027.1 — IFBA Vitória da Conquista" />
+  <meta property="og:description" content="Monte sua grade horária de Sistemas de Informação 2027.1 no IFBA Vitória da Conquista sem choques, confira pré-requisitos, limite de faltas (75%) e CAP." />
+  <meta property="og:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Montador de Grade BSI 2027.1 — IFBA Vitória da Conquista" />
+  <meta name="twitter:description" content="Monte sua grade horária de Sistemas de Informação 2027.1 no IFBA Vitória da Conquista sem choques, confira pré-requisitos, limite de faltas (75%) e CAP." />
+  <meta name="twitter:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png" />
+  <meta name="twitter:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Montador de Grade BSI 2027.1 — IFBA Vitória da Conquista",
+      "alternateName": ["Simulador de Matrícula BSI IFBA", "Grade Horária Sistemas de Informação VCA 2027.1"],
+      "url": "https://felipe-juan.github.io/hub-arquivos-ifba/apps/grade/",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "description": "Montador de grade horária semanal para o semestre 2027.1 de Sistemas de Informação do IFBA Campus Vitória da Conquista com detecção de choques de horário, validação de pré-requisitos, calculadora de faltas (75%), CAP de matrícula e exportação .ics.",
+      "keywords": "Montador de Grade BSI 2027.1, horários BSI IFBA Vitória da Conquista, simulador de matrícula Sistemas de Informação, choque de horário, pré-requisitos, calculadora de faltas 75%, CAP matrícula IFBA"
+    }
+  </script>
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <script>
     (() => {
@@ -20,9 +54,12 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.c37617861280.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.b6c6ccae5e2f.css" />
-  <link rel="stylesheet" href="../build/grade-app.d3c4cb7c13d1.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.da6df6a13d14.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.cf23e608fe37.css" />
+  <link rel="stylesheet" href="../build/grade-app.41aff89483a5.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -30,67 +67,38 @@
   <div id="hubSidebarMount"></div>
 
   <main id="mainContent" class="grade-shell" tabindex="-1">
-    <header class="hub-page-header">
+    <header class="hub-page-header grade-header">
       <div class="hub-page-header-copy">
         <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista · Bacharelado em Sistemas de Informação</span>
         <h1>
           <svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>
-          Montador de Grade &amp; Simulador de Matrícula
+          Montador de Grade BSI
         </h1>
-        <p id="gradeSubtitle">Monte sua grade do semestre 2027.1 com detecção automática de choques, conferência de pré-requisitos, limite de faltas e cálculo do CAP.</p>
+        <p id="gradeSubtitle">Escolha suas disciplinas de 2027.1 e monte sua semana sem choques de horário.</p>
       </div>
       <div class="hub-page-header-actions">
         <div class="hub-segmented" role="group" aria-label="Matriz curricular">
           <button type="button" data-matrix="bsi2024" aria-pressed="true" class="active">PPC 2024</button>
           <button type="button" data-matrix="bsi2017" aria-pressed="false">PPC 2017</button>
         </div>
-        <a class="hub-button hub-button--ghost hub-button--sm" href="../fluxogramas/">Marcar concluídas no Fluxograma</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="../fluxogramas/">Fluxograma</a>
       </div>
     </header>
 
-    <div id="prelimNotice" class="hub-callout hub-callout--warn grade-prelim-callout" role="note">
-      <div>
-        <strong>Quadro de horários 2027.1 (prévia):</strong> <span id="prelimNoticeText">Carregando status da planilha oficial...</span>
-      </div>
-    </div>
-
-    <section class="hub-kpi-grid" aria-label="Resumo da grade selecionada">
-      <article class="hub-kpi-card">
-        <span class="hub-kpi-label">Disciplinas</span>
-        <strong class="hub-kpi-value" id="kpiDisciplines">0</strong>
-        <span class="hub-kpi-sub" id="kpiMinHint">Mín. 3 por semestre (Art. 73)</span>
-      </article>
-      <article class="hub-kpi-card">
-        <span class="hub-kpi-label">Créditos / aulas sem.</span>
-        <strong class="hub-kpi-value" id="kpiCredits">0</strong>
-        <span class="hub-kpi-sub" id="kpiWorkload">0h no semestre</span>
-      </article>
-      <article class="hub-kpi-card">
-        <span class="hub-kpi-label">Choques de horário</span>
-        <strong class="hub-kpi-value" id="kpiClashes">0</strong>
-        <span class="hub-kpi-sub" id="kpiClashHint">Nenhum conflito (Art. 76)</span>
-      </article>
-      <article class="hub-kpi-card">
-        <span class="hub-kpi-label">Pré-requisitos pendentes</span>
-        <strong class="hub-kpi-value" id="kpiPrereqs">0</strong>
-        <span class="hub-kpi-sub" id="kpiCompletedSync">0 concluídas sincronizadas</span>
-      </article>
-    </section>
-
     <section class="grade-workspace" aria-label="Montagem da grade semanal">
       <aside class="hub-card grade-catalog" aria-labelledby="catalogTitle">
-        <div class="grade-catalog-head">
-          <h2 id="catalogTitle">Ofertas 2027.1 (<span id="offerCount">0</span>)</h2>
-          <button type="button" id="clearSelectionBtn" class="hub-button hub-button--ghost hub-button--sm">Limpar grade</button>
+        <div class="grade-step-head">
+          <span class="grade-step-num">1</span>
+          <h2 id="catalogTitle">Escolher disciplinas <span class="grade-count-pill" id="offerCount">0</span></h2>
         </div>
 
         <div class="grade-filters">
           <div class="grade-filter-row">
             <label class="sr-only" for="gradeSearch">Buscar disciplina, código ou professor</label>
-            <input id="gradeSearch" class="hub-field" type="search" autocomplete="off" placeholder="Buscar disciplina, código ou professor..." />
+            <input id="gradeSearch" class="hub-field" type="search" autocomplete="off" placeholder="Disciplina, código ou professor..." />
             <label class="sr-only" for="dayFilter">Filtrar por dia</label>
             <select id="dayFilter" class="hub-field" aria-label="Filtrar por dia da semana">
-              <option value="all">Todos os dias</option>
+              <option value="all">Qualquer dia</option>
               <option value="segunda-feira">Segunda</option>
               <option value="terca-feira">Terça</option>
               <option value="quarta-feira">Quarta</option>
@@ -115,11 +123,11 @@
           <div class="grade-toggle-row">
             <label class="grade-toggle-label">
               <input type="checkbox" id="onlyAvailableToggle" />
-              Ocultar concluídas e travadas
+              Só disponíveis
             </label>
             <label class="grade-toggle-label">
               <input type="checkbox" id="hideClashesToggle" />
-              Ocultar com choque
+              Sem choque
             </label>
           </div>
         </div>
@@ -128,16 +136,34 @@
       </aside>
 
       <div class="grade-board-col">
-        <div id="gradeAlerts" class="grade-alerts" aria-live="polite"></div>
-
         <section class="hub-card timetable-panel" aria-labelledby="timetableTitle">
           <div class="timetable-head">
-            <h2 id="timetableTitle">Grade Semanal</h2>
-            <div class="timetable-actions">
-              <button type="button" id="copyScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Copiar texto</button>
-              <button type="button" id="exportIcsBtn" class="hub-button hub-button--primary hub-button--sm">Baixar .ics</button>
-              <button type="button" id="printScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Imprimir</button>
+            <div class="grade-step-head">
+              <span class="grade-step-num">2</span>
+              <h2 id="timetableTitle">Grade Semanal</h2>
             </div>
+            <div class="timetable-actions">
+              <button type="button" id="exportIcsBtn" class="hub-button hub-button--primary hub-button--sm">Baixar .ics</button>
+              <button type="button" id="copyScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Copiar</button>
+              <button type="button" id="printScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Imprimir</button>
+              <button type="button" id="clearSelectionBtn" class="hub-button hub-button--ghost hub-button--sm">Limpar</button>
+            </div>
+          </div>
+
+          <div class="grade-summary-strip" aria-label="Resumo da grade selecionada">
+            <span class="grade-stat"><strong id="kpiDisciplines">0</strong> <span id="kpiMinHint">disciplinas</span></span>
+            <span class="grade-stat-sep" aria-hidden="true">·</span>
+            <span class="grade-stat"><strong id="kpiWorkload">0h</strong> (<span id="kpiCredits">0</span> cr.)</span>
+            <span class="grade-stat-sep" aria-hidden="true">·</span>
+            <span class="hub-badge" id="kpiClashBadge"><span id="kpiClashes">0</span> <span id="kpiClashHint">choques</span></span>
+            <span class="hub-badge" id="kpiPrereqBadge" hidden><span id="kpiPrereqs">0</span> pré-req.</span>
+            <span class="grade-sync-note" id="kpiCompletedSync"></span>
+          </div>
+
+          <div id="gradeAlerts" class="grade-alerts" aria-live="polite"></div>
+
+          <div id="timetableEmpty" class="grade-empty-hint">
+            Selecione disciplinas à esquerda para montar sua semana 2027.1 e verificar choques automaticamente.
           </div>
 
           <div class="timetable-grid-wrap" role="region" aria-label="Tabela semanal de horários" tabindex="0">
@@ -158,55 +184,65 @@
           </div>
         </section>
 
-        <section class="grade-tools-grid" aria-label="Análise de faltas e prioridade CAP">
-          <article class="hub-card grade-tool-card">
-            <h3>Limite de faltas por disciplina (frequência mínima 75%)</h3>
-            <p>Cálculo pela regra da NAES (mínimo 75% de presença; reprovação por falta acima de 25% das horas-aula de 50 min).</p>
-            <div class="hub-table-shell">
-              <table class="hub-table">
-                <thead>
-                  <tr>
-                    <th>Disciplina</th>
-                    <th>CH</th>
-                    <th>Total aulas</th>
-                    <th>Máx. faltas (25%)</th>
-                  </tr>
-                </thead>
-                <tbody id="absenceTableBody">
-                  <tr><td colspan="4">Selecione disciplinas para ver o limite de faltas.</td></tr>
-                </tbody>
-              </table>
+        <div class="grade-drawers">
+          <details class="hub-card grade-drawer" id="absenceDrawer">
+            <summary class="grade-drawer-summary">
+              <span><strong>Limite de faltas (75%) e pré-requisitos</strong><small id="absenceDrawerMeta">Regra NAES · 25% de faltas sobre horas-aula de 50 min</small></span>
+              <span class="grade-drawer-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="grade-drawer-body">
+              <div id="prereqDetailsBox" class="grade-prereq-box" hidden></div>
+              <div class="hub-table-shell">
+                <table class="hub-table">
+                  <thead>
+                    <tr>
+                      <th>Disciplina</th>
+                      <th>CH</th>
+                      <th>Total aulas</th>
+                      <th>Máx. faltas (25%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="absenceTableBody">
+                    <tr><td colspan="4">Selecione disciplinas para ver o limite de faltas.</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </article>
+          </details>
 
-          <article class="hub-card grade-tool-card">
-            <h3>Calculadora de CAP — Prioridade de Matrícula (Art. 120)</h3>
-            <p>Ordem de desempate nas vagas da matrícula: <strong>CAP = CRE × ND − RPF × NS</strong>.</p>
-            <div class="cap-form">
-              <label>CRE (Coef. de Rendimento)
-                <input id="capCre" class="hub-field" type="number" min="0" max="10" step="0.01" inputmode="decimal" placeholder="Ex.: 7.80" />
-              </label>
-              <label>ND (Disciplinas concluídas)
-                <input id="capNd" class="hub-field" type="number" min="0" max="80" step="1" inputmode="numeric" placeholder="Ex.: 18" />
-              </label>
-              <label>RPF (Reprovações por falta)
-                <input id="capRpf" class="hub-field" type="number" min="0" max="50" step="1" inputmode="numeric" value="0" />
-              </label>
-              <label>NS (Semestres cursados)
-                <input id="capNs" class="hub-field" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="Ex.: 3" />
-              </label>
+          <details class="hub-card grade-drawer" id="capDrawer">
+            <summary class="grade-drawer-summary">
+              <span><strong>Calculadora de CAP (prioridade de matrícula)</strong><small id="capDrawerMeta">Art. 120 NAES · CAP = CRE × ND − RPF × NS</small></span>
+              <span class="grade-drawer-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="grade-drawer-body">
+              <div class="cap-form">
+                <label>CRE (0 a 10)
+                  <input id="capCre" class="hub-field" type="number" min="0" max="10" step="0.01" inputmode="decimal" placeholder="Ex.: 7.80" />
+                </label>
+                <label>ND (concluídas)
+                  <input id="capNd" class="hub-field" type="number" min="0" max="80" step="1" inputmode="numeric" placeholder="Ex.: 18" />
+                </label>
+                <label>RPF (reprov. falta)
+                  <input id="capRpf" class="hub-field" type="number" min="0" max="50" step="1" inputmode="numeric" value="0" />
+                </label>
+                <label>NS (semestres)
+                  <input id="capNs" class="hub-field" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="Ex.: 3" />
+                </label>
+              </div>
+              <div id="capResult" class="cap-result" aria-live="polite">Informe CRE, ND, RPF e NS para estimar seu CAP.</div>
             </div>
-            <div id="capResult" class="cap-result" aria-live="polite">Informe seu CRE, ND, RPF e NS para calcular seu CAP.</div>
-          </article>
-        </section>
+          </details>
+        </div>
       </div>
     </section>
 
     <div class="hub-source-bar">
-      <span>Fonte dos horários e normas: Planilha oficial 2027.1 + Ementário BSI + NAES IFBA.</span>
+      <span id="prelimNoticeText">Prévia 2027.1 sujeita a ajustes · fonte: Planilha oficial de horários + Ementário BSI + NAES IFBA.</span>
       <div class="hub-source-bar-links">
+        <a class="hub-source-chip" href="../../">← HUB SI</a>
         <a id="officialScheduleLink" class="hub-source-chip" href="https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g" target="_blank" rel="noopener noreferrer">Quadro de Horários 2027.1 ↗</a>
-        <a class="hub-source-chip" href="../protocolos/">Requerimentos &amp; Quebra de Pré-req.</a>
+        <a class="hub-source-chip" href="../protocolos/">Protocolos &amp; Pré-req.</a>
         <a class="hub-source-chip" href="https://wa.me/5577981357782?text=Ol%C3%A1!%20Encontrei%20um%20problema%20no%20Montador%20de%20Grade%20do%20HUB%20Arquivos%20IFBA%3A%20" target="_blank" rel="noopener noreferrer">Reportar divergência</a>
       </div>
     </div>
@@ -219,15 +255,15 @@
 
   <div id="gradeToast" class="grade-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../../assets/build/data.e5e6acc807dd.js"></script>
-  <script src="../../assets/build/design-system.8100bbabca2e.js"></script>
-  <script src="../build/fluxogramas-data.a37b87063d78.js"></script>
-  <script src="../build/planner-core.b2ce2322b611.js"></script>
-  <script src="../build/grade-app.e0d02733d53d.js"></script>
-  <script src="../../sidebar/hub-url-resolver.js"></script>
-  <script src="../../sidebar/hub-user-state.js"></script>
-  <script src="../../sidebar/sidebar.js"></script>
-  <script src="../../sidebar/hub-search.js"></script>
-  <script src="../../sidebar/hub-network.js"></script>
+  <script defer src="../../assets/build/data.e5e6acc807dd.js"></script>
+  <script defer src="../../assets/build/design-system.516d820b7244.js"></script>
+  <script defer src="../build/fluxogramas-data.a37b87063d78.js"></script>
+  <script defer src="../build/planner-core.b2ce2322b611.js"></script>
+  <script defer src="../build/grade-app.7d021f385568.js"></script>
+  <script defer src="../../sidebar/hub-url-resolver.js"></script>
+  <script defer src="../../sidebar/hub-user-state.js"></script>
+  <script defer src="../../sidebar/sidebar.js"></script>
+  <script defer src="../../sidebar/hub-search.js"></script>
+  <script defer src="../../sidebar/hub-network.js"></script>
 </body>
 </html>

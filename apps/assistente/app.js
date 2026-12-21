@@ -540,7 +540,7 @@
     const periodLabel = state.popularPeriod === 'month' ? 'nos últimos 30 dias' : state.popularPeriod === 'week' ? 'nos últimos 7 dias' : 'nas últimas 24 horas';
     const title = $('popularTitle');
     const subtitle = $('popularSubtitle');
-    if (title) title.textContent = state.popularPeriod === 'month' ? '🔥 Mais perguntadas do mês' : state.popularPeriod === 'week' ? '🔥 Mais perguntadas da semana' : '🔥 Mais perguntadas hoje';
+    if (title) title.textContent = state.popularPeriod === 'month' ? 'Mais perguntadas do mês' : state.popularPeriod === 'week' ? 'Mais perguntadas da semana' : 'Mais perguntadas hoje';
     if (subtitle) subtitle.textContent = state.popularStale
       ? 'Exibindo o último resultado salvo; a atualização global será retomada quando a API responder.'
       : 'Perguntas acadêmicas agrupadas sem identificar usuários. Atualizações não apagam o histórico.';
@@ -602,7 +602,8 @@
     container.hidden = !message;
     if (!message) { container.innerHTML = ''; return; }
     const text = safeText(message.text).replace(/\s+/g, ' ').trim();
-    container.innerHTML = `<div class="pinned-answer-card"><span>📌 Resposta fixada</span><strong>${escapeHtml(text.slice(0, 180) || 'Resposta salva')}</strong><div class="pinned-answer-actions"><button type="button" data-scroll-message="${escapeHtml(message.id)}">Ir para a resposta</button><button type="button" data-pin-message="${escapeHtml(message.id)}">Desafixar</button></div></div>`;
+    const pinIco = window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('pin', 13) : '';
+    container.innerHTML = `<div class="pinned-answer-card"><span>${pinIco} Resposta fixada</span><strong>${escapeHtml(text.slice(0, 180) || 'Resposta salva')}</strong><div class="pinned-answer-actions"><button type="button" data-scroll-message="${escapeHtml(message.id)}">Ir para a resposta</button><button type="button" data-pin-message="${escapeHtml(message.id)}">Desafixar</button></div></div>`;
   }
 
   async function loadPopularQuestions() {
@@ -1488,7 +1489,8 @@
       if (state.editingMessageId === message.id) {
         return `<article class="message-row user editing" data-message-id="${escapeHtml(message.id)}"><div class="message-content user-edit-card"><textarea data-edit-input="${escapeHtml(message.id)}" maxlength="3000">${escapeHtml(message.text)}</textarea><div class="user-edit-actions"><button type="button" data-edit-cancel="${escapeHtml(message.id)}">Cancelar</button><button type="button" data-edit-save="${escapeHtml(message.id)}">Salvar e reenviar</button></div></div></article>`;
       }
-      return `<article class="message-row user" data-message-id="${escapeHtml(message.id)}"><div class="message-content">${escapeHtml(message.text)}<div class="user-message-toolbar"><button type="button" data-edit-message="${escapeHtml(message.id)}" title="Editar pergunta" aria-label="Editar pergunta">✏ Editar</button></div></div></article>`;
+      const editIco = window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('edit', 13) : '';
+      return `<article class="message-row user" data-message-id="${escapeHtml(message.id)}"><div class="message-content">${escapeHtml(message.text)}<div class="user-message-toolbar"><button type="button" data-edit-message="${escapeHtml(message.id)}" title="Editar pergunta" aria-label="Editar pergunta">${editIco} Editar</button></div></div></article>`;
     }
     const attachmentUrl = message.attachment ? safeExternalUrl(message.attachment.url) : '';
     const attachmentName = String(message.attachment?.fileName || message.attachment?.url || '');
@@ -1501,13 +1503,14 @@
     const attachment = message.attachment && attachmentUrl
       ? (attachmentIsImage
           ? `<figure class="attachment-preview"><a href="${escapeHtml(attachmentUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(attachmentUrl)}" alt="${escapeHtml(message.attachment.fileName || 'Imagem anexada à resposta')}" loading="eager"></a></figure>`
-          : `<a class="attachment-link" href="${escapeHtml(attachmentUrl)}" target="_blank" rel="noopener noreferrer">📎 ${escapeHtml(message.attachment.fileName || 'Abrir anexo')}</a>`)
+          : `<a class="attachment-link" href="${escapeHtml(attachmentUrl)}" target="_blank" rel="noopener noreferrer">${window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('clip', 14) : ''} ${escapeHtml(message.attachment.fileName || 'Abrir anexo')}</a>`)
       : '';
     const options = message.options?.length
       ? `<div class="message-actions">${message.options.map(option => `<button type="button" class="${option.kind === 'exit' ? 'exit-option' : ''}" data-option-kind="${escapeHtml(option.kind)}" data-option-value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</button>`).join('')}</div>`
       : '';
     const streamingClass = message.streaming ? ' streaming-message' : '';
-    return `<article class="message-row assistant${streamingClass}" data-message-id="${escapeHtml(message.id)}"><div class="assistant-avatar" aria-hidden="true">🤖</div><div class="message-content ${message.error ? 'error-card' : ''}">${attachment}${renderContext(message)}<div class="assistant-response-text" data-assistant-text>${renderMessageBody(message)}</div>${message.streaming ? '<span class="stream-caret" aria-hidden="true"></span>' : ''}${renderInterrupted(message)}${renderAmbiguity(message)}${renderComponents(message)}${renderSources(message)}${renderKnowledge(message)}${options}${assistantActions(message)}</div></article>`;
+    const avatarSvg = window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('chat', 18) : '';
+    return `<article class="message-row assistant${streamingClass}" data-message-id="${escapeHtml(message.id)}"><div class="assistant-avatar" aria-hidden="true">${avatarSvg}</div><div class="message-content ${message.error ? 'error-card' : ''}">${attachment}${renderContext(message)}<div class="assistant-response-text" data-assistant-text>${renderMessageBody(message)}</div>${message.streaming ? '<span class="stream-caret" aria-hidden="true"></span>' : ''}${renderInterrupted(message)}${renderAmbiguity(message)}${renderComponents(message)}${renderSources(message)}${renderKnowledge(message)}${options}${assistantActions(message)}</div></article>`;
   }
 
   function createNodeFromHtml(html) {
@@ -1678,8 +1681,15 @@
     const banner = $('offlineBanner');
     if (banner) {
       banner.hidden = status === 'online' || status === 'checking';
-      if (status === 'degraded') banner.textContent = '⚠️ O Assistente está temporariamente indisponível, mas documentos e ferramentas do HUB continuam funcionando.';
-      else if (status === 'offline') banner.textContent = '📴 Você está offline. Ainda consigo responder consultas acadêmicas essenciais e abrir conteúdo salvo localmente no HUB.';
+      if (!banner.hidden) {
+        const msg = status === 'degraded'
+          ? 'O Assistente está temporariamente indisponível, mas documentos e ferramentas do HUB continuam funcionando.'
+          : 'Você está offline. Ainda consigo responder consultas acadêmicas essenciais e abrir conteúdo salvo localmente no HUB.';
+        banner.innerHTML = `<span>${escapeHtml(msg)}</span> <button type="button" class="inline-runner-btn" data-launch-runner>Jogar offline</button>`;
+        banner.querySelector('[data-launch-runner]')?.addEventListener('click', () => {
+          window.HUB_NETWORK?.launchRunner?.();
+        });
+      }
     }
     const element = $('connectionState');
     if (!element) return;
@@ -2587,26 +2597,63 @@
     return state.localSyncQueue;
   }
 
+  const OFFLINE_STOP = new Set(['a','o','as','os','e','em','de','da','do','das','dos','na','no','nas','nos','ao','aos','um','uma','para','por','com','que','se','quero','manda','abre','mostra','qual','como','onde']);
+  const OFFLINE_PREFIX = new Set(['pre','pos','co','sub','semi','anti','auto','inter','vice','e']);
+  function extractOfflineTerms(text) {
+    const raw = String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/-{2,}/g, ' ').trim();
+    const parts = raw.split(/\s+/).map(t => t.replace(/^-+|-+$/g, '')).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < parts.length; i += 1) {
+      const t = parts[i];
+      if (t.includes('-')) { const segs = t.split('-').filter(Boolean); if (segs.length >= 2) { out.push(segs.join('-')); continue; } }
+      if (i < parts.length - 1 && OFFLINE_PREFIX.has(t) && !OFFLINE_STOP.has(parts[i + 1]) && parts[i + 1].length >= 4) { out.push(`${t}-${parts[i + 1]}`); i += 1; continue; }
+      if (OFFLINE_STOP.has(t)) continue;
+      if (t.length >= 3 || ['si','ti','ia','ru','bd','lp','so'].includes(t)) out.push(t);
+    }
+    return [...new Set(out)];
+  }
+  function offlineTermMatches(hayNorm, term) {
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (term.includes('-')) {
+      const [p, s] = term.split('-');
+      const stem = s.length >= 5 && s.endsWith('s') ? `${esc(s.slice(0, -1))}s?` : `${esc(s)}s?`;
+      return new RegExp(`(?:^| )(?:${esc(p)} ?${stem}|${esc(p)}${stem})(?: |$)`).test(hayNorm);
+    }
+    const base = term.length >= 5 && term.endsWith('s') ? term.slice(0, -1) : term;
+    return new RegExp(`(?:^| )${esc(base)}s?(?: |$)`).test(hayNorm);
+  }
+
   function findOfflineItems(text, limit = 3) {
     const catalog = state.offlineCatalog;
     if (!catalog) return [];
     const query = normalizeOffline(text);
-    const terms = query.split(' ').filter(term => term.length > 2 && !['quero','manda','abre','mostra','qual','como','onde','para'].includes(term));
-    return (catalog.items || []).map(item => {
+    const terms = extractOfflineTerms(text);
+    if (!terms.length) return [];
+    const scored = (catalog.items || []).map(item => {
       const snippetText = (item.snippets || []).map(chunk => `${chunk.heading || ''} ${chunk.text || ''}`).join(' ');
+      const titleNorm = normalizeOffline(item.title);
       const hay = normalizeOffline([item.title,item.summary,item.category,...(item.tags||[]),snippetText].join(' '));
-      let score = terms.reduce((sum, term) => sum + (hay.includes(term) ? 3 : 0), 0);
-      if (query && hay.includes(query)) score += 10;
-      if (normalizeOffline(item.title).split(' ').some(term => terms.includes(term))) score += 2;
-      return { ...item, score };
-    }).filter(item => item.score > 0).sort((a,b) => b.score - a.score).slice(0, limit);
+      let matched = 0;
+      let score = 0;
+      for (const term of terms) {
+        if (offlineTermMatches(titleNorm, term)) { matched += 1; score += 6; }
+        else if (offlineTermMatches(hay, term)) { matched += 1; score += 3; }
+      }
+      if (!matched) return { ...item, score: 0, matched: 0 };
+      if (query && new RegExp(`(?:^| )${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?: |$)`).test(hay)) score += 12;
+      if (matched === terms.length) score += 8;
+      return { ...item, score, matched };
+    }).filter(item => item.score > 0);
+    const strict = terms.length >= 2 ? scored.filter(i => i.matched === terms.length) : scored;
+    const pool = strict.length ? strict : scored;
+    return pool.sort((a,b) => (b.matched - a.matched) || (b.score - a.score)).slice(0, limit);
   }
 
   function bestOfflineSnippet(item, text) {
-    const queryTerms = normalizeOffline(text).split(' ').filter(term => term.length > 2);
+    const queryTerms = extractOfflineTerms(text);
     return (item?.snippets || []).map(chunk => {
       const hay = normalizeOffline(`${chunk.heading || ''} ${chunk.text || ''}`);
-      const score = queryTerms.reduce((sum, term) => sum + (hay.includes(term) ? 1 : 0), 0);
+      const score = queryTerms.reduce((sum, term) => sum + (offlineTermMatches(hay, term) ? 1 : 0), 0);
       return { ...chunk, score };
     }).sort((a,b) => b.score - a.score)[0] || null;
   }

@@ -44,9 +44,27 @@
   --ifba-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.44);
   --ifba-backdrop: rgba(8, 12, 16, 0.62);
 
-  /* Typography */
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Typography — IBM Plex Sans + IBM Plex Mono (crisp institutional terminals, clean pt-BR diacritics) */
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font: var(--font-sans);
+
+  /* Institutional green sidebar tokens (Dark Mode: deep forest/pine) */
+  --sb-bg: #0f1f17;
+  --sb-surface: #152b20;
+  --sb-surface-hover: #1c382a;
+  --sb-surface-active: #1f4432;
+  --sb-border: #234233;
+  --sb-border-strong: #2f5b45;
+  --sb-ink: #f0f7f3;
+  --sb-text: #d3e5da;
+  --sb-muted: #98b9a7;
+  --sb-faint: #749a86;
+  --sb-accent: #56d491;
+  --sb-active-fill: #248252;
+  --sb-active-ink: #ffffff;
+  --sb-brand-bg: #162e22;
+  --sb-brand-border: #2a4f3d;
 
   /* Restrained concentric radius scale */
   --radius-xs: 4px;
@@ -158,6 +176,23 @@ html[data-theme="light"] {
 
   --ifba-shadow-sm: 0 1px 2px rgba(18, 29, 25, 0.06);
   --ifba-shadow-md: 0 6px 18px rgba(18, 29, 25, 0.10);
+
+  /* Institutional green sidebar tokens (Light Mode: authoritative IFBA green rail, AAA contrast) */
+  --sb-bg: #145233;
+  --sb-surface: #1b6440;
+  --sb-surface-hover: #21734a;
+  --sb-surface-active: #0e3f27;
+  --sb-border: #26764e;
+  --sb-border-strong: #3c9467;
+  --sb-ink: #ffffff;
+  --sb-text: #e6f5ec;
+  --sb-muted: #c2e3d0;
+  --sb-faint: #9ecbb2;
+  --sb-accent: #ffffff;
+  --sb-active-fill: #ffffff;
+  --sb-active-ink: #145233;
+  --sb-brand-bg: #ffffff;
+  --sb-brand-border: #d5e9de;
   --ifba-shadow-lg: 0 12px 30px rgba(18, 29, 25, 0.14);
   --ifba-backdrop: rgba(18, 29, 25, 0.42);
 

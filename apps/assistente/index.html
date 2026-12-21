@@ -5,12 +5,49 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0f14">
-  <meta name="description" content="Assistente conversacional do HUB Arquivos IFBA para horários, salas, professores, setores, regulamentos e serviços acadêmicos.">
-  <title>Assistente do HUB — HUB Arquivos IFBA</title>
-  <link rel="icon" href="../../favicon.ico">
+  <meta name="description" content="Tire dúvidas sobre horários de aulas 2027.1, professores, e-mails docentes, estágio supervisionado, matrícula, protocolo, trancamento, ACC e TCC no IFBA VCA.">
+  <meta name="robots" content="index, follow">
+  <title>Assistente Acadêmico BSI — IFBA Vitória da Conquista</title>
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/apps/assistente/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="HUB SI — IFBA Vitória da Conquista">
+  <meta property="og:url" content="https://felipe-juan.github.io/hub-arquivos-ifba/apps/assistente/">
+  <meta property="og:title" content="Assistente Acadêmico BSI — IFBA Vitória da Conquista">
+  <meta property="og:description" content="Tire dúvidas sobre horários de aulas 2027.1, professores, e-mails docentes, estágio supervisionado, matrícula, protocolo, trancamento, ACC e TCC no IFBA VCA.">
+  <meta property="og:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Assistente Acadêmico BSI — IFBA Vitória da Conquista">
+  <meta name="twitter:description" content="Tire dúvidas sobre horários de aulas 2027.1, professores, e-mails docentes, estágio supervisionado, matrícula, protocolo, trancamento, ACC e TCC no IFBA VCA.">
+  <meta name="twitter:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png">
+  <meta name="twitter:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Assistente Acadêmico BSI — IFBA Vitória da Conquista",
+      "alternateName": ["Assistente do HUB SI", "Assistente BSI IFBA VCA"],
+      "url": "https://felipe-juan.github.io/hub-arquivos-ifba/apps/assistente/",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "description": "Assistente acadêmico para estudantes de Bacharelado em Sistemas de Informação do IFBA Vitória da Conquista tirar dúvidas sobre horários de aulas, professores, e-mails docentes, estágio supervisionado, matrícula, protocolo, trancamento, ACC e TCC.",
+      "keywords": "Assistente Acadêmico BSI IFBA, horários de aulas BSI, professores IFBA Vitória da Conquista, e-mails docentes BSI, estágio supervisionado IFBA, matrícula, protocolo, trancamento, ACC, TCC"
+    }
+  </script>
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
   <script>
     (()=>{try{const mode=localStorage.getItem("hubThemeMode")||"auto";const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode;}catch{}})();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
   <link rel="stylesheet" href="../../css/hub-tokens.css?v=2.0.51">
   <link rel="stylesheet" href="../../css/hub-ui.css?v=2.0.51">
   <link rel="stylesheet" href="app.css?v=2.0.51">
@@ -20,7 +57,7 @@
   <div class="assistant-app" id="chatApp">
     <main class="assistant-workspace">
       <header class="assistant-header">
-        <div class="assistant-header-avatar" aria-hidden="true">🤖</div>
+        <div class="assistant-header-avatar" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4Z"/></svg></div>
         <div class="header-copy">
           <strong>Assistente do HUB</strong>
           <span class="connection-state" id="connectionState" data-state="checking"><i aria-hidden="true"></i> Verificando conexão</span>
@@ -40,34 +77,34 @@
       </header>
 
       <section class="chat-viewport" id="messageScroll" aria-label="Conversa" aria-live="polite" aria-busy="false">
-        <div class="offline-banner" id="offlineBanner" role="status" hidden>📴 Você está offline. Ainda consigo responder consultas acadêmicas essenciais e abrir conteúdo salvo localmente no HUB.</div>
+        <div class="offline-banner" id="offlineBanner" role="status" hidden>Você está offline. Ainda consigo responder consultas acadêmicas essenciais e abrir conteúdo salvo localmente no HUB.</div>
         <div class="pinned-answer" id="pinnedAnswer" hidden></div>
         <div class="welcome" id="welcome">
-          <div class="assistant-avatar welcome-avatar" aria-hidden="true">🤖</div>
-          <span class="eyebrow">Assistente acadêmico do HUB</span>
+          <div class="assistant-avatar welcome-avatar" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4Z"/></svg></div>
+          <span class="eyebrow">Assistente acadêmico BSI · IFBA Vitória da Conquista</span>
           <h1>Como posso ajudar?</h1>
-          <p>Pergunte normalmente ou use um dos atalhos para navegar pelo HUB.</p>
+          <p>Tire dúvidas sobre horários 2027.1, professores, estágio, matrícula, protocolo, ACC e TCC de Sistemas de Informação do IFBA VCA.</p>
           <button type="button" class="continue-conversation-card" id="continueConversationCard" data-continue-conversation hidden>
             <span class="continue-conversation-icon" aria-hidden="true">↩</span>
             <span><strong>Continuar conversa</strong><small id="continueConversationText">Retomar exatamente de onde você parou.</small></span>
           </button>
           <div class="prompt-grid prompt-grid-primary" id="promptGrid">
-            <button type="button" data-prompt="Me mostre o calendário acadêmico"><strong>📅 Calendário</strong><span>Datas e prazos 2027</span></button>
-            <button type="button" data-prompt="Quero consultar salas e horários 2027.1"><strong>🏫 Salas e horários</strong><span>Prévia 2027.1 (1º–8º)</span></button>
-            <button type="button" data-prompt="Me mostre os documentos do HUB"><strong>📚 Documentos</strong><span>PPC, normas e PDFs</span></button>
-            <button type="button" data-prompt="Como funciona matrícula, reajuste e quebra de pré-requisito?"><strong>📝 Matrícula e reajuste</strong><span>Renovação e pré-requisitos</span></button>
-            <button type="button" data-prompt="Onde abrir protocolo e contatos dos setores?"><strong>🏛️ Protocolo e setores</strong><span>CORES, Coordenação e SEI</span></button>
-            <button type="button" data-prompt="Como funciona TCC I, TCC II e prazos?"><strong>📜 TCC e PFC</strong><span>Regras, prazos e RI-IFBA</span></button>
-            <button type="button" data-prompt="Como funciona o estágio supervisionado e o CAENS?"><strong>💼 Estágio</strong><span>Vagas, grupos, CAENS e regras</span></button>
-            <button type="button" data-prompt="Onde ver fluxograma, optativas, migração e equivalência?"><strong>🗺️ Matriz e optativas</strong><span>Fluxograma, PPC e migração</span></button>
-            <button type="button" data-prompt="Como emitir declaração no SUAP e resolver acesso?"><strong>🖥️ SUAP e acessos</strong><span>Declaração, histórico e senha</span></button>
-            <button type="button" data-prompt="Abra o barema"><strong>🎓 Barema</strong><span>Atividades complementares</span></button>
-            <button type="button" data-prompt="Quanto preciso tirar na final?"><strong>🧮 Notas e final</strong><span>Média, final e frequência</span></button>
-            <button type="button" data-prompt="auxílio"><strong>💰 Auxílios</strong><span>PAAE e assistência estudantil</span></button>
+            <button type="button" data-prompt="Me mostre o calendário acadêmico"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Calendário</strong><span>Datas e prazos 2027</span></button>
+            <button type="button" data-prompt="Quero consultar salas e horários 2027.1"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg> Salas e horários</strong><span>Prévia 2027.1 (1º–8º)</span></button>
+            <button type="button" data-prompt="Me mostre os documentos do HUB"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg> Documentos</strong><span>PPC, normas e PDFs</span></button>
+            <button type="button" data-prompt="Como funciona matrícula, reajuste e quebra de pré-requisito?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg> Matrícula e reajuste</strong><span>Renovação e pré-requisitos</span></button>
+            <button type="button" data-prompt="Onde abrir protocolo e contatos dos setores?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 11h2m2 0h2M9 15h2m2 0h2"/></svg> Protocolo e setores</strong><span>CORES, Coordenação e SEI</span></button>
+            <button type="button" data-prompt="Como funciona TCC I, TCC II e prazos?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/></svg> TCC e PFC</strong><span>Regras, prazos e RI-IFBA</span></button>
+            <button type="button" data-prompt="Como funciona o estágio supervisionado e o CAENS?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3 12h18"/></svg> Estágio</strong><span>Vagas, grupos, CAENS e regras</span></button>
+            <button type="button" data-prompt="Onde ver fluxograma, optativas, migração e equivalência?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M18 8.5v7M6 8.5V15a3 3 0 0 0 3 3h6.5"/></svg> Matriz e optativas</strong><span>Fluxograma, PPC e migração</span></button>
+            <button type="button" data-prompt="Como emitir declaração no SUAP e resolver acesso?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> SUAP e acessos</strong><span>Declaração, histórico e senha</span></button>
+            <button type="button" data-prompt="Abra o barema"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.8 8 21l4-2 4 2-1.5-7.2"/></svg> Barema</strong><span>Atividades complementares</span></button>
+            <button type="button" data-prompt="Quanto preciso tirar na final?"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg> Notas e final</strong><span>Média, final e frequência</span></button>
+            <button type="button" data-prompt="auxílio"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h5M3 10h18"/></svg> Auxílios</strong><span>PAAE e assistência estudantil</span></button>
           </div>
           <div class="welcome-secondary-grid">
-            <section class="welcome-panel" id="favoritesPanel"><div class="welcome-panel-head"><strong>⭐ Meus favoritos</strong><small>Respostas, documentos e atalhos salvos neste dispositivo.</small></div><div class="saved-list" id="favoritesList"></div></section>
-            <section class="welcome-panel" id="popularPanel"><div class="welcome-panel-head popular-head"><div><strong id="popularTitle">🔥 Mais perguntadas hoje</strong><small id="popularSubtitle">Perguntas acadêmicas agrupadas sem identificar usuários. Atualizações não apagam o histórico.</small></div><div class="popular-period-toggle" role="group" aria-label="Período das perguntas mais consultadas"><button type="button" data-popular-period="today" aria-pressed="true" title="Últimas 24 horas">Hoje</button><button type="button" data-popular-period="week" aria-pressed="false" title="Últimos 7 dias">Semana</button><button type="button" data-popular-period="month" aria-pressed="false" title="Últimos 30 dias">Mês</button></div></div><div class="saved-list" id="popularList"></div></section>
+            <section class="welcome-panel" id="favoritesPanel"><div class="welcome-panel-head"><strong><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 3 1.1-6.2L2.9 9.6l6.3-.9Z"/></svg> Meus favoritos</strong><small>Respostas, documentos e atalhos salvos neste dispositivo.</small></div><div class="saved-list" id="favoritesList"></div></section>
+            <section class="welcome-panel" id="popularPanel"><div class="welcome-panel-head popular-head"><div><strong id="popularTitle">Mais perguntadas hoje</strong><small id="popularSubtitle">Perguntas acadêmicas agrupadas sem identificar usuários. Atualizações não apagam o histórico.</small></div><div class="popular-period-toggle" role="group" aria-label="Período das perguntas mais consultadas"><button type="button" data-popular-period="today" aria-pressed="true" title="Últimas 24 horas">Hoje</button><button type="button" data-popular-period="week" aria-pressed="false" title="Últimos 7 dias">Semana</button><button type="button" data-popular-period="month" aria-pressed="false" title="Últimos 30 dias">Mês</button></div></div><div class="saved-list" id="popularList"></div></section>
           </div>
           <section class="welcome-panel conversation-history-panel" id="conversationHistoryPanel" hidden>
             <div class="welcome-panel-head conversation-history-head">
@@ -84,7 +121,7 @@
             <button type="button" data-prompt="quando é o trancamento?">“quando é o trancamento?”</button>
             <button type="button" data-prompt="quem dá aula de LPII?">“quem dá aula de LPII?”</button>
           </div>
-          <p class="disclaimer">As respostas usam regras e dados cadastrados. Quando houver fonte documental, você poderá abrir exatamente a página citada.</p>
+          <p class="disclaimer">As respostas usam regras e dados cadastrados do <a href="../../">HUB SI (IFBA Vitória da Conquista)</a>. Quando houver fonte documental, você poderá abrir exatamente a página citada.</p>
         </div>
         <div class="messages" id="messages"></div>
       </section>
@@ -113,19 +150,19 @@
 
   <template id="typingTemplate">
     <article class="message-row assistant typing-row" data-typing="true">
-      <div class="assistant-avatar" aria-hidden="true">🤖</div>
+      <div class="assistant-avatar" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4Z"/></svg></div>
       <div class="message-content"><div class="typing-bubble" aria-label="Assistente escrevendo"><i></i><i></i><i></i><span>Escrevendo</span></div></div>
     </article>
   </template>
 
-  <script src="../../data.js"></script>
-  <script src="../../js/design-system.js"></script>
-  <script src="config.js?v=2.0.51"></script>
-  <script src="app.js?v=2.0.51"></script>
-  <script src="../../sidebar/hub-url-resolver.js"></script>
-  <script src="../../sidebar/hub-user-state.js"></script>
-  <script src="../../sidebar/sidebar.js"></script>
-  <script src="../../sidebar/hub-search.js"></script>
-  <script src="../../sidebar/hub-network.js"></script>
+  <script defer src="../../data.js"></script>
+  <script defer src="../../js/design-system.js"></script>
+  <script defer src="config.js?v=2.0.51"></script>
+  <script defer src="app.js?v=2.0.51"></script>
+  <script defer src="../../sidebar/hub-url-resolver.js"></script>
+  <script defer src="../../sidebar/hub-user-state.js"></script>
+  <script defer src="../../sidebar/sidebar.js"></script>
+  <script defer src="../../sidebar/hub-search.js"></script>
+  <script defer src="../../sidebar/hub-network.js"></script>
 </body>
 </html>

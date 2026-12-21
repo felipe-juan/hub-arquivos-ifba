@@ -5,10 +5,47 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0f14">
-  <meta name="description" content="Busca de TCCs de Sistemas de Informação do IFBA Vitória da Conquista no Repositório Institucional do IFBA.">
-  <title>TCCs BSI — HUB Arquivos IFBA</title>
-  <link rel="icon" href="../../favicon.ico">
+  <meta name="description" content="Pesquise TCCs, monografias e trabalhos de conclusão de curso de Sistemas de Informação do IFBA Vitória da Conquista por tema, orientador, aluno ou ano.">
+  <meta name="robots" content="index, follow">
+  <title>Repositório de TCCs BSI — IFBA Vitória da Conquista</title>
+  <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/apps/tccs/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="HUB SI — IFBA Vitória da Conquista">
+  <meta property="og:url" content="https://felipe-juan.github.io/hub-arquivos-ifba/apps/tccs/">
+  <meta property="og:title" content="Repositório de TCCs BSI — IFBA Vitória da Conquista">
+  <meta property="og:description" content="Pesquise TCCs, monografias e trabalhos de conclusão de curso de Sistemas de Informação do IFBA Vitória da Conquista por tema, orientador, aluno ou ano.">
+  <meta property="og:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Repositório de TCCs BSI — IFBA Vitória da Conquista">
+  <meta name="twitter:description" content="Pesquise TCCs, monografias e trabalhos de conclusão de curso de Sistemas de Informação do IFBA Vitória da Conquista por tema, orientador, aluno ou ano.">
+  <meta name="twitter:image" content="https://felipe-juan.github.io/hub-arquivos-ifba/assets/og-hub-ifba.png">
+  <meta name="twitter:image:alt" content="HUB Acadêmico BSI — Instituto Federal da Bahia (IFBA), Campus Vitória da Conquista">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Repositório de TCCs BSI — IFBA Vitória da Conquista",
+      "alternateName": ["TCCs Sistemas de Informação IFBA VCA", "Monografias BSI IFBA"],
+      "url": "https://felipe-juan.github.io/hub-arquivos-ifba/apps/tccs/",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "description": "Busca de TCCs, monografias, projetos e trabalhos de conclusão de curso do Bacharelado em Sistemas de Informação do IFBA Campus Vitória da Conquista integrados ao Repositório Institucional do IFBA (RI-IFBA).",
+      "keywords": "Repositório de TCCs BSI IFBA Vitória da Conquista, monografias Sistemas de Informação, trabalhos de conclusão de curso IFBA VCA, RI-IFBA, orientadores BSI"
+    }
+  </script>
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
   <script>(()=>{try{const m=localStorage.getItem('hubThemeMode')||'auto';const r=m==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=r;document.documentElement.dataset.themeMode=m;}catch{}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
   <link rel="stylesheet" href="../../css/hub-tokens.css?v=2.0.51">
   <link rel="stylesheet" href="../../css/hub-ui.css?v=2.0.51">
   <link rel="stylesheet" href="app.css?v=2.0.51">
@@ -17,11 +54,11 @@
 <body>
   <main class="tcc-app">
     <header class="hero">
-      <div class="hero-icon" aria-hidden="true">📜</div>
+      <div class="hero-icon" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/></svg></div>
       <div>
-        <span class="eyebrow">Fonte oficial · RI-IFBA</span>
+        <span class="eyebrow">IFBA Vitória da Conquista · Fonte oficial RI-IFBA</span>
         <h1>TCCs de BSI</h1>
-        <p>Pesquise trabalhos do Repositório Institucional do IFBA por tema, aluno, orientador ou ano.</p>
+        <p>Pesquise monografias e trabalhos de conclusão de curso de Sistemas de Informação no Repositório Institucional do IFBA por tema, aluno, orientador ou ano.</p>
       </div>
     </header>
 
@@ -56,17 +93,17 @@
       <div id="error" class="error" hidden><strong>Não foi possível consultar o RI-IFBA agora.</strong><span>Você ainda pode usar os links oficiais abaixo.</span><div><a href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Coleção de TCCs — Vitória da Conquista</a><a href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum IFBA</a></div></div>
     </section>
 
-    <footer class="source-note">Fonte: Repositório Institucional do IFBA. O HUB organiza a consulta, mas o registro oficial e o PDF continuam sendo a referência final.</footer>
+    <footer class="source-note">Fonte: Repositório Institucional do IFBA. O <a href="../../">HUB SI (IFBA Vitória da Conquista)</a> organiza a consulta, mas o registro oficial e o PDF continuam sendo a referência final.</footer>
   </main>
 
-  <script src="../../data.js"></script>
-  <script src="../../js/design-system.js"></script>
-  <script src="../assistente/config.js?v=2.0.51"></script>
-  <script src="app.js?v=2.0.51"></script>
-  <script src="../../sidebar/hub-url-resolver.js"></script>
-  <script src="../../sidebar/hub-user-state.js"></script>
-  <script src="../../sidebar/sidebar.js"></script>
-  <script src="../../sidebar/hub-search.js"></script>
-  <script src="../../sidebar/hub-network.js"></script>
+  <script defer src="../../data.js"></script>
+  <script defer src="../../js/design-system.js"></script>
+  <script defer src="../assistente/config.js?v=2.0.51"></script>
+  <script defer src="app.js?v=2.0.51"></script>
+  <script defer src="../../sidebar/hub-url-resolver.js"></script>
+  <script defer src="../../sidebar/hub-user-state.js"></script>
+  <script defer src="../../sidebar/sidebar.js"></script>
+  <script defer src="../../sidebar/hub-search.js"></script>
+  <script defer src="../../sidebar/hub-network.js"></script>
 </body>
 </html>
