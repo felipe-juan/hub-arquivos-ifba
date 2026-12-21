@@ -306,7 +306,7 @@
 
 .grade-course-check.is-locked {
   border-left-color: var(--ifba-warn);
-  opacity: 0.82;
+  background: var(--ifba-surface-2);
 }
 
 .grade-prereq-summary {
@@ -534,7 +534,8 @@
 }
 
 .offering-item.is-completed {
-  opacity: 0.62;
+  border-left-color: var(--ifba-primary);
+  background: var(--ifba-primary-soft);
 }
 
 .offering-top {

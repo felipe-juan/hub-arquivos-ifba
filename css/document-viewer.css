@@ -141,7 +141,7 @@ button, a, input { font: inherit; }
 }
 
 .actions button:disabled {
-  opacity: 0.38;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 

@@ -2547,7 +2547,7 @@ body.modal-open .topbar,
 }
 
 .links-view-toggle button:disabled {
-  opacity: .48;
+  opacity: .56;
   cursor: not-allowed;
 }
 
@@ -2640,7 +2640,7 @@ body.modal-open .topbar,
 }
 
 .link-order-actions button:disabled {
-  opacity: .35;
+  opacity: .55;
   cursor: not-allowed;
 }
 
@@ -2982,7 +2982,7 @@ mark.exact {
   box-shadow: none;
 }
 .directory-page-buttons button.active { color: #fff; background: var(--accent-fill); border-color: transparent; }
-.directory-page-buttons button:disabled { opacity: .35; cursor: not-allowed; }
+.directory-page-buttons button:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Light theme surface helpers (tokens come from css/hub-tokens.css). */
 html[data-theme="light"] .ambient { background: var(--bg); }
@@ -3357,7 +3357,8 @@ body.doom-anomaly-open{overflow:hidden}
 .doom-anomaly-source{margin:0 0 18px;color:#7ddcae;font-size:.72rem;font-weight:900;letter-spacing:.13em}
 .doom-anomaly-panel h2{margin:0 0 14px;color:#fff;font-size:clamp(1.45rem,5vw,3.4rem);line-height:1.02;letter-spacing:.02em}
 .doom-anomaly-panel>p:not(.doom-anomaly-source){margin:0;color:#a8cabb;line-height:1.6}
-.doom-anomaly-panel>small{display:block;margin-top:12px;color:#668f7d}
+.doom-anomaly-panel>small{display:block;margin-top:12px;color:var(--faint)}
+input::placeholder,textarea::placeholder{color:var(--faint);opacity:1}
 .doom-anomaly-progress{
   height:9px;
   margin-top:28px;

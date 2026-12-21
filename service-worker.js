@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-6894a80f";
+const VERSION = "hub-ifba-v0.4.0-179b193e";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,9 +11,9 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.30d46d6bedee.css",
-  "assets/build/hub-ui.42d2be815491.css",
-  "assets/build/styles.77fd01792c75.css",
+  "assets/build/hub-tokens.1980f0985b53.css",
+  "assets/build/hub-ui.55fc477204c7.css",
+  "assets/build/styles.38aa42cd6de6.css",
   "assets/build/data.a468c9beced0.js",
   "assets/build/app.feb113f87073.js",
   "assets/build/storage.aade70adc118.js",
@@ -51,15 +51,15 @@ const CORE = [
   "./sidebar/hub-academic-search.json",
   "./sidebar/hub-registry.json",
   "./sidebar/apps-registry.json",
-  "assets/build/document-viewer.dfb82cfe3676.css",
+  "assets/build/document-viewer.e44bbcd0e649.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendario-app.1d4d298d98af.css",
+  "apps/build/calendario-app.064adc981568.css",
   "apps/build/calendar-data.c7af92f6d208.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.a51f312ad058.css",
+  "apps/build/fluxogramas-app.aaa9962b9b37.css",
   "apps/build/fluxogramas-data.a37b87063d78.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
@@ -69,7 +69,7 @@ const CORE = [
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
   "./apps/grade/index.html",
-  "apps/build/grade-app.da19c28e5cf1.css",
+  "apps/build/grade-app.598fbd49026f.css",
   "apps/build/planner-core.444a67c54583.js",
   "apps/build/grade-app.93fcc6570fb0.js",
   "./apps/protocolos/",
@@ -86,7 +86,7 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.30d46d6bedee.css", "assets/build/hub-ui.42d2be815491.css", "assets/build/styles.77fd01792c75.css",
+  "assets/build/hub-tokens.1980f0985b53.css", "assets/build/hub-ui.55fc477204c7.css", "assets/build/styles.38aa42cd6de6.css",
   "assets/build/data.a468c9beced0.js", "assets/build/app.feb113f87073.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.dca06d38ca72.js", "assets/build/where-data.a73613f02048.js",
 ]);
 

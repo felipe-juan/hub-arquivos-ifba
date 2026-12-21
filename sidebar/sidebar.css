@@ -243,7 +243,6 @@
   align-items: center;
   justify-content: center;
   color: currentColor;
-  opacity: 0.94;
 }
 
 .sidebar-nav > a:hover .nav-icon,
@@ -354,8 +353,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: currentColor;
-  opacity: 0.78;
+  color: var(--sb-text);
 }
 
 .sidebar-submenu a.active > .sidebar-sub-icon,
@@ -417,8 +415,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: currentColor;
-  opacity: 0.78;
+  color: var(--sb-text);
 }
 
 .sidebar-favorite-remove {
@@ -499,7 +496,6 @@
   align-items: center;
   justify-content: center;
   color: currentColor;
-  opacity: 0.88;
 }
 
 .sidebar-utility-actions .preference-label,
@@ -668,6 +664,7 @@
 
 .sidebar-search-form input::placeholder {
   color: var(--sb-search-placeholder);
+  opacity: 1;
 }
 
 /* Icons-only compact rail mode (sleek 58px rail, uniform 38x38 1:1 square buttons) */
@@ -1139,6 +1136,7 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
 .hub-search-header input::placeholder {
   color: var(--ifba-faint);
   font-weight: 500;
+  opacity: 1;
 }
 
 .hub-search-header button {

@@ -292,8 +292,12 @@ body {
 }
 
 .hub-button:disabled {
-  opacity: 0.48;
+  opacity: 0.56;
   cursor: not-allowed;
+}
+.hub-field::placeholder {
+  color: var(--ifba-faint);
+  opacity: 1;
 }
 
 .hub-icon-button {
