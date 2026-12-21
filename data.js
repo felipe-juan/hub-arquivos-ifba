@@ -4,14 +4,20 @@ window.HUB_DATA = {
     {
       "id": "link-protocolo",
       "title": "Protocolo",
-      "description": "Formulário de protocolo para solicitações acadêmicas.",
+      "description": "Formulário oficial de protocolo para requerimentos e solicitações acadêmicas.",
       "url": "https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1",
       "category": "Formulário",
       "tags": [
         "protocolo",
+        "abrir protocolo",
+        "protocolar",
         "formulário",
+        "forms",
         "solicitação",
-        "requerimento"
+        "requerimento",
+        "processo",
+        "SEI",
+        "CORES"
       ],
       "openMode": "new-tab",
       "emoji": "📝",
@@ -274,6 +280,59 @@ window.HUB_DATA = {
       "icon": "📸"
     },
     {
+      "id": "link-instagram-grupy",
+      "title": "Instagram GruPy-VCA",
+      "description": "Comunidade Python de Vitória da Conquista com encontros, minicursos e eventos junto ao IFBA.",
+      "url": "https://www.instagram.com/grupy_vca/",
+      "category": "Rede social",
+      "tags": [
+        "instagram",
+        "GruPy",
+        "GruPy-VCA",
+        "python",
+        "comunidade",
+        "eventos",
+        "estudantes"
+      ],
+      "openMode": "new-tab",
+      "emoji": "🐍",
+      "icon": "🐍"
+    },
+    {
+      "id": "link-coletivo-lovelace",
+      "title": "Coletivo Lovelace",
+      "description": "Links e ações do Coletivo Lovelace voltado às mulheres na computação.",
+      "url": "https://linktr.ee/coletivo.lovelace",
+      "category": "Linktree",
+      "tags": [
+        "Coletivo Lovelace",
+        "lovelace",
+        "mulheres na computação",
+        "comunidade",
+        "linktree",
+        "estudantes"
+      ],
+      "openMode": "new-tab",
+      "emoji": "💻",
+      "icon": "💻"
+    },
+    {
+      "id": "link-instagram-enac",
+      "title": "Instagram ENAC IFBA",
+      "description": "Perfil da comunidade/iniciativa estudantil ENAC no IFBA.",
+      "url": "https://www.instagram.com/enac.ifba/",
+      "category": "Rede social",
+      "tags": [
+        "instagram",
+        "ENAC",
+        "comunidade",
+        "estudantes"
+      ],
+      "openMode": "new-tab",
+      "emoji": "📸",
+      "icon": "📸"
+    },
+    {
       "id": "link-caens-estagios",
       "title": "CAENS — Estágios",
       "description": "Página com informações e atualizações relacionadas a estágios.",
@@ -479,6 +538,52 @@ window.HUB_DATA = {
         "tcc",
         "acervo",
         "ifba"
+      ]
+    },
+    {
+      "id": "link-certificados-eventos",
+      "title": "Certificados de Eventos — IFBA VCA",
+      "description": "Portal oficial para consultar e emitir certificados de eventos do campus (Week-IT, SACTEC, GruPy-VCA, minicursos e palestras).",
+      "url": "http://certificados.conquista.ifba.edu.br/",
+      "category": "Certificados",
+      "openMode": "new-tab",
+      "emoji": "🏅",
+      "icon": "🏅",
+      "tags": [
+        "certificados",
+        "certificado",
+        "eventos",
+        "week-it",
+        "sactec",
+        "grupy",
+        "minicurso",
+        "palestra",
+        "emissão",
+        "horas complementares",
+        "barema"
+      ]
+    },
+    {
+      "id": "link-vodebuzu-onibus",
+      "title": "Vodebuzu — Ônibus e Integração (PMVC)",
+      "description": "Portal oficial da Prefeitura de Vitória da Conquista para consultar linhas, itinerários, horários e integração de ônibus.",
+      "url": "https://vodebuzu.pmvc.ba.gov.br/",
+      "category": "Transporte",
+      "openMode": "new-tab",
+      "emoji": "🚌",
+      "icon": "🚌",
+      "tags": [
+        "ônibus",
+        "onibus",
+        "buzu",
+        "vodebuzu",
+        "transporte",
+        "integração",
+        "integracao",
+        "linhas",
+        "horários",
+        "pmvc",
+        "passe estudantil"
       ]
     }
   ],
@@ -703,6 +808,14 @@ window.HUB_DATA = {
         {
           "type": "link",
           "id": "link-provas-atividades-passadas"
+        },
+        {
+          "type": "link",
+          "id": "link-certificados-eventos"
+        },
+        {
+          "type": "link",
+          "id": "link-vodebuzu-onibus"
         }
       ]
     },
@@ -1123,14 +1236,42 @@ window.HUB_DATA = {
     ],
     "coordenador": [
       "coordenação",
-      "Cláudio Rodolfo Sousa de Oliveira",
+      "Leonardo Barreto Campos",
       "email",
       "ramal"
     ],
-    "claudio": [
+    "leonardo": [
       "coordenador",
       "coordenação",
-      "Cláudio Rodolfo Sousa de Oliveira"
+      "Leonardo Barreto Campos"
+    ],
+    "grupy": [
+      "GruPy-VCA",
+      "python",
+      "comunidade",
+      "instagram",
+      "eventos"
+    ],
+    "onibus": [
+      "ônibus",
+      "buzu",
+      "vodebuzu",
+      "transporte",
+      "integração"
+    ],
+    "buzu": [
+      "ônibus",
+      "onibus",
+      "vodebuzu",
+      "transporte",
+      "integração"
+    ],
+    "vodebuzu": [
+      "ônibus",
+      "onibus",
+      "buzu",
+      "transporte",
+      "integração"
     ],
     "atlética": [
       "SINISTRA",
@@ -1301,7 +1442,7 @@ window.HUB_DATA = {
     {
       "id": "answer-coordenador",
       "title": "Coordenador do curso",
-      "answer": "Cláudio Rodolfo Sousa de Oliveira",
+      "answer": "Leonardo Barreto Campos",
       "description": "Coordenação do Bacharelado em Sistemas de Informação. Contato: csi.vdc@ifba.edu.br · ramal 1261.",
       "category": "Contato direto",
       "sourceLabel": "Página do curso / Coordenação",
@@ -1310,8 +1451,10 @@ window.HUB_DATA = {
         "coordenador",
         "coordenação",
         "coordenacao",
-        "claudio",
-        "cláudio",
+        "leonardo",
+        "barreto",
+        "leo",
+        "léo",
         "contato",
         "email",
         "ramal",

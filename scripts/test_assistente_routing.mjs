@@ -342,7 +342,7 @@ const CASES = [
     q: 'quem e o coordenador do curso',
     intent: 'faq',
     cardId: 'protocolo-setores',
-    mustInclude: ['Cláudio Rodolfo']
+    mustInclude: ['Leonardo Barreto']
   },
   {
     q: 'Quero consultar salas e horários 2027.1',
@@ -664,6 +664,111 @@ const CASES = [
     intent: 'faq',
     cardId: 'protocolo-setores',
     mustInclude: ['servicosocial.ifba@gmail.com']
+  },
+
+  // 9. Confirmed Bucket C additions — Certificados, Coordenador Leonardo, E-mail Institucional, Ônibus/Rotina, Protocolo & GruPy
+  {
+    q: 'onde emito o certificado da week it',
+    intent: 'faq',
+    cardId: 'certificados-eventos',
+    mustInclude: ['certificados.conquista.ifba.edu.br']
+  },
+  {
+    q: 'site dos certificados do ifba conquista',
+    intent: 'faq',
+    cardId: 'certificados-eventos',
+    mustInclude: ['certificados.conquista.ifba.edu.br', 'SACTEC']
+  },
+  {
+    q: 'baixar certificado de evento',
+    intent: 'faq',
+    cardId: 'certificados-eventos',
+    mustInclude: ['certificados.conquista.ifba.edu.br']
+  },
+  {
+    q: 'quais beneficios tem o email institucional do ifba',
+    intent: 'faq',
+    cardId: 'email-institucional-beneficios',
+    mustInclude: ['GitHub Student', 'JetBrains', '@ifba.edu.br']
+  },
+  {
+    q: 'como pegar github student pack com email do ifba',
+    intent: 'faq',
+    cardId: 'email-institucional-beneficios',
+    mustInclude: ['GitHub Student Developer Pack']
+  },
+  {
+    q: 'como resetar a senha do email institucional',
+    intent: 'faq',
+    cardId: 'email-institucional-beneficios',
+    mustInclude: ['SUAP', 'CORES']
+  },
+  {
+    q: 'onde vejo as linhas e integracao de onibus vodebuzu',
+    intent: 'faq',
+    cardId: 'rotina-onibus-campus',
+    mustInclude: ['vodebuzu.pmvc.ba.gov.br', 'aplicativos não oficiais']
+  },
+  {
+    q: 'como funciona o passe estudantil e buzu pro ifba',
+    intent: 'faq',
+    cardId: 'rotina-onibus-campus',
+    mustInclude: ['Vodebuzu', 'Declaração de Matrícula']
+  },
+  {
+    q: 'onde faco carteirinha de estudante meia entrada',
+    intent: 'faq',
+    cardId: 'rotina-onibus-campus',
+    mustInclude: ['SUAP']
+  },
+  {
+    q: 'protocolo',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['Leonardo Barreto Campos', 'docs.google.com/forms']
+  },
+  {
+    q: 'alguem tem o link do protocolo',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['Abrir Protocolo', 'docs.google.com/forms']
+  },
+  {
+    q: 'como protocolar um requerimento no ifba',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['docs.google.com/forms', 'SEI']
+  },
+  {
+    q: 'qr code do protocolo da cores',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['docs.google.com/forms']
+  },
+  {
+    q: 'link novo do protocolo 2027',
+    intent: 'faq',
+    cardId: 'protocolo-setores',
+    mustInclude: ['docs.google.com/forms'],
+    mustNotInclude: ['Calendário Acadêmico 2027']
+  },
+  {
+    q: 'o que e o grupy vca python',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['@grupy_vca', 'Python']
+  },
+  {
+    q: 'link do coletivo lovelace',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['linktr.ee/coletivo.lovelace']
+  },
+  {
+    q: 'instagram do enac ifba',
+    intent: 'faq',
+    cardId: 'entidades-colegiado-representacao',
+    mustInclude: ['@enac.ifba']
   }
 ];
 
