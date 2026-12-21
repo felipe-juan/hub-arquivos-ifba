@@ -41,7 +41,7 @@ if worker_rel:
         if target and not target.resolve().is_file():
             failures.append(f"importScripts quebrado em {worker_rel}: {specifier}")
 
-for html_rel in ["index.html", "apps/calendario/index.html", "apps/fluxogramas/index.html", "apps/barema/index.html", "apps/doom/index.html"]:
+for html_rel in ["index.html", "document-viewer.html", "offline.html", "apps/calendario/index.html", "apps/fluxogramas/index.html", "apps/barema/index.html", "apps/grade/index.html", "apps/protocolos/index.html", "apps/doom/index.html"]:
     html = ROOT / html_rel
     source = html.read_text(encoding="utf-8")
     for value in re.findall(r'(?:src|href)=["\']([^"\']+)["\']', source):

@@ -1,6 +1,6 @@
 {
-  "ids": 135,
-  "important": 602,
+  "ids": 0,
+  "important": 10,
   "deep": 0,
-  "note": "Dívida legada congelada na v0.3.25 (sidebar canônica). Novas alterações não devem aumentar estes totais."
+  "note": "Dívida de especificidade eliminada na consolidação do Design System IFBA (Fase 5A)."
 }

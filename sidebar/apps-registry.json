@@ -45,6 +45,50 @@
       ]
     },
     {
+      "id": "grade",
+      "title": "Montador de Grade BSI",
+      "description": "Monte sua grade 2027.1 sem choque de horário, confira pré-requisitos do fluxograma, limite de faltas (75%) e calcule o CAP de matrícula.",
+      "url": "apps/grade/",
+      "category": "Matrícula e horários",
+      "openMode": "new-tab",
+      "emoji": "🗓️",
+      "icon": "🗓️",
+      "tags": [
+        "grade",
+        "montador de grade",
+        "horários",
+        "2027.1",
+        "matrícula",
+        "choque",
+        "pré-requisito",
+        "faltas",
+        "CAP",
+        "ics"
+      ]
+    },
+    {
+      "id": "protocolos",
+      "title": "Protocolos e Requerimentos",
+      "description": "Checklist de documentos, prazos do Calendário 2027, consulta oficial ACP (aptas/inaptas) e texto pronto para protocolar na CORES/SEI.",
+      "url": "apps/protocolos/",
+      "category": "Protocolos e requerimentos",
+      "openMode": "new-tab",
+      "emoji": "📋",
+      "icon": "📋",
+      "tags": [
+        "protocolo",
+        "requerimento",
+        "segunda chamada",
+        "trancamento",
+        "quebra de pré-requisito",
+        "ACP",
+        "aproveitamento",
+        "guarda religiosa",
+        "SEI",
+        "CORES"
+      ]
+    },
+    {
       "id": "app-media-final",
       "title": "Média e Prova Final",
       "description": "Um único app com calculadora de média parcial e final, além da tabela rápida para consultar quanto é necessário tirar na prova final.",

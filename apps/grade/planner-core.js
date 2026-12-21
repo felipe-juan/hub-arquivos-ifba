@@ -1,0 +1,411 @@
+/* HUB Acadêmico BSI — Montador de Grade: núcleo puro de cálculo e validação NAES */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HUB_GRADE_CORE = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DAYS = Object.freeze([
+    { key: 'segunda-feira', short: 'Seg', label: 'Segunda', ics: 'MO', index: 0 },
+    { key: 'terca-feira', short: 'Ter', label: 'Terça', ics: 'TU', index: 1 },
+    { key: 'quarta-feira', short: 'Qua', label: 'Quarta', ics: 'WE', index: 2 },
+    { key: 'quinta-feira', short: 'Qui', label: 'Quinta', ics: 'TH', index: 3 },
+    { key: 'sexta-feira', short: 'Sex', label: 'Sexta', ics: 'FR', index: 4 },
+    { key: 'sabado', short: 'Sáb', label: 'Sábado', ics: 'SA', index: 5 },
+  ]);
+
+  const BANDS = Object.freeze([
+    { id: 'sat_afternoon', label: '13h50–17h30', caption: 'Sábado' },
+    { id: 'late_afternoon', label: '16h40–18h20', caption: 'Vespertino' },
+    { id: 'night_1', label: '18h30–20h10', caption: '1º–2º Noturno' },
+    { id: 'night_2', label: '20h20–22h00', caption: '5º–6º Noturno' },
+  ]);
+
+  const CANONICAL_EQUIVALENTS = Object.freeze({
+    'ingles instrumental': 'ingles aplicado a computacao',
+    'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
+    'direito e legislacao em informatica': 'direito cibernetico',
+    'programacao web': 'programacao web i',
+    'seguranca e auditoria de sistemas': 'seguranca da informacao',
+    'sistemas de apoio a decisao': 'sistemas de apoio a decisao',
+    'acex i': 'atividades curriculares de extensao i',
+    'acex ii': 'atividades curriculares de extensao ii',
+    'acex iii': 'atividades curriculares de extensao iii',
+    'acex iv': 'atividades curriculares de extensao iv',
+  });
+
+  function stripAccents(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  function normalizeCourseName(name) {
+    const clean = stripAccents(name)
+      .replace(/\(\s*t\d+\s*\)/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    return CANONICAL_EQUIVALENTS[clean] || clean;
+  }
+
+  function normalizeDayKey(day) {
+    const clean = stripAccents(day).replace(/[^a-z-]+/g, '').trim();
+    if (clean.startsWith('seg')) return 'segunda-feira';
+    if (clean.startsWith('ter')) return 'terca-feira';
+    if (clean.startsWith('qua')) return 'quarta-feira';
+    if (clean.startsWith('qui')) return 'quinta-feira';
+    if (clean.startsWith('sex')) return 'sexta-feira';
+    if (clean.startsWith('sab')) return 'sabado';
+    return clean;
+  }
+
+  function parseMinutes(hhmm) {
+    const m = String(hhmm || '').match(/(\d{1,2})[:h](\d{2})?/i);
+    if (!m) return null;
+    return Number(m[1]) * 60 + Number(m[2] || 0);
+  }
+
+  function bandForRange(dayKey, startMin) {
+    if (dayKey === 'sabado' || startMin < 16 * 60) return 'sat_afternoon';
+    if (startMin < 18 * 60 + 25) return 'late_afternoon';
+    if (startMin < 20 * 60 + 15) return 'night_1';
+    return 'night_2';
+  }
+
+  function parseIntervalsFromOffering(offering) {
+    const intervals = [];
+    const timeSlots = String(offering.timeSlots || '');
+    const slotRe = /\((\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\)/g;
+    let match;
+    while ((match = slotRe.exec(timeSlots)) !== null) {
+      const startMin = parseMinutes(match[1]);
+      const endMin = parseMinutes(match[2]);
+      if (startMin !== null && endMin !== null && endMin > startMin) {
+        intervals.push({ startMin, endMin });
+      }
+    }
+    if (!intervals.length) {
+      const hours = String(offering.hours || '');
+      const hourRe = /(\d{1,2}h(?:\d{2})?)\s*[-–]\s*(\d{1,2}h(?:\d{2})?)/g;
+      while ((match = hourRe.exec(hours)) !== null) {
+        const startMin = parseMinutes(match[1]);
+        const endMin = parseMinutes(match[2]);
+        if (startMin !== null && endMin !== null && endMin > startMin) {
+          intervals.push({ startMin, endMin });
+        }
+      }
+    }
+    // Merge contiguous or 10-min-break blocks within the same visual band
+    const groupedByBand = new Map();
+    return { intervals, groupedByBand };
+  }
+
+  function parseOfferingSlots(offering) {
+    const rawDays = Array.isArray(offering.days) && offering.days.length
+      ? offering.days
+      : (offering.day ? [offering.day] : []);
+    const dayKeys = [...new Set(rawDays.map(normalizeDayKey).filter(Boolean))];
+    const { intervals } = parseIntervalsFromOffering(offering);
+
+    const slots = [];
+    for (const dayKey of dayKeys) {
+      const dayMeta = DAYS.find(d => d.key === dayKey);
+      if (!dayMeta) continue;
+      const byBand = new Map();
+      for (const iv of intervals) {
+        const band = bandForRange(dayKey, iv.startMin);
+        const cur = byBand.get(band);
+        if (!cur) {
+          byBand.set(band, {
+            day: dayKey,
+            dayIndex: dayMeta.index,
+            dayShort: dayMeta.short,
+            dayLabel: dayMeta.label,
+            dayIcs: dayMeta.ics,
+            band,
+            startMin: iv.startMin,
+            endMin: iv.endMin,
+          });
+        } else {
+          cur.startMin = Math.min(cur.startMin, iv.startMin);
+          cur.endMin = Math.max(cur.endMin, iv.endMin);
+        }
+      }
+      for (const slot of byBand.values()) {
+        slots.push(slot);
+      }
+    }
+    return slots;
+  }
+
+  function buildPrerequisiteMap(fluxData, matrixId) {
+    const map = new Map();
+    const matrix = fluxData && fluxData[matrixId];
+    if (!matrix || !Array.isArray(matrix.semesters)) return map;
+    matrix.semesters.forEach((sem, semIdx) => {
+      sem.forEach(course => {
+        const key = normalizeCourseName(course.name);
+        map.set(key, {
+          name: course.name,
+          hours: Number(course.h) || 60,
+          type: course.type || 'OBR',
+          semester: semIdx + 1,
+          prereqs: Array.isArray(course.pr) ? course.pr.slice() : [],
+        });
+      });
+    });
+    return map;
+  }
+
+  function checkPrerequisites(offering, completedNormalizedSet, prereqMap) {
+    const key = normalizeCourseName(offering.discipline);
+    const meta = prereqMap && prereqMap.get(key);
+    if (!meta) return { ok: true, missing: [], known: false, meta: null };
+    const missing = meta.prereqs.filter(pr => !completedNormalizedSet.has(normalizeCourseName(pr)));
+    return { ok: missing.length === 0, missing, known: true, meta };
+  }
+
+  function detectClashes(selectedOfferings) {
+    const parsed = selectedOfferings.map(o => ({ offering: o, slots: parseOfferingSlots(o) }));
+    const clashes = [];
+    const clashedCodes = new Set();
+
+    for (let i = 0; i < parsed.length; i++) {
+      for (let j = i + 1; j < parsed.length; j++) {
+        const a = parsed[i];
+        const b = parsed[j];
+        const overlaps = [];
+        for (const sa of a.slots) {
+          for (const sb of b.slots) {
+            if (sa.day === sb.day && sa.startMin < sb.endMin && sb.startMin < sa.endMin) {
+              overlaps.push(`${sa.dayShort} (${formatTime(Math.max(sa.startMin, sb.startMin))}–${formatTime(Math.min(sa.endMin, sb.endMin))})`);
+            }
+          }
+        }
+        if (overlaps.length) {
+          clashedCodes.add(a.offering.offerCode);
+          clashedCodes.add(b.offering.offerCode);
+          clashes.push({
+            a: a.offering,
+            b: b.offering,
+            overlaps: [...new Set(overlaps)],
+          });
+        }
+      }
+    }
+    return { clashes, clashedCodes };
+  }
+
+  function computeAbsenceBudget(hours, credits) {
+    const ch = Number(hours) || ((Number(credits) || 4) * 15);
+    // IFBA 1h relógio = 60 min; 1 hora-aula = 50 min => CH * 60 / 50 = CH * 1.2 aulas
+    const totalLessons = Math.round(ch * 1.2);
+    const maxAbsenceLessons = Math.floor(totalLessons * 0.25);
+    const lessonsPerMeeting = (Number(credits) || 4) >= 4 ? 4 : 2;
+    const maxAbsenceMeetings = Math.floor(maxAbsenceLessons / lessonsPerMeeting);
+    return {
+      ch,
+      totalLessons,
+      maxAbsenceLessons,
+      lessonsPerMeeting,
+      maxAbsenceMeetings,
+    };
+  }
+
+  function evaluateSchedule(selectedOfferings, options = {}) {
+    const list = Array.isArray(selectedOfferings) ? selectedOfferings : [];
+    const completedRaw = options.completedSet || new Set();
+    const completedNorm = new Set([...completedRaw].map(normalizeCourseName));
+    const prereqMap = options.prereqMap || new Map();
+
+    const { clashes, clashedCodes } = detectClashes(list);
+
+    // Detect duplicate discipline selections (e.g., two turmas of Probabilidade or two TCC I codes)
+    const byDisc = new Map();
+    const duplicateDisciplines = [];
+    for (const o of list) {
+      const k = normalizeCourseName(o.discipline);
+      if (byDisc.has(k)) {
+        duplicateDisciplines.push({ discipline: o.discipline, codes: [byDisc.get(k).offerCode, o.offerCode] });
+      } else {
+        byDisc.set(k, o);
+      }
+    }
+
+    const prereqWarnings = [];
+    const absenceBudgets = [];
+    let totalCredits = 0;
+    let totalWorkloadHours = 0;
+
+    for (const o of list) {
+      const check = checkPrerequisites(o, completedNorm, prereqMap);
+      if (!check.ok) {
+        prereqWarnings.push({ offering: o, missing: check.missing });
+      }
+      const credits = Number(o.credits) || 4;
+      const ch = check.meta ? check.meta.hours : (credits * 15);
+      totalCredits += credits;
+      totalWorkloadHours += ch;
+      absenceBudgets.push({
+        offerCode: o.offerCode,
+        discipline: o.discipline,
+        credits,
+        ...computeAbsenceBudget(ch, credits),
+      });
+    }
+
+    const totalDisciplines = list.length;
+    const minDisciplinesWarning = totalDisciplines > 0 && totalDisciplines < 3;
+
+    return {
+      totalDisciplines,
+      totalCredits,
+      weeklyClassHours: totalCredits,
+      totalWorkloadHours,
+      clashes,
+      clashedCodes,
+      duplicateDisciplines,
+      prereqWarnings,
+      minDisciplinesWarning,
+      absenceBudgets,
+      isValidForEnrollment: clashes.length === 0 && duplicateDisciplines.length === 0 && prereqWarnings.length === 0 && !minDisciplinesWarning,
+    };
+  }
+
+  function computeCAP({ cre, nd, rpf, ns }) {
+    const c = Number(cre);
+    const d = Number(nd);
+    const r = Number(rpf);
+    const s = Number(ns);
+    if (![c, d, r, s].every(Number.isFinite) || c < 0 || d < 0 || r < 0 || s < 0) {
+      return null;
+    }
+    const positive = c * d;
+    const penalty = r * s;
+    const cap = Number((positive - penalty).toFixed(2));
+    return {
+      cre: c,
+      nd: d,
+      rpf: r,
+      ns: s,
+      positive: Number(positive.toFixed(2)),
+      penalty: Number(penalty.toFixed(2)),
+      cap,
+    };
+  }
+
+  function formatTime(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}`;
+  }
+
+  function formatScheduleText(selectedOfferings, period = '2027.1') {
+    if (!selectedOfferings.length) return `Nenhuma disciplina selecionada na grade BSI ${period}.`;
+    const lines = [`Grade BSI IFBA VCA — ${period}`, ''];
+    for (const day of DAYS) {
+      const dayItems = [];
+      for (const o of selectedOfferings) {
+        const slots = parseOfferingSlots(o).filter(s => s.day === day.key);
+        if (slots.length) {
+          const start = Math.min(...slots.map(s => s.startMin));
+          const end = Math.max(...slots.map(s => s.endMin));
+          dayItems.push({ start, text: `• ${formatTime(start)}–${formatTime(end)} · ${o.discipline} (${o.code}) — Prof. ${o.professor || 'A definir'}` });
+        }
+      }
+      if (dayItems.length) {
+        dayItems.sort((a, b) => a.start - b.start);
+        lines.push(`${day.label.toUpperCase()}:`);
+        dayItems.forEach(item => lines.push(item.text));
+        lines.push('');
+      }
+    }
+    lines.push('Gerado no HUB Acadêmico BSI — IFBA Campus Vitória da Conquista');
+    return lines.join('\n').trim();
+  }
+
+  function icsEscape(str) {
+    return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  function firstDateForWeekday(isoStart, targetDayIndex) {
+    // targetDayIndex: 0=Mon..5=Sat; JS getUTCDay(): 0=Sun, 1=Mon..6=Sat
+    const [y, m, d] = String(isoStart || '2027-02-15').split('-').map(Number);
+    const dt = new Date(Date.UTC(y, (m || 2) - 1, d || 15));
+    const targetJs = targetDayIndex + 1;
+    const diff = (targetJs - dt.getUTCDay() + 7) % 7;
+    dt.setUTCDate(dt.getUTCDate() + diff);
+    return `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${String(dt.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function formatIcsTime(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
+  }
+
+  function generateScheduleICS(selectedOfferings, options = {}) {
+    const period = options.period || '2027.1';
+    const semesterStart = options.semesterStart || '2027-02-15';
+    const semesterEnd = (options.semesterEnd || '2027-07-07').replace(/-/g, '') + 'T235959';
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//HUB Academico BSI IFBA VCA//Montador de Grade//PT-BR',
+      'CALSCALE:GREGORIAN',
+      'X-WR-CALNAME:' + icsEscape(`Grade BSI ${period} — IFBA VCA`),
+      'X-WR-TIMEZONE:America/Bahia',
+    ];
+
+    for (const o of selectedOfferings) {
+      const slots = parseOfferingSlots(o);
+      // Merge same-day slots into one evening/afternoon meeting per weekday
+      const byDay = new Map();
+      for (const s of slots) {
+        const cur = byDay.get(s.day);
+        if (!cur) byDay.set(s.day, { ...s });
+        else {
+          cur.startMin = Math.min(cur.startMin, s.startMin);
+          cur.endMin = Math.max(cur.endMin, s.endMin);
+        }
+      }
+      for (const s of byDay.values()) {
+        const startDate = firstDateForWeekday(semesterStart, s.dayIndex);
+        const uid = `${String(o.offerCode || o.code).replace(/[^a-zA-Z0-9]/g, '')}-${s.dayIcs}@hub-bsi-ifba`;
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTART;TZID=America/Bahia:${startDate}T${formatIcsTime(s.startMin)}`,
+          `DTEND;TZID=America/Bahia:${startDate}T${formatIcsTime(s.endMin)}`,
+          `RRULE:FREQ=WEEKLY;BYDAY=${s.dayIcs};UNTIL=${semesterEnd}`,
+          `SUMMARY:${icsEscape(`${o.discipline} (${o.code})`)}`,
+          `DESCRIPTION:${icsEscape(`Professor(a): ${o.professor || 'A definir'} | Semestre: ${o.semester || ''} | Turma: ${o.offerCode || ''}`)}`,
+          `LOCATION:${icsEscape(o.room || 'IFBA Campus Vitória da Conquista')}`,
+          'END:VEVENT'
+        );
+      }
+    }
+
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  return Object.freeze({
+    DAYS,
+    BANDS,
+    normalizeCourseName,
+    normalizeDayKey,
+    parseOfferingSlots,
+    buildPrerequisiteMap,
+    checkPrerequisites,
+    detectClashes,
+    computeAbsenceBudget,
+    evaluateSchedule,
+    computeCAP,
+    formatTime,
+    formatScheduleText,
+    generateScheduleICS,
+  });
+});

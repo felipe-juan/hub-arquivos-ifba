@@ -1,2 +1,46 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f1316"><title>HUB IFBA — offline</title><style>:root{--radius-sm:8px;--radius-md:12px;--radius-lg:16px;color-scheme:dark;--bg:#0f1316;--surface:#181e23;--line:#2a333c;--ink:#f1f5f8;--muted:#92a0ad;--accent:#1f8052}@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f5f7f6;--surface:#ffffff;--line:#d6dedb;--ink:#14201c;--muted:#556660;--accent:#1b7a4a}}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1rem;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif}.card{width:min(520px,100%);padding:1.35rem;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}.brand{display:flex;align-items:center;gap:.75rem}.brand img{width:48px;height:48px;image-rendering:pixelated}h1{margin:.85rem 0 .35rem;font-size:1.45rem;letter-spacing:-.02em}p{color:var(--muted);margin:.35rem 0 .9rem}a,button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:.55rem .95rem;border:1px solid transparent;border-radius:var(--radius-sm);background:var(--accent);color:#fff;text-decoration:none;font-weight:700}</style></head><body><main class="card"><div class="brand"><img src="assets/logo-pixel.png" alt=""><strong>HUB Arquivos IFBA</strong></div><h1>Você está sem conexão</h1><p>A página inicial, os apps acadêmicos e os dados essenciais podem continuar disponíveis. PDFs e planilhas funcionam offline somente depois de terem sido abertos ao menos uma vez com internet.</p><a href="./">Tentar abrir o HUB</a></main></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111518" />
+  <title>Sem conexão · HUB Acadêmico BSI — IFBA</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("hubThemeMode") || "auto";
+        const resolved = mode === "auto"
+          ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+          : mode;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.themeMode = mode;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/build/hub-tokens.c37617861280.css" />
+  <link rel="stylesheet" href="assets/build/hub-ui.b6c6ccae5e2f.css" />
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:16px}
+    .offline-card{width:min(520px,100%);display:grid;gap:12px}
+    .offline-card h1{margin:0;color:var(--ifba-ink);font-size:1.38rem;letter-spacing:-.02em}
+    .offline-card p{margin:0;color:var(--ifba-muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <main class="hub-card offline-card">
+    <div class="hub-inst-strip-id">
+      <span class="hub-inst-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="5.2" cy="5.2" r="2.7" fill="var(--ifba-red)"/><rect x="9.6" y="2.6" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="16.4" y="2.6" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="2.6" y="9.4" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="9.6" y="9.4" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="2.6" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="9.6" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="16.4" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/></svg>
+      </span>
+      <div class="hub-inst-meta">
+        <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista</span>
+        <span class="hub-inst-sub">HUB Acadêmico BSI</span>
+      </div>
+    </div>
+    <h1>Você está sem conexão</h1>
+    <p>A página inicial, os apps acadêmicos e os dados essenciais continuam disponíveis offline. PDFs e planilhas funcionam sem internet depois de abertos ao menos uma vez.</p>
+    <div><a class="hub-button hub-button--primary" href="./">Tentar abrir o HUB</a></div>
+  </main>
+</body>
+</html>

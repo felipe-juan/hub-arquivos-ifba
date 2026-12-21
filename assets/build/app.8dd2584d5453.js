@@ -4708,6 +4708,58 @@ function setupCalculators() {
     createGradeRow();
     createGradeRow();
   }
+
+  // Abas da calculadora acadêmica (Média/Final vs Faltas 75% & CAP)
+  const calcTabs = document.querySelectorAll("[data-calc-tab]");
+  const panelMedia = document.getElementById("calcPanelMedia");
+  const panelFaltas = document.getElementById("calcPanelFaltas");
+  calcTabs.forEach(tab => tab.addEventListener("click", () => {
+    const mode = tab.dataset.calcTab;
+    calcTabs.forEach(b => {
+      const active = b.dataset.calcTab === mode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    if (panelMedia) panelMedia.hidden = mode !== "media";
+    if (panelFaltas) panelFaltas.hidden = mode !== "faltas";
+  }));
+
+  const chSel = document.getElementById("absenceChSelect");
+  const absIn = document.getElementById("absenceUsedInput");
+  const absOut = document.getElementById("absenceCalcResult");
+  function updateAbsenceCalc() {
+    if (!chSel || !absIn || !absOut) return;
+    const ch = Number(chSel.value) || 60;
+    const total = Math.round(ch * 1.2);
+    const maxAbs = Math.floor(total * 0.25);
+    const used = Math.max(0, Math.floor(parseNumber(absIn.value) || 0));
+    const rem = maxAbs - used;
+    const pct = Math.max(0, ((total - used) / total) * 100);
+    absOut.className = `result-box ${rem < 0 ? "result-negative" : rem <= 4 ? "result-warning" : "result-positive"}`;
+    absOut.innerHTML = rem < 0
+      ? `Reprovação por falta: ${used}/${maxAbs} aulas (${pct.toFixed(1).replace(".", ",")}% de presença).`
+      : `Margem restante: <strong>${rem} aula(s)</strong> (teto ${maxAbs} de ${total} aulas · frequência atual ${pct.toFixed(1).replace(".", ",")}%).`;
+  }
+  chSel?.addEventListener("change", updateAbsenceCalc);
+  absIn?.addEventListener("input", updateAbsenceCalc);
+  updateAbsenceCalc();
+
+  const capIds = ["homeCapCre", "homeCapNd", "homeCapRpf", "homeCapNs"];
+  const capOut = document.getElementById("homeCapResult");
+  function updateHomeCap() {
+    if (!capOut) return;
+    const vals = capIds.map(id => parseNumber(document.getElementById(id)?.value));
+    if (vals[0] === null || vals[1] === null || vals[3] === null) {
+      capOut.className = "result-box result-neutral";
+      capOut.textContent = "Preencha CRE, ND, RPF e NS para calcular seu CAP.";
+      return;
+    }
+    const rpf = vals[2] || 0;
+    const cap = (vals[0] * vals[1]) - (rpf * vals[3]);
+    capOut.className = "result-box result-positive";
+    capOut.innerHTML = `CAP estimado: <strong>${formatGrade(cap)}</strong> (${formatGrade(vals[0] * vals[1])} − ${formatGrade(rpf * vals[3])}).`;
+  }
+  capIds.forEach(id => document.getElementById(id)?.addEventListener("input", updateHomeCap));
 }
 
 

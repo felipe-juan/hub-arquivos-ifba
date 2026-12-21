@@ -22,6 +22,7 @@ jobs:
       - name: Validate structure and content
         run: |
           python3 scripts/validate_site.py
+          python3 scripts/audit_consistency.py
           python3 scripts/check_inline_scripts.py
           python3 scripts/test_markup_safety.py
           python3 scripts/test_production_asset_resolution.py
@@ -68,6 +69,10 @@ jobs:
           node scripts/test_runtime_regressions.cjs
           node --check scripts/test_pdf_continuous_mode.cjs
           node scripts/test_pdf_continuous_mode.cjs
+          node --check apps/grade/planner-core.js
+          node --check apps/grade/app.js
+          node --check apps/protocolos/app.js
+          node scripts/test_grade_planner.mjs
           node --check apps/doom/doom.js
       - name: Check Python and release script syntax
         run: |

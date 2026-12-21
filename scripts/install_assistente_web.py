@@ -260,7 +260,7 @@ def load_hub_data(path: Path) -> dict[str, Any]:
 
 
 def save_hub_data(path: Path, data: dict[str, Any]) -> None:
-    write(path, DATA_PREFIX + json.dumps(data, ensure_ascii=False, indent=2) + ";\n")
+    write(path, DATA_PREFIX + json.dumps(data, ensure_ascii=False, separators=(",", ": ")) + ";\n")
 
 
 def link_path_suffix(url: object) -> str:
@@ -519,7 +519,18 @@ def embed_sidebar_registry_fallback(registry: dict[str, Any]) -> None:
     end = text.find(end_marker, start + len(start_marker))
     if start < 0 or end < 0:
         fail("Marcadores do fallback canônico da sidebar não encontrados.")
-    body = json.dumps(registry, ensure_ascii=False, separators=(",", ":"))
+    compact_keys = ("id", "title", "url", "category", "openMode", "emoji", "icon")
+    slim_list = lambda items: [{k: item[k] for k in compact_keys if k in item} for item in (items or []) if isinstance(item, dict)]
+    slim_registry = {
+        "schemaVersion": registry.get("schemaVersion", 2),
+        "version": registry.get("version", APP_VERSION),
+        "hubVersion": registry.get("hubVersion", TARGET_VERSION),
+        "sourceOfTruth": True,
+        "apps": slim_list(registry.get("apps")),
+        "links": slim_list(registry.get("links")),
+        "externalLinks": slim_list(registry.get("externalLinks")),
+    }
+    body = json.dumps(slim_registry, ensure_ascii=False, separators=(",", ":"))
     replacement = start_marker + "\n    " + body + "\n" + end_marker
     write(path, text[:start] + replacement + text[end + len(end_marker):])
 

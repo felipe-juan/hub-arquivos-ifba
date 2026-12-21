@@ -18,14 +18,27 @@ ROOT_LEAVES=[
  'data.js','js/storage.js','js/design-system.js','js/where-data.js',
  'js/enhancements.js','js/experience.js','js/sidebar-quick-search.js',
  'js/pdf-runtime.js','js/search-engine.js','js/performance-monitor.js',
- 'styles.css','css/enhancements.css','css/sidebar-quick-search.css','css/design-system.css',
+ 'css/hub-tokens.css','css/hub-ui.css','css/document-viewer.css','styles.css',
 ]
-APP_LEAVES = ['apps/doom/doom.js', 'apps/doom/doom.css', 'apps/calendario/data/calendar-data.js', 'apps/fluxogramas/data/fluxogramas-data.js', 'apps/barema/data/barema-data.js']
-HTML_FILES=[ROOT/'index.html',ROOT/'apps/calendario/index.html',ROOT/'apps/fluxogramas/index.html',ROOT/'apps/barema/index.html',ROOT/'apps/doom/index.html']
+APP_LEAVES = [
+ 'apps/doom/doom.js', 'apps/doom/doom.css',
+ 'apps/calendario/app.css', 'apps/calendario/data/calendar-data.js',
+ 'apps/fluxogramas/app.css', 'apps/fluxogramas/data/fluxogramas-data.js',
+ 'apps/barema/app.css', 'apps/barema/data/barema-data.js',
+ 'apps/grade/app.css', 'apps/grade/planner-core.js', 'apps/grade/app.js',
+ 'apps/protocolos/app.css', 'apps/protocolos/app.js',
+]
+HTML_FILES=[
+ ROOT/'index.html', ROOT/'document-viewer.html', ROOT/'offline.html',
+ ROOT/'apps/calendario/index.html', ROOT/'apps/fluxogramas/index.html',
+ ROOT/'apps/barema/index.html', ROOT/'apps/grade/index.html', ROOT/'apps/protocolos/index.html', ROOT/'apps/doom/index.html',
+]
 
 def digest(data:bytes)->str:return hashlib.sha256(data).hexdigest()[:12]
 def hashed_name(source:str,data:bytes)->str:
-    stem=Path(source).stem; suffix=Path(source).suffix
+    p=Path(source); stem=p.stem; suffix=p.suffix
+    if source.startswith('apps/') and stem in {'app','index'}:
+        stem=f'{p.parent.name}-{stem}'
     return f'{stem}.{digest(data)}{suffix}'
 def read_text(path:str)->str:return (ROOT/path).read_text(encoding='utf-8')
 

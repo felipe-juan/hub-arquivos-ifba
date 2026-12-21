@@ -1,0 +1,480 @@
+/* HUB Acadêmico BSI — Montador de Grade & Simulador de Matrícula
+ * Consumes css/hub-tokens.css + css/hub-ui.css exclusively.
+ */
+
+.grade-shell {
+  width: min(1320px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 16px 0 28px;
+  display: grid;
+  gap: 14px;
+}
+
+.grade-prelim-callout {
+  margin: 0;
+}
+
+.grade-workspace {
+  display: grid;
+  grid-template-columns: minmax(310px, 390px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+/* Left catalog panel */
+.grade-catalog {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.grade-catalog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grade-catalog-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ifba-ink);
+}
+
+.grade-filters {
+  display: grid;
+  gap: 8px;
+}
+
+.grade-filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.grade-sem-chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.grade-chip {
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-surface-2);
+  color: var(--ifba-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grade-chip:hover {
+  border-color: var(--ifba-border-strong);
+  color: var(--ifba-ink);
+}
+
+.grade-chip.active {
+  border-color: transparent;
+  background: var(--ifba-primary-fill);
+  color: var(--ifba-primary-ink);
+}
+
+.grade-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--ifba-muted);
+}
+
+.grade-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--ifba-text);
+  font-weight: 600;
+}
+
+.grade-toggle-label input {
+  accent-color: var(--ifba-primary);
+}
+
+.grade-offerings-list {
+  display: grid;
+  gap: 7px;
+  max-height: min(68vh, 660px);
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.offering-item {
+  display: grid;
+  gap: 5px;
+  padding: 10px 11px;
+  border: 1px solid var(--ifba-border);
+  border-left: 3px solid var(--ifba-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-surface-2);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.offering-item:hover {
+  border-color: var(--ifba-border-strong);
+}
+
+.offering-item.is-selected {
+  border-color: var(--ifba-primary);
+  border-left-color: var(--ifba-primary);
+  background: var(--ifba-primary-soft);
+}
+
+.offering-item.is-clashed {
+  border-color: var(--ifba-danger);
+  border-left-color: var(--ifba-danger);
+  background: var(--ifba-danger-soft);
+}
+
+.offering-item.is-completed {
+  opacity: 0.62;
+}
+
+.offering-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.offering-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 750;
+  color: var(--ifba-ink);
+  line-height: 1.25;
+}
+
+.offering-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  color: var(--ifba-muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.offering-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.offering-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* Right planner board */
+.grade-board-col {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.grade-alerts {
+  display: grid;
+  gap: 8px;
+}
+
+.grade-alerts:empty {
+  display: none;
+}
+
+.grade-alerts a {
+  color: var(--ifba-primary);
+  font-weight: 700;
+}
+
+/* Weekly timetable */
+.timetable-panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.timetable-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.timetable-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ifba-ink);
+}
+
+.timetable-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.timetable-grid-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-md);
+  background: var(--ifba-bg-subtle);
+}
+
+.timetable-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.timetable-table th,
+.timetable-table td {
+  border-right: 1px solid var(--ifba-border);
+  border-bottom: 1px solid var(--ifba-border);
+  padding: 7px;
+  vertical-align: top;
+}
+
+.timetable-table th:last-child,
+.timetable-table td:last-child {
+  border-right: 0;
+}
+
+.timetable-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.timetable-table th {
+  background: var(--ifba-surface-2);
+  color: var(--ifba-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.timetable-table th.band-col {
+  width: 104px;
+  text-align: left;
+}
+
+.band-cell {
+  background: var(--ifba-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-cell strong {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ifba-ink);
+}
+
+.band-cell small {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--ifba-muted);
+}
+
+.slot-cell {
+  min-height: 68px;
+  background: var(--ifba-surface);
+}
+
+.slot-stack {
+  display: grid;
+  gap: 5px;
+}
+
+.slot-card {
+  display: grid;
+  gap: 2px;
+  padding: 6px 7px;
+  border: 1px solid color-mix(in srgb, var(--ifba-primary) 42%, var(--ifba-border));
+  border-left: 3px solid var(--ifba-primary);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-primary-soft);
+  color: var(--ifba-ink);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.slot-card.is-clash {
+  border-color: var(--ifba-danger);
+  border-left-color: var(--ifba-danger);
+  background: var(--ifba-danger-soft);
+}
+
+.slot-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.slot-card strong {
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+
+.slot-card small {
+  color: var(--ifba-muted);
+  font-size: 0.67rem;
+}
+
+.slot-remove {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ifba-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.slot-remove:hover {
+  background: var(--ifba-danger-soft);
+  color: var(--ifba-danger);
+}
+
+/* Bottom analytical cards: Absence budget + CAP calculator */
+.grade-tools-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.grade-tool-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.grade-tool-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ifba-ink);
+}
+
+.grade-tool-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ifba-muted);
+}
+
+.cap-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cap-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ifba-muted);
+}
+
+.cap-result {
+  padding: 10px 12px;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-surface-2);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-result strong {
+  color: var(--ifba-primary);
+  font-size: 1.05rem;
+}
+
+.grade-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1600;
+  padding: 10px 14px;
+  border: 1px solid var(--ifba-primary);
+  border-radius: var(--radius-md);
+  background: var(--ifba-surface);
+  color: var(--ifba-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--ifba-shadow-md);
+}
+
+.grade-toast[hidden] {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .grade-workspace {
+    grid-template-columns: 1fr;
+  }
+  .grade-offerings-list {
+    max-height: 420px;
+  }
+  .grade-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .grade-shell {
+    width: min(100% - 1.2rem, 1320px);
+    padding-top: 12px;
+  }
+  .grade-filter-row,
+  .cap-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .site-sidebar,
+  .mobile-topbar,
+  .sidebar-reopen,
+  .grade-catalog,
+  .timetable-actions,
+  .grade-tools-grid,
+  .hub-source-bar,
+  .hub-inst-footer,
+  .slot-remove {
+    display: none;
+  }
+  .hub-app-shell-ready {
+    padding-left: 0;
+  }
+  .grade-shell {
+    width: 100%;
+    padding: 0;
+  }
+  .grade-workspace {
+    grid-template-columns: 1fr;
+  }
+}

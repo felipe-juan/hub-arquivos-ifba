@@ -2,16 +2,24 @@
   "version": "0.3.26",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.4f9fb29b40d1.js",
-    "apps/barema/data/barema-data.js": "apps/build/barema-data.33efba1c5da4.js",
+    "app.js": "assets/build/app.8dd2584d5453.js",
+    "apps/barema/app.css": "apps/build/barema-app.dea3eb1a3434.css",
+    "apps/barema/data/barema-data.js": "apps/build/barema-data.3e08590f218f.js",
+    "apps/calendario/app.css": "apps/build/calendario-app.5cd6cd91c1f4.css",
     "apps/calendario/data/calendar-data.js": "apps/build/calendar-data.c7af92f6d208.js",
     "apps/doom/doom.css": "apps/build/doom.e0a943095748.css",
     "apps/doom/doom.js": "apps/build/doom.98841ed189c1.js",
+    "apps/fluxogramas/app.css": "apps/build/fluxogramas-app.6955d995c833.css",
     "apps/fluxogramas/data/fluxogramas-data.js": "apps/build/fluxogramas-data.a37b87063d78.js",
-    "css/design-system.css": "assets/build/design-system.c6bea54e8964.css",
-    "css/enhancements.css": "assets/build/enhancements.28829eb40717.css",
-    "css/sidebar-quick-search.css": "assets/build/sidebar-quick-search.2a405d87e397.css",
-    "data.js": "assets/build/data.244daaa5357d.js",
+    "apps/grade/app.css": "apps/build/grade-app.d3c4cb7c13d1.css",
+    "apps/grade/app.js": "apps/build/grade-app.e0d02733d53d.js",
+    "apps/grade/planner-core.js": "apps/build/planner-core.b2ce2322b611.js",
+    "apps/protocolos/app.css": "apps/build/protocolos-app.ceef3063b1cc.css",
+    "apps/protocolos/app.js": "apps/build/protocolos-app.ec4c0fa20172.js",
+    "css/document-viewer.css": "assets/build/document-viewer.dfb82cfe3676.css",
+    "css/hub-tokens.css": "assets/build/hub-tokens.c37617861280.css",
+    "css/hub-ui.css": "assets/build/hub-ui.b6c6ccae5e2f.css",
+    "data.js": "assets/build/data.e5e6acc807dd.js",
     "js/design-system.js": "assets/build/design-system.8100bbabca2e.js",
     "js/enhancements.js": "assets/build/enhancements.9aaad1d9bf82.js",
     "js/experience.js": "assets/build/experience.7416566183db.js",
@@ -22,6 +30,6 @@
     "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.20023476e754.js",
     "js/storage.js": "assets/build/storage.aade70adc118.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.278bf651b76f.css"
+    "styles.css": "assets/build/styles.0380f7fc740c.css"
   }
 }

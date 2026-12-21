@@ -25,13 +25,12 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/build/styles.278bf651b76f.css" />
-  <link rel="stylesheet" href="assets/build/enhancements.28829eb40717.css" />
-  <link rel="stylesheet" href="assets/build/sidebar-quick-search.2a405d87e397.css" />
-  <link rel="stylesheet" href="assets/build/design-system.c6bea54e8964.css" />
+  <link rel="stylesheet" href="assets/build/hub-tokens.c37617861280.css" />
+  <link rel="stylesheet" href="assets/build/hub-ui.b6c6ccae5e2f.css" />
+  <link rel="stylesheet" href="assets/build/styles.0380f7fc740c.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css" />
 </head>
-<body>
+<body class="hub-home-page">
   <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
   <div class="ambient" aria-hidden="true"></div>
 
@@ -39,6 +38,24 @@
 
   <main id="mainContent" class="page-main" tabindex="-1">
     <span id="inicio" class="page-start-anchor" aria-hidden="true"></span>
+    <div class="hub-inst-strip" role="banner" aria-label="Identificação institucional">
+      <div class="hub-inst-strip-id">
+        <span class="hub-inst-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="5.2" cy="5.2" r="2.7" fill="var(--ifba-red)"/><rect x="9.6" y="2.6" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="16.4" y="2.6" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="2.6" y="9.4" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="9.6" y="9.4" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="2.6" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="9.6" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/><rect x="16.4" y="16.2" width="5.2" height="5.2" rx="1.1" fill="var(--ifba-primary)"/></svg>
+        </span>
+        <div class="hub-inst-meta">
+          <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista</span>
+          <span class="hub-inst-sub">Bacharelado em Sistemas de Informação · HUB Acadêmico BSI</span>
+        </div>
+      </div>
+      <div class="hub-source-bar-links">
+        <a class="hub-source-chip" href="apps/assistente/" target="_blank" rel="noopener noreferrer">Assistente BSI</a>
+        <a class="hub-source-chip" href="apps/grade/" target="_blank" rel="noopener noreferrer">Montador de Grade</a>
+        <a class="hub-source-chip" href="apps/protocolos/" target="_blank" rel="noopener noreferrer">Protocolos</a>
+        <a class="hub-source-chip" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário 2027</a>
+        <a class="hub-source-chip" href="https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g" target="_blank" rel="noopener noreferrer">Horários 2027.1 ↗</a>
+      </div>
+    </div>
     <section id="buscar" class="search-home section" data-nav-section>
       <div class="search-recent-layout">
       <div class="search-shell search-first">
@@ -170,7 +187,7 @@
       <div class="section-heading archive-heading">
         <div>
           <p class="eyebrow">Acervo</p>
-          <h2><span aria-hidden="true">🗂️</span> Documentos e diretório</h2>
+          <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg> Documentos e diretório</h2>
         </div>
         <div class="archive-actions">
           <label class="desktop-columns-control archive-columns-control">Colunas
@@ -235,7 +252,7 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">Ferramentas</p>
-          <h2><span aria-hidden="true">🧰</span> Apps acadêmicos</h2>
+          <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg> Apps acadêmicos</h2>
         </div>
       </div>
 
@@ -248,11 +265,15 @@
         <div class="section-heading inline">
           <div>
             <p class="eyebrow">App</p>
-            <h2><span aria-hidden="true">🧮</span> Média e Prova Final</h2>
-            <p class="section-description">Calcule sua situação ou consulte rapidamente quanto precisa tirar na prova final.</p>
+            <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg> Média, Final, Faltas &amp; CAP</h2>
+            <p class="section-description">Calcule sua situação na disciplina, consulte a tabela da prova final ou simule o limite de faltas (75%) e o CAP de matrícula.</p>
+          </div>
+          <div class="hub-segmented" role="tablist" aria-label="Modo da calculadora acadêmica">
+            <button type="button" role="tab" id="calcTabMedia" class="active" aria-selected="true" aria-controls="calcPanelMedia" data-calc-tab="media">Média e Final</button>
+            <button type="button" role="tab" id="calcTabFaltas" aria-selected="false" aria-controls="calcPanelFaltas" data-calc-tab="faltas">Faltas (75%) &amp; CAP</button>
           </div>
         </div>
-        <div class="media-final-grid">
+        <div id="calcPanelMedia" class="media-final-grid" role="tabpanel" aria-labelledby="calcTabMedia">
           <article class="tool-card final-grade-card">
             <h3>Cálculo de média final</h3>
             <p>Informe quantas notas parciais existirem no diário. A média parcial é a média simples dessas notas.</p>
@@ -264,7 +285,7 @@
             <label class="pf-label">Nota da prova final, se já tiver
               <input type="number" id="pfFinal" min="0" max="10" step="0.01" inputmode="decimal" placeholder="Ex.: 6,0" />
             </label>
-            <button id="finalGradeButton" type="button">Calcular situação</button>
+            <button id="finalGradeButton" class="final-grade-submit" type="button">Calcular situação</button>
             <div class="result-box result-neutral" id="finalGradeResult">Resultado: —</div>
             <p class="calc-note">Regra usada: MP ≥ 7 aprova por média; 2,5 ≤ MP &lt; 7 exige prova final; MP &lt; 2,5 reprova sem final. Na final: MF = (MP×2 + PF)/3 e a PF necessária é 15 − (MP×2).</p>
           </article>
@@ -285,24 +306,64 @@
             <p class="calc-note">A tabela considera aprovação após a final com média final mínima 5,0. Regra usada: <strong>PF mínima = 15 − 2 × MP</strong>.</p>
           </article>
         </div>
+        <div id="calcPanelFaltas" class="faltas-cap-grid" role="tabpanel" aria-labelledby="calcTabFaltas" hidden>
+          <article class="tool-card final-grade-card">
+            <h3>Calculadora de Faltas (75% de frequência)</h3>
+            <p>A NAES exige presença mínima de 75% (limite de 25% de faltas sobre as horas-aula de 50 min).</p>
+            <label>Carga horária da disciplina
+              <select id="absenceChSelect">
+                <option value="60">60h (72 aulas · padrão BSI)</option>
+                <option value="30">30h (36 aulas · TCC I/II)</option>
+                <option value="45">45h (54 aulas)</option>
+                <option value="75">75h (90 aulas · ACEX III/IV)</option>
+                <option value="90">90h (108 aulas · ACEX I/II)</option>
+              </select>
+            </label>
+            <label>Aulas já faltadas (horas-aula de 50 min)
+              <input type="number" id="absenceUsedInput" min="0" max="200" step="1" inputmode="numeric" value="0" />
+            </label>
+            <div class="result-box result-neutral" id="absenceCalcResult" aria-live="polite">Informe as faltas acumuladas para ver sua margem.</div>
+            <p class="calc-note">No noturno de BSI, cada noite completa de 4 créditos equivale a <strong>4 horas-aula</strong> (ex.: em 60h/72 aulas, o teto de 18 faltas corresponde a 4 noites completas + 2 aulas).</p>
+          </article>
+          <article class="tool-card final-grade-card">
+            <h3>Calculadora de CAP — Prioridade de Matrícula (Art. 120)</h3>
+            <p>Critério oficial de prioridade em turmas com disputa de vagas: <strong>CAP = CRE × ND − RPF × NS</strong>.</p>
+            <div class="grade-form-grid">
+              <label>CRE (0 a 10)
+                <input type="number" id="homeCapCre" min="0" max="10" step="0.01" inputmode="decimal" placeholder="Ex.: 7,8" />
+              </label>
+              <label>ND (concluídas)
+                <input type="number" id="homeCapNd" min="0" max="80" step="1" inputmode="numeric" placeholder="Ex.: 18" />
+              </label>
+              <label>RPF (reprov. falta)
+                <input type="number" id="homeCapRpf" min="0" max="50" step="1" inputmode="numeric" value="0" />
+              </label>
+              <label>NS (semestres)
+                <input type="number" id="homeCapNs" min="1" max="20" step="1" inputmode="numeric" placeholder="Ex.: 3" />
+              </label>
+            </div>
+            <div class="result-box result-neutral" id="homeCapResult" aria-live="polite">Preencha CRE, ND, RPF e NS para calcular seu CAP.</div>
+            <p class="calc-note">Dica: use o <a href="apps/grade/" target="_blank" rel="noopener noreferrer">Montador de Grade BSI</a> para montar toda a sua semana 2027.1 sem choques.</p>
+          </article>
+        </div>
       </div>
 
       <div class="where-panel" id="onde-resolvo">
         <div class="section-heading inline where-section-heading">
           <div>
             <p class="eyebrow">App</p>
-            <h2><span aria-hidden="true">🧭</span> Onde resolvo isso?</h2>
+            <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/></svg> Onde resolvo isso?</h2>
           </div>
           <button id="whereSectionToggle" class="secondary-button where-section-toggle" type="button" aria-expanded="true" aria-controls="whereSectionContent">Ocultar</button>
         </div>
-        <div id="whereSectionContent">
+        <div id="whereSectionContent" class="where-section-content">
         <article class="tool-card where-tool-card">
           <div class="where-head">
             <div>
               <h3>Escolha o problema e vá direto ao lugar certo</h3>
               <p>Para dúvidas comuns, o hub indica setor, link, contato, documento provável e um checklist rápido.</p>
             </div>
-            <span class="emoji-thumb where-big" aria-hidden="true">🧭</span>
+            <span class="emoji-thumb where-big" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/></svg></span>
           </div>
           <div id="whereOptions" class="where-options" aria-label="Problemas comuns"></div>
           <div id="whereMoreControl" class="compact-more-control"></div>
@@ -318,7 +379,7 @@
       <div class="section-heading links-heading">
         <div>
           <p class="eyebrow">Acesso rápido</p>
-          <h2><span aria-hidden="true">🔗</span> Links</h2>
+          <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 1 0 7.07 7.07L13 19.07"/></svg> Links</h2>
           <p class="section-description">Links externos e ferramentas do HUB na ordem escolhida por você.</p>
         </div>
         <div class="links-controls">
@@ -374,15 +435,16 @@
     </article>
   </div>
 
-  <footer class="footer">
-    <span>HUB SI · v0.3.26 · protótipo livre · sempre confira a fonte oficial.</span>
+  <footer class="footer hub-inst-footer">
+    <span><strong>IFBA · Campus Vitória da Conquista</strong> · Bacharelado em Sistemas de Informação</span>
+    <span>HUB SI · v0.3.26 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
   </footer>
 
-  <script src="assets/build/data.244daaa5357d.js"></script>
+  <script src="assets/build/data.e5e6acc807dd.js"></script>
   <script src="assets/build/storage.aade70adc118.js"></script>
   <script src="assets/build/design-system.8100bbabca2e.js"></script>
   <script src="assets/build/where-data.a73613f02048.js"></script>
-<script src="assets/build/app.4f9fb29b40d1.js"></script>
+<script src="assets/build/app.8dd2584d5453.js"></script>
   <script src="sidebar/hub-url-resolver.js"></script>
   <script src="sidebar/hub-user-state.js"></script>
   <script src="sidebar/sidebar.js"></script>

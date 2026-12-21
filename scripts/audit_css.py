@@ -7,7 +7,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = [ROOT / "styles.css", ROOT / "css/enhancements.css", ROOT / "css/sidebar-quick-search.css", ROOT / "css/design-system.css", ROOT / "sidebar/sidebar.css"]
+FILES = [
+    ROOT / "css/hub-tokens.css",
+    ROOT / "css/hub-ui.css",
+    ROOT / "css/document-viewer.css",
+    ROOT / "styles.css",
+    ROOT / "sidebar/sidebar.css",
+    ROOT / "apps/barema/app.css",
+    ROOT / "apps/calendario/app.css",
+    ROOT / "apps/fluxogramas/app.css",
+    ROOT / "apps/grade/app.css",
+    ROOT / "apps/protocolos/app.css",
+    ROOT / "apps/tccs/app.css",
+]
 BASELINE_PATH = ROOT / "css/specificity-baseline.json"
 counts = {"ids": 0, "important": 0, "deep": 0}
 

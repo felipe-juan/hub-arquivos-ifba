@@ -11,12 +11,11 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/styles.278bf651b76f.css",
-  "assets/build/enhancements.28829eb40717.css",
-  "assets/build/sidebar-quick-search.2a405d87e397.css",
-  "assets/build/design-system.c6bea54e8964.css",
-  "assets/build/data.244daaa5357d.js",
-  "assets/build/app.4f9fb29b40d1.js",
+  "assets/build/hub-tokens.c37617861280.css",
+  "assets/build/hub-ui.b6c6ccae5e2f.css",
+  "assets/build/styles.0380f7fc740c.css",
+  "assets/build/data.e5e6acc807dd.js",
+  "assets/build/app.8dd2584d5453.js",
   "assets/build/storage.aade70adc118.js",
   "assets/build/design-system.8100bbabca2e.js",
   "assets/build/where-data.a73613f02048.js",
@@ -46,18 +45,33 @@ const CORE = [
   "./sidebar/hub-academic-search.json",
   "./sidebar/hub-registry.json",
   "./sidebar/apps-registry.json",
+  "assets/build/hub-tokens.c37617861280.css?v=2.0.51",
+  "assets/build/hub-ui.b6c6ccae5e2f.css?v=2.0.51",
+  "assets/build/document-viewer.dfb82cfe3676.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
+  "apps/build/calendario-app.5cd6cd91c1f4.css",
   "apps/build/calendar-data.c7af92f6d208.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
+  "apps/build/fluxogramas-app.6955d995c833.css",
   "apps/build/fluxogramas-data.a37b87063d78.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-data.33efba1c5da4.js",
+  "apps/build/barema-app.dea3eb1a3434.css",
+  "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
+  "./apps/grade/",
+  "./apps/grade/index.html",
+  "apps/build/grade-app.d3c4cb7c13d1.css",
+  "apps/build/planner-core.b2ce2322b611.js",
+  "apps/build/grade-app.e0d02733d53d.js",
+  "./apps/protocolos/",
+  "./apps/protocolos/index.html",
+  "apps/build/protocolos-app.ceef3063b1cc.css",
+  "apps/build/protocolos-app.ec4c0fa20172.js",
   "./apps/doom/",
   "./apps/doom/index.html",
   "apps/build/doom.e0a943095748.css",
@@ -68,8 +82,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/styles.278bf651b76f.css", "assets/build/enhancements.28829eb40717.css", "assets/build/sidebar-quick-search.2a405d87e397.css", "assets/build/design-system.c6bea54e8964.css",
-  "assets/build/data.244daaa5357d.js", "assets/build/app.4f9fb29b40d1.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.8100bbabca2e.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.c37617861280.css", "assets/build/hub-ui.b6c6ccae5e2f.css", "assets/build/styles.0380f7fc740c.css",
+  "assets/build/data.e5e6acc807dd.js", "assets/build/app.8dd2584d5453.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.8100bbabca2e.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
@@ -203,7 +217,7 @@ function navigationFallback(url) {
   relative = relative.replace(/^\/+|\/+$/g, "");
   if (!relative || relative === "index.html") return "./index.html";
   if (relative === "document-viewer.html") return "./document-viewer.html";
-  const app = relative.match(/^apps\/(calendario|fluxogramas|barema|doom|assistente|tccs)(?:\/|$)/i)?.[1];
+  const app = relative.match(/^apps\/(calendario|fluxogramas|barema|grade|protocolos|doom|assistente|tccs)(?:\/|$)/i)?.[1];
   if (app) return `./apps/${app.toLowerCase()}/index.html`;
   return "./offline.html";
 }

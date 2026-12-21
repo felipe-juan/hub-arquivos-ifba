@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#111518" />
+  <title>Protocolos &amp; Requerimentos BSI — HUB Acadêmico IFBA</title>
+  <meta name="description" content="Checklist de documentos, prazos oficiais do Calendário 2027, consulta de disciplinas aptas ao ACP e gerador de requerimentos prontos para o Protocolo IFBA VCA." />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("hubThemeMode") || "auto";
+        const resolved = mode === "auto"
+          ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+          : mode;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.themeMode = mode;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.c37617861280.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.b6c6ccae5e2f.css" />
+  <link rel="stylesheet" href="../build/protocolos-app.ceef3063b1cc.css" />
+  <link rel="stylesheet" href="../../sidebar/sidebar.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
+  <div id="hubSidebarMount"></div>
+
+  <main id="mainContent" class="proto-shell" tabindex="-1">
+    <header class="hub-page-header">
+      <div class="hub-page-header-copy">
+        <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista · Bacharelado em Sistemas de Informação</span>
+        <h1>
+          <svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg>
+          Montador de Protocolos &amp; Requerimentos
+        </h1>
+        <p>Selecione o tipo de solicitação para conferir o prazo no Calendário 2027, marcar os documentos obrigatórios e gerar o texto formal pronto para protocolar na CORES/SEI.</p>
+      </div>
+      <div class="hub-page-header-actions">
+        <a class="hub-button hub-button--primary hub-button--sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Abrir Protocolo Oficial ↗</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="https://sei.ifba.edu.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0" target="_blank" rel="noopener noreferrer">Consultar Processo SEI ↗</a>
+      </div>
+    </header>
+
+    <section class="proto-workspace" aria-label="Solicitações acadêmicas">
+      <aside class="hub-card proto-nav-card" aria-labelledby="protoNavTitle">
+        <h2 id="protoNavTitle">Solicitações frequentes (9)</h2>
+        <div id="protoList" class="proto-list" role="tablist" aria-label="Tipos de protocolo"></div>
+      </aside>
+
+      <div class="proto-detail" id="protoDetail" aria-live="polite">
+        <section class="hub-card proto-detail-card">
+          <div class="proto-detail-head">
+            <div>
+              <h2 id="protoTitle">Carregando...</h2>
+              <p id="protoSummary"></p>
+            </div>
+            <div class="proto-meta-row" id="protoBadges"></div>
+          </div>
+
+          <div id="protoDeadlineCallout" class="hub-callout"></div>
+
+          <div>
+            <h3 class="proto-section-title">Como tramitar</h3>
+            <ol id="protoSteps" class="proto-steps"></ol>
+          </div>
+
+          <div id="acpLookupSection" class="acp-box" hidden>
+            <div>
+              <h3 class="proto-section-title">Consulta Oficial: Disciplinas Aptas / Inaptas ao ACP (BSI)</h3>
+              <p style="margin:3px 0 0;color:var(--ifba-muted);font-size:.78rem">Homologado pelo Colegiado de BSI em 24/09/2025 (Despacho SEI 4432283 · Res. CONSEPE 153/2024).</p>
+            </div>
+            <div class="acp-controls">
+              <label class="sr-only" for="acpSearch">Buscar disciplina para ACP</label>
+              <input id="acpSearch" class="hub-field" type="search" autocomplete="off" placeholder="Digite o nome da disciplina (ex.: Banco de Dados I, LP II, Cálculo)..." />
+              <div class="hub-segmented" role="group" aria-label="Matriz ACP">
+                <button type="button" data-acp-ppc="2024" class="active" aria-pressed="true">PPC 2024</button>
+                <button type="button" data-acp-ppc="2017" aria-pressed="false">PPC 2017</button>
+              </div>
+            </div>
+            <div id="acpList" class="acp-list"></div>
+          </div>
+
+          <div>
+            <div class="proto-checklist-bar">
+              <h3 id="checklistTitle">Documentos necessários</h3>
+              <span id="checklistProgress" class="hub-badge">0/0 prontos</span>
+            </div>
+            <div id="protoChecklist" class="proto-checklist" style="margin-top:8px"></div>
+          </div>
+        </section>
+
+        <section class="hub-card proto-detail-card" aria-labelledby="generatorTitle">
+          <div class="proto-detail-head">
+            <div>
+              <h2 id="generatorTitle">Gerador de Texto Formal de Requerimento</h2>
+              <p>Os campos abaixo ficam apenas no seu navegador e montam o texto pronto para colar no formulário de Protocolo ou e-mail institucional.</p>
+            </div>
+          </div>
+
+          <div class="proto-form-grid">
+            <label>Nome completo
+              <input id="reqName" class="hub-field" type="text" placeholder="Seu nome completo" />
+            </label>
+            <label>Matrícula (SUAP)
+              <input id="reqEnrollment" class="hub-field" type="text" placeholder="Ex.: 20241BSI0001" />
+            </label>
+            <label>Disciplina / Componente
+              <input id="reqDiscipline" class="hub-field" type="text" placeholder="Ex.: Banco de Dados I (SISV14)" />
+            </label>
+            <label>Docente / Setor (opcional)
+              <input id="reqProfessor" class="hub-field" type="text" placeholder="Ex.: Prof. Fulano / CORES / Coordenação BSI" />
+            </label>
+            <label class="wide">Detalhamento / Justificativa específica
+              <input id="reqReason" class="hub-field" type="text" placeholder="Ex.: atestado médico do dia 14/04/2027, choque de estágio, etc." />
+            </label>
+          </div>
+
+          <label class="sr-only" for="reqPreview">Texto gerado do requerimento</label>
+          <textarea id="reqPreview" class="proto-preview" readonly></textarea>
+
+          <div class="proto-actions-row">
+            <button type="button" id="copyReqBtn" class="hub-button hub-button--primary">Copiar requerimento</button>
+            <a id="openProtocolBtn" class="hub-button hub-button--ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Abrir Formulário de Protocolo ↗</a>
+            <a id="emailCoordBtn" class="hub-button hub-button--ghost" href="mailto:csi.vdc@ifba.edu.br">Enviar por e-mail</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div class="hub-source-bar">
+      <span>Base normativa: NAES/IFBA (Res. CONSUP 2024), Calendário Acadêmico 2027 (SEI 23281.008223/2026-59), Res. CONSEPE 153/2024 (ACP · SEI 4432283), IN PROEN 003/2025 e Regulamento de Estágio BSI 2023.</span>
+      <div class="hub-source-bar-links">
+        <a class="hub-source-chip" href="../calendario/">Calendário 2027</a>
+        <a class="hub-source-chip" href="../grade/">Montador de Grade</a>
+        <a class="hub-source-chip" href="https://wa.me/5577981357782?text=Ol%C3%A1!%20Encontrei%20um%20problema%20no%20app%20de%20Protocolos%20do%20HUB%20Arquivos%20IFBA%3A%20" target="_blank" rel="noopener noreferrer">Reportar divergência</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="hub-inst-footer">
+    <span><strong>IFBA · Campus Vitória da Conquista</strong> · Bacharelado em Sistemas de Informação</span>
+    <span>HUB Acadêmico BSI · iniciativa estudantil independente · confirme sempre o andamento pelo número SEI na CORES.</span>
+  </footer>
+
+  <div id="protoToast" class="proto-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../../assets/build/data.e5e6acc807dd.js"></script>
+  <script src="../../assets/build/design-system.8100bbabca2e.js"></script>
+  <script src="../build/protocolos-app.ec4c0fa20172.js"></script>
+  <script src="../../sidebar/hub-url-resolver.js"></script>
+  <script src="../../sidebar/hub-user-state.js"></script>
+  <script src="../../sidebar/sidebar.js"></script>
+  <script src="../../sidebar/hub-search.js"></script>
+  <script src="../../sidebar/hub-network.js"></script>
+</body>
+</html>

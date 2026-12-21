@@ -16,13 +16,16 @@ def check_file(path: str) -> None:
 
 required = [
     "index.html", "app.js", "data.js", "styles.css", "service-worker.js", "offline.html", "DESIGN_SYSTEM.md",
-    "css/enhancements.css", "css/design-system.css", "css/specificity-baseline.json", "js/storage.js", "js/design-system.js", "js/where-data.js", "js/enhancements.js",
+    "css/hub-tokens.css", "css/hub-ui.css", "css/document-viewer.css", "css/specificity-baseline.json", "js/storage.js", "js/design-system.js", "js/where-data.js", "js/enhancements.js",
     "js/search-engine.js", "js/search-worker.js", "js/pdf-runtime.js", "js/performance-monitor.js",
-    "scripts/check_inline_scripts.py", "scripts/test_internal_navigation.cjs", "scripts/test_doom_mobile_controls.cjs", "scripts/test_links_columns.cjs", "scripts/test_search_engine.cjs", "scripts/test_runtime_regressions.cjs", "scripts/test_markup_safety.py", "scripts/test_production_asset_resolution.py", "scripts/test_host_verifier.py", "scripts/responsive_smoke_test.mjs", "scripts/update_content.py", "scripts/audit_css.py", "scripts/check_performance_budget.py", "scripts/benchmark_search.cjs", "scripts/build_production_assets.py", "scripts/verify_production_host.py", "scripts/vendor_doom_assets.sh", "scripts/check_doom_runtime.py", "performance-budget.json", "PERFORMANCE_HOSTING.md", "PERFORMANCE_DEVICE_TESTING.md", "assets/build-manifest.json", "documents/manifest-summary.json", "documents/search-index.json", ".github/workflows/validate.yml",
+    "scripts/check_inline_scripts.py", "scripts/test_internal_navigation.cjs", "scripts/test_doom_mobile_controls.cjs", "scripts/test_links_columns.cjs", "scripts/test_search_engine.cjs", "scripts/test_runtime_regressions.cjs", "scripts/test_markup_safety.py", "scripts/test_production_asset_resolution.py", "scripts/test_host_verifier.py", "scripts/responsive_smoke_test.mjs", "scripts/update_content.py", "scripts/audit_css.py", "scripts/audit_consistency.py", "scripts/check_performance_budget.py", "scripts/benchmark_search.cjs", "scripts/build_production_assets.py", "scripts/verify_production_host.py", "scripts/vendor_doom_assets.sh", "scripts/check_doom_runtime.py", "performance-budget.json", "PERFORMANCE_HOSTING.md", "PERFORMANCE_DEVICE_TESTING.md", "assets/build-manifest.json", "documents/manifest-summary.json", "documents/search-index.json", ".github/workflows/validate.yml",
     "apps/catalog.json", "apps/README.md",
-    "apps/barema/index.html", "apps/barema/data/barema-data.js", "apps/barema/data/source-metadata.json",
-    "apps/calendario/index.html", "apps/calendario/data/calendar-data.js", "apps/calendario/data/source-metadata.json",
-    "apps/fluxogramas/index.html", "apps/fluxogramas/data/fluxogramas-data.js", "apps/fluxogramas/data/source-metadata.json",
+    "apps/barema/index.html", "apps/barema/app.css", "apps/barema/data/barema-data.js", "apps/barema/data/source-metadata.json",
+    "apps/calendario/index.html", "apps/calendario/app.css", "apps/calendario/data/calendar-data.js", "apps/calendario/data/source-metadata.json",
+    "apps/fluxogramas/index.html", "apps/fluxogramas/app.css", "apps/fluxogramas/data/fluxogramas-data.js", "apps/fluxogramas/data/source-metadata.json",
+    "apps/grade/index.html", "apps/grade/app.css", "apps/grade/planner-core.js", "apps/grade/app.js",
+    "apps/protocolos/index.html", "apps/protocolos/app.css", "apps/protocolos/app.js",
+    "scripts/test_grade_planner.mjs",
     "apps/doom/index.html", "apps/doom/doom.js", "apps/doom/doom.css", "apps/doom/vendor/README.md", "apps/doom/vendor/runtime-manifest.json", "apps/doom/coi-serviceworker.js",
 ]
 for item in required:
@@ -38,9 +41,13 @@ except Exception as exc:
 
 html_files = [
     ROOT / "index.html",
+    ROOT / "document-viewer.html",
+    ROOT / "offline.html",
     ROOT / "apps/barema/index.html",
     ROOT / "apps/calendario/index.html",
     ROOT / "apps/fluxogramas/index.html",
+    ROOT / "apps/grade/index.html",
+    ROOT / "apps/protocolos/index.html",
     ROOT / "apps/doom/index.html",
 ]
 
@@ -151,7 +158,7 @@ try:
 except Exception as exc:
     build_manifest = {}
     errors.append(f"Manifesto de build inválido: {exc}")
-for source in ("css/design-system.css", "js/design-system.js", "app.js", "styles.css"):
+for source in ("css/hub-tokens.css", "css/hub-ui.css", "js/design-system.js", "app.js", "styles.css"):
     target = build_manifest.get(source, "")
     if not target or target not in index_text:
         errors.append(f"Asset com hash não carregado na página principal: {source}")
