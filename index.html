@@ -88,9 +88,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="assets/build/hub-tokens.72fc73e125eb.css" />
+  <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="assets/build/hub-ui.86fa6ffe56a7.css" />
-  <link rel="stylesheet" href="assets/build/styles.61935b3e9b43.css" />
+  <link rel="stylesheet" href="assets/build/styles.cf7b43ddfdd1.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body class="hub-home-page">
@@ -112,7 +112,7 @@
         </div>
       </div>
       <div class="hub-source-bar-links">
-        <a class="hub-source-chip" href="apps/assistente/" target="_blank" rel="noopener noreferrer">Assistente BSI</a>
+        <a class="hub-source-chip" href="apps/assistente/" target="_blank" rel="noopener noreferrer" title="Assistente do HUB">Assistente</a>
         <a class="hub-source-chip" href="apps/grade/" target="_blank" rel="noopener noreferrer">Montador de Grade</a>
         <a class="hub-source-chip" href="apps/protocolos/" target="_blank" rel="noopener noreferrer">Protocolos</a>
         <a class="hub-source-chip" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário 2027</a>
@@ -138,19 +138,21 @@
         <div id="smartSuggestions" class="smart-suggestions" aria-label="Sugestões de busca"></div>
         <div id="loadingStatus" class="loading-status" role="status" aria-live="polite">Carregando documentos...</div>
 
-        <div class="quick-chips" aria-label="Buscas rápidas">
-          <button type="button" data-example="calendário acadêmico">calendário</button>
-          <button type="button" data-example="PPC 2024">PPC 2024</button>
-          <button type="button" data-example="TCC">TCC</button>
-          <button type="button" data-example="estágio">estágio</button>
-          <button type="button" data-example="protocolo">protocolo</button>
-          <button type="button" data-example="média final">média final</button>
+        <div class="search-quick-row">
+          <div class="quick-chips" aria-label="Buscas rápidas">
+            <button type="button" data-example="calendário acadêmico">calendário</button>
+            <button type="button" data-example="PPC 2024">PPC 2024</button>
+            <button type="button" data-example="TCC">TCC</button>
+            <button type="button" data-example="estágio">estágio</button>
+            <button type="button" data-example="protocolo">protocolo</button>
+            <button type="button" data-example="média final">média final</button>
+          </div>
+          <button id="saveCurrentSearch" class="save-search-button" type="button" disabled title="Digite uma busca ou aplique filtros para salvar">Salvar pesquisa atual</button>
         </div>
 
-        <div class="saved-searches" id="savedSearchesPanel" aria-label="Pesquisas salvas">
+        <div class="saved-searches" id="savedSearchesPanel" aria-label="Pesquisas salvas" hidden>
           <div class="saved-searches-head">
             <span>Pesquisas salvas</span>
-            <button id="saveCurrentSearch" class="text-button" type="button" disabled>Salvar pesquisa atual</button>
           </div>
           <div id="savedSearchesList" class="saved-searches-list" aria-live="polite"></div>
         </div>
@@ -181,16 +183,17 @@
         <label>Tipo doc.
           <select id="docTypeFilter"><option value="all">Todos</option></select>
         </label>
-        <label>Correspondente
+        <label>Órgão / Emissor
           <select id="correspondentFilter"><option value="all">Todos</option></select>
         </label>
         <label>Formato
           <select id="formatFilter"><option value="all">Todos</option></select>
         </label>
+        <button id="clearSearch" class="filter-clear-button" type="button" disabled>Limpar filtros</button>
       </div>
 
-      <div class="result-toolbar">
-        <p id="resultsSummary" aria-live="polite">Pesquise documentos, regulamentos, contatos, links ou ferramentas.</p>
+      <div id="resultToolbar" class="result-toolbar" hidden>
+        <p id="resultsSummary" aria-live="polite"></p>
         <div class="result-toolbar-actions">
           <label id="searchColumnsControl" class="search-columns-control" hidden>Colunas
             <select id="searchColumnsSelect" aria-label="Número de colunas dos resultados">
@@ -207,7 +210,6 @@
             <button type="button" class="active" data-search-results-view="cards">Cards</button>
             <button type="button" data-search-results-view="directory">Diretório</button>
           </div>
-          <button id="clearSearch" class="text-button" type="button">limpar</button>
         </div>
       </div>
 
@@ -515,8 +517,8 @@
 
   <script defer src="assets/build/data.de558fae8067.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
-  <script defer src="assets/build/design-system.a9ca6152d8b4.js"></script>
-  <script defer src="assets/build/app.868fc602fd2f.js"></script>
+  <script defer src="assets/build/design-system.76bf899e7e64.js"></script>
+  <script defer src="assets/build/app.2c667cc04a18.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="sidebar/sidebar.js?v=a5c5f4f9"></script>

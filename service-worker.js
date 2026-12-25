@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-ba51a1ec";
+const VERSION = "hub-ifba-v0.4.0-b4a83201";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,13 +11,13 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.72fc73e125eb.css",
+  "assets/build/hub-tokens.1d8c6d91c93c.css",
   "assets/build/hub-ui.86fa6ffe56a7.css",
-  "assets/build/styles.61935b3e9b43.css",
+  "assets/build/styles.cf7b43ddfdd1.css",
   "assets/build/data.de558fae8067.js",
-  "assets/build/app.868fc602fd2f.js",
+  "assets/build/app.2c667cc04a18.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.a9ca6152d8b4.js",
+  "assets/build/design-system.76bf899e7e64.js",
   "assets/build/where-data.a73613f02048.js",
   "./assets/logo-pixel.png",
   "./assets/logo-pixel-64.png",
@@ -71,7 +71,7 @@ const CORE = [
   "./apps/grade/index.html",
   "apps/build/grade-app.dbdd88af5dd4.css",
   "apps/build/planner-core.df4542e0340a.js",
-  "apps/build/grade-app.bb48bceb8d59.js",
+  "apps/build/grade-app.77fcf670e614.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
   "apps/build/protocolos-app.87dc68b2cf8f.css",
@@ -86,8 +86,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.72fc73e125eb.css", "assets/build/hub-ui.86fa6ffe56a7.css", "assets/build/styles.61935b3e9b43.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.868fc602fd2f.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.a9ca6152d8b4.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.86fa6ffe56a7.css", "assets/build/styles.cf7b43ddfdd1.css",
+  "assets/build/data.de558fae8067.js", "assets/build/app.2c667cc04a18.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.76bf899e7e64.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

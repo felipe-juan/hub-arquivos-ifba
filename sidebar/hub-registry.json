@@ -8,7 +8,7 @@
     {
       "id": "app-assistente-hub",
       "label": "Assistente do HUB",
-      "shortLabel": "Assistente do HUB",
+      "shortLabel": "Assistente",
       "title": "Assistente do HUB",
       "subtitle": "Assistente",
       "description": "Consulta direta de salas, horários, professores, setores e documentos do IFBA.",

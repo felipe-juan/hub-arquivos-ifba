@@ -252,7 +252,8 @@
         return;
       }
 
-      const mp = grades.reduce((sum, value) => sum + value, 0) / grades.length;
+      const round2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+      const mp = round2(grades.reduce((sum, value) => sum + value, 0) / grades.length);
       const gradesText = grades.map(formatGrade).join(" · ");
       const base = `<span class="calc-detail">Notas usadas: ${gradesText}</span><span class="calc-detail">MP: <strong>${formatGrade(mp)}</strong></span>`;
       const rule = `<span class="calc-rule"><strong>Regra usada:</strong> MF = (MP × 2 + PF) / 3</span>`;
@@ -268,7 +269,7 @@
         return;
       }
 
-      const neededPf = Math.max(0, pfTarget - (mp * 2));
+      const neededPf = round2(Math.max(0, Math.min(10, pfTarget - (mp * 2))));
       highlightClosestFinalRow(mp);
 
       if (pf === null) {
@@ -277,7 +278,7 @@
         return;
       }
 
-      const mf = ((mp * 2) + pf) / 3;
+      const mf = round2(((mp * 2) + pf) / 3);
       if (mf >= finalMinMf) {
         setFinalResult("positive", `<div class="official-result"><strong>Aprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp);
       } else {

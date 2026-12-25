@@ -38,7 +38,7 @@ const state = {
   effectiveSearchQuery: "",
   searchCorrection: null,
   expandedSearchResults: [],
-  sidebarWidth: 276,
+  sidebarWidth: 296,
   themeMode: "auto"
 };
 
@@ -691,9 +691,9 @@ const PT_BR_DATE = new Intl.DateTimeFormat("pt-BR", {
 });
 
 function formatDateDisplay(value = "") {
-  if (!value) return "Data não disponível";
+  if (!value) return "";
   const raw = value.toString().trim();
-  if (!raw || raw === "—") return "Data não disponível";
+  if (!raw || raw === "—") return "";
 
   let year, month, day;
   const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -716,13 +716,13 @@ function formatDateDisplay(value = "") {
 
 function pageCountText(resource = {}) {
   const value = resource.pageCount ?? resource.pagesCount ?? resource.pages ?? resource.page_count ?? "";
-  if (value === null || value === undefined || value === "") return "Páginas não disponíveis";
-  if (typeof value === "number") return `${value} ${value === 1 ? "página" : "páginas"}`;
+  if (value === null || value === undefined || value === "") return "";
+  if (typeof value === "number") return value > 0 ? `${value} ${value === 1 ? "página" : "páginas"}` : "";
   const clean = value.toString().trim();
-  if (!clean || clean === "—") return "Páginas não disponíveis";
+  if (!clean || clean === "—") return "";
   if (/^\d+$/.test(clean)) {
     const count = Number(clean);
-    return `${count} ${count === 1 ? "página" : "páginas"}`;
+    return count > 0 ? `${count} ${count === 1 ? "página" : "páginas"}` : "";
   }
   return `${clean} páginas`;
 }
@@ -732,11 +732,74 @@ function createdDateText(resource = {}) {
 }
 
 function documentInfoBadges(resource = {}) {
-  return `${metaBadge(createdDateText(resource), "doc-info")} ${metaBadge(pageCountText(resource), "doc-info")}`;
+  const dateText = createdDateText(resource);
+  const pagesText = pageCountText(resource);
+  const parts = [];
+  if (dateText) parts.push(metaBadge(dateText, "doc-info"));
+  if (pagesText) parts.push(metaBadge(pagesText, "doc-info"));
+  return parts.join(" ");
 }
 
 function documentInfoInline(resource = {}) {
-  return `${createdDateText(resource)} · ${pageCountText(resource)}`;
+  return [createdDateText(resource), pageCountText(resource)].filter(Boolean).join(" · ");
+}
+
+const TITLE_ACCENT_FIXES = [
+  [/\bObrigatoria\b/g, "Obrigatória"],
+  [/\bObrigatorias\b/g, "Obrigatórias"],
+  [/\bEquivalencia\b/g, "Equivalência"],
+  [/\bMigracao\b/g, "Migração"],
+  [/\bExtensao\b/g, "Extensão"],
+  [/\bEstagio\b/g, "Estágio"],
+  [/\bConclusao\b/g, "Conclusão"],
+  [/\bResolucao\b/g, "Resolução"],
+  [/\bPedagogico\b/g, "Pedagógico"],
+  [/\bAcademico\b/g, "Acadêmico"],
+  [/\bAcademicos\b/g, "Acadêmicos"],
+  [/\bCalendario\b/g, "Calendário"],
+  [/\bHorario\b/g, "Horário"],
+  [/\bHorarios\b/g, "Horários"],
+  [/\bRelatorio\b/g, "Relatório"],
+  [/\bEmentario\b/g, "Ementário"],
+  [/\bFormulario\b/g, "Formulário"],
+  [/\bInformacao\b/g, "Informação"],
+  [/\bEducacao\b/g, "Educação"],
+  [/\bGraduacao\b/g, "Graduação"],
+  [/\bAvaliacao\b/g, "Avaliação"],
+  [/\bComissao\b/g, "Comissão"],
+  [/\bCoordenacao\b/g, "Coordenação"],
+  [/\bEleicao\b/g, "Eleição"],
+  [/\bIntegracao\b/g, "Integração"],
+  [/\bRepresentacao\b/g, "Representação"],
+  [/\bSituacao\b/g, "Situação"],
+  [/\bRevisao\b/g, "Revisão"],
+];
+
+function displayDocumentTitle(rawTitle = "") {
+  let text = String(rawTitle || "Item").trim();
+  const stripped = text.replace(/^IFBA\s+VCA\s+(?:BSI\s+)?/i, "").trim();
+  if (stripped.length >= 3) text = stripped;
+  for (const [pattern, replacement] of TITLE_ACCENT_FIXES) {
+    text = text.replace(pattern, replacement);
+  }
+  return text;
+}
+
+function cleanDocumentCardSummary(raw = "") {
+  let text = compactText(raw || "", 260);
+  if (!text) return "";
+  text = text
+    .replace(/^(?:MINIST[ÉE]RIO DA EDUCA[ÇC][ÃA]O\s*)+/i, "")
+    .replace(/^(?:SECRETARIA DE EDUCA[ÇC][ÃA]O PROFISSIONAL E TECNOL[ÓO]GICA\s*)+/i, "")
+    .replace(/^(?:INSTITUTO FEDERAL DE EDUCA[ÇC][ÃA]O,?\s*CI[ÊE]NCIA E TECNOLOGIA DA BAHIA\s*[-–|]?\s*)+/i, "")
+    .replace(/^(?:CAMPUS VIT[ÓO]RIA DA CONQUISTA\s*[-–|]?\s*)+/i, "")
+    .trim();
+  if (!text || text.length < 18) return "";
+  const letters = text.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  const upper = letters.replace(/[^A-ZÀ-Ý]/g, "");
+  const isPureHeaderShout = letters.length >= 20 && (upper.length / letters.length) > 0.82 && /(?:BACHARELADO|SISTEMAS DE INFORMA|PROJETO PEDAG|AVENIDA|CEP|VIT[ÓO]RIA DA CONQUISTA)/i.test(text);
+  if (isPureHeaderShout) return "";
+  return compactText(text, 124);
 }
 
 function linkTargetAttrs(resource = {}) {
@@ -1715,9 +1778,11 @@ function renderResults(results, query, { effectiveQuery = query, correction = nu
   const viewToggle = document.getElementById("searchResultsViewToggle");
   const directory = document.getElementById("searchDirectory");
   const columnsControl = document.getElementById("searchColumnsControl");
+  const toolbar = document.getElementById("resultToolbar");
   const doomOnly = results.length === 1 && (results[0]?.type === "doom" || results[0]?.type === "easter");
 
   if (doomOnly) {
+    if (toolbar) toolbar.hidden = false;
     summary.textContent = results[0]?.type === "doom"
       ? "1 resultado anômalo encontrado. A classificação do arquivo falhou."
       : "Atalho secreto encontrado · pressione Enter ou clique para abrir.";
@@ -1735,7 +1800,8 @@ function renderResults(results, query, { effectiveQuery = query, correction = nu
   }
 
   if (!cleanQuery && !activeFilter) {
-    summary.textContent = "Pesquise documentos, regulamentos, contatos, links ou ferramentas.";
+    summary.textContent = "";
+    if (toolbar) toolbar.hidden = true;
     container.hidden = false;
     container.innerHTML = "";
     if (directory) directory.hidden = true;
@@ -1743,6 +1809,8 @@ function renderResults(results, query, { effectiveQuery = query, correction = nu
     if (columnsControl) columnsControl.hidden = true;
     return;
   }
+
+  if (toolbar) toolbar.hidden = false;
 
   if (!results.length) {
     summary.textContent = cleanQuery
@@ -2485,21 +2553,30 @@ function savedSearchLabel(item) {
 
 function updateSavedSearchControls() {
   const button = document.getElementById("saveCurrentSearch");
-  if (!button) return;
+  const clearBtn = document.getElementById("clearSearch");
   const snapshot = currentSearchSnapshot();
-  button.disabled = !snapshot.query && !filtersAreActive(snapshot.filters);
+  const active = Boolean(snapshot.query || filtersAreActive(snapshot.filters));
+  if (button) {
+    button.disabled = !active;
+    button.title = active ? "Salvar esta busca nos atalhos" : "Digite uma busca ou aplique filtros para salvar";
+  }
+  if (clearBtn) {
+    clearBtn.disabled = !active;
+  }
 }
 
 function renderSavedSearches() {
+  const panel = document.getElementById("savedSearchesPanel");
   const list = document.getElementById("savedSearchesList");
   if (!list) return;
   const items = loadSavedSearches();
+  if (panel) panel.hidden = items.length === 0;
   list.innerHTML = items.length ? items.map(item => `
     <span class="saved-search-chip">
       <button type="button" data-run-saved-search="${escapeHtml(item.id)}" title="Executar pesquisa salva">${escapeHtml(savedSearchLabel(item))}</button>
       <button type="button" data-remove-saved-search="${escapeHtml(item.id)}" aria-label="Remover pesquisa ${escapeHtml(savedSearchLabel(item))}" title="Remover">×</button>
     </span>
-  `).join("") : `<span class="saved-searches-empty">Nenhuma pesquisa salva.</span>`;
+  `).join("") : "";
   updateSavedSearchControls();
 }
 
@@ -2889,10 +2966,13 @@ function setupSearch() {
 
 function renderResourceCard(resource, kind) {
   const reg = window.HUB_REGISTRY;
-  const title = reg?.label?.(resource) || resource.title || "Item";
+  const canonicalTitle = reg?.label?.(resource) || resource.title || "Item";
+  const displayTitle = kind === "document" ? displayDocumentTitle(canonicalTitle) : canonicalTitle;
   const badge = reg?.badge?.(resource) || resource.category || "";
+  const pdfHref = kind === "document" ? openPdfAtPage(resource) : "";
+  const dlHref = kind === "document" ? (resource.pdfUrl || resource.sourceUrl || "#") : "";
   const action = kind === "document"
-    ? `<button type="button" data-doc-preview="${escapeHtml(resource.id)}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(resource))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(resource)}`
+    ? `<button type="button" class="doc-action-preview" data-doc-preview="${escapeHtml(resource.id)}">Prévia</button><a class="secondary-button doc-action-icon" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" aria-label="Abrir ${escapeHtml(displayTitle)}" title="Abrir PDF">↗</a><a class="secondary-button doc-action-icon" href="${escapeHtml(dlHref)}" download="${escapeHtml(documentDownloadName(resource))}" aria-label="Baixar ${escapeHtml(displayTitle)}" title="Baixar PDF">↓</a>`
     : `<a class="small-action" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir</a>`;
   const subtitle = kind === "document"
     ? [resource.documentType || resource.kind || resource.category, resource.correspondent].filter(Boolean).join(" · ")
@@ -2900,18 +2980,21 @@ function renderResourceCard(resource, kind) {
   const infoRow = kind === "document"
     ? documentInfoBadges(resource)
     : itemInfoBadges(kind, badge || inferFormat({ ...resource, type: kind }));
+  const summaryText = kind === "document"
+    ? cleanDocumentCardSummary(resource.summary || resource.description || "")
+    : compactText(resource.summary || resource.description || resource.body || "", 132);
 
-  const favoriteUrl = kind === "document" ? openPdfAtPage(resource) : (resource.url || "#");
-  const favoriteMeta = kind === "document" ? documentInfoInline(resource) : (badge || "Atalho");
+  const favoriteUrl = kind === "document" ? pdfHref : (resource.url || "#");
+  const favoriteMeta = kind === "document" ? (documentInfoInline(resource) || subtitle || "Documento") : (badge || "Atalho");
   return `
     <article class="resource-card resource-${escapeHtml(kind)}" id="${escapeHtml(resource.id)}">
-      <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resource.id)}" data-favorite-kind="${escapeHtml(kind)}" data-favorite-title="${escapeHtml(title)}" data-favorite-url="${escapeHtml(favoriteUrl)}" data-favorite-meta="${escapeHtml(favoriteMeta)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
+      <button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(resource.id)}" data-favorite-kind="${escapeHtml(kind)}" data-favorite-title="${escapeHtml(canonicalTitle)}" data-favorite-url="${escapeHtml(favoriteUrl)}" data-favorite-meta="${escapeHtml(favoriteMeta)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button>
       ${thumbnailHtml(resource, kind)}
-      <div class="badge-row">${infoRow}</div>
-      <h3>${escapeHtml(title)}</h3>
+      ${infoRow ? `<div class="badge-row">${infoRow}</div>` : ""}
+      <h3 title="${escapeHtml(canonicalTitle)}">${escapeHtml(displayTitle)}</h3>
       <p class="result-subtitle">${escapeHtml(subtitle || "")}</p>
-      <p>${escapeHtml(compactText(resource.summary || resource.description || resource.body || "", 132))}</p>
-      <footer class="card-footer">${action}</footer>
+      ${summaryText ? `<p class="resource-summary">${escapeHtml(summaryText)}</p>` : ""}
+      <footer class="card-footer${kind === "document" ? " card-footer--doc" : ""}">${action}</footer>
     </article>
   `;
 }

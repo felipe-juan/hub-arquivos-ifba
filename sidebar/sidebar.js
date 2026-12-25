@@ -56,7 +56,7 @@
   let registry = window.HUB_DATA?.apps
     ? { apps: window.HUB_DATA.apps, links: window.HUB_DATA.usefulLinks || FALLBACK_REGISTRY.links, externalLinks: FALLBACK_REGISTRY.externalLinks }
     : FALLBACK_REGISTRY;
-  let width = 276;
+  let width = 296;
 
   function currentAppId() {
     const match = (registry.apps || []).find(app => {
@@ -75,7 +75,7 @@
       <aside id="siteSidebar" class="site-sidebar" aria-label="Menu principal">
         <div class="sidebar-head"><a class="brand sidebar-brand" href="${escapeHtml(rootHref('index.html#inicio'))}" aria-label="Ir para o início"><span class="brand-mark">${ifbaBrandMarkSvg()}</span><span class="brand-text sidebar-label"><strong>HUB SI</strong><small>IFBA · Vitória da Conquista</small></span></a><button id="sidebarCollapseButton" class="sidebar-collapse" type="button" aria-label="Ocultar menu" title="Ocultar menu">${hubSvg('chevLeft', 17)}</button><button id="mobileSidebarClose" class="sidebar-mobile-close" type="button" aria-label="Fechar menu">${hubSvg('close', 17)}</button></div>
         <div class="sidebar-search-wrap">
-          <form id="sidebarSearchForm" class="sidebar-search-form" role="search" aria-label="Buscar no HUB"><button id="sidebarSearchButton" class="sidebar-search-submit" type="submit" aria-label="Buscar" title="Buscar">${hubSvg('search', 15)}</button><input id="sidebarSearchInput" type="search" autocomplete="off" placeholder="Buscar no HUB..." aria-label="Buscar documentos, apps, links e contatos"></form>
+          <form id="sidebarSearchForm" class="sidebar-search-form" role="search" aria-label="Acesso rápido no HUB"><button id="sidebarSearchButton" class="sidebar-search-submit" type="submit" aria-label="Abrir busca rápida" title="Acesso rápido (Ctrl+K)">${hubSvg('search', 15)}</button><input id="sidebarSearchInput" type="search" autocomplete="off" placeholder="Ir para..." aria-label="Acesso rápido a documentos, apps, links e contatos"><kbd class="sidebar-search-kbd" aria-hidden="true">Ctrl+K</kbd></form>
           <div id="hubNetworkStatus" class="hub-network-status" role="status" aria-live="polite" hidden></div>
         </div>
         <nav class="sidebar-nav" aria-label="Navegação principal">
@@ -85,7 +85,7 @@
           <div class="sidebar-menu-group sidebar-links-group" data-sidebar-group="links"><div class="sidebar-menu-row"><a id="linksSectionLink" class="sidebar-menu-link" href="${escapeHtml(rootHref('index.html#links'))}" title="Links"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('link', 17)}</span><span class="sidebar-label">Links</span></a><button id="linksMenuToggle" class="sidebar-submenu-toggle" type="button" aria-expanded="false" aria-controls="sidebarLinksList" aria-label="Mostrar ou ocultar links"><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button></div><div id="sidebarLinksList" class="sidebar-submenu sidebar-links-list" aria-label="Links externos"></div></div>
           <div class="sidebar-menu-group" data-sidebar-group="favorites"><button id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="true" aria-controls="sidebarFavoritesList" title="Favoritos"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('star', 17)}</span><span class="sidebar-label">Favoritos</span><span id="sidebarFavoritesCount" class="sidebar-count" aria-label="0 favoritos">0</span><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button><div id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite"></div></div>
         </nav>
-        <div class="sidebar-bottom"><div class="sidebar-utility-actions"><a id="reportIssueButton" class="reset-preferences" href="${escapeHtml(issueReportHref({ title: document.title, context: currentAppId() || 'hub' }))}" target="_blank" rel="noopener noreferrer" aria-label="Avisar atualização ou erro" title="Avisar atualização / erro"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('flag', 15)}</span><span class="preference-label">Avisar erro</span></a><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Restaurar preferências" title="Restaurar preferências"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('reset', 15)}</span><span class="preference-label">Redefinir</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático">${hubSvg('contrast', 15)}</button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro">${hubSvg('moon', 15)}</button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro">${hubSvg('sun', 15)}</button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
+        <div class="sidebar-bottom"><div class="sidebar-utility-actions"><a id="reportIssueButton" class="reset-preferences" href="${escapeHtml(issueReportHref({ title: document.title, context: currentAppId() || 'hub' }))}" target="_blank" rel="noopener noreferrer" aria-label="Avisar atualização ou erro" title="Avisar atualização / erro"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('flag', 15)}</span><span class="preference-label">Avisar erro</span></a><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Redefinir ajustes e dados locais" title="Escolher o que redefinir neste navegador (tema, sidebar, favoritos ou apps)"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('reset', 15)}</span><span class="preference-label">Redefinir ajustes</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático">${hubSvg('contrast', 15)}</button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro">${hubSvg('moon', 15)}</button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro">${hubSvg('sun', 15)}</button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
         <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" aria-orientation="vertical" aria-label="Redimensionar menu lateral" tabindex="0"></div>
       </aside>
       <button id="sidebarReopenButton" class="sidebar-reopen" type="button" aria-label="Mostrar menu" title="Mostrar menu">${hubSvg('chevRight', 17)}</button><div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
@@ -229,7 +229,7 @@
   }
 
   function applyWidth(value, persist = true) {
-    width = Math.min(420, Math.max(58, Math.round(Number(value) || 276)));
+    width = Math.min(420, Math.max(58, Math.round(Number(value) || 296)));
     const compact = width <= 96;
     const effective = compact ? 58 : width;
     document.documentElement.style.setProperty('--sidebar-w', `${effective}px`);
@@ -242,11 +242,11 @@
   function bind() {
     if (document.body.dataset.sharedSidebarBound) return;
     document.body.dataset.sharedSidebarBound = '1';
-    applyWidth(read(PREF.width, '276'), false);
+    applyWidth(read(PREF.width, '296'), false);
     document.body.classList.toggle('sidebar-collapsed', read(PREF.collapsed, '0') === '1');
     setGroup('appsMenuToggle', 'appsMenu', PREF.apps, true);
     setGroup('linksMenuToggle', 'sidebarLinksList', PREF.links, false);
-    setGroup('favoritesMenuToggle', 'sidebarFavoritesList', PREF.favorites, true);
+    setGroup('favoritesMenuToggle', 'sidebarFavoritesList', PREF.favorites, readFavorites().length > 0);
     applyTheme();
 
     const setCollapsed = value => { document.body.classList.toggle('sidebar-collapsed', value); write(PREF.collapsed, value ? '1' : '0'); };
@@ -340,12 +340,12 @@
       const finish = event => { if (!dragging) return; dragging = false; document.body.classList.remove('sidebar-resizing'); write(PREF.width, String(width)); try { resize.releasePointerCapture(event.pointerId); } catch {} };
       resize.addEventListener('pointerup', finish);
       resize.addEventListener('pointercancel', finish);
-      resize.addEventListener('dblclick', () => applyWidth(276, true));
+      resize.addEventListener('dblclick', () => applyWidth(296, true));
       resize.addEventListener('keydown', event => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); if (event.key === 'Home') applyWidth(58, true); else if (event.key === 'End') applyWidth(420, true); else applyWidth(width + (event.key === 'ArrowRight' ? 10 : -10), true); });
     }
 
     matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (read(PREF.theme, 'auto') === 'auto') applyTheme('auto'); });
-    window.addEventListener('storage', event => { if (event.key === PREF.theme) applyTheme(event.newValue || 'auto'); if (event.key === PREF.favoritesData) renderFavorites(); if (event.key === PREF.width) applyWidth(event.newValue || 276, false); });
+    window.addEventListener('storage', event => { if (event.key === PREF.theme) applyTheme(event.newValue || 'auto'); if (event.key === PREF.favoritesData) renderFavorites(); if (event.key === PREF.width) applyWidth(event.newValue || 296, false); });
     window.addEventListener('hub:favorites-changed', renderFavorites);
   }
 

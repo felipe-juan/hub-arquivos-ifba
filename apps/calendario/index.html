@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.72fc73e125eb.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
   <link rel="stylesheet" href="../build/calendario-app.9a6134856e64.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
@@ -142,7 +142,7 @@ function safeSavePrefs(){
       view: state.view,
       progressMode: state.progressMode,
       searchOrder: state.searchOrder,
-      calendarDate: state.calendarDate instanceof Date ? state.calendarDate.toISOString() : String(state.calendarDate || "")
+      calendarDate: state.calendarDate instanceof Date ? toISO(state.calendarDate) : String(state.calendarDate || "").slice(0, 10)
     }));
   } catch {}
 }
@@ -158,8 +158,9 @@ function loadPrefs(){
   next.progressMode = next.progressMode === "year" ? "year" : "semester";
   next.searchOrder = next.searchOrder === "year" ? "year" : "upcoming";
   next.query = String(next.query || "");
-  const savedDate = saved.calendarDate ? new Date(saved.calendarDate) : DEFAULT_STATE.calendarDate;
-  next.calendarDate = (Number.isNaN(savedDate.getTime()) || savedDate.getFullYear() < 2027) ? DEFAULT_STATE.calendarDate : new Date(savedDate.getFullYear(), savedDate.getMonth(), 1);
+  const savedIso = saved.calendarDate ? String(saved.calendarDate).slice(0, 10) : "";
+  const savedDate = /^\d{4}-\d{2}-\d{2}$/.test(savedIso) ? parseLocal(savedIso) : DEFAULT_STATE.calendarDate;
+  next.calendarDate = (!savedDate || Number.isNaN(savedDate.getTime()) || savedDate.getFullYear() < 2027) ? DEFAULT_STATE.calendarDate : new Date(savedDate.getFullYear(), savedDate.getMonth(), 1);
   state = next;
 }
 
@@ -966,16 +967,18 @@ function exportICS(){
     "VERSION:2.0",
     "PRODID:-//Hub Arquivos IFBA//Calendario Academico//PT-BR"
   ];
+  const icsEsc = s => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   next.forEach(ev => {
     const start = dt(ev.start);
-    const endDate = ev.end ? new Date(parseLocal(ev.end).getTime()+24*60*60*1000) : new Date(parseLocal(ev.start).getTime()+24*60*60*1000);
+    const endDate = parseLocal(ev.end || ev.start);
+    endDate.setDate(endDate.getDate() + 1);
     ics.push("BEGIN:VEVENT");
     ics.push(`UID:${ev.id}@hub-ifba-vca`);
     ics.push(`DTSTAMP:${dt(toISO(new Date()))}T120000Z`);
     ics.push(`DTSTART;VALUE=DATE:${start}`);
     ics.push(`DTEND;VALUE=DATE:${dt(toISO(endDate))}`);
-    ics.push(`SUMMARY:${ev.title.replaceAll(",", "\\,")}`);
-    ics.push(`DESCRIPTION:${(ev.desc || "").replaceAll(",", "\\,")}`);
+    ics.push(`SUMMARY:${icsEsc(ev.title)}`);
+    ics.push(`DESCRIPTION:${icsEsc(ev.desc || "")}`);
     ics.push("END:VEVENT");
   });
   ics.push("END:VCALENDAR");
@@ -1143,7 +1146,7 @@ try {
 
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
+<script defer src="../../assets/build/design-system.76bf899e7e64.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

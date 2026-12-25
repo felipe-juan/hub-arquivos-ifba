@@ -76,17 +76,32 @@ SUPPORTED = {
 PRIMARY_EXTENSIONS = set(SUPPORTED) - {".txt", ".md"}
 
 CATEGORY_LABELS = {
-    "ppcs": "PPCs",
-    "ppc": "PPCs",
+    "ppcs": "PPC",
+    "ppc": "PPC",
     "matrizes-curriculares": "Matrizes curriculares",
+    "matrizes_curriculares": "Matrizes curriculares",
     "matrizes": "Matrizes curriculares",
+    "regulamentos-do-curso": "Regulamentos",
+    "regulamentos_do_curso": "Regulamentos",
     "regulamentos-bsi": "Regulamentos BSI",
     "regulamentos": "Regulamentos",
     "portarias": "Portarias",
     "normas-ifba": "Normas IFBA",
+    "normas_ifba": "Normas IFBA",
     "normas": "Normas IFBA",
     "diretrizes-cne": "Diretrizes CNE/MEC",
+    "diretrizes_cne": "Diretrizes CNE/MEC",
     "diretrizes": "Diretrizes CNE/MEC",
+    "atos-institucionais-do-curso": "Atos institucionais",
+    "atos_institucionais_do_curso": "Atos institucionais",
+    "comunicados-e-resultados": "Comunicados",
+    "comunicados_e_resultados": "Comunicados",
+    "calendarios-e-horarios": "Calendários e horários",
+    "calendarios_e_horarios": "Calendários e horários",
+    "dasi-representacao-discente": "DASI",
+    "dasi_representacao_discente": "DASI",
+    "documentos-academicos-operacionais": "Documentos acadêmicos",
+    "documentos_academicos_operacionais": "Documentos acadêmicos",
     "resolucoes": "Resoluções",
     "resoluções": "Resoluções",
     "infraestrutura": "Infraestrutura",
@@ -252,7 +267,9 @@ def category_for(rel_docs: Path) -> str:
     if len(rel_docs.parts) <= 1:
         return "Documentos"
     first = rel_docs.parts[0]
-    return CATEGORY_LABELS.get(first.lower(), re.sub(r"[-_]+", " ", first).title())
+    stripped = re.sub(r"^\d+[\s_-]+", "", first).strip().lower()
+    slug = re.sub(r"[\s_]+", "-", stripped)
+    return CATEGORY_LABELS.get(first.lower()) or CATEGORY_LABELS.get(stripped) or CATEGORY_LABELS.get(slug) or re.sub(r"[-_]+", " ", stripped or first).title()
 
 
 def infer_kind(text: str) -> str:
@@ -558,11 +575,73 @@ def date_from_filename(path: Path) -> str:
     return ""
 
 
-def date_from_text(text: str) -> str:
-    sample = text[:12000]
-    # Prefer explicit document dates near common words.
+def target_year_from_filename(path: Path) -> int | None:
+    years = [int(y) for y in re.findall(r"(?:^|[^0-9])(20\d{2}|19\d{2})(?:[^0-9]|$)", path.stem)]
+    return years[-1] if years else None
+
+
+def is_plausible_doc_date(iso_date: str, target_year: int | None = None, *, from_pdf_meta: bool = False) -> bool:
+    if not iso_date:
+        return False
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", iso_date)
+    if not m:
+        return False
+    year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if not (1990 <= year <= 2028 and 1 <= month <= 12 and 1 <= day <= 31):
+        return False
+    if target_year is not None:
+        if from_pdf_meta:
+            return target_year <= year <= target_year + 1
+        return year == target_year
+    return True
+
+
+def extract_pdfinfo_metadata(path: Path) -> tuple[int | None, str]:
+    if not shutil.which("pdfinfo"):
+        return None, ""
+    try:
+        out = subprocess.check_output(
+            ["pdfinfo", str(path)],
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        ).decode("utf-8", errors="ignore")
+    except Exception:
+        return None, ""
+    pages: int | None = None
+    m_pages = re.search(r"^Pages:\s*(\d+)", out, flags=re.M)
+    if m_pages:
+        pages = int(m_pages.group(1))
+    created = ""
+    for field in ("CreationDate", "ModDate"):
+        m_date = re.search(rf"^{field}:\s*(.+)$", out, flags=re.M)
+        if not m_date:
+            continue
+        raw = m_date.group(1).strip()
+        parsed = parse_pdf_date(raw)
+        if not parsed:
+            # Handle ctime-style dates from pdfinfo, e.g. "Mon Nov 25 15:59:26 2013 -02"
+            m_ctime = re.match(
+                r"^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+\d{2}:\d{2}:\d{2}\s+(\d{4})",
+                raw,
+            )
+            if m_ctime:
+                eng_months = {
+                    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+                    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+                }
+                mon = eng_months.get(m_ctime.group(1).lower())
+                if mon:
+                    parsed = f"{int(m_ctime.group(3)):04d}-{mon:02d}-{int(m_ctime.group(2)):02d}"
+        if parsed:
+            created = parsed
+            break
+    return pages, created
+
+
+def date_from_text(text: str, target_year: int | None = None) -> str:
+    sample = text[:5000]
     patterns = [
-        r"(?:de|em|data|publicad[ao]|aprovad[ao]|portaria|resolu[cç][aã]o)[^\n]{0,80}?\b(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(20\d{2}|19\d{2})\b",
+        r"(?:de|em|data|publicad[ao]|aprovad[ao]|homologad[ao]|atualiza[cç][aã]o|portaria|resolu[cç][aã]o)[^\n]{0,80}?\b(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(20\d{2}|19\d{2})\b",
         r"\b(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(20\d{2}|19\d{2})\b",
         r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2}|19\d{2})\b",
     ]
@@ -572,17 +651,20 @@ def date_from_text(text: str) -> str:
         "outubro": 10, "novembro": 11, "dezembro": 12,
     }
     normalized = normalize_for_match(sample)
+    candidates: list[str] = []
     for pattern in patterns[:2]:
-        match = re.search(pattern, normalized, flags=re.I)
-        if match:
+        for match in re.finditer(pattern, normalized, flags=re.I):
             day, month_name, year = match.groups()[-3:]
             month = months.get(month_name)
             if month:
-                return f"{int(year):04d}-{month:02d}-{int(day):02d}"
-    match = re.search(patterns[2], sample)
-    if match:
+                candidates.append(f"{int(year):04d}-{month:02d}-{int(day):02d}")
+    for match in re.finditer(patterns[2], sample):
         day, month, year = match.groups()
-        return f"{int(year):04d}-{int(month):02d}-{int(day):02d}"
+        candidates.append(f"{int(year):04d}-{int(month):02d}-{int(day):02d}")
+
+    for cand in candidates:
+        if is_plausible_doc_date(cand, target_year):
+            return cand
     return ""
 
 
@@ -638,27 +720,35 @@ def document_metadata(path: Path, extracted_pages: list[PageText] | None = None)
     }
 
     if suffix == ".pdf":
+        target_year = target_year_from_filename(path)
+        fn_date = date_from_filename(path)
+        text_date = date_from_text(full_text, target_year=target_year)
+
+        pdf_pages: int | None = None
+        pdf_created = ""
         try:
             import fitz  # PyMuPDF
             with fitz.open(path) as doc:
-                meta["pageCount"] = len(doc)
+                pdf_pages = len(doc)
                 metadata = doc.metadata or {}
                 created = metadata.get("creationDate") or metadata.get("modDate")
-                meta["createdDate"] = parse_pdf_date(created) or xmp_created_date_from_pdf(path) or date_from_filename(path) or date_from_text(full_text)
-                return meta
+                pdf_created = parse_pdf_date(created) or xmp_created_date_from_pdf(path)
         except Exception:
-            pass
-        try:
-            from pypdf import PdfReader
-            reader = PdfReader(str(path))
-            meta["pageCount"] = len(reader.pages)
-            metadata = reader.metadata or {}
-            created = metadata.get("/CreationDate") or metadata.get("/ModDate")
-            meta["createdDate"] = parse_pdf_date(created) or date_from_filename(path) or date_from_text(full_text)
-            return meta
-        except Exception:
-            meta["createdDate"] = date_from_filename(path) or date_from_text(full_text)
-            return meta
+            try:
+                from pypdf import PdfReader
+                reader = PdfReader(str(path))
+                pdf_pages = len(reader.pages)
+                metadata = reader.metadata or {}
+                created = metadata.get("/CreationDate") or metadata.get("/ModDate")
+                pdf_created = parse_pdf_date(created)
+            except Exception:
+                pdf_pages, pdf_created = extract_pdfinfo_metadata(path)
+
+        if pdf_pages and pdf_pages > 0:
+            meta["pageCount"] = pdf_pages
+        valid_pdf_date = pdf_created if is_plausible_doc_date(pdf_created, target_year, from_pdf_meta=True) else ""
+        meta["createdDate"] = fn_date or text_date or valid_pdf_date
+        return meta
 
     if suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
         meta["pageCount"] = 1
@@ -767,7 +857,15 @@ def first_summary(text: str, fallback: str) -> str:
     clean = compact(text)
     if not clean:
         return fallback
-    return clean[:MAX_PREVIEW_SUMMARY] + ("…" if len(clean) > MAX_PREVIEW_SUMMARY else "")
+    # Strip noisy institutional cover-page prefixes before summarizing
+    stripped = re.sub(
+        r"^(?:MINIST[ÉE]RIO DA EDUCA[ÇC][ÃA]O\s+|SECRETARIA DE EDUCA[ÇC][ÃA]O PROFISSIONAL E TECNOL[ÓO]GICA\s+|INSTITUTO FEDERAL DE EDUCA[ÇC][ÃA]O,?\s*CI[ÊE]NCIA E TECNOLOGIA DA BAHIA\s*[-–|]?\s*|CAMPUS VIT[ÓO]RIA DA CONQUISTA\s*[-–|]?\s*)+",
+        "",
+        clean,
+        flags=re.I,
+    ).strip()
+    candidate = stripped if len(stripped) >= 24 else clean
+    return candidate[:MAX_PREVIEW_SUMMARY] + ("…" if len(candidate) > MAX_PREVIEW_SUMMARY else "")
 
 
 def preferred_candidate(candidates: list[Candidate]) -> Candidate:
@@ -985,9 +1083,7 @@ def main() -> None:
     docs = [build_document(candidate, used_ids) for candidate in unique_candidates]
     indexed = sum(1 for doc in docs if doc.get("indexed"))
 
-    generated_at = datetime.now(timezone.utc).isoformat()
     manifest = {
-        "generatedAt": generated_at,
         "count": len(docs),
         "indexedCount": indexed,
         "unindexedCount": len(docs) - indexed,
@@ -997,7 +1093,7 @@ def main() -> None:
         "searchIndexUrl": "documents/search-index.json",
         "documents": docs,
     }
-    MANIFEST_JSON.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    MANIFEST_JSON.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
     summary_documents = []
     search_documents = []
@@ -1029,7 +1125,6 @@ def main() -> None:
         add_vocabulary(doc.get("summary", ""), 2)
 
     summary_manifest = {
-        "generatedAt": generated_at,
         "count": len(docs),
         "indexedCount": indexed,
         "unindexedCount": len(docs) - indexed,
@@ -1037,15 +1132,14 @@ def main() -> None:
         "documents": summary_documents,
     }
     search_index = {
-        "generatedAt": generated_at,
         "version": 1,
         "documentCount": len(search_documents),
         "passageCount": sum(len(item["chunks"]) for item in search_documents),
         "vocabulary": sorted(vocabulary.values(), key=lambda item: (-item["weight"], item["key"])),
         "documents": search_documents,
     }
-    MANIFEST_SUMMARY_JSON.write_text(json.dumps(summary_manifest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    SEARCH_INDEX_JSON.write_text(json.dumps(search_index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    MANIFEST_SUMMARY_JSON.write_text(json.dumps(summary_manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    SEARCH_INDEX_JSON.write_text(json.dumps(search_index, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
     write_csv(MANIFEST_CSV, [
         {

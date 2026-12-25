@@ -230,12 +230,24 @@
   }
 
   function loadAssetScript(id, relPath, onLoad) {
-    if (id && document.getElementById(id)) { onLoad?.(); return; }
+    const existing = id ? document.getElementById(id) : null;
+    if (existing) {
+      if (existing.dataset?.loaded === "1") onLoad?.();
+      else if (onLoad) (existing._hubOnLoad ||= []).push(onLoad);
+      return existing;
+    }
     const s = document.createElement("script");
     if (id) s.id = id;
     s.src = resolveHubAsset(relPath);
     s.defer = true;
-    if (onLoad) s.onload = onLoad;
+    s._hubOnLoad = onLoad ? [onLoad] : [];
+    s.onload = () => {
+      if (s.dataset) s.dataset.loaded = "1";
+      const cbs = s._hubOnLoad || [];
+      s._hubOnLoad = [];
+      cbs.forEach(fn => { try { fn(); } catch (_) {} });
+    };
+    s.onerror = () => { s._hubOnLoad = []; s.remove?.(); };
     document.head.appendChild(s);
     return s;
   }

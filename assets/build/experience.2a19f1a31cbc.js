@@ -27,6 +27,36 @@
     return `${item.kind || "item"}:${item.id || item.url || item.title}`;
   }
 
+  const RECENT_CATEGORY_MAP = Object.freeze({
+    "ppc": "PPC",
+    "ppcs": "PPC",
+    "matrizes curriculares": "Matrizes curriculares",
+    "regulamentos do curso": "Regulamentos",
+    "regulamentos bsi": "Regulamentos",
+    "portarias": "Portarias",
+    "normas ifba": "Normas IFBA",
+    "diretrizes cne": "Diretrizes CNE/MEC",
+    "atos institucionais do curso": "Atos institucionais",
+    "comunicados e resultados": "Comunicados",
+    "calendarios e horarios": "Calendários e horários",
+    "dasi representacao discente": "DASI",
+    "documentos academicos operacionais": "Documentos acadêmicos"
+  });
+
+  function humanizeRecentMeta(raw = "") {
+    const clean = String(raw || "").trim();
+    if (!clean) return "Acesso recente";
+    const stripped = clean.replace(/^\d+\s*[-_.\s]+\s*/, "").replace(/[_-]+/g, " ").trim();
+    const key = normalizeText(stripped);
+    return RECENT_CATEGORY_MAP[key] || stripped || clean;
+  }
+
+  function cleanRecentTitle(raw = "") {
+    const clean = String(raw || "").trim();
+    const short = clean.replace(/^IFBA\s+VCA\s+(?:BSI\s+)?/i, "").trim();
+    return short.length >= 3 ? short : clean;
+  }
+
   function addRecent(item = {}) {
     if (!item.title || !item.url) return;
     const clean = {
@@ -34,7 +64,7 @@
       kind: item.kind || "item",
       title: item.label || item.title,
       url: item.url,
-      meta: item.meta || item.subtitle || item.badge || item.category || "Acesso recente",
+      meta: humanizeRecentMeta(item.meta || item.subtitle || item.badge || item.category || "Acesso recente"),
       icon: item.icon || item.iconKey || "",
       accent: item.accent || "",
       openMode: item.openMode || "",
@@ -68,9 +98,9 @@
         ? window.HUB_REGISTRY.targetAttrs(item, item.url)
         : (/^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url) ? ' target="_blank" rel="noopener"' : "");
       return `
-      <a class="recent-item" href="${escapeHtml(item.url)}"${attrs} data-recent-open="${escapeHtml(recentKey(item))}">
+      <a class="recent-item" href="${escapeHtml(item.url)}"${attrs} data-recent-open="${escapeHtml(recentKey(item))}" title="${escapeHtml(item.title)}">
         <span class="recent-item-icon" data-icon-tone="${escapeHtml(recentTone(item))}" aria-hidden="true">${recentSvg(item)}</span>
-        <span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.meta)}</small></span>
+        <span><strong>${escapeHtml(cleanRecentTitle(item.title))}</strong><small>${escapeHtml(humanizeRecentMeta(item.meta))}</small></span>
       </a>
     `;
     }).join("");

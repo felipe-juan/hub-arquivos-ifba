@@ -2,7 +2,7 @@
   "version": "0.4.0",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.868fc602fd2f.js",
+    "app.js": "assets/build/app.2c667cc04a18.js",
     "apps/barema/app.css": "apps/build/barema-app.2ef64e2659a3.css",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.3e08590f218f.js",
     "apps/calendario/app.css": "apps/build/calendario-app.9a6134856e64.css",
@@ -12,20 +12,20 @@
     "apps/fluxogramas/app.css": "apps/build/fluxogramas-app.81f38471e640.css",
     "apps/fluxogramas/data/fluxogramas-data.js": "apps/build/fluxogramas-data.a37b87063d78.js",
     "apps/grade/app.css": "apps/build/grade-app.dbdd88af5dd4.css",
-    "apps/grade/app.js": "apps/build/grade-app.bb48bceb8d59.js",
+    "apps/grade/app.js": "apps/build/grade-app.77fcf670e614.js",
     "apps/grade/planner-core.js": "apps/build/planner-core.df4542e0340a.js",
     "apps/protocolos/app.css": "apps/build/protocolos-app.87dc68b2cf8f.css",
     "apps/protocolos/app.js": "apps/build/protocolos-app.e81c0d9bcae3.js",
     "css/document-viewer.css": "assets/build/document-viewer.343ae12a4c2c.css",
-    "css/hub-tokens.css": "assets/build/hub-tokens.72fc73e125eb.css",
+    "css/hub-tokens.css": "assets/build/hub-tokens.1d8c6d91c93c.css",
     "css/hub-ui.css": "assets/build/hub-ui.86fa6ffe56a7.css",
     "data.js": "assets/build/data.de558fae8067.js",
-    "js/design-system.js": "assets/build/design-system.a9ca6152d8b4.js",
+    "js/design-system.js": "assets/build/design-system.76bf899e7e64.js",
     "js/enhancements.js": "assets/build/enhancements.fa08602c27f5.js",
-    "js/experience.js": "assets/build/experience.9f9a3dad790c.js",
+    "js/experience.js": "assets/build/experience.2a19f1a31cbc.js",
     "js/home-directory.js": "assets/build/home-directory.8c8b3eb015da.js",
     "js/home-preview-modal.js": "assets/build/home-preview-modal.af27ca167808.js",
-    "js/home-tools.js": "assets/build/home-tools.effafd71b856.js",
+    "js/home-tools.js": "assets/build/home-tools.421559d89247.js",
     "js/pdf-runtime.js": "assets/build/pdf-runtime.cf990fb0fd4a.js",
     "js/performance-monitor.js": "assets/build/performance-monitor.fc01eeddbd53.js",
     "js/search-engine.js": "assets/build/search-engine.241e64c24623.js",
@@ -33,6 +33,6 @@
     "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "js/storage.js": "assets/build/storage.788158b25090.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.61935b3e9b43.css"
+    "styles.css": "assets/build/styles.cf7b43ddfdd1.css"
   }
 }

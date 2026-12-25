@@ -538,11 +538,11 @@ try:
         s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn").lower()
         s = re.sub(r"\(\s*t\d+\s*\)", " ", s)
         s = re.sub(r"[^a-z0-9]+", " ", s).strip()
-        eq = rules_ssot.get("canonicalEquivalents", {}) if "rules_ssot" in locals() else {}
+        eq = (globals().get("rules_ssot") or {}).get("canonicalEquivalents", {})
         return eq.get(s, s)
 
     canonical_course_norms: set[str] = set()
-    if "curr_ssot" in locals():
+    if globals().get("curr_ssot"):
         for mat_id in ("bsi2024", "bsi2017"):
             for c in ((curr_ssot.get("matrices") or {}).get(mat_id) or {}).get("courses", []):
                 canonical_course_norms.add(_norm_course(c.get("name", "")))
@@ -562,7 +562,7 @@ try:
         is_opt = "optativa" in norm_disc or str(off.get("semester") or "").lower().startswith("opt")
         if canonical_course_norms and not is_opt and norm_disc not in canonical_course_norms:
             # Allow known elective / special topics courses not in mandatory list if flagged or containing 'topicos'
-            if "topicos" not in norm_disc and "libras" not in norm_disc:
+            if "topicos" not in norm_disc and "libras" not in norm_disc and "lingua brasileira de sinais" not in norm_disc:
                 warnings.append(f"Oferta 2027.1 '{ocode}' ({off.get('discipline')}) sem correspondência exata na matriz canônica")
 
     faq_guides = acad.get("faqGuides")

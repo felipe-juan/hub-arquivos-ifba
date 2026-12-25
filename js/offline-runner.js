@@ -258,7 +258,10 @@
     let lastTs = 0;
     let dead = false;
 
+    const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
     function spawnConfetti(count) {
+      if (prefersReducedMotion()) return;
       const tones = ['primary', 'gold', 'info', 'warn', 'red'];
       for (let i = 0; i < count; i++) {
         particles.push({
@@ -789,9 +792,19 @@
     const onDuckDown = event => { event.preventDefault(); setDuck(true); };
     const onDuckUp = () => setDuck(false);
 
+    const onBlur = () => { setDuck(false); lastTs = 0; };
+    const onVisibility = () => {
+      if (document.hidden) {
+        setDuck(false);
+        lastTs = 0;
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', syncDpr);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibility);
     canvas.addEventListener('pointerdown', onCanvasPointer);
     jumpBtn?.addEventListener('pointerdown', onJumpDown);
     jumpBtn?.addEventListener('pointerup', onJumpUp);
@@ -810,6 +823,8 @@
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('resize', syncDpr);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('pointerdown', onCanvasPointer);
       wrap.remove();
     };
@@ -850,8 +865,17 @@
 
   function mountInline(container) {
     if (!container) return () => {};
+    if (typeof container._hubRunnerCleanup === 'function') {
+      try { container._hubRunnerCleanup(); } catch {}
+      container._hubRunnerCleanup = null;
+    }
     container.innerHTML = '';
-    return createGame(container, { inline: true });
+    const cleanup = createGame(container, { inline: true });
+    container._hubRunnerCleanup = cleanup;
+    return () => {
+      cleanup();
+      if (container._hubRunnerCleanup === cleanup) container._hubRunnerCleanup = null;
+    };
   }
 
   window.HUB_RUNNER = Object.freeze({

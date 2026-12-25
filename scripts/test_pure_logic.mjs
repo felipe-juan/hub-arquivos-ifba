@@ -92,11 +92,16 @@ const markedWithExplicit = planner.markWithPrereqs(fluxData, 'bsi2024', explicit
 const unmarkedKeepExplicit = planner.unmarkWithAutoPrereqs(fluxData, 'bsi2024', markedWithExplicit.next, [govCourse.id], markedWithExplicit.nextAuto);
 assert.ok(unmarkedKeepExplicit.next.has(firstAuto), 'Pré-requisito selecionado explicitamente pelo aluno deve permanecer marcado');
 
-// 4. CAP & Média/Final math (canonical rules)
+// 4. CAP & Média/Final math (canonical rules + IEEE-754 boundaries)
 const cap = planner.computeCAP({ cre: 8.5, nd: 12, rpf: 1, ns: 3 });
 assert.equal(cap.cap, 99);
+assert.equal(planner.computeCAP({ cre: 0, nd: 0, rpf: 0, ns: 0 }).cap, 0);
 assert.equal(planner.computeCAP({ cre: -1, nd: 10, rpf: 0, ns: 2 }), null);
 assert.equal(planner.computeGradeSituation([7.5, 7.0]).status, 'approved');
+assert.equal(planner.computeGradeSituation([6.6, 7.1, 7.3]).status, 'approved', 'IEEE-754 7.0 boundary must approve directly');
+assert.equal(planner.computeGradeSituation([2.3, 2.3, 2.9]).status, 'final_exam', 'IEEE-754 2.5 boundary must allow final exam');
+assert.equal(planner.computeGradeSituation([0, 0]).status, 'failed_direct');
+assert.equal(planner.computeGradeSituation([10, 10]).status, 'approved');
 assert.equal(planner.computeGradeSituation([2.0, 2.4]).status, 'failed_direct');
 const needFinal = planner.computeGradeSituation([5.0, 6.0]); // MP = 5.5 -> PF = 15 - 11 = 4.0
 assert.equal(needFinal.status, 'final_exam');
@@ -135,6 +140,10 @@ const hash = meuBsi.encodeScheduleHash('bsi2024', [peT3.offerCode], academic.off
 assert.ok(hash.startsWith('#g='));
 const decodedHash = meuBsi.decodeScheduleHash(hash, academic.offerings);
 assert.deepEqual(decodedHash, { matrix: 'bsi2024', selectedCodes: [peT3.offerCode] });
+assert.equal(meuBsi.decodeScheduleHash('#g=', academic.offerings), null, 'Empty #g= hash must return null safely');
+assert.equal(meuBsi.decodeScheduleHash('#g=%%%invalid%%%', academic.offerings), null, 'Malformed #g= hash must not throw');
+const outOfRangeHash = meuBsi.decodeScheduleHash('#g=' + Buffer.from('24:99999').toString('base64url'), academic.offerings);
+assert.deepEqual(outOfRangeHash, { matrix: 'bsi2024', selectedCodes: [] }, 'Out-of-range indices must be safely ignored');
 
 // 6. Versioned storage envelope, legacy migration, corrupt JSON & fallback without localStorage
 storage.clearMemory();

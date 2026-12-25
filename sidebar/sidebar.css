@@ -459,7 +459,14 @@
   border-top: 1px solid var(--sb-border);
 }
 
-.sidebar-utility-actions,
+.sidebar-utility-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
 .sidebar-external-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -477,14 +484,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   padding: 0 8px;
   border: 1px solid var(--sb-footer-border);
   border-radius: var(--radius-sm);
   background: var(--sb-footer-bg);
   color: var(--sb-footer-ink);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   line-height: 1;
   text-align: center;
@@ -629,16 +636,35 @@
 /* Global search trigger input in sidebar */
 .sidebar-search-form {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px;
   width: 100%;
   min-width: 0;
   min-height: var(--ctrl-md);
-  padding: 3px 8px 3px 5px;
+  padding: 3px 6px 3px 5px;
   border: 1px solid var(--sb-search-border);
   border-radius: var(--radius-sm);
   background: var(--sb-search-bg);
+}
+
+.sidebar-search-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--radius-xs);
+  background: var(--sb-surface);
+  color: var(--sb-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  pointer-events: none;
+  flex-shrink: 0;
 }
 
 .sidebar-search-form:focus-within {
@@ -840,7 +866,9 @@ html.sidebar-icons-only-preload .sidebar-search-form {
 }
 
 .sidebar-icons-only .sidebar-search-form input,
-html.sidebar-icons-only-preload .sidebar-search-form input {
+html.sidebar-icons-only-preload .sidebar-search-form input,
+.sidebar-icons-only .sidebar-search-kbd,
+html.sidebar-icons-only-preload .sidebar-search-kbd {
   display: none;
 }
 
@@ -1364,6 +1392,7 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
 
 /* Mobile shell (<= 920px) */
 @media (max-width: 920px) {
+  .sidebar-search-kbd { display: none; }
   .hub-app-shell-ready,
   .hub-app-shell-ready.sidebar-icons-only,
   html.sidebar-icons-only-preload body {

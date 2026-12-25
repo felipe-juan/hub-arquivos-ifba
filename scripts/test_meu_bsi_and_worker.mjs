@@ -187,6 +187,38 @@ if (fs.existsSync(workerPath)) {
   assert.equal(okRep.status, 201);
   assert.ok(inserts.some(i => i.sql.includes('update_reports') && i.args[0] === 'Sala de SO'));
 
+  // Strict CORS rejection on untrusted third-party Origin for write routes
+  const evilOriginRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/reports', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://evil.example', 'cf-connecting-ip': '10.0.0.50' },
+    body: JSON.stringify({ item: 'Teste', description: 'Origem maliciosa deve ser bloqueada.' }),
+  }), env);
+  assert.equal(evilOriginRes.status, 403, 'Untrusted origin must be rejected on write endpoints');
+  assert.notEqual(evilOriginRes.headers.get('access-control-allow-origin'), 'https://evil.example');
+
+  // Message payload size limit (> 16 KB -> 413)
+  const hugeMsgRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.51' },
+    body: JSON.stringify({ message: 'x'.repeat(20000) }),
+  }), env);
+  assert.equal(hugeMsgRes.status, 413, 'Oversized chat payload must return 413');
+
+  // D1 logging error must NEVER crash /api/assistant/message (non-blocking via ctx.waitUntil)
+  const failingDb = {
+    prepare() {
+      return { bind() { return { async run() { throw new Error('D1 transient outage'); } }; } };
+    },
+  };
+  let waited = [];
+  const resilientRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.52' },
+    body: JSON.stringify({ message: 'calendario 2027' }),
+  }), { DB: failingDb }, { waitUntil(p) { waited.push(p); } });
+  assert.equal(resilientRes.status, 200, 'Transient D1 error must not crash chat answers');
+  await Promise.all(waited);
+
   // Rate limit check (> 12 writes/min from same IP -> 429)
   let got429 = false;
   for (let k = 0; k < 15; k++) {

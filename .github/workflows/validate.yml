@@ -34,8 +34,10 @@ jobs:
         run: |
           python3 -m pip install brotli
           python3 scripts/check_performance_budget.py
-      - name: Enforce CSS specificity budget
-        run: python3 scripts/audit_css.py
+      - name: Enforce CSS specificity and contrast budget
+        run: |
+          python3 scripts/audit_css.py
+          python3 scripts/audit_contrast.py
       - name: Check JavaScript syntax
         run: |
           node --check app.js
@@ -49,6 +51,15 @@ jobs:
           node --check js/storage.js
           node --check js/design-system.js
           node --check js/where-data.js
+          node --check js/home-tools.js
+          node --check js/home-preview-modal.js
+          node --check js/home-directory.js
+          node --check js/meu-bsi.js
+          node --check js/academic-rules.js
+          node --check js/qr-mini.js
+          node --check js/report-modal.js
+          node --check assets/pixel-mode-fx.js
+          node --check apps/assistente/assistant-core.js
           node --check js/enhancements.js
           node --check js/experience.js
           node --check js/sidebar-quick-search.js
@@ -79,6 +90,8 @@ jobs:
           node --check apps/protocolos/app.js
           node scripts/test_grade_planner.mjs
           node scripts/test_prereq_flow.mjs
+          node scripts/test_pure_logic.mjs
+          node scripts/test_meu_bsi_and_worker.mjs
           node --check scripts/verify_assistente_golden.mjs
           node scripts/verify_assistente_golden.mjs
           node --check scripts/test_assistente_routing.mjs

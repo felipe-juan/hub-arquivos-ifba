@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.72fc73e125eb.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
   <link rel="stylesheet" href="../build/fluxogramas-app.81f38471e640.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
@@ -1197,7 +1197,8 @@ function renderDocs(){
   const docs=currentDocs();const list=$('#docList');
   if(!docs.length){list.innerHTML='<div class="empty">Nenhum PDF vinculado.</div>';clearPdfPreview();return}
   if(state.docIndex>=docs.length) state.docIndex=0;
-  list.innerHTML=docs.map((d,i)=>`<button type="button" class="doc-btn ${i===state.docIndex?'active':''}" data-doc="${i}"><strong>${d[0]}</strong><small>${d[1].split('/').pop()}</small></button>`).join('');
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+  list.innerHTML=docs.map((d,i)=>`<button type="button" class="doc-btn ${i===state.docIndex?'active':''}" data-doc="${i}"><strong>${esc(d[0])}</strong><small>${esc(d[1].split('/').pop())}</small></button>`).join('');
   $$('.doc-btn').forEach(b=>b.onclick=()=>{state.docIndex=Number(b.dataset.doc);clearPdfPreview();safeSavePrefs();renderDocs();requestAnimationFrame(loadPdfPreview)});
   const doc=docs[state.docIndex]||docs[0];const page=recommendedPage();const src=pdfSrc(doc[1],page);
   $('#openPdf').href=src;$('#downloadPdf').href=absoluteDocUrl(doc[1]);$('#downloadPdf').setAttribute('download',doc[1].split('/').pop());
@@ -1242,7 +1243,8 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     applyBtn.hidden = false;
     const creStr = lastParsed.cre != null ? lastParsed.cre.toFixed(2).replace('.', ',') : '—';
     const capStr = lastParsed.cap != null ? lastParsed.cap.toFixed(2).replace('.', ',') : '—';
-    const listHtml = lastParsed.matchedCourses.map(c => `<li><span>${c.semester}º sem. · <strong>${c.name}</strong> (${c.hours}h)</span>${c.grade != null ? `<code>${c.grade.toFixed(1).replace('.', ',')}</code>` : ''}</li>`).join('');
+    const escHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+    const listHtml = lastParsed.matchedCourses.map(c => `<li><span>${c.semester}º sem. · <strong>${escHtml(c.name)}</strong> (${c.hours}h)</span>${c.grade != null ? `<code>${c.grade.toFixed(1).replace('.', ',')}</code>` : ''}</li>`).join('');
     previewBox.innerHTML = `
       <div class="suap-preview-kpis">
         <span class="hub-badge hub-badge--primary">${lastParsed.matchedCourses.length} aprovadas reconhecidas</span>
@@ -1376,7 +1378,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
+<script defer src="../../assets/build/design-system.76bf899e7e64.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

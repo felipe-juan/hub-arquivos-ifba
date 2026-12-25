@@ -887,6 +887,12 @@
       return true;
     };
 
+    window.addEventListener('hashchange', () => {
+      if (/^#.*g=/.test(location.hash) && window.__hubApplySharedHash?.()) {
+        renderAll();
+      }
+    });
+
     els.copyBtn.addEventListener('click', async () => {
       const selected = selectedOfferings();
       if (!selected.length) { showToast('Adicione disciplinas antes de copiar.'); return; }

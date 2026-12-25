@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.72fc73e125eb.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
   <link rel="stylesheet" href="../build/barema-app.2ef64e2659a3.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
@@ -200,12 +200,15 @@
     async function fileToPngBytes(file) {
       const url = URL.createObjectURL(file);
       try {
-        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(`Imagem inválida: ${file.name}`)); i.src = url; });
         const canvas = document.createElement("canvas");
         canvas.width = img.naturalWidth || img.width;
         canvas.height = img.naturalHeight || img.height;
-        canvas.getContext("2d").drawImage(img, 0, 0);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas 2D indisponível para converter imagem.");
+        ctx.drawImage(img, 0, 0);
         const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+        if (!blob) throw new Error(`Não foi possível converter a imagem ${file.name}.`);
         return new Uint8Array(await blob.arrayBuffer());
       } finally { URL.revokeObjectURL(url); }
     }
@@ -231,25 +234,32 @@
           for (const file of files) {
             processed++;
             setPdfStatus(`Mesclando comprovante ${processed}/${totalFiles} (item #${idx + 1}: ${item.title.slice(0, 42)})...`, "info");
-            const bytes = new Uint8Array(await file.arrayBuffer());
-            const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-            if (isPdf) {
-              const srcPdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
-              const pages = await merged.copyPages(srcPdf, srcPdf.getPageIndices());
-              pages.forEach(p => merged.addPage(p));
-            } else {
-              let embedded;
-              if (/image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name)) embedded = await merged.embedJpg(bytes);
-              else if (/image\/png/i.test(file.type) || /\.png$/i.test(file.name)) embedded = await merged.embedPng(bytes);
-              else embedded = await merged.embedPng(await fileToPngBytes(file));
-              const page = merged.addPage([595.28, 841.89]); // A4 portrait
-              const margin = 32;
-              const maxW = 595.28 - margin * 2;
-              const maxH = 841.89 - margin * 2;
-              const scale = Math.min(maxW / embedded.width, maxH / embedded.height, 1);
-              const w = embedded.width * scale;
-              const h = embedded.height * scale;
-              page.drawImage(embedded, { x: (595.28 - w) / 2, y: (841.89 - h) / 2, width: w, height: h });
+            try {
+              const bytes = new Uint8Array(await file.arrayBuffer());
+              const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+              if (isPdf) {
+                const srcPdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+                if (srcPdf.isEncrypted) {
+                  throw new Error(`O PDF "${file.name}" está protegido por senha. Remova a senha antes de mesclar.`);
+                }
+                const pages = await merged.copyPages(srcPdf, srcPdf.getPageIndices());
+                pages.forEach(p => merged.addPage(p));
+              } else {
+                let embedded;
+                if (/image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name)) embedded = await merged.embedJpg(bytes);
+                else if (/image\/png/i.test(file.type) || /\.png$/i.test(file.name)) embedded = await merged.embedPng(bytes);
+                else embedded = await merged.embedPng(await fileToPngBytes(file));
+                const page = merged.addPage([595.28, 841.89]); // A4 portrait
+                const margin = 32;
+                const maxW = 595.28 - margin * 2;
+                const maxH = 841.89 - margin * 2;
+                const scale = Math.min(maxW / embedded.width, maxH / embedded.height, 1);
+                const w = embedded.width * scale;
+                const h = embedded.height * scale;
+                page.drawImage(embedded, { x: (595.28 - w) / 2, y: (841.89 - h) / 2, width: w, height: h });
+              }
+            } catch (fileErr) {
+              throw new Error(`Falha no arquivo "${file.name}" (item #${idx + 1}): ${fileErr?.message || "arquivo corrompido ou formato não suportado."}`);
             }
           }
         }
@@ -282,7 +292,7 @@
     window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();});
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
+<script defer src="../../assets/build/design-system.76bf899e7e64.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>
