@@ -62,6 +62,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
+  <meta name="hub-sync" content="0.4.0-88966c7a" data-sync-date="20/12" />
   <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
@@ -90,7 +91,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="assets/build/hub-ui.86fa6ffe56a7.css" />
-  <link rel="stylesheet" href="assets/build/styles.e597bf725084.css" />
+  <link rel="stylesheet" href="assets/build/styles.f4f64fb8d3a3.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body class="hub-home-page">
@@ -415,7 +416,7 @@
             <div class="attendance-tracker-head">
               <div>
                 <h3>Minhas faltas por disciplina (75%)</h3>
-                <p>Controle rápido salvo neste navegador — toque em <strong>+1 falta</strong> a cada hora-aula perdida (1 noite cheia = 4 aulas).</p>
+                <p>Veja quantos encontros ainda pode faltar com segurança. <strong>+1 falta hoje</strong> desconta o bloco completo do dia (4h ou 2h).</p>
               </div>
               <button type="button" class="secondary-button" id="attendanceImportBtn">Importar da minha grade</button>
             </div>
@@ -427,11 +428,18 @@
               <label class="attendance-ch-field">
                 <span class="sr-only">Carga horária</span>
                 <select id="attendanceCourseCh" aria-label="Carga horária da disciplina">
-                  <option value="60">60h (teto 18)</option>
-                  <option value="30">30h (teto 9)</option>
-                  <option value="45">45h (teto 13)</option>
-                  <option value="75">75h (teto 22)</option>
-                  <option value="90">90h (teto 27)</option>
+                  <option value="60">60h (teto 18 aulas)</option>
+                  <option value="30">30h (teto 9 aulas)</option>
+                  <option value="45">45h (teto 13 aulas)</option>
+                  <option value="75">75h (teto 22 aulas)</option>
+                  <option value="90">90h (teto 27 aulas)</option>
+                </select>
+              </label>
+              <label class="attendance-block-field">
+                <span class="sr-only">Duração do encontro</span>
+                <select id="attendanceCourseBlock" aria-label="Duração de cada encontro">
+                  <option value="4">4h/dia (noite cheia)</option>
+                  <option value="2">2h/dia (meio turno)</option>
                 </select>
               </label>
               <button type="submit" class="secondary-button">+ Adicionar</button>
@@ -546,8 +554,8 @@
 
   <script defer src="assets/build/data.de558fae8067.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
-  <script defer src="assets/build/design-system.76bf899e7e64.js"></script>
-  <script defer src="assets/build/app.1f0e2b88d4d3.js"></script>
+  <script defer src="assets/build/design-system.8f21af5ddc2f.js"></script>
+  <script defer src="assets/build/app.cebd641918f8.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="sidebar/sidebar.js?v=a5c5f4f9"></script>

@@ -3738,7 +3738,7 @@ function setupArchiveViews() {
 
 
 
-/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.1232655c8df0.js */
+/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.f3d9762a705d.js */
 
 
 function renderSidebarLinks() {
@@ -3798,7 +3798,7 @@ function setupNavigation() {
   requestUpdate();
 }
 
-/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.1232655c8df0.js */
+/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.f3d9762a705d.js */
 
 
 function setupFilterToggle() {
@@ -3939,7 +3939,7 @@ function ensurePreviewModal() {
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.1232655c8df0.js"));
+  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.f3d9762a705d.js"));
 }
 
 function loadDeferredFeatureScripts() {

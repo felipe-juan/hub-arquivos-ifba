@@ -3674,10 +3674,17 @@
     const isDownvote = value === 'not-helpful';
     const query = isDownvote ? safeText(priorUserText(message.id)).trim().slice(0, 320) : '';
     const matched = message.meta?.intent !== 'fallback';
+    const route = `${location.pathname}${location.hash || ''}`.slice(0, 160);
+    const itemRef = String(message.meta?.cardId || message.meta?.intent || '').slice(0, 120);
+    const dataVersion = String(window.HUB_UI?.dataVersion || CONFIG.version || '').slice(0, 48);
     await request(CONFIG.feedbackPath || '/api/assistant/feedback', {
       messageId: message.serverId || message.id,
       value,
       reasonCode,
+      reason_chip: reasonCode,
+      route,
+      item_ref: itemRef,
+      data_version: dataVersion,
       comment: safeText(comment).slice(0, 500),
       ...(isDownvote && query ? { query, matched } : {})
     }, 5500);

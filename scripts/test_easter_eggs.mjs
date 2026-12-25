@@ -336,6 +336,8 @@ for (const pageUrl of [
   }
   assert.ok(runner.computeSpeed(2200) > runner.computeSpeed(480), "Speed must ramp up toward Formado");
   assert.ok(runner.computeSpeed(5500) > runner.computeSpeed(2200), "Speed must keep escalating past Formado");
+  assert.ok(runner.computeWaveSpeed(470, 0) > runner.computeWaveSpeed(485, 2.5), "Wave pacing must ease speed during post-milestone breather window");
+  assert.ok(runner.computeWaveSpeed(2210, 3.0) < runner.computeWaveSpeed(2190, 0), "Formado breather window must briefly ease cadence before endless ramp");
   assert.ok(runner.gameOverCopy(900, 900, true).heading.includes("TRANCAMENTO"), "Pre-Formado crash shows Trancamento");
   const postGradOver = runner.gameOverCopy(2600, 2600, true);
   assert.ok(!/trancamento/i.test(postGradOver.heading) && !/trancamento/i.test(postGradOver.sub), "Post-Formado must NEVER show Trancamento");

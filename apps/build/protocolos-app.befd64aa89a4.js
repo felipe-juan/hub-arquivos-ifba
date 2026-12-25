@@ -59,6 +59,16 @@
     ],
   });
 
+  const SITUATION_SHORTCUTS = [
+    { id: 'segunda-chamada', label: 'Perdi uma prova', hint: 'Segunda chamada (até 3 dias úteis)' },
+    { id: 'abono-falta', label: 'Quero abonar falta / atestado', hint: 'Justificativa ou exercício domiciliar' },
+    { id: 'aproveitamento-estudos', label: 'Quero aproveitar matéria de outra faculdade', hint: 'Aproveitamento de estudos (≥ 75%)' },
+    { id: 'revisao-final', label: 'Quero revisar uma nota', hint: 'Revisão de prova ou final (2 dias úteis)' },
+    { id: 'trancamento', label: 'Preciso trancar disciplina ou semestre', hint: 'Trancamento parcial ou total (25%)' },
+    { id: 'quebra-requisito', label: 'Quero quebra de pré-requisito', hint: 'Análise pelo Colegiado de BSI' },
+    { id: 'estagio-experiencia', label: 'Preciso formalizar estágio', hint: 'TCE na CAENS ou aproveitamento CLT/PJ' },
+  ];
+
   const PROTOCOLS = [
     {
       id: 'segunda-chamada',
@@ -66,6 +76,7 @@
       short: 'Perda de prova por motivo justificado',
       legal: 'NAES/IFBA · Art. 114',
       sector: 'Protocolo / CORES → Docente',
+      destination: 'Formulário Oficial de Protocolo (CORES/SEI) + cópia por e-mail ao docente e Coordenação BSI (csi.vdc@ifba.edu.br).',
       email: 'csi.vdc@ifba.edu.br',
       summary: 'Solicitação de nova aplicação de atividade avaliativa perdida por motivo legalmente justificado (saúde, luto, serviço público/militar, representação institucional, etc.).',
       deadlineFn: () => ({
@@ -84,6 +95,32 @@
       ],
       subject: 'Requerimento de Segunda Chamada de Avaliação (Art. 114 NAES)',
       bodyFn: f => `À Coordenação de Registros Escolares (CORES) / Docente ${f.professor}\nIFBA — Campus Vitória da Conquista\n\nEu, ${f.name}, discente regularmente matriculado(a) no curso de Bacharelado em Sistemas de Informação sob a matrícula nº ${f.enrollment}, venho, com fundamento no Art. 114 das Normas Acadêmicas do Ensino Superior (NAES/IFBA), requerer a concessão de avaliação em SEGUNDA CHAMADA na disciplina ${f.discipline}.\n\nJustificativa: ${f.reason}.\n\nAnexo a este protocolo a documentação comprobatória pertinente e coloco-me à disposição para realização da avaliação em data e horário definidos pelo(a) docente.\n\nNestes termos, pede deferimento.\nVitória da Conquista – BA, ${f.today}.\n\n${f.name}\nMatrícula: ${f.enrollment}`,
+    },
+    {
+      id: 'abono-falta',
+      title: 'Abono de Falta / Exercício Domiciliar (Atestado)',
+      short: 'Atestado médico, licença-maternidade ou impedimento legal',
+      legal: 'NAES/IFBA · Dec.-Lei 1.044/69 · Lei 6.202/75',
+      sector: 'Protocolo / CORES → Coordenação BSI',
+      destination: 'Formulário Oficial de Protocolo (CORES/SEI) com envio do atestado em PDF e acompanhamento junto à CORES (cores.vdc@ifba.edu.br).',
+      email: 'cores.vdc@ifba.edu.br',
+      summary: 'Atestado médico comum não elimina falta isolada (por isso existe a margem de 25% da LDB), mas afasta prejuízos em avaliações (Segunda Chamada) e garante Regime de Exercícios Domiciliares em afastamentos prolongados (ex.: ≥ 15 dias médicos ou gestante/licença-maternidade).',
+      deadlineFn: () => ({
+        tone: 'warn',
+        text: 'Protocole em até 3 (três) dias úteis a partir do início do afastamento (ou emissão do atestado) para que o período seja analisado pela CORES e docentes.',
+      }),
+      steps: [
+        'Verifique o período do atestado: para afastamentos longos ou gestante, peça Regime de Exercícios Domiciliares; para falta curta com prova perdida, acione também Segunda Chamada.',
+        'Digitalize o atestado/laudo médico (com CRM, período exato de afastamento e assinatura) em PDF legível.',
+        'Protocole no Formulário Oficial da CORES e avise os docentes das disciplinas afetadas com o número SEI.',
+      ],
+      docs: [
+        'Atestado ou laudo médico oficial em PDF (com CRM, data e quantidade de dias de afastamento)',
+        'Relação das disciplinas matriculadas afetadas no período',
+        'Documento oficial de identificação com foto (RG ou CNH)',
+      ],
+      subject: 'Requerimento de Regime de Exercícios Domiciliares / Justificativa de Faltas',
+      bodyFn: f => `À Coordenação de Registros Escolares (CORES) e à Coordenação de BSI\nIFBA — Campus Vitória da Conquista\n\nEu, ${f.name}, matrícula nº ${f.enrollment}, discente do curso de Bacharelado em Sistemas de Informação, venho, com amparo na NAES/IFBA e na legislação vigente (Decreto-Lei nº 1.044/1969 / Lei nº 6.202/1975), protocolar justificativa documental / pedido de Regime de Exercícios Domiciliares para a(s) disciplina(s): ${f.discipline}.\n\nPeríodo e motivo do afastamento: ${f.reason}.\n\nAnexo a documentação médica/comprobatória oficial em PDF e solicito orientação sobre a realização das atividades compensatórias.\n\nNestes termos, pede deferimento.\nVitória da Conquista – BA, ${f.today}.\n\n${f.name}\nMatrícula: ${f.enrollment}`,
     },
     {
       id: 'quebra-requisito',
@@ -290,28 +327,41 @@
   const state = {
     activeId: PROTOCOLS[0].id,
     calendar: null,
+    academic: null,
     acpPpc: '2024',
     acpQuery: '',
+    generatorMounted: null,
+    checkedDocs: {},
   };
 
   const els = {
+    situationGrid: document.getElementById('protoSituationGrid'),
     list: document.getElementById('protoList'),
+    detail: document.getElementById('protoDetail'),
     title: document.getElementById('protoTitle'),
     summary: document.getElementById('protoSummary'),
     badges: document.getElementById('protoBadges'),
     deadline: document.getElementById('protoDeadlineCallout'),
+    destinationBox: document.getElementById('protoDestinationBox'),
     steps: document.getElementById('protoSteps'),
     requiredDocs: document.getElementById('protoRequiredDocs'),
+    checklistProgress: document.getElementById('protoChecklistProgress'),
     acpSection: document.getElementById('acpLookupSection'),
     acpSearch: document.getElementById('acpSearch'),
     acpList: document.getElementById('acpList'),
+    openGeneratorBtn: document.getElementById('openProtoGeneratorBtn'),
+    generatorBody: document.getElementById('protoGeneratorBody'),
+    activeCoursePills: document.getElementById('protoActiveCoursePills'),
     reqName: document.getElementById('reqName'),
     reqEnrollment: document.getElementById('reqEnrollment'),
+    reqShift: document.getElementById('reqShift'),
     reqDiscipline: document.getElementById('reqDiscipline'),
     reqProfessor: document.getElementById('reqProfessor'),
     reqReason: document.getElementById('reqReason'),
     reqPreview: document.getElementById('reqPreview'),
     copyBtn: document.getElementById('copyReqBtn'),
+    printBtn: document.getElementById('printReqBtn'),
+    saveProfileBtn: document.getElementById('saveProtoProfileBtn'),
     emailBtn: document.getElementById('emailCoordBtn'),
     openProtocolBtn: document.getElementById('openProtocolBtn'),
     toast: document.getElementById('protoToast'),
@@ -349,7 +399,17 @@
     }
   }
 
+  function renderSituations() {
+    if (!els.situationGrid) return;
+    els.situationGrid.innerHTML = SITUATION_SHORTCUTS.map(s => `
+      <button type="button" class="proto-situation-card${s.id === state.activeId ? ' active' : ''}" data-situation-id="${escapeHtml(s.id)}" aria-pressed="${s.id === state.activeId ? 'true' : 'false'}">
+        <strong>${escapeHtml(s.label)}</strong>
+        <small>${escapeHtml(s.hint)}</small>
+      </button>`).join('');
+  }
+
   function renderNav() {
+    renderSituations();
     els.list.innerHTML = PROTOCOLS.map(p => `
       <button type="button" role="tab" aria-selected="${p.id === state.activeId ? 'true' : 'false'}" class="proto-item${p.id === state.activeId ? ' active' : ''}" data-proto-id="${escapeHtml(p.id)}">
         <strong>${escapeHtml(p.title)}</strong>
@@ -375,32 +435,64 @@
       </div>`).join('');
   }
 
-  function renderRequiredDocs(p) {
-    if (!els.requiredDocs) return;
-    const docIcon = window.HUB_ICONS?.svg
-      ? window.HUB_ICONS.svg('file', 16)
-      : '<svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6"/></svg>';
-    els.requiredDocs.innerHTML = p.docs.map(doc => `
-      <li class="proto-doc-item">
-        <span class="proto-doc-icon" aria-hidden="true">${docIcon}</span>
-        <span>${escapeHtml(doc)}</span>
-      </li>`).join('');
+  function updateChecklistProgress(p) {
+    if (!els.checklistProgress) return;
+    const set = state.checkedDocs[p.id] || new Set();
+    const total = p.docs.length;
+    const done = [...set].filter(i => i < total).length;
+    els.checklistProgress.textContent = done === total && total > 0 ? `${done}/${total} prontos ✓` : `${done}/${total} prontos`;
+    els.checklistProgress.className = `hub-badge ${done === total && total > 0 ? 'hub-badge--primary' : ''}`;
   }
 
-  function renderGenerator(p) {
-    const fields = {
-      name: els.reqName.value.trim() || '[SEU NOME COMPLETO]',
-      enrollment: els.reqEnrollment.value.trim() || '[SUA MATRÍCULA SUAP]',
-      discipline: els.reqDiscipline.value.trim() || '[NOME E CÓDIGO DA DISCIPLINA]',
-      professor: els.reqProfessor.value.trim() || '[NOME DO(A) DOCENTE]',
-      reason: els.reqReason.value.trim() || '[DESCREVA BREVEMENTE O MOTIVO / COMPROVANTE ANEXADO]',
-      today: todayPtBr(),
-    };
-    const body = p.bodyFn(fields);
-    els.reqPreview.value = body;
-    els.emailBtn.href = `mailto:${p.email}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(body)}`;
-    els.emailBtn.textContent = `E-mail (${p.email})`;
-    els.openProtocolBtn.href = PROTOCOL_FORM_URL;
+  function renderRequiredDocs(p) {
+    if (!els.requiredDocs) return;
+    const checked = state.checkedDocs[p.id] || new Set();
+    els.requiredDocs.innerHTML = p.docs.map((doc, idx) => `
+      <li class="proto-doc-item${checked.has(idx) ? ' is-checked' : ''}">
+        <label class="proto-doc-check">
+          <input type="checkbox" data-doc-idx="${idx}"${checked.has(idx) ? ' checked' : ''} />
+          <span>${escapeHtml(doc)}</span>
+        </label>
+      </li>`).join('');
+    updateChecklistProgress(p);
+  }
+
+  let generatorScriptPromise = null;
+  function loadGeneratorModule() {
+    if (window.HUB_PROTO_GENERATOR?.ready) return Promise.resolve(window.HUB_PROTO_GENERATOR);
+    if (!generatorScriptPromise) {
+      generatorScriptPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = './generator.js';
+        s.defer = true;
+        s.onload = () => resolve(window.HUB_PROTO_GENERATOR);
+        s.onerror = () => reject(new Error('Não foi possível carregar o gerador de requerimentos.'));
+        document.head.appendChild(s);
+      });
+    }
+    return generatorScriptPromise;
+  }
+
+  async function ensureGeneratorOpen() {
+    if (!els.generatorBody) return;
+    try {
+      const mod = await loadGeneratorModule();
+      els.generatorBody.hidden = false;
+      if (els.openGeneratorBtn) els.openGeneratorBtn.hidden = true;
+      if (mod?.mount) {
+        state.generatorMounted = mod.mount({
+          els,
+          getProtocol: currentProtocol,
+          getAcademic: () => state.academic,
+          todayPtBr,
+          showToast,
+          escapeHtml,
+          PROTOCOL_FORM_URL,
+        });
+      }
+    } catch (err) {
+      showToast(err.message || 'Erro ao abrir gerador.');
+    }
   }
 
   function renderDetail() {
@@ -413,13 +505,17 @@
     const dl = p.deadlineFn(state.calendar);
     els.deadline.className = `hub-callout hub-callout--${dl.tone || 'info'}`;
     els.deadline.innerHTML = `<div><strong>Prazo &amp; Calendário 2027:</strong> ${escapeHtml(dl.text)}</div>`;
+    if (els.destinationBox) {
+      const destText = p.destination || `Formulário Oficial de Protocolo (CORES/SEI) · Setor: ${p.sector} · E-mail: ${p.email}`;
+      els.destinationBox.innerHTML = `<strong>Destino exato de envio:</strong> <span>${escapeHtml(destText)}</span>`;
+    }
     els.steps.innerHTML = p.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('');
     renderAcpLookup();
     renderRequiredDocs(p);
-    renderGenerator(p);
+    if (state.generatorMounted?.updatePreview) state.generatorMounted.updatePreview();
   }
 
-  function selectProtocol(id, pushHash = true) {
+  function selectProtocol(id, pushHash = true, scrollIntoView = false) {
     const match = PROTOCOLS.find(p => p.id === id);
     if (!match) return;
     state.activeId = match.id;
@@ -428,13 +524,35 @@
     }
     renderNav();
     renderDetail();
+    if (scrollIntoView && window.innerWidth <= 960) {
+      els.detail?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function bindEvents() {
+    els.situationGrid?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-situation-id]');
+      if (btn) selectProtocol(btn.dataset.situationId, true, true);
+    });
+
     els.list.addEventListener('click', event => {
       const btn = event.target.closest('[data-proto-id]');
       if (btn) selectProtocol(btn.dataset.protoId);
     });
+
+    els.requiredDocs?.addEventListener('change', event => {
+      const input = event.target.closest('input[data-doc-idx]');
+      if (!input) return;
+      const p = currentProtocol();
+      const idx = Number(input.dataset.docIdx);
+      if (!state.checkedDocs[p.id]) state.checkedDocs[p.id] = new Set();
+      if (input.checked) state.checkedDocs[p.id].add(idx);
+      else state.checkedDocs[p.id].delete(idx);
+      input.closest('.proto-doc-item')?.classList.toggle('is-checked', input.checked);
+      updateChecklistProgress(p);
+    });
+
+    els.openGeneratorBtn?.addEventListener('click', () => ensureGeneratorOpen());
 
     els.acpSearch.addEventListener('input', () => {
       state.acpQuery = els.acpSearch.value;
@@ -451,20 +569,6 @@
         });
         renderAcpLookup();
       });
-    });
-
-    [els.reqName, els.reqEnrollment, els.reqDiscipline, els.reqProfessor, els.reqReason].forEach(el => {
-      el.addEventListener('input', () => renderGenerator(currentProtocol()));
-    });
-
-    els.copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(els.reqPreview.value);
-        showToast('Requerimento copiado! Cole no formulário de Protocolo ou e-mail.');
-      } catch (_) {
-        els.reqPreview.select();
-        showToast('Selecione e copie o texto acima.');
-      }
     });
 
     window.addEventListener('hashchange', () => {
@@ -484,6 +588,7 @@
       const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache' });
       if (res.ok) {
         const academic = await res.json();
+        state.academic = academic;
         state.calendar = academic.calendar2027?.semesters || null;
         renderDetail();
       }

@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#14532d" />
   <title>Protocolos e Requerimentos BSI — IFBA Vitória da Conquista</title>
   <meta name="description" content="Gere requerimentos acadêmicos de BSI no IFBA Vitória da Conquista: segunda chamada, quebra de pré-requisito, trancamento, aproveitamento, ACP, CORES e SEI." />
   <meta name="robots" content="index, follow" />
@@ -41,6 +40,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
+  <meta name="hub-sync" content="0.4.0-88966c7a" data-sync-date="20/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
-  <link rel="stylesheet" href="../build/protocolos-app.87dc68b2cf8f.css" />
+  <link rel="stylesheet" href="../build/protocolos-app.39cfcda1f02c.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body>
@@ -92,9 +92,17 @@
       </div>
     </header>
 
+    <section class="proto-situations hub-card" aria-labelledby="protoSituationsTitle">
+      <div class="proto-situations-head">
+        <span class="hub-inst-kicker">Atalho direto · sem jargão administrativo</span>
+        <h2 id="protoSituationsTitle">O que aconteceu? Escolha sua situação</h2>
+      </div>
+      <div id="protoSituationGrid" class="proto-situation-grid" role="group" aria-label="Situações reais do estudante"></div>
+    </section>
+
     <section class="proto-workspace" aria-label="Solicitações acadêmicas">
       <aside class="hub-card proto-nav-card" aria-labelledby="protoNavTitle">
-        <h2 id="protoNavTitle">Solicitações frequentes (9)</h2>
+        <h2 id="protoNavTitle">Todos os protocolos (10)</h2>
         <div id="protoList" class="proto-list" role="tablist" aria-label="Tipos de protocolo"></div>
       </aside>
 
@@ -109,6 +117,7 @@
           </div>
 
           <div id="protoDeadlineCallout" class="hub-callout"></div>
+          <div id="protoDestinationBox" class="proto-destination-box"></div>
 
           <div class="hub-callout proto-official-notice" role="note">
             <span class="proto-notice-icon" aria-hidden="true">
@@ -144,9 +153,10 @@
           <div>
             <div class="proto-checklist-bar">
               <div>
-                <h3 id="checklistTitle">Documentos necessários para anexar</h3>
-                <p class="proto-doc-helper">Reúna estes arquivos em PDF antes de abrir o formulário oficial — esta lista é apenas informativa e não envia nem valida arquivos junto ao IFBA.</p>
+                <h3 id="checklistTitle">Checklist de anexos obrigatórios</h3>
+                <p class="proto-doc-helper">Marque cada documento à medida que separar os PDFs — tudo fica salvo apenas no seu navegador.</p>
               </div>
+              <span id="protoChecklistProgress" class="hub-badge">0/0 prontos</span>
             </div>
             <ul id="protoRequiredDocs" class="proto-doc-list"></ul>
           </div>
@@ -155,40 +165,56 @@
         <section class="hub-card proto-detail-card" aria-labelledby="generatorTitle">
           <div class="proto-detail-head">
             <div>
-              <h2 id="generatorTitle">Gerador de Texto Formal de Requerimento</h2>
-              <p>Os campos abaixo ficam apenas no seu navegador e montam o texto pronto para colar no formulário de Protocolo ou e-mail institucional.</p>
+              <h2 id="generatorTitle">Gerador de Requerimento Pré-preenchido</h2>
+              <p>Puxa automaticamente seus dados do <strong>Meu BSI</strong> (nome, matrícula, turno e disciplinas em curso) sob demanda para copiar ou imprimir em PDF.</p>
             </div>
+            <button type="button" id="openProtoGeneratorBtn" class="hub-button hub-button--primary hub-button--sm">Preparar requerimento</button>
           </div>
 
-          <div class="proto-form-grid">
-            <label>Nome completo
-              <input id="reqName" class="hub-field" type="text" placeholder="Seu nome completo" />
-            </label>
-            <label>Matrícula (SUAP)
-              <input id="reqEnrollment" class="hub-field" type="text" placeholder="Ex.: 20241BSI0001" />
-            </label>
-            <label>Disciplina / Componente
-              <input id="reqDiscipline" class="hub-field" type="text" placeholder="Ex.: Banco de Dados I (SISV14)" />
-            </label>
-            <label>Docente / Setor (opcional)
-              <input id="reqProfessor" class="hub-field" type="text" placeholder="Ex.: Prof. Fulano / CORES / Coordenação BSI" />
-            </label>
-            <label class="wide">Detalhamento / Justificativa específica
-              <input id="reqReason" class="hub-field" type="text" placeholder="Ex.: atestado médico do dia 14/04/2027, choque de estágio, etc." />
-            </label>
-          </div>
+          <div id="protoGeneratorBody" class="proto-generator-body" hidden>
+            <div id="protoActiveCoursePills" class="proto-active-courses" hidden></div>
 
-          <label class="sr-only" for="reqPreview">Texto gerado do requerimento</label>
-          <textarea id="reqPreview" class="proto-preview" readonly></textarea>
+            <div class="proto-form-grid">
+              <label>Nome completo
+                <input id="reqName" class="hub-field" type="text" placeholder="Seu nome completo" />
+              </label>
+              <label>Matrícula (SUAP)
+                <input id="reqEnrollment" class="hub-field" type="text" placeholder="Ex.: 20241BSI0001" />
+              </label>
+              <label>Turno
+                <select id="reqShift" class="hub-field">
+                  <option value="Noturno">Noturno (padrão BSI)</option>
+                  <option value="Vespertino">Vespertino</option>
+                  <option value="Matutino">Matutino</option>
+                </select>
+              </label>
+              <label>Disciplina / Componente
+                <input id="reqDiscipline" class="hub-field" type="text" placeholder="Ex.: Banco de Dados I (SISV14)" />
+              </label>
+              <label>Docente / Setor (opcional)
+                <input id="reqProfessor" class="hub-field" type="text" placeholder="Ex.: Prof. Fulano / CORES / Coordenação BSI" />
+              </label>
+              <label class="wide">Detalhamento / Justificativa específica
+                <input id="reqReason" class="hub-field" type="text" placeholder="Ex.: atestado médico do dia 14/04/2027, choque de estágio, etc." />
+              </label>
+            </div>
 
-          <div class="proto-actions-row">
-            <button type="button" id="copyReqBtn" class="hub-button hub-button--primary">Copiar requerimento</button>
-            <a id="openProtocolBtn" class="hub-button hub-button--ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Abrir Formulário de Protocolo ↗</a>
-            <a id="emailCoordBtn" class="hub-button hub-button--ghost" href="mailto:csi.vdc@ifba.edu.br">Enviar por e-mail</a>
+            <label class="sr-only" for="reqPreview">Texto gerado do requerimento</label>
+            <textarea id="reqPreview" class="proto-preview" readonly></textarea>
+
+            <div class="proto-actions-row">
+              <button type="button" id="copyReqBtn" class="hub-button hub-button--primary">Copiar requerimento</button>
+              <button type="button" id="printReqBtn" class="hub-button hub-button--secondary">Imprimir / Salvar PDF</button>
+              <button type="button" id="saveProtoProfileBtn" class="hub-button hub-button--ghost">Salvar dados no Meu BSI</button>
+              <a id="openProtocolBtn" class="hub-button hub-button--ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Abrir Formulário Oficial ↗</a>
+              <a id="emailCoordBtn" class="hub-button hub-button--ghost" href="mailto:csi.vdc@ifba.edu.br">Enviar por e-mail</a>
+            </div>
           </div>
         </section>
       </div>
     </section>
+
+    <section id="protoPrintSheet" class="proto-print-sheet" aria-hidden="true"></section>
 
     <div class="hub-source-bar">
       <span>Base normativa: NAES/IFBA (Res. CONSUP 2024), Calendário Acadêmico 2027 (SEI 23281.008223/2026-59), Res. CONSEPE 153/2024 (ACP · SEI 4432283), IN PROEN 003/2025 e Regulamento de Estágio BSI 2023.</span>
@@ -209,8 +235,8 @@
   <div id="protoToast" class="proto-toast" role="status" aria-live="polite" hidden></div>
 
   <script defer src="../../assets/build/data.de558fae8067.js"></script>
-  <script defer src="../../assets/build/design-system.76bf899e7e64.js"></script>
-  <script defer src="../build/protocolos-app.e81c0d9bcae3.js"></script>
+  <script defer src="../../assets/build/design-system.8f21af5ddc2f.js"></script>
+  <script defer src="../build/protocolos-app.befd64aa89a4.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

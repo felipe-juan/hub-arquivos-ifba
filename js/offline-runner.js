@@ -89,6 +89,17 @@
     return Math.round(305 + pre + post);
   }
 
+  function computeWaveSpeed(pts, breatherTimer = 0) {
+    const base = computeSpeed(pts);
+    const ms = getMilestone(pts);
+    const span = Math.max(1, ms.nextScore - ms.score);
+    const tierPct = Math.max(0, Math.min(1, (Math.max(0, Number(pts) || 0) - ms.score) / span));
+    // Build intensity toward each milestone peak, then ease briefly (~2.6s) right after unlocking
+    const peakBoost = Math.round(28 * Math.sin(tierPct * Math.PI * 0.5));
+    const breatherEase = breatherTimer > 0 ? Math.round(48 * Math.min(1, breatherTimer / 2.6)) : 0;
+    return Math.max(285, base + peakBoost - breatherEase);
+  }
+
   function gameOverCopy(pts, hi, isNewBest) {
     const ms = getMilestone(pts);
     const finalScore = Math.floor(pts);
@@ -287,6 +298,7 @@
     let milestoneFlash = 0;
     let milestoneBanner = '';
     let celebrationTimer = 0;
+    let breatherTimer = 0;
     let overCooldown = 0;
     let rafId = 0;
     let lastTs = 0;
@@ -331,6 +343,7 @@
       milestoneFlash = 0;
       milestoneBanner = '';
       celebrationTimer = 0;
+      breatherTimer = 0;
       overCooldown = 0;
       status = 'running';
       updateBadge(currentMilestone);
@@ -467,20 +480,21 @@
     function playerHitbox() {
       const h = player.ducking && player.grounded ? player.duckH : player.h;
       const w = player.ducking && player.grounded ? 36 : player.w;
+      // Slightly generous inward pixel margin so close jumps feel fair and crisp
       return {
-        x: player.x + 4,
-        y: player.y - h + 4,
-        w: w - 8,
-        h: h - 7,
+        x: player.x + 6,
+        y: player.y - h + 6,
+        w: Math.max(10, w - 12),
+        h: Math.max(10, h - 10),
       };
     }
 
     function obstacleHitbox(obs) {
       return {
-        x: obs.x + 3,
-        y: obs.y - obs.h + 3,
-        w: obs.w - 6,
-        h: obs.h - 6,
+        x: obs.x + 5,
+        y: obs.y - obs.h + 5,
+        w: Math.max(8, obs.w - 10),
+        h: Math.max(8, obs.h - 9),
       };
     }
 
@@ -704,7 +718,7 @@
         player.animTime += dt;
         // Score rate gently accelerates at higher speeds for rewarding endless play
         score += dt * (15 + Math.max(0, speed - 305) * 0.015);
-        speed = computeSpeed(score);
+        speed = computeWaveSpeed(score, breatherTimer);
         groundOffset += speed * dt;
 
         const nextMs = getMilestone(score);
@@ -713,6 +727,7 @@
           currentMilestone = nextMs;
           updateBadge(currentMilestone);
           milestoneFlash = justGraduated ? 3.2 : 2.1;
+          breatherTimer = justGraduated ? 3.0 : 2.5;
           if (justGraduated) {
             celebrationTimer = 3.2;
             milestoneBanner = 'FORMADO EM BSI! MODO INFINITO LIBERADO!';
@@ -729,6 +744,7 @@
         }
         if (milestoneFlash > 0) milestoneFlash = Math.max(0, milestoneFlash - dt);
         if (celebrationTimer > 0) celebrationTimer = Math.max(0, celebrationTimer - dt);
+        if (breatherTimer > 0) breatherTimer = Math.max(0, breatherTimer - dt);
 
         // Physics
         player.vy += 1740 * dt;
@@ -755,13 +771,14 @@
           if (c.x + c.w < 0) c.x = LOGICAL_W + 20 + Math.random() * 80;
         }
 
-        // Obstacles with smooth tightening interval past Formado
+        // Obstacles with wave-paced breather spacing right after milestone unlocks
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           const patternMult = spawnPattern();
+          const breatherMult = breatherTimer > 0 ? 1.32 : 1.0;
           const minGap = Math.max(0.52, 1.36 - (speed - 305) / 680);
           const variance = Math.max(0.28, 0.64 - (speed - 305) / 1400);
-          spawnTimer = (minGap + Math.random() * variance) * patternMult;
+          spawnTimer = (minGap + Math.random() * variance) * patternMult * breatherMult;
         }
 
         const pBox = playerHitbox();
@@ -920,6 +937,7 @@
     formatHudGoal,
     formatFooterHint,
     computeSpeed,
+    computeWaveSpeed,
     gameOverCopy,
     GRADUATION_SCORE,
   });

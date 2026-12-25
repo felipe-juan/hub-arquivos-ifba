@@ -137,13 +137,17 @@ assert.equal(colacao.total.done, 260, 'ACEX (90h) não pode ser contado em dupli
 assert.equal(colacao.rule60.target, 1854);
 
 const hash = meuBsi.encodeScheduleHash('bsi2024', [peT3.offerCode], academic.offerings);
-assert.ok(hash.startsWith('#g='));
+assert.ok(hash.startsWith('#g=271.24.'));
 const decodedHash = meuBsi.decodeScheduleHash(hash, academic.offerings);
-assert.deepEqual(decodedHash, { matrix: 'bsi2024', selectedCodes: [peT3.offerCode] });
+assert.equal(decodedHash.matrix, 'bsi2024');
+assert.equal(decodedHash.format, 'compact');
+assert.deepEqual(decodedHash.selectedCodes, [peT3.offerCode]);
 assert.equal(meuBsi.decodeScheduleHash('#g=', academic.offerings), null, 'Empty #g= hash must return null safely');
 assert.equal(meuBsi.decodeScheduleHash('#g=%%%invalid%%%', academic.offerings), null, 'Malformed #g= hash must not throw');
 const outOfRangeHash = meuBsi.decodeScheduleHash('#g=' + Buffer.from('24:99999').toString('base64url'), academic.offerings);
-assert.deepEqual(outOfRangeHash, { matrix: 'bsi2024', selectedCodes: [] }, 'Out-of-range indices must be safely ignored');
+assert.equal(outOfRangeHash.matrix, 'bsi2024');
+assert.equal(outOfRangeHash.format, 'legacy');
+assert.deepEqual(outOfRangeHash.selectedCodes, [], 'Out-of-range indices must be safely ignored');
 
 // 6. Versioned storage envelope, legacy migration, corrupt JSON & fallback without localStorage
 storage.clearMemory();

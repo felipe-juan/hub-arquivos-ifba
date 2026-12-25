@@ -39,6 +39,7 @@
 </script>
 <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
+  <meta name="hub-sync" content="0.4.0-88966c7a" data-sync-date="20/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -68,7 +69,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.81f38471e640.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.cab877d2f9ee.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body>
@@ -200,7 +201,7 @@
 </div><div class="toast" id="toast"></div>
 <script src="../../assets/build/storage.788158b25090.js"></script>
 <script src="../../js/academic-rules.js?v=5d508087"></script>
-<script src="../../js/meu-bsi.js?v=cf30ada0"></script>
+<script src="../../js/meu-bsi.js?v=71e9c60b"></script>
 <script src="../build/fluxogramas-data.a37b87063d78.js"></script>
 <script src="../build/planner-core.df4542e0340a.js"></script>
 <script>
@@ -1235,24 +1236,90 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     lastParsed = api.parseSuapTranscript(rawText, DATA, targetMatrix);
     if (!previewBox || !applyBtn) return;
     previewBox.hidden = false;
-    if (!lastParsed.matchedCourses.length) {
+    const matched = lastParsed.matchedCourses || [];
+    const inProg = lastParsed.inProgressCourses || [];
+    const unrec = lastParsed.unrecognizedItems || [];
+    if (!matched.length && !inProg.length && !unrec.length) {
       applyBtn.hidden = true;
-      previewBox.innerHTML = '<strong>Nenhuma disciplina aprovada reconhecida nesta matriz.</strong><p>Verifique se copiou as linhas com status APR/APROVADO do histórico SUAP ou troque a matriz (PPC 2024 / 2017).</p>';
+      previewBox.innerHTML = '<strong>Nenhuma disciplina reconhecida nesta matriz.</strong><p>Verifique se copiou as linhas do histórico SUAP (APR, MATR, DISP) ou troque a matriz (PPC 2024 / 2017).</p>';
       return;
     }
     applyBtn.hidden = false;
     const creStr = lastParsed.cre != null ? lastParsed.cre.toFixed(2).replace('.', ',') : '—';
     const capStr = lastParsed.cap != null ? lastParsed.cap.toFixed(2).replace('.', ',') : '—';
     const escHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
-    const listHtml = lastParsed.matchedCourses.map(c => `<li><span>${c.semester}º sem. · <strong>${escHtml(c.name)}</strong> (${c.hours}h)</span>${c.grade != null ? `<code>${c.grade.toFixed(1).replace('.', ',')}</code>` : ''}</li>`).join('');
+    const catalogOpts = (lastParsed.catalog || [])
+      .map(c => `<option value="${escHtml(c.id)}">${c.semester}º sem. · ${escHtml(c.name)}</option>`)
+      .join('');
+
+    const reviewRows = [
+      ...matched.map(c => ({ ...c, defaultStatus: 'completed' })),
+      ...inProg.map(c => ({ ...c, defaultStatus: 'in_progress' })),
+    ];
+
+    const listHtml = reviewRows.map(c => {
+      const notePill = c.matchNote && c.matchNote !== 'Aprovada'
+        ? `<span class="suap-note-tag">${escHtml(c.matchNote)}</span>`
+        : '';
+      return `<li class="suap-review-row">
+        <div class="suap-review-info">
+          <span>${c.semester}º sem. · <strong>${escHtml(c.name)}</strong> (${c.hours}h)</span>
+          <span class="suap-review-sub">${c.grade != null ? `Nota ${c.grade.toFixed(1).replace('.', ',')} ` : ''}${notePill}</span>
+        </div>
+        <select class="suap-status-select" data-suap-course-id="${escHtml(c.id)}" data-suap-course-name="${escHtml(c.name)}" aria-label="Status de ${escHtml(c.name)}">
+          <option value="completed"${c.defaultStatus === 'completed' ? ' selected' : ''}>Concluída</option>
+          <option value="in_progress"${c.defaultStatus === 'in_progress' ? ' selected' : ''}>Em curso</option>
+          <option value="ignore">Ignorar</option>
+        </select>
+      </li>`;
+    }).join('');
+
+    const unrecHtml = unrec.length ? `
+      <div class="suap-unrec-box">
+        <strong>Revisar não reconhecidas (${unrec.length}) — equivalências, dispensas ou optativas</strong>
+        <ul class="suap-preview-list">${unrec.map((item, idx) => `
+          <li class="suap-review-row suap-review-row--unrec">
+            <div class="suap-review-info">
+              <span>${escHtml(item.raw)}</span>
+              <span class="suap-review-sub">${escHtml(item.note)}</span>
+            </div>
+            <div class="suap-unrec-controls">
+              <select class="suap-map-select" data-unrec-map="${idx}" aria-label="Associar à disciplina da matriz">
+                <option value="">— Não associar —</option>
+                ${catalogOpts}
+              </select>
+              <select class="suap-status-select" data-unrec-status="${idx}" aria-label="Status do item não reconhecido">
+                <option value="completed"${item.suggestedStatus === 'completed' ? ' selected' : ''}>Concluída</option>
+                <option value="in_progress"${item.suggestedStatus === 'in_progress' ? ' selected' : ''}>Em curso</option>
+                <option value="ignore" selected>Ignorar</option>
+              </select>
+            </div>
+          </li>`).join('')}
+        </ul>
+      </div>` : '';
+
     previewBox.innerHTML = `
+      <div class="suap-review-summary">
+        <strong>${matched.length} concluída${matched.length === 1 ? '' : 's'} · ${inProg.length} em curso · ${unrec.length} não reconhecida${unrec.length === 1 ? '' : 's'}</strong>
+        <span>Revise exceções (equivalências, dispensas ou optativas) antes de aplicar ao Meu BSI.</span>
+      </div>
       <div class="suap-preview-kpis">
-        <span class="hub-badge hub-badge--primary">${lastParsed.matchedCourses.length} aprovadas reconhecidas</span>
-        <span class="hub-badge">CRE est.: ${creStr}</span>
+        <span class="hub-badge hub-badge--primary">CRE est.: ${creStr}</span>
         <span class="hub-badge">CAP est.: ${capStr}</span>
         <span class="hub-badge">RPF: ${lastParsed.rpf} · NS: ${lastParsed.ns}</span>
       </div>
-      <ul class="suap-preview-list">${listHtml}</ul>`;
+      ${reviewRows.length ? `<ul class="suap-preview-list">${listHtml}</ul>` : ''}
+      ${unrecHtml}`;
+
+    previewBox.querySelectorAll('[data-unrec-map]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const idx = sel.dataset.unrecMap;
+        const st = previewBox.querySelector(`[data-unrec-status="${idx}"]`);
+        if (st && sel.value && st.value === 'ignore') {
+          st.value = unrec[Number(idx)]?.suggestedStatus || 'completed';
+        }
+      });
+    });
   }
 
   async function handlePdfFile(file) {
@@ -1276,7 +1343,33 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
   parseBtn?.addEventListener('click', () => renderSuapPreview(textInput?.value || ''));
 
   applyBtn?.addEventListener('click', () => {
-    if (!lastParsed || !lastParsed.matchedCourses.length) return;
+    if (!lastParsed || !previewBox) return;
+    const selectedCompletedIds = [];
+    const selectedInProgressNames = [];
+    const catalogById = new Map((lastParsed.catalog || []).map(c => [c.id, c]));
+
+    previewBox.querySelectorAll('[data-suap-course-id]').forEach(sel => {
+      const id = sel.dataset.suapCourseId;
+      const name = sel.dataset.suapCourseName || catalogById.get(id)?.name || '';
+      if (sel.value === 'completed') selectedCompletedIds.push(id);
+      else if (sel.value === 'in_progress' && name) selectedInProgressNames.push(name);
+    });
+
+    previewBox.querySelectorAll('[data-unrec-map]').forEach(sel => {
+      const id = sel.value;
+      if (!id) return;
+      const idx = sel.dataset.unrecMap;
+      const st = previewBox.querySelector(`[data-unrec-status="${idx}"]`)?.value || 'ignore';
+      const course = catalogById.get(id);
+      if (st === 'completed') selectedCompletedIds.push(id);
+      else if (st === 'in_progress' && course?.name) selectedInProgressNames.push(course.name);
+    });
+
+    if (!selectedCompletedIds.length && !selectedInProgressNames.length) {
+      toast('Marque ao menos uma disciplina como Concluída ou Em curso antes de aplicar.');
+      return;
+    }
+
     if (state.version !== lastParsed.matrixId) {
       state.course = 'sistemas-de-informacao';
       state.version = lastParsed.matrixId;
@@ -1286,12 +1379,20 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     const prevAuto = loadAuto(prevDone);
     const nextDone = new Set(prevDone);
     const nextAuto = new Set(prevAuto);
-    lastParsed.matchedCourses.forEach(c => { nextDone.add(c.id); nextAuto.delete(c.id); });
+    selectedCompletedIds.forEach(id => { nextDone.add(id); nextAuto.delete(id); });
     saveProgress(nextDone, nextAuto);
-    api.saveProfile({ cre: lastParsed.cre, nd: lastParsed.nd, rpf: lastParsed.rpf, ns: lastParsed.ns, cap: lastParsed.cap });
+    api.saveProfile({
+      cre: lastParsed.cre,
+      nd: nextDone.size,
+      rpf: lastParsed.rpf,
+      ns: lastParsed.ns,
+      cap: lastParsed.cap,
+      inProgress: [...new Set(selectedInProgressNames)],
+    });
     suapDlg?.close?.();
     renderAll();
-    toast(`${lastParsed.matchedCourses.length} disciplinas importadas do histórico SUAP!`, () => { saveProgress(prevDone, prevAuto); renderAll(); });
+    const msg = `${selectedCompletedIds.length} concluída(s)${selectedInProgressNames.length ? ` e ${selectedInProgressNames.length} em curso` : ''} aplicadas ao Meu BSI!`;
+    toast(msg, () => { saveProgress(prevDone, prevAuto); renderAll(); });
   });
 
   $('#copyMeuBsiLinkBtn')?.addEventListener('click', async () => {
@@ -1378,7 +1479,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.76bf899e7e64.js"></script>
+<script defer src="../../assets/build/design-system.8f21af5ddc2f.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

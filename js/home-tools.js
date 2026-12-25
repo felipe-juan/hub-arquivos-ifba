@@ -54,12 +54,94 @@
     { start: "2027-12-16", end: "2027-12-22", label: "Provas Finais — 2027.2", kind: "avaliacao" },
   ];
 
+  const DAY_ORDER = ["segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado"];
+
+  function inferBlockHours(offering) {
+    if (!offering) return 4;
+    const hoursStr = String(offering.hours || "");
+    const slotsStr = String(offering.timeSlots || "");
+    const slotCount = (slotsStr.match(/\(\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\)/g) || []).length;
+    const days = Array.isArray(offering.days) && offering.days.length ? offering.days : (offering.day ? [offering.day] : []);
+    if (days.length >= 2 && slotCount <= 4) return 2;
+    if (slotCount === 2) return 2;
+    if (/18h30.*20h20|20h20.*22h/i.test(hoursStr) && /18h30/i.test(hoursStr)) return 4;
+    if ((Number(offering.credits) || 4) <= 2) return 2;
+    return 4;
+  }
+
+  function computeAttendanceMargin({ ch = 60, absences = 0, blockHours = 4, lessonsRatio = 1.2, maxAbsencePct = 0.25 } = {}) {
+    const validCh = [30, 45, 60, 75, 90].includes(Number(ch)) ? Number(ch) : 60;
+    const block = Number(blockHours) === 2 ? 2 : 4;
+    const totalLessons = Math.round(validCh * lessonsRatio);
+    const maxAbsenceLessons = Math.floor(totalLessons * maxAbsencePct);
+    const usedLessons = Math.max(0, Math.floor(Number(absences) || 0));
+    const remainingLessons = maxAbsenceLessons - usedLessons;
+    const remainingMeetings = remainingLessons < 0 ? 0 : Math.floor(remainingLessons / block);
+    const maxMeetings = Math.floor(maxAbsenceLessons / block);
+    const attendancePct = Math.max(0, Math.min(100, ((totalLessons - usedLessons) / totalLessons) * 100));
+
+    let stateKey = "safe";
+    let stateLabel = "Seguro";
+    let marginText = `Ainda pode faltar ${remainingMeetings} encontro${remainingMeetings === 1 ? "" : "s"}`;
+
+    if (remainingLessons < 0) {
+      stateKey = "danger";
+      stateLabel = "Reprovado por falta";
+      marginText = `Limite de 25% excedido (${usedLessons}/${maxAbsenceLessons} aulas)`;
+    } else if (remainingMeetings === 0) {
+      stateKey = "limit";
+      stateLabel = "No limite";
+      marginText = remainingLessons === 0
+        ? "Não pode mais faltar (0 encontros)"
+        : `0 encontros inteiros (${remainingLessons} aula${remainingLessons === 1 ? "" : "s"} de folga)`;
+    } else if (remainingMeetings === 1 || (maxAbsenceLessons > 0 && usedLessons / maxAbsenceLessons >= 0.6)) {
+      stateKey = "warn";
+      stateLabel = "Atenção";
+      marginText = `Ainda pode faltar ${remainingMeetings} encontro${remainingMeetings === 1 ? "" : "s"}`;
+    }
+
+    return {
+      ch: validCh,
+      blockHours: block,
+      totalLessons,
+      maxAbsenceLessons,
+      usedLessons,
+      remainingLessons,
+      remainingMeetings,
+      maxMeetings,
+      attendancePct,
+      stateKey,
+      stateLabel,
+      marginText,
+    };
+  }
+
+  function readAttendanceEntries() {
+    const raw = window.HUB_STORAGE
+      ? window.HUB_STORAGE.getVersioned(ATTENDANCE_STORAGE_KEY, 1, [])
+      : [];
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(item => item && typeof item.name === "string" && item.name.trim())
+      .map(item => ({
+        id: String(item.id || item.name),
+        name: item.name.trim().slice(0, 80),
+        ch: [30, 45, 60, 75, 90].includes(Number(item.ch)) ? Number(item.ch) : 60,
+        blockHours: Number(item.blockHours) === 2 ? 2 : 4,
+        absences: Math.max(0, Math.floor(Number(item.absences) || 0)),
+      }));
+  }
+
   let academicCachePromise = null;
+  let academicMetaDate = "";
   function loadAcademicOfferings() {
     if (!academicCachePromise) {
       academicCachePromise = fetch("apps/assistente/offline-academic.json", { cache: "default" })
         .then(res => (res.ok ? res.json() : null))
-        .then(json => (Array.isArray(json?.offerings) ? json.offerings : []))
+        .then(json => {
+          if (json?.updatedAt) academicMetaDate = String(json.updatedAt);
+          return Array.isArray(json?.offerings) ? json.offerings : [];
+        })
         .catch(() => []);
     }
     return academicCachePromise;
@@ -117,52 +199,108 @@
     return null;
   }
 
+  function findNextScheduledClasses(offerings, codeSet, todayIdx) {
+    const matched = offerings.filter(off => codeSet.has(off.offerCode));
+    if (!matched.length) return { dayLabel: "", isToday: false, classes: [] };
+    for (let offset = 0; offset < 7; offset += 1) {
+      const idx = (todayIdx + offset) % 7;
+      const key = DAY_INDEX_KEYS[idx];
+      const hit = matched.filter(off => {
+        const days = Array.isArray(off.days) && off.days.length ? off.days : (off.day ? [off.day] : []);
+        return days.some(d => normDay(d) === key);
+      });
+      if (hit.length) {
+        return {
+          dayLabel: offset === 0 ? `Hoje (${DAY_LABELS[key]})` : (offset === 1 ? `Amanhã (${DAY_LABELS[key]})` : DAY_LABELS[key]),
+          isToday: offset === 0,
+          classes: hit,
+        };
+      }
+    }
+    return { dayLabel: "", isToday: false, classes: [] };
+  }
+
+  function readSyncDateText() {
+    const raw = academicMetaDate || window.HUB_UI?.syncDate || "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      const [, m, d] = raw.split("-");
+      return `${d}/${m}`;
+    }
+    return raw || "";
+  }
+
   async function setupHojeNoIfba() {
     const host = document.getElementById("hojeNoIfba");
     if (!host) return;
     const now = new Date();
-    const todayKey = DAY_INDEX_KEYS[now.getDay()] || "domingo";
-    const todayLabel = DAY_LABELS[todayKey] || "Hoje";
+    const todayIdx = now.getDay();
     const deadline = nextUpcomingDeadline(now);
     const savedCodes = readSavedGradeCodes();
+    const attendanceEntries = readAttendanceEntries();
 
-    let todayClasses = [];
+    const rules = window.HUB_ACADEMIC_RULES || {};
+    const lessonsRatio = Number(rules.attendance?.lessonsPerClockHour) || 1.2;
+    const maxAbsencePct = (Number(rules.attendance?.maxAbsencePct) || 25) / 100;
+
+    const criticalCourses = attendanceEntries
+      .map(item => ({ item, calc: computeAttendanceMargin({ ...item, lessonsRatio, maxAbsencePct }) }))
+      .filter(x => x.calc.stateKey !== "safe")
+      .sort((a, b) => a.calc.remainingLessons - b.calc.remainingLessons);
+
+    let nextClassInfo = { dayLabel: "", isToday: false, classes: [] };
     if (savedCodes.length) {
       const offerings = await loadAcademicOfferings();
-      const codeSet = new Set(savedCodes);
-      todayClasses = offerings.filter(off => {
-        if (!codeSet.has(off.offerCode)) return false;
-        const days = Array.isArray(off.days) && off.days.length ? off.days : (off.day ? [off.day] : []);
-        return days.some(d => normDay(d) === todayKey);
-      });
+      nextClassInfo = findNextScheduledClasses(offerings, new Set(savedCodes), todayIdx);
     }
 
-    if (!deadline && !savedCodes.length) {
+    if (!deadline && !savedCodes.length && !criticalCourses.length) {
       host.hidden = true;
       return;
     }
 
-    const classesHtml = savedCodes.length
-      ? (todayClasses.length
-        ? `<div class="hoje-ifba-classes">
-            <span class="hoje-ifba-kicker">Sua grade hoje (${escapeHtml(todayLabel)})</span>
+    const nextClassHtml = savedCodes.length
+      ? (nextClassInfo.classes.length
+        ? `<div class="hoje-ifba-slot">
+            <span class="hoje-ifba-kicker">Próxima aula · ${escapeHtml(nextClassInfo.dayLabel)}</span>
             <div class="hoje-ifba-pills">
-              ${todayClasses.map(item => {
+              ${nextClassInfo.classes.slice(0, 2).map(item => {
                 const roomText = item.room && !/n[aã]o informada/i.test(item.room) ? ` · ${item.room}` : "";
-                const timeText = item.hours || "18h30–22h";
+                const timeText = item.hours || "18h30–20h10 / 20h20–22h";
                 return `<span class="hoje-class-pill"><strong>${escapeHtml(item.discipline)}</strong><small>${escapeHtml(timeText)}${escapeHtml(roomText)}</small></span>`;
               }).join("")}
             </div>
           </div>`
-        : `<div class="hoje-ifba-classes">
-            <span class="hoje-ifba-kicker">Sua grade hoje (${escapeHtml(todayLabel)})</span>
-            <span class="hoje-empty-note">Sem aulas na sua grade hoje (${savedCodes.length} disciplina${savedCodes.length === 1 ? "" : "s"} salva${savedCodes.length === 1 ? "" : "s"}).</span>
+        : `<div class="hoje-ifba-slot">
+            <span class="hoje-ifba-kicker">Sua grade salva</span>
+            <span class="hoje-empty-note">${savedCodes.length} disciplina${savedCodes.length === 1 ? "" : "s"} selecionada${savedCodes.length === 1 ? "" : "s"}</span>
           </div>`)
-      : "";
+      : `<div class="hoje-ifba-slot">
+          <span class="hoje-ifba-kicker">Próxima aula</span>
+          <a class="hoje-cta-inline" href="apps/grade/" target="_blank" rel="noopener noreferrer">Salve sua grade 2027.1 para ver aqui ↗</a>
+        </div>`;
+
+    const criticalHtml = criticalCourses.length
+      ? `<div class="hoje-ifba-slot hoje-ifba-slot--alert">
+          <span class="hoje-ifba-kicker">Faltas críticas (${criticalCourses.length})</span>
+          <button type="button" class="hoje-alert-btn is-${escapeHtml(criticalCourses[0].calc.stateKey)}" data-jump-attendance>
+            <span class="hoje-alert-dot" aria-hidden="true"></span>
+            <strong>${escapeHtml(criticalCourses[0].calc.stateLabel)}:</strong>
+            <span>${escapeHtml(criticalCourses[0].item.name)} (${escapeHtml(criticalCourses[0].calc.remainingMeetings === 0 ? "0 encontros" : `${criticalCourses[0].calc.remainingMeetings} enc.`)})</span>
+          </button>
+        </div>`
+      : (attendanceEntries.length
+        ? `<div class="hoje-ifba-slot">
+            <span class="hoje-ifba-kicker">Frequência (75%)</span>
+            <button type="button" class="hoje-alert-btn is-safe" data-jump-attendance>
+              <span class="hoje-alert-dot" aria-hidden="true"></span>
+              <strong>Seguro</strong> · ${attendanceEntries.length} disciplina${attendanceEntries.length === 1 ? "" : "s"} acompanhada${attendanceEntries.length === 1 ? "" : "s"}
+            </button>
+          </div>`
+        : "");
 
     const deadlineHtml = deadline
-      ? `<div class="hoje-ifba-deadline">
-          <span class="hoje-ifba-kicker">Próximo marco · Calendário 2027</span>
+      ? `<div class="hoje-ifba-slot">
+          <span class="hoje-ifba-kicker">Próximo prazo · Calendário 2027</span>
           <div class="hoje-deadline-row">
             <span class="hoje-deadline-badge">${escapeHtml(deadline.badge)}</span>
             <strong>${escapeHtml(deadline.label)}</strong>
@@ -171,20 +309,32 @@
         </div>`
       : "";
 
+    const syncDate = readSyncDateText();
+    const syncHtml = syncDate ? `<span class="hoje-sync-pill" id="hubSyncBadge" title="Última sincronização dos dados acadêmicos offline">Dados sincronizados em ${escapeHtml(syncDate)}</span>` : "";
+
     host.innerHTML = `
       <div class="hoje-ifba-head">
-        <h2 id="hojeIfbaTitle" class="hoje-ifba-title">Hoje no IFBA</h2>
+        <div class="hoje-ifba-title-group">
+          <h2 id="hojeIfbaTitle" class="hoje-ifba-title">Hoje no IFBA</h2>
+          ${syncHtml}
+        </div>
         <div class="hoje-ifba-links">
-          <a class="hoje-ifba-link" href="apps/grade/" target="_blank" rel="noopener noreferrer">${savedCodes.length ? "Ver grade" : "Montar grade"} ↗</a>
-          <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário 2027 ↗</a>
+          <a class="hoje-ifba-link" href="apps/grade/" target="_blank" rel="noopener noreferrer">${savedCodes.length ? "Grade" : "Montar grade"} ↗</a>
+          <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário ↗</a>
         </div>
       </div>
       <div class="hoje-ifba-body">
-        ${classesHtml}
+        ${nextClassHtml}
+        ${criticalHtml}
         ${deadlineHtml}
       </div>
     `;
     host.hidden = false;
+
+    host.querySelector("[data-jump-attendance]")?.addEventListener("click", () => {
+      document.getElementById("calcTabFaltas")?.click();
+      document.getElementById("attendanceTrackerCard")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   }
 
   function setupAttendanceTracker(lessonsRatio, maxAbsencePct) {
@@ -192,24 +342,10 @@
     const formEl = document.getElementById("attendanceAddForm");
     const nameInput = document.getElementById("attendanceCourseName");
     const chSelect = document.getElementById("attendanceCourseCh");
+    const blockSelect = document.getElementById("attendanceCourseBlock");
     const importBtn = document.getElementById("attendanceImportBtn");
     const statusEl = document.getElementById("attendanceImportStatus");
     if (!listEl) return;
-
-    function readEntries() {
-      const raw = window.HUB_STORAGE
-        ? window.HUB_STORAGE.getVersioned(ATTENDANCE_STORAGE_KEY, 1, [])
-        : [];
-      if (!Array.isArray(raw)) return [];
-      return raw
-        .filter(item => item && typeof item.name === "string" && item.name.trim())
-        .map(item => ({
-          id: String(item.id || item.name),
-          name: item.name.trim().slice(0, 80),
-          ch: [30, 45, 60, 75, 90].includes(Number(item.ch)) ? Number(item.ch) : 60,
-          absences: Math.max(0, Math.floor(Number(item.absences) || 0)),
-        }));
-    }
 
     function saveEntries(entries) {
       if (window.HUB_STORAGE) window.HUB_STORAGE.setVersioned(ATTENDANCE_STORAGE_KEY, 1, entries);
@@ -221,7 +357,7 @@
       statusEl.hidden = !msg;
     }
 
-    let entries = readEntries();
+    let entries = readAttendanceEntries();
 
     function render() {
       if (!entries.length) {
@@ -232,30 +368,25 @@
         return;
       }
       listEl.innerHTML = entries.map(item => {
-        const total = Math.round(item.ch * lessonsRatio);
-        const maxAbs = Math.floor(total * maxAbsencePct);
-        const rem = maxAbs - item.absences;
-        const pct = Math.max(0, ((total - item.absences) / total) * 100);
-        const tone = rem < 0 ? "danger" : rem <= 4 ? "warn" : "ok";
-        const marginText = rem < 0
-          ? `Reprovado por falta (${item.absences}/${maxAbs})`
-          : `Restam ${rem} aula${rem === 1 ? "" : "s"} (teto ${maxAbs})`;
+        const calc = computeAttendanceMargin({ ...item, lessonsRatio, maxAbsencePct });
         return `
-          <div class="attendance-item is-${tone}" data-att-id="${escapeHtml(item.id)}">
+          <div class="attendance-item is-${escapeHtml(calc.stateKey)}" data-att-id="${escapeHtml(item.id)}">
             <div class="attendance-item-info">
               <div class="attendance-item-title">
                 <strong>${escapeHtml(item.name)}</strong>
-                <span class="attendance-ch-pill">${item.ch}h · ${total} aulas</span>
+                <span class="attendance-traffic-badge is-${escapeHtml(calc.stateKey)}"><span class="attendance-traffic-dot" aria-hidden="true"></span>${escapeHtml(calc.stateLabel)}</span>
+                <span class="attendance-ch-pill">${calc.ch}h · bloco ${calc.blockHours}h</span>
               </div>
               <div class="attendance-item-meta">
-                <span class="attendance-pct">${pct.toFixed(1).replace(".", ",")}% presença</span>
-                <span class="attendance-margin">${escapeHtml(marginText)}</span>
+                <strong class="attendance-margin">${escapeHtml(calc.marginText)}</strong>
+                <span class="attendance-pct">${calc.attendancePct.toFixed(1).replace(".", ",")}% presença (${calc.usedLessons}/${calc.maxAbsenceLessons} aulas)</span>
               </div>
             </div>
             <div class="attendance-item-actions">
-              <button type="button" class="attendance-step-btn" data-att-dec="${escapeHtml(item.id)}" aria-label="Remover 1 falta de ${escapeHtml(item.name)}" ${item.absences <= 0 ? "disabled" : ""}>−1</button>
-              <span class="attendance-count" aria-label="Faltas acumuladas">${item.absences}</span>
-              <button type="button" class="attendance-step-btn attendance-step-plus" data-att-inc="${escapeHtml(item.id)}" aria-label="Adicionar 1 falta em ${escapeHtml(item.name)}">+1 falta</button>
+              <button type="button" class="attendance-step-btn" data-att-dec="${escapeHtml(item.id)}" aria-label="Desfazer 1 aula de falta em ${escapeHtml(item.name)}" ${item.absences <= 0 ? "disabled" : ""}>−1</button>
+              <span class="attendance-count" aria-label="Aulas faltadas">${item.absences}</span>
+              <button type="button" class="attendance-step-btn attendance-step-plus" data-att-today="${escapeHtml(item.id)}" aria-label="Registrar 1 falta hoje (${calc.blockHours} aulas) em ${escapeHtml(item.name)}">+1 falta hoje</button>
+              <button type="button" class="attendance-util-btn" data-att-inc="${escapeHtml(item.id)}" aria-label="Somar 1 aula avulsa de falta em ${escapeHtml(item.name)}" title="Somar 1 aula avulsa">+1h</button>
               <button type="button" class="attendance-util-btn" data-att-reset="${escapeHtml(item.id)}" aria-label="Zerar faltas de ${escapeHtml(item.name)}" title="Zerar faltas">↺</button>
               <button type="button" class="attendance-util-btn" data-att-remove="${escapeHtml(item.id)}" aria-label="Remover ${escapeHtml(item.name)}" title="Remover disciplina">×</button>
             </div>
@@ -267,11 +398,15 @@
     listEl.addEventListener("click", event => {
       const btn = event.target.closest("button");
       if (!btn) return;
+      const todayId = btn.dataset.attToday;
       const inc = btn.dataset.attInc;
       const dec = btn.dataset.attDec;
       const rst = btn.dataset.attReset;
       const rem = btn.dataset.attRemove;
-      if (inc) {
+      if (todayId) {
+        const found = entries.find(e => e.id === todayId);
+        if (found) found.absences += (found.blockHours === 2 ? 2 : 4);
+      } else if (inc) {
         const found = entries.find(e => e.id === inc);
         if (found) found.absences += 1;
       } else if (dec) {
@@ -287,6 +422,7 @@
       }
       saveEntries(entries);
       render();
+      setupHojeNoIfba();
     });
 
     formEl?.addEventListener("submit", event => {
@@ -294,12 +430,14 @@
       const name = String(nameInput?.value || "").trim();
       if (!name) { nameInput?.focus(); return; }
       const ch = Number(chSelect?.value) || 60;
+      const blockHours = Number(blockSelect?.value) === 2 ? 2 : 4;
       const id = `manual:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 6)}`;
-      entries.push({ id, name: name.slice(0, 80), ch, absences: 0 });
+      entries.push({ id, name: name.slice(0, 80), ch, blockHours, absences: 0 });
       saveEntries(entries);
       if (nameInput) nameInput.value = "";
-      setStatus(`Disciplina "${name}" adicionada.`);
+      setStatus(`Disciplina "${name}" adicionada (${ch}h · encontro de ${blockHours}h).`);
       render();
+      setupHojeNoIfba();
     });
 
     importBtn?.addEventListener("click", async () => {
@@ -323,12 +461,14 @@
         const credits = Number(off.credits) || 4;
         const rawCh = credits * 15;
         const ch = [30, 45, 60, 75, 90].includes(rawCh) ? rawCh : 60;
-        entries.push({ id, name: off.discipline, ch, absences: 0 });
+        const blockHours = inferBlockHours(off);
+        entries.push({ id, name: off.discipline, ch, blockHours, absences: 0 });
         existingIds.add(id);
         added += 1;
       }
       saveEntries(entries);
       render();
+      setupHojeNoIfba();
       setStatus(added > 0
         ? `${added} disciplina${added === 1 ? "" : "s"} importada${added === 1 ? "" : "s"} da sua grade salva.`
         : "Todas as disciplinas da sua grade já estão na lista.");

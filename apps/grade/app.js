@@ -887,7 +887,19 @@
         b.setAttribute('aria-pressed', String(active));
       });
       if (els.sharedBanner && els.sharedText) {
-        els.sharedText.textContent = `Visualizando grade compartilhada (${parsed.selectedCodes.length} disciplina(s) · ${state.matrix === 'bsi2017' ? 'PPC 2017' : 'PPC 2024'}).`;
+        const picked = state.offerings.filter(o => state.selectedCodes.has(o.offerCode));
+        const totalCredits = picked.reduce((sum, o) => sum + (Number(o.credits) || 4), 0);
+        const totalHours = totalCredits * 15;
+        const clashes = CORE.detectClashes ? CORE.detectClashes(picked) : [];
+        const clashLabel = clashes.length ? `${clashes.length} choque(s)` : 'Sem choques';
+        els.sharedText.textContent = `Grade compartilhada · ${state.period} (${state.matrix === 'bsi2017' ? 'PPC 2017' : 'PPC 2024'}) · ${picked.length} disciplina(s) · ${totalHours}h (${totalCredits} cr.) · ${clashLabel}`;
+        const pillsHost = document.getElementById('sharedSchedulePills');
+        if (pillsHost) {
+          pillsHost.innerHTML = picked.map(o => {
+            const day = Array.isArray(o.days) && o.days.length ? o.days.join('/') : (o.day || '');
+            return `<span class="grade-shared-pill">${escapeHtml(o.discipline)} · ${escapeHtml(day)}</span>`;
+          }).join('');
+        }
         els.sharedBanner.hidden = false;
       }
       refreshPrereqs();

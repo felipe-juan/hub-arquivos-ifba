@@ -256,25 +256,64 @@
     return { matrixId, count: resolvedIds.length, scheduleCount: (snapshot.g || []).length };
   }
 
-  /** Shareable schedule URL hash (#g=...) for Montador de Grade */
-  function encodeScheduleHash(matrixId, selectedCodes, offerings = []) {
+  /** Compact, WhatsApp-resilient schedule URL hash (#g=271.24.0-3-7...) with full legacy base64 compatibility */
+  const SCHEDULE_VERSION_CODE = '271';
+
+  function encodeScheduleHash(matrixId, selectedCodes, offerings = [], versionCode = SCHEDULE_VERSION_CODE) {
     const m = matrixId === 'bsi2017' ? '17' : '24';
     const indexByCode = new Map(offerings.map((o, idx) => [o.offerCode, idx]));
-    const parts = [];
+    const idxList = [];
+    const fallbackCodes = [];
     for (const code of selectedCodes || []) {
-      if (indexByCode.has(code)) parts.push(String(indexByCode.get(code)));
-      else parts.push(encodeURIComponent(String(code)));
+      if (indexByCode.has(code)) idxList.push(indexByCode.get(code));
+      else if (code) fallbackCodes.push(String(code));
     }
-    const payload = `${m}:${parts.join(',')}`;
-    return `#g=${b64UrlEncode(payload)}`;
+    const sortedUnique = [...new Set(idxList)].sort((a, b) => a - b);
+    const tokens = sortedUnique.map(n => n.toString(36));
+    for (const raw of [...new Set(fallbackCodes)]) {
+      tokens.push(`x${b64UrlEncode(raw)}`);
+    }
+    const ver = String(versionCode || SCHEDULE_VERSION_CODE).replace(/[^a-z0-9]/gi, '') || SCHEDULE_VERSION_CODE;
+    return `#g=${ver}.${m}.${tokens.join('-')}`;
   }
 
   function decodeScheduleHash(hash, offerings = []) {
-    const match = String(hash || '').match(/(?:^|[#&])g=([A-Za-z0-9_-]+)/);
-    if (!match) return null;
+    const rawMatch = String(hash || '').match(/(?:^|[#&])g=([A-Za-z0-9._~-]+)/);
+    if (!rawMatch) return null;
+    // Strip accidental trailing punctuation from WhatsApp/chat auto-linking
+    const payload = rawMatch[1].replace(/[.,;:!?)]+$/, '');
+    if (!payload) return null;
+
+    // 1. New compact versioned format: <ver>.<17|24>.<base36-tokens>
+    const compactMatch = payload.match(/^([a-z0-9]{2,6})\.(17|24)\.([a-z0-9_-]*)$/i);
+    if (compactMatch) {
+      const version = compactMatch[1];
+      const matrix = compactMatch[2] === '17' ? 'bsi2017' : 'bsi2024';
+      const listPart = compactMatch[3];
+      const tokens = listPart ? listPart.split('-').filter(Boolean) : [];
+      const selectedCodes = [];
+      for (const tok of tokens) {
+        if (/^x[A-Za-z0-9_-]+$/.test(tok)) {
+          try {
+            const code = b64UrlDecode(tok.slice(1));
+            if (offerings.some(o => o.offerCode === code)) selectedCodes.push(code);
+          } catch {}
+        } else if (/^[a-z0-9]+$/i.test(tok)) {
+          const idx = parseInt(tok, 36);
+          if (Number.isInteger(idx) && idx >= 0 && idx < offerings.length && offerings[idx]?.offerCode) {
+            selectedCodes.push(offerings[idx].offerCode);
+          }
+        }
+      }
+      return { version, matrix, selectedCodes: [...new Set(selectedCodes)], format: 'compact' };
+    }
+
+    // 2. Legacy base64url format: #g=<b64Url("24:0,3,7")>
     try {
-      const decoded = b64UrlDecode(match[1]);
+      const decoded = b64UrlDecode(payload);
+      if (!decoded.includes(':')) return null;
       const [mPart, listPart = ''] = decoded.split(':');
+      if (mPart !== '17' && mPart !== '24') return null;
       const matrix = mPart === '17' ? 'bsi2017' : 'bsi2024';
       const tokens = listPart ? listPart.split(',').filter(Boolean) : [];
       const selectedCodes = [];
@@ -283,12 +322,61 @@
           const item = offerings[Number(tok)];
           if (item?.offerCode) selectedCodes.push(item.offerCode);
         } else {
-          const code = decodeURIComponent(tok);
-          if (offerings.some(o => o.offerCode === code)) selectedCodes.push(code);
+          try {
+            const code = decodeURIComponent(tok);
+            if (offerings.some(o => o.offerCode === code)) selectedCodes.push(code);
+          } catch {}
         }
       }
-      return { matrix, selectedCodes: [...new Set(selectedCodes)] };
+      return { version: 'legacy', matrix, selectedCodes: [...new Set(selectedCodes)], format: 'legacy' };
     } catch { return null; }
+  }
+
+  /** Real-meeting attendance margin helper (NAES 75% frequency / 25% absence ceiling) */
+  function computeAttendanceMargin({ ch = 60, absences = 0, blockHours = 4, lessonsRatio = 1.2, maxAbsencePct = 0.25 } = {}) {
+    const validCh = [30, 45, 60, 75, 90].includes(Number(ch)) ? Number(ch) : 60;
+    const block = Number(blockHours) === 2 ? 2 : 4;
+    const totalLessons = Math.round(validCh * lessonsRatio);
+    const maxAbsenceLessons = Math.floor(totalLessons * maxAbsencePct);
+    const usedLessons = Math.max(0, Math.floor(Number(absences) || 0));
+    const remainingLessons = maxAbsenceLessons - usedLessons;
+    const remainingMeetings = remainingLessons < 0 ? 0 : Math.floor(remainingLessons / block);
+    const maxMeetings = Math.floor(maxAbsenceLessons / block);
+    const attendancePct = Math.max(0, Math.min(100, ((totalLessons - usedLessons) / totalLessons) * 100));
+
+    let stateKey = 'safe';
+    let stateLabel = 'Seguro';
+    let marginText = `Ainda pode faltar ${remainingMeetings} encontro${remainingMeetings === 1 ? '' : 's'}`;
+    if (remainingLessons < 0) {
+      stateKey = 'danger';
+      stateLabel = 'Reprovado por falta';
+      marginText = `Limite de 25% excedido (${usedLessons}/${maxAbsenceLessons} aulas)`;
+    } else if (remainingMeetings === 0) {
+      stateKey = 'limit';
+      stateLabel = 'No limite';
+      marginText = remainingLessons === 0
+        ? 'Não pode mais faltar (0 encontros)'
+        : `0 encontros inteiros (${remainingLessons} aula${remainingLessons === 1 ? '' : 's'} de folga)`;
+    } else if (remainingMeetings === 1 || (maxAbsenceLessons > 0 && usedLessons / maxAbsenceLessons >= 0.6)) {
+      stateKey = 'warn';
+      stateLabel = 'Atenção';
+      marginText = `Ainda pode faltar ${remainingMeetings} encontro${remainingMeetings === 1 ? '' : 's'}`;
+    }
+
+    return {
+      ch: validCh,
+      blockHours: block,
+      totalLessons,
+      maxAbsenceLessons,
+      usedLessons,
+      remainingLessons,
+      remainingMeetings,
+      maxMeetings,
+      attendancePct,
+      stateKey,
+      stateLabel,
+      marginText,
+    };
   }
 
   /** 100% Client-side SUAP Transcript Parser (supports pasted text or extracted PDF text) */
@@ -313,7 +401,9 @@
 
     const lines = text.split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
     const matchedMap = new Map();
+    const inProgressMap = new Map();
     const unmatchedApproved = [];
+    const unrecognizedItems = [];
     const semestersSeen = new Set();
     let rpfCount = 0;
     let weightedSum = 0;
@@ -321,7 +411,6 @@
     let gradeSum = 0;
     let gradeCount = 0;
 
-    // Detect explicit CRE / IRA / Coeficiente in header if present
     let explicitCre = null;
     const creMatch = text.match(/(?:cre|coeficiente\s+de\s+rendimento(?:\s+escolar)?|ira)\s*[:=\-]?\s*(\d{1,2}[.,]\d{1,2})/i);
     if (creMatch) {
@@ -330,8 +419,35 @@
     }
 
     const approvedRe = /\b(?:APR|APROVAD[OA]|APROV\.?|DISP(?:ENS(?:A|AD[OA]))?|APROVEIT(?:AMENTO)?|CUMPRID[OA]|EQUIV(?:ALENTE)?|INTEGRALIZAD[OA]|ISENT[OA])\b/i;
+    const equivRe = /\b(?:DISP(?:ENS(?:A|AD[OA]))?|APROVEIT(?:AMENTO)?|EQUIV(?:ALENTE)?|ISENT[OA])\b/i;
+    const inProgressRe = /\b(?:MATR(?:ICULAD[OA])?|CURSANDO|EM\s+CURSO)\b/i;
     const repFaltaRe = /\b(?:REPF|RF|REPROVAD[OA]\s+POR\s+FALTA|REP\.?\s*FALTA)\b/i;
-    const repRe = /\b(?:REP|REPROVAD[OA]|TRANC(?:ADO|AMENTO)?|CANCELAD[OA]|MATR(?:ICULAD[OA])?|CURSANDO|EM\s+CURSO)\b/i;
+    const repRe = /\b(?:REP|REPROVAD[OA]|TRANC(?:ADO|AMENTO)?|CANCELAD[OA])\b/i;
+
+    function matchCatalogCourse(line) {
+      const normLine = norm(line);
+      let bestCourse = null;
+      let viaAlias = false;
+      for (const c of catalog) {
+        if (!c.normName || c.normName.length < 4) continue;
+        if (` ${normLine} `.includes(` ${c.normName} `)) {
+          if (!bestCourse || c.normName.length > bestCourse.normName.length) bestCourse = c;
+        }
+      }
+      if (!bestCourse) {
+        const rawNorm = String(line).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        for (const [alias, canonical] of Object.entries(EQUIVALENTS)) {
+          if (` ${rawNorm} `.includes(` ${alias} `)) {
+            const found = catalog.find(c => c.normName === canonical);
+            if (found && (!bestCourse || alias.length > bestCourse.normName.length)) {
+              bestCourse = found;
+              viaAlias = true;
+            }
+          }
+        }
+      }
+      return { course: bestCourse, viaAlias };
+    }
 
     for (const line of lines) {
       const semHits = line.match(/\b(20[12]\d\.[12])\b/g);
@@ -342,14 +458,31 @@
         continue;
       }
 
+      const isInProgress = inProgressRe.test(line) && !approvedRe.test(line) && !repRe.test(line);
+      if (isInProgress) {
+        const { course, viaAlias } = matchCatalogCourse(line);
+        if (course && !matchedMap.has(course.id) && !inProgressMap.has(course.id)) {
+          inProgressMap.set(course.id, {
+            ...course,
+            status: 'in_progress',
+            matchNote: viaAlias ? 'Equivalência (em curso)' : 'Em curso',
+            raw: line.slice(0, 110),
+          });
+        } else if (!course && line.length > 10) {
+          unrecognizedItems.push({
+            raw: line.slice(0, 110),
+            suggestedStatus: 'in_progress',
+            note: 'Em curso / optativa ou código antigo',
+          });
+        }
+        continue;
+      }
+
       const isApproved = approvedRe.test(line) && !repRe.test(line);
       if (!isApproved) continue;
 
-      const normLine = norm(line);
-      // Extract workload (e.g. 60h / 60 h / 60.0) & grade (e.g. 8,5 or 8.5 or 85)
       const chMatch = line.match(/\b(30|45|60|75|90|110|120|200|330)\s*h?\b/i);
       const chVal = chMatch ? Number(chMatch[1]) : 60;
-      // Find grade token near end (0.0-10.0 or 0-100 SUAP scale)
       let grade = null;
       const numTokens = [...line.matchAll(/\b(\d{1,3}(?:[.,]\d{1,2})?)\b/g)].map(m => m[1]);
       for (let i = numTokens.length - 1; i >= 0; i--) {
@@ -366,28 +499,22 @@
         if (decMatch) grade = Number(decMatch[1].replace(',', '.'));
       }
 
-      // Match longest catalog course name present in this approved line
-      let bestCourse = null;
-      for (const c of catalog) {
-        if (!c.normName || c.normName.length < 4) continue;
-        if (` ${normLine} `.includes(` ${c.normName} `)) {
-          if (!bestCourse || c.normName.length > bestCourse.normName.length) bestCourse = c;
-        }
-      }
-      // Also check equivalents directly against raw un-aliased normalized text
-      if (!bestCourse) {
-        const rawNorm = String(line).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-        for (const [alias, canonical] of Object.entries(EQUIVALENTS)) {
-          if (` ${rawNorm} `.includes(` ${alias} `)) {
-            const found = catalog.find(c => c.normName === canonical);
-            if (found && (!bestCourse || alias.length > bestCourse.normName.length)) bestCourse = found;
-          }
-        }
-      }
+      const { course: bestCourse, viaAlias } = matchCatalogCourse(line);
+      const isEquivLine = equivRe.test(line);
 
       if (bestCourse) {
         if (!matchedMap.has(bestCourse.id)) {
-          matchedMap.set(bestCourse.id, { ...bestCourse, grade, ch: bestCourse.hours });
+          inProgressMap.delete(bestCourse.id);
+          const matchNote = isEquivLine ? 'Aproveitamento / Dispensa' : (viaAlias ? 'Equivalência de matriz' : 'Aprovada');
+          matchedMap.set(bestCourse.id, {
+            ...bestCourse,
+            grade,
+            ch: bestCourse.hours,
+            status: 'completed',
+            matchNote,
+            isException: isEquivLine || viaAlias,
+            raw: line.slice(0, 110),
+          });
           if (grade !== null) {
             weightedSum += grade * bestCourse.hours;
             weightedHours += bestCourse.hours;
@@ -396,11 +523,18 @@
           }
         }
       } else if (line.length > 10) {
-        unmatchedApproved.push(line.slice(0, 90));
+        const snippet = line.slice(0, 110);
+        unmatchedApproved.push(snippet.slice(0, 90));
+        unrecognizedItems.push({
+          raw: snippet,
+          suggestedStatus: 'completed',
+          note: isEquivLine ? 'Aproveitamento/dispensa não mapeado' : 'Optativa ou código de matriz antiga',
+        });
       }
     }
 
     const matchedCourses = [...matchedMap.values()].sort((a, b) => a.semester - b.semester || a.name.localeCompare(b.name, 'pt-BR'));
+    const inProgressCourses = [...inProgressMap.values()].sort((a, b) => a.semester - b.semester || a.name.localeCompare(b.name, 'pt-BR'));
     const nd = matchedCourses.length;
     const computedCre = weightedHours > 0
       ? Number((weightedSum / weightedHours).toFixed(2))
@@ -411,7 +545,10 @@
 
     return {
       matrixId,
+      catalog,
       matchedCourses,
+      inProgressCourses,
+      unrecognizedItems: unrecognizedItems.slice(0, 20),
       unmatchedApproved: unmatchedApproved.slice(0, 12),
       nd,
       cre,
@@ -589,6 +726,7 @@
     applySnapshot,
     encodeScheduleHash,
     decodeScheduleHash,
+    computeAttendanceMargin,
     parseSuapTranscript,
     extractTextFromPdfFile,
     renderQrToCanvas,

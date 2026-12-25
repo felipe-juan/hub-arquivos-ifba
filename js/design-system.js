@@ -166,13 +166,16 @@
     btn.addEventListener("click", e => { e.preventDefault(); openIssue(extra); });
   }
 
+  let userApprovedReload = false;
+
   function promptWorker(worker) {
     if (!worker || promptedWorker === worker) return;
     promptedWorker = worker;
-    toast("Uma nova versão do HUB está disponível.", {
-      actionLabel: "Atualizar agora",
+    toast("Nova versão disponível.", {
+      actionLabel: "Atualizar",
       duration: 0,
       onAction: item => {
+        userApprovedReload = true;
         try { sessionStorage.setItem("hubUpdateNotice", "pending"); } catch (_) {}
         worker.postMessage({ type: "SKIP_WAITING" });
         item.remove();
@@ -193,7 +196,7 @@
         });
       });
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (had && !reloadScheduled) { reloadScheduled = true; location.reload(); }
+        if (had && userApprovedReload && !reloadScheduled) { reloadScheduled = true; location.reload(); }
       });
       return reg;
     } catch (_) { return null; }
@@ -351,8 +354,12 @@
     } catch (_) {}
   }
 
+  const syncMetaEl = document.querySelector('meta[name="hub-sync"]');
+  const dataVersion = syncMetaEl?.getAttribute("content") || HUB_VERSION;
+  const syncDate = syncMetaEl?.getAttribute("data-sync-date") || "";
+
   window.HUB_PIXEL = Object.freeze({ isActive: isPixelActive, enable: enablePixelMode, disable: disablePixelMode, toggle: togglePixelMode, bindLogoTrigger: bindPixelLogoTrigger });
   window.HUB_EASTER_EGGS = Object.freeze({ list: EASTER_EGGS, match: matchEasterEgg, launch: launchEasterEgg, resolveAsset: resolveHubAsset });
-  window.HUB_UI = { HUB_VERSION, toast, issueUrl, openIssue, setupReportButton, registerServiceWorker, decorate };
+  window.HUB_UI = { HUB_VERSION, dataVersion, syncDate, toast, issueUrl, openIssue, setupReportButton, registerServiceWorker, decorate };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", decorate, { once: true }) : decorate();
 })();

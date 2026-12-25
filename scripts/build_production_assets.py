@@ -324,11 +324,24 @@ def inject_html_partials(all_html: list[Path]) -> None:
     if not tpl_path.is_file():
         return
     tpl = tpl_path.read_text(encoding="utf-8").rstrip("\n")
+    ver_str = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "0.4.0"
+    acad_path = ROOT / "apps" / "assistente" / "offline-academic.json"
+    sync_date = ""
+    if acad_path.is_file():
+        try:
+            raw_date = str(json.loads(acad_path.read_text(encoding="utf-8")).get("updatedAt") or "")
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_date):
+                _, mm, dd = raw_date.split("-")
+                sync_date = f"{dd}/{mm}"
+        except Exception:
+            sync_date = ""
     tokens = {
         "MANIFEST_V": short_hash(ROOT / "manifest.webmanifest"),
         "FAVICON_SVG_V": short_hash(ROOT / "favicon.svg"),
         "FAVICON_ICO_V": short_hash(ROOT / "favicon.ico"),
         "APPLE_ICON_V": short_hash(ROOT / "assets" / "apple-touch-icon.png"),
+        "DATA_VERSION": f"{ver_str}-{short_hash(acad_path)}",
+        "SYNC_DATE": sync_date or "atual",
     }
     start_tag = "<!-- HUB_PARTIAL:HEAD_ICONS_THEME -->"
     end_tag = "<!-- /HUB_PARTIAL:HEAD_ICONS_THEME -->"

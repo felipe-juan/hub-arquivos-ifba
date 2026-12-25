@@ -559,9 +559,17 @@ html[data-theme="light"] .pdf-frame{background:var(--ifba-bg-subtle)}
 .suap-dropzone small{font-size:.74rem;color:var(--ifba-muted)}
 .meubsi-field-label{display:grid;gap:5px;font-size:.76rem;font-weight:700;color:var(--ifba-muted)}
 .meubsi-modal-actions{display:flex;gap:8px;flex-wrap:wrap}
-.suap-preview{display:grid;gap:8px;padding:10px;border:1px solid var(--ifba-border);border-radius:var(--radius-md);background:var(--ifba-bg-subtle);max-height:220px;overflow-y:auto}
+.suap-preview{display:grid;gap:8px;padding:10px;border:1px solid var(--ifba-border);border-radius:var(--radius-md);background:var(--ifba-bg-subtle);max-height:310px;overflow-y:auto}
+.suap-review-summary{display:grid;gap:2px;font-size:.82rem;color:var(--ifba-ink)}
+.suap-review-summary span{font-size:.74rem;color:var(--ifba-muted)}
 .suap-preview-kpis{display:flex;flex-wrap:wrap;gap:6px}
-.suap-preview-list{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.78rem}
-.suap-preview-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:var(--radius-xs);background:var(--ifba-surface)}
+.suap-preview-list{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:.78rem}
+.suap-preview-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:var(--radius-xs);background:var(--ifba-surface);border:1px solid var(--ifba-border)}
+.suap-review-info{display:grid;gap:2px;min-width:0;flex:1 1 180px}
+.suap-review-sub{font-size:.7rem;color:var(--ifba-muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.suap-note-tag{padding:1px 5px;border-radius:var(--radius-xs);border:1px solid var(--ifba-warn);background:var(--ifba-warn-soft);color:var(--ifba-warn);font-weight:700}
+.suap-status-select,.suap-map-select{padding:4px 6px;border:1px solid var(--ifba-border-strong);border-radius:var(--radius-xs);background:var(--ifba-input-bg);color:var(--ifba-ink);font:inherit;font-size:.74rem;max-width:100%}
+.suap-unrec-box{display:grid;gap:6px;padding-top:6px;border-top:1px dashed var(--ifba-border-strong);font-size:.76rem;color:var(--ifba-warn)}
+.suap-unrec-controls{display:flex;gap:5px;flex-wrap:wrap;max-width:100%}
 .meubsi-qr-wrap{display:grid;place-items:center;gap:6px;padding:10px;border:1px solid var(--ifba-border);border-radius:var(--radius-md);background:var(--ifba-bg-subtle);text-align:center}
 .meubsi-qr-wrap canvas{display:block;border-radius:4px}

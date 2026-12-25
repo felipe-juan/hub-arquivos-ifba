@@ -219,13 +219,15 @@ test("Interações críticas: Busca, Modo Pixel + cursor pixelado, F-Runner e Fa
   await page.keyboard.press("Escape");
   await expect(page.locator(".hub-runner-modal")).toHaveCount(0);
 
-  // 4. Rastreador persistente de Faltas (75%)
+  // 4. Rastreador persistente de Faltas (75%) em encontros reais (+1 falta hoje)
   await page.locator("#calcTabFaltas").click();
   await page.locator("#attendanceCourseName").fill("Estruturas de Dados");
   await page.locator("#attendanceAddForm button[type='submit']").click();
   await expect(page.locator("#attendanceCourseList")).toContainText("Estruturas de Dados");
-  await page.locator("#attendanceCourseList [data-att-inc]").first().click();
-  await expect(page.locator("#attendanceCourseList .attendance-count").first()).toHaveText("1");
+  await expect(page.locator("#attendanceCourseList")).toContainText("Ainda pode faltar 4 encontros");
+  await page.locator("#attendanceCourseList [data-att-today]").first().click();
+  await expect(page.locator("#attendanceCourseList .attendance-count").first()).toHaveText("4");
+  await expect(page.locator("#attendanceCourseList")).toContainText("Ainda pode faltar 3 encontros");
 
   expect(guards.pageErrors).toEqual([]);
   expect(guards.consoleErrors).toEqual([]);

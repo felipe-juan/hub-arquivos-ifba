@@ -23,14 +23,70 @@ vm.createContext(fluxSandbox);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/data/fluxogramas-data.js'), 'utf8'), fluxSandbox);
 const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
 
-// 1. Shareable Schedule URL (#g=...) round-trip
+// 1. Compact WhatsApp-resilient Schedule URL (#g=271.<matrix>.<base36>), legacy compatibility & malformed safety
 {
   const picks = [academic.offerings[0].offerCode, academic.offerings[3].offerCode, academic.offerings[7].offerCode];
   const hash = meuBsi.encodeScheduleHash('bsi2024', picks, academic.offerings);
-  assert.ok(hash.startsWith('#g='), 'Schedule hash must start with #g=');
+  assert.ok(hash.startsWith('#g=271.24.'), `Schedule hash must use compact versioned format, got ${hash}`);
+  assert.ok(hash.length <= 24, `Compact hash must stay short for WhatsApp, got ${hash.length} chars: ${hash}`);
   const decoded = meuBsi.decodeScheduleHash(hash, academic.offerings);
   assert.equal(decoded.matrix, 'bsi2024');
+  assert.equal(decoded.format, 'compact');
   assert.deepEqual(decoded.selectedCodes, picks);
+
+  // WhatsApp trailing punctuation tolerance
+  const decodedPunct = meuBsi.decodeScheduleHash(`${hash}.`, academic.offerings);
+  assert.deepEqual(decodedPunct.selectedCodes, picks, 'Decoder must ignore accidental trailing punctuation');
+
+  // Legacy base64url hash backward compatibility ("24:0,3,7")
+  const legacyB64 = Buffer.from('24:0,3,7', 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const decodedLegacy = meuBsi.decodeScheduleHash(`#g=${legacyB64}`, academic.offerings);
+  assert.equal(decodedLegacy.matrix, 'bsi2024');
+  assert.equal(decodedLegacy.format, 'legacy');
+  assert.deepEqual(decodedLegacy.selectedCodes, picks);
+
+  // Malformed hash safety (never throws)
+  assert.equal(meuBsi.decodeScheduleHash('#g=!!!invalid@@@', academic.offerings), null);
+  assert.equal(meuBsi.decodeScheduleHash('#other=123', academic.offerings), null);
+}
+
+// 1b. Real-meeting attendance margin math (2h & 4h blocks, 25% boundary, traffic-light states)
+{
+  // 60h = 72 aulas -> max 18 faltas. With 4h block: 18/4 = 4 full meetings.
+  const safe4 = meuBsi.computeAttendanceMargin({ ch: 60, absences: 0, blockHours: 4 });
+  assert.equal(safe4.totalLessons, 72);
+  assert.equal(safe4.maxAbsenceLessons, 18);
+  assert.equal(safe4.remainingMeetings, 4);
+  assert.equal(safe4.stateKey, 'safe');
+  assert.equal(safe4.stateLabel, 'Seguro');
+
+  // 12 aulas missed (3 meetings of 4h) -> 6 aulas left = 1 meeting left -> Atenção
+  const warn4 = meuBsi.computeAttendanceMargin({ ch: 60, absences: 12, blockHours: 4 });
+  assert.equal(warn4.remainingMeetings, 1);
+  assert.equal(warn4.stateKey, 'warn');
+  assert.equal(warn4.stateLabel, 'Atenção');
+
+  // 16 aulas missed (4 meetings of 4h) -> 2 aulas left (< 1 full 4h meeting) -> No limite
+  const limit4 = meuBsi.computeAttendanceMargin({ ch: 60, absences: 16, blockHours: 4 });
+  assert.equal(limit4.remainingMeetings, 0);
+  assert.equal(limit4.stateKey, 'limit');
+  assert.equal(limit4.stateLabel, 'No limite');
+
+  // Exact 25% boundary (18/18) -> still not failed, 0 meetings -> No limite
+  const exact25 = meuBsi.computeAttendanceMargin({ ch: 60, absences: 18, blockHours: 4 });
+  assert.equal(exact25.remainingLessons, 0);
+  assert.equal(exact25.stateKey, 'limit');
+
+  // 19 aulas missed -> Reprovado por falta
+  const fail4 = meuBsi.computeAttendanceMargin({ ch: 60, absences: 19, blockHours: 4 });
+  assert.equal(fail4.stateKey, 'danger');
+  assert.equal(fail4.stateLabel, 'Reprovado por falta');
+
+  // 30h with 2h block: 36 aulas -> max 9 faltas -> 4 full 2h meetings
+  const safe2 = meuBsi.computeAttendanceMargin({ ch: 30, absences: 2, blockHours: 2 });
+  assert.equal(safe2.maxAbsenceLessons, 9);
+  assert.equal(safe2.remainingMeetings, 3);
+  assert.equal(safe2.stateKey, 'safe');
 }
 
 // 2. Unified state encode/decode round-trip + QR encoder
@@ -47,7 +103,7 @@ const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
   assert.ok(qr.size >= 21 && qr.grid.length === qr.size, 'QR encoder must output valid square matrix');
 }
 
-// 3. 100% Client-side SUAP Transcript Parser (approved courses, ignores REPF/TRANC/MATR, computes CRE & CAP)
+// 3. 100% Client-side SUAP Transcript Parser (concluídas / em curso / não reconhecidas + equivalências, computes CRE & CAP)
 {
   const sampleTranscript = `
     IFBA - Campus Vitória da Conquista - Histórico Escolar
@@ -56,12 +112,18 @@ const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
     2024.1  ADMV01  Administração                        60h   9,0   APR
     2024.1  HUM01   Inglês Instrumental                  60h   8,0   DISPENSA
     2024.2  SISV02  Linguagem de Programação I           60h   9,5   APR
+    2024.2  OPT99   Tópicos Especiais em Robótica        60h   8,0   APR
     2024.2  MATV02  Matemática Discreta II               60h   4,0   REPF
     2024.2  SISV05  Linguagem de Programação II          60h   0,0   MATR
     2024.2  SISV06  Estruturas de Dados                  60h   0,0   TRANC
   `;
   const parsed = meuBsi.parseSuapTranscript(sampleTranscript, fluxData, 'bsi2024');
   assert.equal(parsed.matchedCourses.length, 5, 'Should recognize 5 approved courses (including alias Inglês Instrumental)');
+  assert.equal(parsed.inProgressCourses.length, 1, 'Should classify MATR course (LP II) as in_progress');
+  assert.equal(parsed.inProgressCourses[0].name, 'Linguagem de Programação II');
+  assert.ok(parsed.unrecognizedItems.length >= 1, 'Should surface unrecognized elective/old-matrix line for manual review');
+  const dispItem = parsed.matchedCourses.find(c => /Ingl[êe]s/i.test(c.name));
+  assert.equal(dispItem?.isException, true, 'DISPENSA / alias course must be flagged for review');
   assert.equal(parsed.rpf, 1, 'Should count 1 REPF');
   assert.equal(parsed.ns, 2, 'Should detect 2 semesters (2024.1, 2024.2)');
   assert.equal(parsed.cre, 8.5, 'Weighted CRE of [8.5, 7.5, 9.0, 8.0, 9.5] must equal 8.5');
@@ -217,10 +279,35 @@ if (fs.existsSync(workerPath)) {
   const okRep = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/reports', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.3' },
-    body: JSON.stringify({ item: 'Sala de SO', description: 'A sala mudou para o Laboratório 2.', page: '/apps/grade/' }),
+    body: JSON.stringify({
+      item: 'Sala de SO',
+      description: 'A sala mudou para o Laboratório 2.',
+      page: '/apps/grade/',
+      route: '/hub-arquivos-ifba/apps/grade/',
+      item_ref: 'SISV20',
+      data_version: '0.4.0-test',
+      reason_chip: 'schedule_outdated',
+    }),
   }), env);
   assert.equal(okRep.status, 201);
-  assert.ok(inserts.some(i => i.sql.includes('update_reports') && i.args[0] === 'Sala de SO'));
+  assert.ok(
+    inserts.some(i => i.sql.includes('update_reports') && i.args[0] === 'Sala de SO' && i.args[4] === 'SISV20' && i.args[6] === 'schedule_outdated'),
+    'Report insert must persist auto-captured context (route, item_ref, data_version, reason_chip)'
+  );
+
+  // 1-tap chip-only report submission (no manual description required when reason_chip is set)
+  const chipOnlyRep = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/reports', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.4' },
+    body: JSON.stringify({
+      item: 'Link do SUAP',
+      reason_chip: 'broken_link',
+      route: '/hub-arquivos-ifba/',
+      item_ref: 'suap',
+      data_version: '0.4.0-test',
+    }),
+  }), env);
+  assert.equal(chipOnlyRep.status, 201, '1-tap reason_chip report must succeed without manual text');
 
   // Strict CORS rejection on untrusted third-party Origin for write routes
   const evilOriginRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/reports', {

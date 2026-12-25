@@ -1053,11 +1053,11 @@
 /* Meu BSI: shared schedule banner, live 60% rule progress & prereq note */
 .grade-shared-banner {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--ifba-info);
   border-radius: var(--radius-md);
   background: var(--ifba-info-soft);
@@ -1065,7 +1065,19 @@
   font-size: 0.82rem;
   font-weight: 600;
 }
-.grade-shared-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.grade-shared-copy { display: grid; gap: 6px; min-width: 0; flex: 1 1 280px; }
+.grade-shared-title { line-height: 1.35; }
+.grade-shared-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.grade-shared-pill {
+  padding: 2px 7px;
+  border: 1px solid var(--ifba-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-surface);
+  color: var(--ifba-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.grade-shared-actions { display: flex; gap: 6px; flex-wrap: wrap; align-self: center; }
 .grade-rule60-strip {
   display: grid;
   gap: 6px;
