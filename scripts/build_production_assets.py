@@ -324,7 +324,7 @@ def inject_html_partials(all_html: list[Path]) -> None:
     if not tpl_path.is_file():
         return
     tpl = tpl_path.read_text(encoding="utf-8").rstrip("\n")
-    ver_str = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "0.4.0"
+    ver_str = VERSION
     acad_path = ROOT / "apps" / "assistente" / "offline-academic.json"
     sync_date = ""
     if acad_path.is_file():
@@ -379,7 +379,54 @@ def stamp_local_asset_hashes(text: str, html: Path) -> str:
     return text
 
 
+def sync_canonical_version() -> None:
+    """Propagate canonical VERSION (SSOT) deterministically across all repo surfaces."""
+    def patch_text(rel_path: str, pattern: str, replacement: str) -> None:
+        p = ROOT / rel_path
+        if not p.is_file():
+            return
+        orig = p.read_text(encoding="utf-8")
+        updated = re.sub(pattern, replacement, orig)
+        if updated != orig:
+            p.write_text(updated, encoding="utf-8")
+
+    def patch_json_key(rel_path: str, key: str, insert_after: str | None = None) -> None:
+        p = ROOT / rel_path
+        if not p.is_file():
+            return
+        orig = p.read_text(encoding="utf-8")
+        data = json.loads(orig)
+        if data.get(key) == VERSION:
+            return
+        if insert_after and key not in data:
+            rebuilt = {}
+            for k, v in data.items():
+                rebuilt[k] = v
+                if k == insert_after:
+                    rebuilt[key] = VERSION
+            if key not in rebuilt:
+                rebuilt[key] = VERSION
+            data = rebuilt
+        else:
+            data[key] = VERSION
+        p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    patch_json_key("package.json", "version", insert_after="name")
+    patch_json_key("performance-budget.json", "version")
+    patch_json_key("sidebar/hub-registry.json", "hubVersion")
+    patch_json_key("sidebar/apps-registry.json", "hubVersion")
+    patch_json_key("scripts/hub-assistente-release.json", "hub")
+
+    patch_text("index.html", r"HUB SI · v\d+\.\d+\.\d+ ·", f"HUB SI · v{VERSION} ·")
+    patch_text("js/design-system.js", r'const HUB_VERSION = "\d+\.\d+\.\d+";', f'const HUB_VERSION = "{VERSION}";')
+    patch_text("js/performance-monitor.js", r'version: "\d+\.\d+\.\d+",', f'version: "{VERSION}",')
+    patch_text("js/search-worker.js", r'importScripts\("search-engine\.js\?v=\d+\.\d+\.\d+"\);', f'importScripts("search-engine.js?v={VERSION}");')
+    patch_text("app.js", r'((?:js/[a-z0-9_-]+\.js)\?v=)\d+\.\d+\.\d+', rf'\g<1>{VERSION}')
+    patch_text("apps/assistente/README.md", r"HUB v\d+\.\d+\.\d+", f"HUB v{VERSION}")
+
+
 def main():
+    sync_canonical_version()
     sync_academic_rules_js()
     sync_hub_registry()
     all_html = [*HTML_FILES, ROOT / "apps/assistente/index.html", ROOT / "apps/tccs/index.html"]

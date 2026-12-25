@@ -3738,7 +3738,7 @@ function setupArchiveViews() {
 
 
 
-/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.f3d9762a705d.js */
+/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.5796db1efe3b.js */
 
 
 function renderSidebarLinks() {
@@ -3798,7 +3798,7 @@ function setupNavigation() {
   requestUpdate();
 }
 
-/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.f3d9762a705d.js */
+/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.5796db1efe3b.js */
 
 
 function setupFilterToggle() {
@@ -3939,7 +3939,7 @@ function ensurePreviewModal() {
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.f3d9762a705d.js"));
+  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.5796db1efe3b.js"));
 }
 
 function loadDeferredFeatureScripts() {
@@ -3948,7 +3948,7 @@ function loadDeferredFeatureScripts() {
     "assets/build/enhancements.fa08602c27f5.js",
     "assets/build/experience.1b5e74a5e7e9.js",
     "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
-    "assets/build/performance-monitor.fc01eeddbd53.js"
+    "assets/build/performance-monitor.8162ea449f71.js"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "version": "2.0.51",
-  "hubVersion": "0.4.0",
+  "hubVersion": "0.5.0",
   "sourceOfTruth": true,
   "generatedBy": "hub-assistente-v2.0.51",
   "apps": [

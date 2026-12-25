@@ -1,8 +1,8 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.cebd641918f8.js",
+    "app.js": "assets/build/app.de9786b524b7.js",
     "apps/barema/app.css": "apps/build/barema-app.2ef64e2659a3.css",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.3e08590f218f.js",
     "apps/calendario/app.css": "apps/build/calendario-app.9a6134856e64.css",
@@ -20,19 +20,19 @@
     "css/hub-tokens.css": "assets/build/hub-tokens.1d8c6d91c93c.css",
     "css/hub-ui.css": "assets/build/hub-ui.86fa6ffe56a7.css",
     "data.js": "assets/build/data.de558fae8067.js",
-    "js/design-system.js": "assets/build/design-system.8f21af5ddc2f.js",
+    "js/design-system.js": "assets/build/design-system.0945f5a3ff64.js",
     "js/enhancements.js": "assets/build/enhancements.fa08602c27f5.js",
     "js/experience.js": "assets/build/experience.1b5e74a5e7e9.js",
     "js/home-directory.js": "assets/build/home-directory.8c8b3eb015da.js",
     "js/home-preview-modal.js": "assets/build/home-preview-modal.af27ca167808.js",
-    "js/home-tools.js": "assets/build/home-tools.f3d9762a705d.js",
+    "js/home-tools.js": "assets/build/home-tools.5796db1efe3b.js",
     "js/pdf-runtime.js": "assets/build/pdf-runtime.cf990fb0fd4a.js",
-    "js/performance-monitor.js": "assets/build/performance-monitor.fc01eeddbd53.js",
+    "js/performance-monitor.js": "assets/build/performance-monitor.8162ea449f71.js",
     "js/search-engine.js": "assets/build/search-engine.241e64c24623.js",
     "js/search-worker.js": "assets/build/search-worker.2350ba9f8cea.js",
     "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "js/storage.js": "assets/build/storage.788158b25090.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.f4f64fb8d3a3.css"
+    "styles.css": "assets/build/styles.72f5b4eac92e.css"
   }
 }

@@ -45,12 +45,16 @@ html.hub-pixel-mode body {
   line-height: 1.55;
 }
 
-/* Classic retro pixel-art custom cursors (crisp #FFFFFF fill + 1px #0C0F0D pixel outline for Dark, Light, modals & F-Runner) */
+/* Classic retro pixel-art custom cursors (proportional 32x32 1x + 64x64 2x DPI-aware, crisp #FFFFFF fill + 1px #0C0F0D outline) */
 html.hub-pixel-mode,
 html.hub-pixel-mode body,
 html.hub-pixel-mode dialog,
 html.hub-pixel-mode .hub-runner-modal {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v1h1v2h1v1H7v-1H6v-2H5v-1H4v1H3v1H1V1z'/%3E%3Cpath fill='%23FFFFFF' d='M2 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2H7v-2H6v-1H4v1H3v1H2V2z'/%3E%3C/svg%3E") 1 1, default;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v1h1v2h1v1H7v-1H6v-2H5v-1H4v1H3v1H1V1z'/%3E%3Cpath fill='%23FFFFFF' d='M2 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2H7v-2H6v-1H4v1H3v1H2V2z'/%3E%3C/svg%3E") 2 2, default;
+  cursor: image-set(
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v1h1v2h1v1H7v-1H6v-2H5v-1H4v1H3v1H1V1z'/%3E%3Cpath fill='%23FFFFFF' d='M2 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2H7v-2H6v-1H4v1H3v1H2V2z'/%3E%3C/svg%3E") 1x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M1 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v1h1v2h1v1H7v-1H6v-2H5v-1H4v1H3v1H1V1z'/%3E%3Cpath fill='%23FFFFFF' d='M2 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2H7v-2H6v-1H4v1H3v1H2V2z'/%3E%3C/svg%3E") 2x
+  ) 2 2, default;
 }
 
 html.hub-pixel-mode a,
@@ -63,7 +67,11 @@ html.hub-pixel-mode input[type="checkbox"],
 html.hub-pixel-mode input[type="radio"],
 html.hub-pixel-mode .disc-card,
 html.hub-pixel-mode .hub-runner-canvas {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M5 0h3v5h2v1h2v1h2v5h-1v2h-1v2H5v-2H4v-2H3v-2H2V8h2V7h1V0z'/%3E%3Cpath fill='%23FFFFFF' d='M6 1h1v6h1V6h1v2h1V7h1v2h1V8h1v4h-1v2h-1v1H6v-1H5v-2H4v-2H3V9h1v1h1V8h1V1z'/%3E%3C/svg%3E") 6 1, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M5 0h3v5h2v1h2v1h2v5h-1v2h-1v2H5v-2H4v-2H3v-2H2V8h2V7h1V0z'/%3E%3Cpath fill='%23FFFFFF' d='M6 1h1v6h1V6h1v2h1V7h1v2h1V8h1v4h-1v2h-1v1H6v-1H5v-2H4v-2H3V9h1v1h1V8h1V1z'/%3E%3C/svg%3E") 12 2, pointer;
+  cursor: image-set(
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M5 0h3v5h2v1h2v1h2v5h-1v2h-1v2H5v-2H4v-2H3v-2H2V8h2V7h1V0z'/%3E%3Cpath fill='%23FFFFFF' d='M6 1h1v6h1V6h1v2h1V7h1v2h1V8h1v4h-1v2h-1v1H6v-1H5v-2H4v-2H3V9h1v1h1V8h1V1z'/%3E%3C/svg%3E") 1x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M5 0h3v5h2v1h2v1h2v5h-1v2h-1v2H5v-2H4v-2H3v-2H2V8h2V7h1V0z'/%3E%3Cpath fill='%23FFFFFF' d='M6 1h1v6h1V6h1v2h1V7h1v2h1V8h1v4h-1v2h-1v1H6v-1H5v-2H4v-2H3V9h1v1h1V8h1V1z'/%3E%3C/svg%3E") 2x
+  ) 12 2, pointer;
 }
 
 html.hub-pixel-mode input[type="text"],
@@ -72,7 +80,11 @@ html.hub-pixel-mode input[type="number"],
 html.hub-pixel-mode input[type="email"],
 html.hub-pixel-mode input:not([type]),
 html.hub-pixel-mode textarea {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M2 0h8v3H8v10h2v3H2v-3h2V3H2V0z'/%3E%3Cpath fill='%23FFFFFF' d='M3 1h6v1H7v12h2v1H3v-1h2V2H3V1z'/%3E%3C/svg%3E") 6 8, text;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M2 0h8v3H8v10h2v3H2v-3h2V3H2V0z'/%3E%3Cpath fill='%23FFFFFF' d='M3 1h6v1H7v12h2v1H3v-1h2V2H3V1z'/%3E%3C/svg%3E") 12 16, text;
+  cursor: image-set(
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M2 0h8v3H8v10h2v3H2v-3h2V3H2V0z'/%3E%3Cpath fill='%23FFFFFF' d='M3 1h6v1H7v12h2v1H3v-1h2V2H3V1z'/%3E%3C/svg%3E") 1x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='64' viewBox='0 0 12 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230C0F0D' d='M2 0h8v3H8v10h2v3H2v-3h2V3H2V0z'/%3E%3Cpath fill='%23FFFFFF' d='M3 1h6v1H7v12h2v1H3v-1h2V2H3V1z'/%3E%3C/svg%3E") 2x
+  ) 12 16, text;
 }
 
 html.hub-pixel-mode button:disabled,

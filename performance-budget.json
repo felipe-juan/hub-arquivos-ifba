@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "initialPage": {
     "maxJavaScriptBytes": 370000,
     "maxJavaScriptGzipBytes": 90000,
@@ -50,7 +50,10 @@
   "productionAssets": {
     "manifest": "assets/build-manifest.json",
     "hashLength": 12,
-    "immutableDirectories": ["assets/build", "apps/build"],
+    "immutableDirectories": [
+      "assets/build",
+      "apps/build"
+    ],
     "stableUnhashedAssets": [
       "sidebar/sidebar.css",
       "sidebar/hub-url-resolver.js",
@@ -62,7 +65,11 @@
   },
   "thumbnails": {
     "generatedDirectory": "assets/document-thumbnails",
-    "generatedWidths": [160, 320, 520],
+    "generatedWidths": [
+      160,
+      320,
+      520
+    ],
     "maxCssWidth": 260,
     "maxDevicePixelRatio": 2,
     "maxCanvasWidth": 520,

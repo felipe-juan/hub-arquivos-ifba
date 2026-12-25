@@ -375,6 +375,25 @@ if release_version and f'version: "{release_version}"' not in performance_text:
     errors.append("Versão do monitor de desempenho não corresponde a VERSION")
 if release_version and f'**v{release_version}**' not in (ROOT / "README.md").read_text(encoding="utf-8"):
     errors.append("README não informa a versão atual de VERSION")
+if release_version:
+    if f'const HUB_VERSION = "{release_version}";' not in (ROOT / "js/design-system.js").read_text(encoding="utf-8"):
+        errors.append("Versão em js/design-system.js não corresponde a VERSION")
+    if f'content="{release_version}-' not in index_text:
+        errors.append("Meta hub-sync em index.html não corresponde a VERSION")
+    for rel_json, key in (
+        ("package.json", "version"),
+        ("performance-budget.json", "version"),
+        ("sidebar/hub-registry.json", "hubVersion"),
+        ("sidebar/apps-registry.json", "hubVersion"),
+        ("scripts/hub-assistente-release.json", "hub"),
+    ):
+        p = ROOT / rel_json
+        if p.is_file():
+            try:
+                if json.loads(p.read_text(encoding="utf-8")).get(key) != release_version:
+                    errors.append(f"Versão em {rel_json} ({key}) não corresponde a VERSION ({release_version})")
+            except Exception as exc:
+                errors.append(f"{rel_json} inválido ao verificar versão: {exc}")
 for token in (
     "buildShareableSearchUrl", "SEARCH_HISTORY_MARKER", "popstate", "selectedResultIndex",
     "previewDocId", "scrollY", "routeHash", "setupInternalAnchorNavigation", "navigateToLocalAnchor",

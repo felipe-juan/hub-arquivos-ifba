@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -174,5 +175,101 @@ assert.equal(assistantCore.detectAmbiguousTopic('quanto preciso tirar na prova f
 assert.equal(assistantCore.validateWorkerResponse({ replies: [{ text: 'ok' }] }).ok, true);
 assert.equal(assistantCore.validateWorkerResponse(null).ok, false);
 assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
+
+// 8. "Hoje no IFBA" enriched schedule rendering (professor, metadata, tomorrow, free-day fallback, zero undefined)
+{
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const sandbox = {
+    window: {
+      HUB_APP_CTX: {
+        state: {}, usefulLinks: [], apps: [], HUB_PREF_KEYS: {},
+        escapeHtml: esc, resourceIconSvg: () => '', linkTargetAttrs: () => '',
+        resourceById: () => null, isMobileViewport: () => false, getGridColumnCount: () => 4,
+      },
+      HUB_STORAGE: storage,
+      HUB_ACADEMIC_RULES: rules,
+      HUB_UI: { syncDate: '25/12' },
+      addEventListener() {},
+      setTimeout() { return 0; },
+      clearTimeout() {},
+    },
+    document: { getElementById: () => null, querySelectorAll: () => [] },
+    prefGet: (_, d) => d,
+    prefSet() {},
+    requestAnimationFrame() {},
+    fetch: async () => ({ ok: false }),
+  };
+  sandbox.globalThis = sandbox.window;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/home-tools.js'), 'utf8'), sandbox);
+  const tools = sandbox.window.HUB_HOME_TOOLS;
+  assert.ok(tools && typeof tools.buildHojeScheduleDays === 'function' && typeof tools.renderHojeClassCard === 'function');
+
+  // Saturday (dayIdx=6) -> Today has Saturday class, Tomorrow is Sunday (free day) with next class Monday
+  const satOffer = {
+    discipline: 'Inteligência Artificial',
+    offerCode: 'SISV68 - 1288 - 2027.1',
+    code: 'SISV68',
+    days: ['segunda-feira'],
+    hours: '18h30–20h10 e 20h20–22h',
+    room: 'Sala não informada',
+    professor: 'Aline Silva Costa',
+  };
+  const friOffer = {
+    discipline: 'Probabilidade e Estatística',
+    offerCode: 'MATV06 - 1288 - T4 - 2027.1',
+    code: 'MATV06',
+    days: ['quinta-feira'],
+    hours: '18h30–20h10 e 20h20–22h',
+    room: 'Bloco H · Sala H408',
+    professor: 'Docente Teste',
+  };
+  const selected = new Set([satOffer.offerCode, friOffer.offerCode]);
+
+  // Wednesday (3) -> Tomorrow is Thursday (4) with friOffer
+  const wedModel = tools.buildHojeScheduleDays([satOffer, friOffer], selected, 3);
+  assert.equal(wedModel.todayLabel, 'Quarta-feira');
+  assert.equal(wedModel.tomorrowLabel, 'Quinta-feira');
+  assert.equal(wedModel.todayClasses.length, 0);
+  assert.equal(wedModel.tomorrowClasses.length, 1);
+  assert.equal(wedModel.tomorrowClasses[0].code, 'MATV06');
+
+  // Saturday (6) -> Tomorrow is Sunday (0, free) -> nextAfterTomorrow is Segunda-feira
+  const satModel = tools.buildHojeScheduleDays([satOffer, friOffer], selected, 6);
+  assert.equal(satModel.tomorrowLabel, 'Domingo');
+  assert.equal(satModel.tomorrowClasses.length, 0);
+  assert.equal(satModel.nextAfterTomorrow?.dayLabel, 'Segunda-feira');
+  assert.equal(satModel.nextAfterTomorrow?.firstDiscipline, 'Inteligência Artificial');
+
+  // Enriched card rendering: Professor, code + turma, real room, attendance warning, omits "Sala não informada", zero undefined
+  const attLookup = new Map([
+    [`grade:${friOffer.offerCode}`, meuBsi.computeAttendanceMargin({ ch: 60, absences: 12, blockHours: 4 })],
+  ]);
+  const cardWithRoom = tools.renderHojeClassCard(friOffer, attLookup);
+  assert.ok(cardWithRoom.includes('Prof. Docente Teste'), 'Must render Professor');
+  assert.ok(cardWithRoom.includes('MATV06 · T4'), 'Must render code + turma');
+  assert.ok(cardWithRoom.includes('Bloco H · Sala H408'), 'Must render real room');
+  assert.ok(cardWithRoom.includes('Resta 1 encontro'), 'Must surface attendance warning pill');
+  assert.ok(!/undefined|nan/i.test(cardWithRoom), 'Card must never contain undefined/NaN');
+
+  const cardNoRoom = tools.renderHojeClassCard(satOffer, new Map());
+  assert.ok(cardNoRoom.includes('Prof. Aline Silva Costa'));
+  assert.ok(!/não informada/i.test(cardNoRoom), 'Must cleanly omit placeholder room text');
+  assert.ok(!/undefined|nan/i.test(cardNoRoom));
+}
+
+// 9. Canonical VERSION SSOT synchronization
+{
+  const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
+  assert.match(canonicalVer, /^\d+\.\d+\.\d+$/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'sidebar/hub-registry.json'), 'utf8'));
+  const rel = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/hub-assistente-release.json'), 'utf8'));
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  assert.equal(pkg.version, canonicalVer, 'package.json version must match VERSION');
+  assert.equal(reg.hubVersion, canonicalVer, 'hub-registry.json hubVersion must match VERSION');
+  assert.equal(rel.hub, canonicalVer, 'hub-assistente-release.json hub must match VERSION');
+  assert.ok(readme.includes(`**v${canonicalVer}**`), 'README.md must list canonical VERSION');
+}
 
 console.log('Pure logic unit tests: OK (100% DOM-free in Node.js)');

@@ -285,7 +285,7 @@ if (fs.existsSync(workerPath)) {
       page: '/apps/grade/',
       route: '/hub-arquivos-ifba/apps/grade/',
       item_ref: 'SISV20',
-      data_version: '0.4.0-test',
+      data_version: '0.5.0-test',
       reason_chip: 'schedule_outdated',
     }),
   }), env);
@@ -304,7 +304,7 @@ if (fs.existsSync(workerPath)) {
       reason_chip: 'broken_link',
       route: '/hub-arquivos-ifba/',
       item_ref: 'suap',
-      data_version: '0.4.0-test',
+      data_version: '0.5.0-test',
     }),
   }), env);
   assert.equal(chipOnlyRep.status, 201, '1-tap reason_chip report must succeed without manual text');

@@ -2,6 +2,8 @@
 
 Runbook enxuto para viradas de semestre (ex.: **2027.1 → 2027.2**), atualização do acervo, validação local e operação do Assistente no Cloudflare Worker + D1.
 
+> **Regra obrigatória de release (veja também `AGENTS.md`):** toda atualização com novas funcionalidades, mudanças de UX ou correções de bugs **deve** incrementar `VERSION` (`PATCH` para correções, `MINOR` para recursos/UX, `MAJOR` para quebras), rodar `python3 scripts/build_production_assets.py` (que propaga a versão automaticamente para todo o projeto) e atualizar `README.md` antes do commit.
+
 ---
 
 ## 1. Arquivos Canônicos (Single Source of Truth)

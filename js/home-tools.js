@@ -199,34 +199,113 @@
     return null;
   }
 
-  function findNextScheduledClasses(offerings, codeSet, todayIdx) {
+  function extractTurmaTag(offering) {
+    if (!offering) return "";
+    if (offering.turma && String(offering.turma).trim()) return String(offering.turma).trim();
+    const m = String(offering.offerCode || "").match(/\b(T\d+)\b/i);
+    return m ? m[1].toUpperCase() : "";
+  }
+
+  function cleanProfessorName(offering) {
+    if (!offering) return "";
+    const raw = offering.professor || (Array.isArray(offering.professors) ? offering.professors.filter(Boolean).join(" / ") : "");
+    const text = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!text || /^(?:a definir|n[aã]o informad[oa]|sem docente|-+)$/i.test(text)) return "";
+    return /^prof\.?\s/i.test(text) ? text : `Prof. ${text}`;
+  }
+
+  function cleanRoomText(offering) {
+    const text = String(offering?.room || "").replace(/\s+/g, " ").trim();
+    if (!text || /^(?:sala\s+)?(?:n[aã]o informada|a definir|-+)$/i.test(text)) return "";
+    return text;
+  }
+
+  function normCourseKey(name) {
+    return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function buildHojeScheduleDays(offerings, codeSet, todayIdx) {
     const matched = offerings.filter(off => codeSet.has(off.offerCode));
-    if (!matched.length) return { dayLabel: "", isToday: false, classes: [] };
-    for (let offset = 0; offset < 7; offset += 1) {
-      const idx = (todayIdx + offset) % 7;
-      const key = DAY_INDEX_KEYS[idx];
-      const hit = matched.filter(off => {
-        const days = Array.isArray(off.days) && off.days.length ? off.days : (off.day ? [off.day] : []);
-        return days.some(d => normDay(d) === key);
-      });
-      if (hit.length) {
-        return {
-          dayLabel: offset === 0 ? `Hoje (${DAY_LABELS[key]})` : (offset === 1 ? `Amanhã (${DAY_LABELS[key]})` : DAY_LABELS[key]),
-          isToday: offset === 0,
-          classes: hit,
-        };
+    const todayKey = DAY_INDEX_KEYS[todayIdx] || "domingo";
+    const tomorrowIdx = (todayIdx + 1) % 7;
+    const tomorrowKey = DAY_INDEX_KEYS[tomorrowIdx] || "segunda-feira";
+
+    const forDay = key => matched.filter(off => {
+      const days = Array.isArray(off.days) && off.days.length ? off.days : (off.day ? [off.day] : []);
+      return days.some(d => normDay(d) === key);
+    });
+
+    const todayClasses = forDay(todayKey);
+    const tomorrowClasses = forDay(tomorrowKey);
+
+    let nextAfterTomorrow = null;
+    if (!tomorrowClasses.length && matched.length) {
+      for (let offset = 2; offset < 7; offset += 1) {
+        const idx = (todayIdx + offset) % 7;
+        const key = DAY_INDEX_KEYS[idx];
+        const hit = forDay(key);
+        if (hit.length) {
+          nextAfterTomorrow = { dayLabel: DAY_LABELS[key], firstDiscipline: hit[0].discipline, count: hit.length };
+          break;
+        }
       }
     }
-    return { dayLabel: "", isToday: false, classes: [] };
+
+    return {
+      todayLabel: DAY_LABELS[todayKey] || "Hoje",
+      tomorrowLabel: DAY_LABELS[tomorrowKey] || "Amanhã",
+      todayClasses,
+      tomorrowClasses,
+      nextAfterTomorrow,
+    };
   }
 
   function readSyncDateText() {
-    const raw = academicMetaDate || window.HUB_UI?.syncDate || "";
+    const fromBuild = window.HUB_UI?.syncDate || "";
+    if (fromBuild && fromBuild !== "atual") return fromBuild;
+    const raw = academicMetaDate || "";
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
       const [, m, d] = raw.split("-");
       return `${d}/${m}`;
     }
     return raw || "";
+  }
+
+  function renderHojeClassCard(item, attendanceLookup) {
+    const title = String(item?.discipline || "").trim();
+    if (!title) return "";
+    const timeText = String(item?.hours || "18h30–20h10 / 20h20–22h").trim();
+    const profText = cleanProfessorName(item);
+    const codeText = String(item?.code || "").trim();
+    const turmaText = extractTurmaTag(item);
+    const codeTag = codeText && turmaText ? `${codeText} · ${turmaText}` : (codeText || turmaText);
+    const roomText = cleanRoomText(item);
+
+    const attCalc = attendanceLookup.get(`grade:${item.offerCode}`) || attendanceLookup.get(normCourseKey(title)) || null;
+    let attPill = "";
+    if (attCalc && attCalc.stateKey !== "safe") {
+      const attLabel = attCalc.stateKey === "danger"
+        ? "Reprovado por falta"
+        : (attCalc.remainingMeetings === 0
+          ? "No limite · 0 encontros"
+          : `Resta${attCalc.remainingMeetings === 1 ? "" : "m"} ${attCalc.remainingMeetings} encontro${attCalc.remainingMeetings === 1 ? "" : "s"}`);
+      attPill = `<span class="hoje-class-att is-${escapeHtml(attCalc.stateKey)}">${escapeHtml(attLabel)}</span>`;
+    }
+
+    const tags = [
+      codeTag ? `<span class="hoje-class-tag">${escapeHtml(codeTag)}</span>` : "",
+      roomText ? `<span class="hoje-class-tag">${escapeHtml(roomText)}</span>` : "",
+      attPill,
+    ].filter(Boolean).join("");
+
+    return `<div class="hoje-class-pill">
+      <div class="hoje-class-top">
+        <strong>${escapeHtml(title)}</strong>
+        <span class="hoje-class-time">${escapeHtml(timeText)}</span>
+      </div>
+      ${profText ? `<span class="hoje-class-prof">${escapeHtml(profText)}</span>` : ""}
+      ${tags ? `<div class="hoje-class-tags">${tags}</div>` : ""}
+    </div>`;
   }
 
   async function setupHojeNoIfba() {
@@ -242,15 +321,20 @@
     const lessonsRatio = Number(rules.attendance?.lessonsPerClockHour) || 1.2;
     const maxAbsencePct = (Number(rules.attendance?.maxAbsencePct) || 25) / 100;
 
-    const criticalCourses = attendanceEntries
-      .map(item => ({ item, calc: computeAttendanceMargin({ ...item, lessonsRatio, maxAbsencePct }) }))
-      .filter(x => x.calc.stateKey !== "safe")
-      .sort((a, b) => a.calc.remainingLessons - b.calc.remainingLessons);
+    const attendanceLookup = new Map();
+    const criticalCourses = [];
+    for (const item of attendanceEntries) {
+      const calc = computeAttendanceMargin({ ...item, lessonsRatio, maxAbsencePct });
+      attendanceLookup.set(item.id, calc);
+      attendanceLookup.set(normCourseKey(item.name), calc);
+      if (calc.stateKey !== "safe") criticalCourses.push({ item, calc });
+    }
+    criticalCourses.sort((a, b) => a.calc.remainingLessons - b.calc.remainingLessons);
 
-    let nextClassInfo = { dayLabel: "", isToday: false, classes: [] };
+    let daySchedule = null;
     if (savedCodes.length) {
       const offerings = await loadAcademicOfferings();
-      nextClassInfo = findNextScheduledClasses(offerings, new Set(savedCodes), todayIdx);
+      daySchedule = buildHojeScheduleDays(offerings, new Set(savedCodes), todayIdx);
     }
 
     if (!deadline && !savedCodes.length && !criticalCourses.length) {
@@ -258,26 +342,34 @@
       return;
     }
 
-    const nextClassHtml = savedCodes.length
-      ? (nextClassInfo.classes.length
-        ? `<div class="hoje-ifba-slot">
-            <span class="hoje-ifba-kicker">Próxima aula · ${escapeHtml(nextClassInfo.dayLabel)}</span>
-            <div class="hoje-ifba-pills">
-              ${nextClassInfo.classes.slice(0, 2).map(item => {
-                const roomText = item.room && !/n[aã]o informada/i.test(item.room) ? ` · ${item.room}` : "";
-                const timeText = item.hours || "18h30–20h10 / 20h20–22h";
-                return `<span class="hoje-class-pill"><strong>${escapeHtml(item.discipline)}</strong><small>${escapeHtml(timeText)}${escapeHtml(roomText)}</small></span>`;
-              }).join("")}
-            </div>
-          </div>`
-        : `<div class="hoje-ifba-slot">
-            <span class="hoje-ifba-kicker">Sua grade salva</span>
-            <span class="hoje-empty-note">${savedCodes.length} disciplina${savedCodes.length === 1 ? "" : "s"} selecionada${savedCodes.length === 1 ? "" : "s"}</span>
-          </div>`)
-      : `<div class="hoje-ifba-slot">
-          <span class="hoje-ifba-kicker">Próxima aula</span>
-          <a class="hoje-cta-inline" href="apps/grade/" target="_blank" rel="noopener noreferrer">Salve sua grade 2027.1 para ver aqui ↗</a>
-        </div>`;
+    let scheduleHtml = "";
+    if (savedCodes.length && daySchedule) {
+      const todayCards = daySchedule.todayClasses.map(item => renderHojeClassCard(item, attendanceLookup)).filter(Boolean).join("");
+      const tomorrowCards = daySchedule.tomorrowClasses.map(item => renderHojeClassCard(item, attendanceLookup)).filter(Boolean).join("");
+      const nextHint = daySchedule.nextAfterTomorrow
+        ? ` · Próxima aula: ${daySchedule.nextAfterTomorrow.dayLabel} (${daySchedule.nextAfterTomorrow.firstDiscipline})`
+        : "";
+
+      scheduleHtml = `<div class="hoje-schedule-grid">
+        <div class="hoje-ifba-slot">
+          <span class="hoje-ifba-kicker">Hoje (${escapeHtml(daySchedule.todayLabel)})</span>
+          ${todayCards
+            ? `<div class="hoje-ifba-pills">${todayCards}</div>`
+            : `<span class="hoje-empty-note">Hoje (${escapeHtml(daySchedule.todayLabel)}): sem aulas na grade.</span>`}
+        </div>
+        <div class="hoje-ifba-slot">
+          <span class="hoje-ifba-kicker">Amanhã (${escapeHtml(daySchedule.tomorrowLabel)})</span>
+          ${tomorrowCards
+            ? `<div class="hoje-ifba-pills">${tomorrowCards}</div>`
+            : `<span class="hoje-empty-note">Amanhã (${escapeHtml(daySchedule.tomorrowLabel)}): sem aulas na grade${escapeHtml(nextHint)}.</span>`}
+        </div>
+      </div>`;
+    } else {
+      scheduleHtml = `<div class="hoje-ifba-slot">
+        <span class="hoje-ifba-kicker">Sua grade (Hoje e Amanhã)</span>
+        <a class="hoje-cta-inline" href="apps/grade/" target="_blank" rel="noopener noreferrer">Salve sua grade 2027.1 para ver aulas, professores e salas aqui ↗</a>
+      </div>`;
+    }
 
     const criticalHtml = criticalCourses.length
       ? `<div class="hoje-ifba-slot hoje-ifba-slot--alert">
@@ -324,9 +416,8 @@
         </div>
       </div>
       <div class="hoje-ifba-body">
-        ${nextClassHtml}
-        ${criticalHtml}
-        ${deadlineHtml}
+        ${scheduleHtml}
+        ${(criticalHtml || deadlineHtml) ? `<div class="hoje-meta-row">${criticalHtml}${deadlineHtml}</div>` : ""}
       </div>
     `;
     host.hidden = false;
@@ -833,6 +924,6 @@
     buildFinalExamTable();
   }
 
-  window.HUB_HOME_TOOLS = Object.freeze({ ready: true, init, renderWhereResolve });
+  window.HUB_HOME_TOOLS = Object.freeze({ ready: true, init, renderWhereResolve, buildHojeScheduleDays, renderHojeClassCard, cleanProfessorName, extractTurmaTag, cleanRoomText });
   init();
 })();
