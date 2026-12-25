@@ -38,9 +38,9 @@
 }
 </script>
 <link rel="manifest" href="../../manifest.webmanifest" />
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
-<link rel="icon" href="../../favicon.ico?v=2" sizes="any" />
-  <link rel=\"apple-touch-icon\" href=\"../../assets/apple-touch-icon.png?v=2\" />
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3" />
+<link rel="icon" href="../../favicon.ico?v=3" sizes="any" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=3" />
 <meta name="theme-color" content="#14532d" />
 <script>
 (()=>{try{const mode=localStorage.getItem("hubThemeMode")||"auto";const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode}catch{}})();
@@ -51,7 +51,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.f1659a1a3a19.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.11eea52156b6.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.1eb4e7f2fedc.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.0a64fda79d0c.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -82,6 +82,8 @@
         </div>
         <div class="flux-progress-actions">
           <button type="button" id="filterAvailableBtn" class="hub-button hub-button--ghost hub-button--sm" aria-pressed="false">Disponíveis agora</button>
+          <button type="button" id="openSuapImportBtn" class="hub-button hub-button--ghost hub-button--sm">Importar SUAP</button>
+          <button type="button" id="openMeuBsiSyncBtn" class="hub-button hub-button--ghost hub-button--sm">Backup / QR</button>
           <a class="hub-button hub-button--primary hub-button--sm" href="../grade/">Montar Grade 2027.1</a>
           <button type="button" id="clearProgressBtn" class="hub-button hub-button--ghost hub-button--sm">Limpar concluídas</button>
         </div>
@@ -89,6 +91,75 @@
       <div class="flux-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fluxProgressBarWrap"><i id="fluxProgressBar"></i></div>
       <div class="flux-progress-badges" id="fluxProgressBadges"></div>
     </section>
+
+    <section id="rumo-a-colacao" class="colacao-panel" aria-label="Checklist Rumo à Colação" hidden>
+      <div class="colacao-head">
+        <div>
+          <span class="colacao-kicker">Meu BSI · Progresso consolidado</span>
+          <h3 id="colacaoTitle">Rumo à Colação — 0h / 3.200h (0%)</h3>
+          <p id="colacaoSummary">Marque disciplinas concluídas ou importe seu histórico SUAP para ver exatamente o que falta para colar grau.</p>
+        </div>
+        <div class="colacao-actions">
+          <a class="hub-button hub-button--ghost hub-button--sm" href="../barema/">Barema (ACC)</a>
+          <a class="hub-button hub-button--ghost hub-button--sm" href="../grade/">Montador de Grade</a>
+        </div>
+      </div>
+      <div class="colacao-grid" id="colacaoGrid"></div>
+      <div class="colacao-remaining" id="colacaoRemaining"></div>
+    </section>
+
+    <dialog id="suapImportDialog" class="meubsi-dialog" aria-labelledby="suapImportTitle">
+      <div class="meubsi-modal-card">
+        <header class="meubsi-modal-head">
+          <div>
+            <span class="colacao-kicker">100% no seu navegador · zero upload</span>
+            <h3 id="suapImportTitle">Importar Histórico SUAP</h3>
+          </div>
+          <button type="button" class="meubsi-close" data-close-dialog="suapImportDialog" aria-label="Fechar">×</button>
+        </header>
+        <p class="meubsi-hint">Arraste o PDF do histórico escolar do SUAP ou cole o texto abaixo. Tudo é processado localmente para marcar aprovadas no Fluxograma e calcular seu CRE e CAP automaticamente.</p>
+        <label class="suap-dropzone" id="suapDropzone">
+          <input type="file" id="suapPdfInput" accept="application/pdf,.pdf" hidden />
+          <strong id="suapDropLabel">Clique ou arraste o PDF do histórico SUAP aqui</strong>
+          <small>Nenhum arquivo é enviado para servidores externos.</small>
+        </label>
+        <label class="meubsi-field-label">Ou cole o texto do histórico SUAP
+          <textarea id="suapTextInput" class="hub-field" rows="4" placeholder="Cole aqui as linhas do histórico escolar do SUAP..."></textarea>
+        </label>
+        <div class="meubsi-modal-actions">
+          <button type="button" id="suapParseBtn" class="hub-button hub-button--primary hub-button--sm">Analisar histórico</button>
+          <button type="button" id="suapApplyBtn" class="hub-button hub-button--primary hub-button--sm" hidden>Aplicar ao Fluxograma e Meu BSI</button>
+        </div>
+        <div id="suapPreviewBox" class="suap-preview" hidden></div>
+      </div>
+    </dialog>
+
+    <dialog id="meuBsiSyncDialog" class="meubsi-dialog" aria-labelledby="meuBsiSyncTitle">
+      <div class="meubsi-modal-card">
+        <header class="meubsi-modal-head">
+          <div>
+            <span class="colacao-kicker">Meu BSI · Sem login, 100% local</span>
+            <h3 id="meuBsiSyncTitle">Exportar / Importar progresso</h3>
+          </div>
+          <button type="button" class="meubsi-close" data-close-dialog="meuBsiSyncDialog" aria-label="Fechar">×</button>
+        </header>
+        <p class="meubsi-hint">Transfira suas disciplinas concluídas, grade 2027.1, horas do Barema e perfil CRE/CAP entre dispositivos via link codificado ou QR Code offline.</p>
+        <div class="meubsi-modal-actions">
+          <button type="button" id="copyMeuBsiLinkBtn" class="hub-button hub-button--primary hub-button--sm">Copiar link de backup</button>
+          <button type="button" id="genMeuBsiQrBtn" class="hub-button hub-button--ghost hub-button--sm">Gerar QR Code</button>
+        </div>
+        <div id="meuBsiQrWrap" class="meubsi-qr-wrap" hidden>
+          <canvas id="meuBsiQrCanvas" width="220" height="220" aria-label="QR Code do backup Meu BSI"></canvas>
+          <small>Escaneie no celular para restaurar seu progresso instantaneamente.</small>
+        </div>
+        <label class="meubsi-field-label">Restaurar de link ou código
+          <input type="text" id="meuBsiImportInput" class="hub-field" placeholder="Cole o link #meubsi=... ou o código aqui" />
+        </label>
+        <div class="meubsi-modal-actions">
+          <button type="button" id="applyMeuBsiImportBtn" class="hub-button hub-button--ghost hub-button--sm">Importar progresso</button>
+        </div>
+      </div>
+    </dialog>
     <section id="interactiveView">
       <div class="board-wrap"><div class="board" id="board"></div></div><div class="panel matrix-legend" id="matrixLegend"></div>
       <details id="fluxEquivPanel" class="flux-equiv-details">
@@ -110,6 +181,7 @@
   </main>
 </section>
 </div><div class="toast" id="toast"></div>
+<script src="../../js/meu-bsi.js"></script>
 <script src="../build/fluxogramas-data.a37b87063d78.js"></script>
 <script src="../build/planner-core.4c698165b484.js"></script>
 <script>
@@ -757,6 +829,81 @@ function renderProgressPanel(){
       eqBody.innerHTML=BSI_EQUIV_ROWS.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td class="tabular-nums">${r[3]}</td></tr>`).join('');
     }
   }
+  renderColacaoPanel(done);
+}
+
+function renderColacaoPanel(doneSet){
+  const panel=$('#rumo-a-colacao');
+  const grid=$('#colacaoGrid');
+  const title=$('#colacaoTitle');
+  const summary=$('#colacaoSummary');
+  const remBox=$('#colacaoRemaining');
+  if(!panel||!grid)return;
+  const isBsi=state.version==='bsi2024'||state.version==='bsi2017';
+  panel.hidden=!isBsi;
+  if(!isBsi||!window.HUB_MEU_BSI)return;
+  const c=window.HUB_MEU_BSI.computeColacaoProgress(DATA,state.version,doneSet);
+  const profile=window.HUB_MEU_BSI.readProfile();
+  title.textContent=`Rumo à Colação (${c.is2024?'PPC 2024':'PPC 2017'}) · ${formatNum(c.total.done)}h / ${formatNum(c.total.target)}h (${c.total.pct.toFixed(1).replace('.',',')}%)`;
+  const creMeta=profile&&profile.cre!=null?` · CRE ${String(profile.cre).replace('.',',')}${profile.cap!=null?` · CAP ${String(profile.cap).replace('.',',')}`:''}`:'';
+  summary.textContent=(c.readyToGraduate
+    ? 'Todos os requisitos de carga horária e marcos principais foram cumpridos!'
+    : `Faltam ${formatNum(c.total.remainingHours)}h no total para integralização.${c.is2024?' ACEX I–IV (330h) já estão contabilizadas dentro dos 3.090h de componentes.':''}`)+creMeta;
+
+  const cards=[
+    {
+      label:'1. Componentes Curriculares',
+      value:`${formatNum(c.components.done)}h / ${formatNum(c.components.target)}h`,
+      pct:c.components.pct,
+      note:c.is2024?'Inclui ACEX I–IV (330h) e TCC I/II (60h) — sem dupla contagem':'Disciplinas obrigatórias, optativas e TCC da matriz 2017',
+      ok:c.components.done>=c.components.target
+    },
+    c.is2024 ? {
+      label:'2. Extensão Curricular (ACEX I–IV)',
+      value:`${formatNum(c.acex.done)}h / ${formatNum(c.acex.target)}h`,
+      pct:c.acex.pct,
+      note:'10% obrigatórios dentro dos 3.090h (não contam como Barema)',
+      ok:c.acex.done>=c.acex.target
+    } : {
+      label:'2. Estágio Supervisionado',
+      value:`${formatNum(c.estagio.done)}h / ${formatNum(c.estagio.target)}h`,
+      pct:c.estagio.target?Math.min(100,Math.round(c.estagio.done/c.estagio.target*100)):0,
+      note:'Obrigatório no PPC 2017 (requer ≥ 60% do curso)',
+      ok:c.estagio.done>=c.estagio.target
+    },
+    {
+      label:'3. Atividades Complementares (Barema)',
+      value:`${formatNum(c.acc.done)}h / ${formatNum(c.acc.target)}h`,
+      pct:c.acc.pct,
+      note:`Sincronizado do app Barema · ${c.acc.categories}/${c.acc.minCategories} categorias`,
+      ok:c.acc.done>=c.acc.target && (c.acc.categories===0||c.acc.categories>=c.acc.minCategories)
+    },
+    {
+      label:'4. TCC I & TCC II',
+      value:`${formatNum(c.tcc.done)}h / ${formatNum(c.tcc.target)}h`,
+      pct:c.tcc.pct,
+      note:`TCC I: ${c.tcc.tcc1Done?'Concluído':'Pendente'} · TCC II: ${c.tcc.tcc2Done?'Concluído':'Pendente'}`,
+      ok:c.tcc.tcc1Done&&c.tcc.tcc2Done
+    },
+    {
+      label:`5. Regra dos 60% (${formatNum(c.rule60.target)}h)`,
+      value:`${c.rule60.pct.toFixed(1).replace('.',',')}%`,
+      pct:Math.min(100,Math.round(c.rule60.done/Math.max(1,c.rule60.target)*100)),
+      note:c.rule60.met?'Liberado para validar Barema (CAAC) e Estágio':`Faltam ${formatNum(c.rule60.remaining)}h de ${formatNum(c.rule60.base)}h`,
+      ok:c.rule60.met
+    }
+  ];
+
+  grid.innerHTML=cards.map(card=>`
+    <article class="colacao-card${card.ok?' is-ok':''}">
+      <div class="colacao-card-top"><span>${card.label}</span><strong>${card.value}</strong></div>
+      <div class="hub-progress-track"><div class="hub-progress-fill" style="width:${card.pct}%"></div></div>
+      <small>${card.note}</small>
+    </article>`).join('');
+
+  remBox.innerHTML=c.readyToGraduate
+    ? '<span class="hub-badge hub-badge--primary">Pronto para requerer Colação de Grau</span>'
+    : `<strong>O que falta para colar grau:</strong> ${c.remaining.join(' · ')}`;
 }
 function discId(sem,i,d){return `${state.version}:s${sem}:d${i}:${norm(d.name).replace(/[^a-z0-9]+/g,'-').slice(0,40)}`}
 function currentData(){return DATA[state.version]}
@@ -1043,6 +1190,146 @@ function renderAll(){renderCourses();renderVersionSelect();renderMatrixSummary()
 $('#fluxSearchInput').addEventListener('input',e=>setFluxQuery(e.target.value,true));$('#fluxSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter')setFluxQuery(e.target.value,true)});$('#fluxSearchClear').onclick=()=>{state.query='';selectedDisc=null;pathMode=false;safeSavePrefs();$('#fluxSearchInput').value='';renderBoard();renderDetail()};$('#kindFilter').onchange=e=>{state.kind=e.target.value;safeSavePrefs();renderBoard()};$('#interactiveBtn').onclick=()=>{state.view='interactive';safeSavePrefs();renderToolbar();renderBoard()};$('#documentBtn').onclick=()=>{state.view='document';clearPdfPreview();safeSavePrefs();renderToolbar();renderDocs();requestAnimationFrame(loadPdfPreview)};
 $('#filterAvailableBtn')?.addEventListener('click',()=>{filterOnlyAvailable=!filterOnlyAvailable;const btn=$('#filterAvailableBtn');btn?.setAttribute('aria-pressed',String(filterOnlyAvailable));btn?.classList.toggle('hub-button--primary',filterOnlyAvailable);btn?.classList.toggle('hub-button--ghost',!filterOnlyAvailable);renderBoard()});
 $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new Set());renderBoard();toast('Progresso da matriz limpo.')});
+
+// Meu BSI: SUAP Transcript Importer (100% client-side) & Backup/QR Sync
+(() => {
+  const api = window.HUB_MEU_BSI;
+  if (!api) return;
+  const suapDlg = $('#suapImportDialog');
+  const syncDlg = $('#meuBsiSyncDialog');
+  const pdfInput = $('#suapPdfInput');
+  const dropzone = $('#suapDropzone');
+  const dropLabel = $('#suapDropLabel');
+  const textInput = $('#suapTextInput');
+  const parseBtn = $('#suapParseBtn');
+  const applyBtn = $('#suapApplyBtn');
+  const previewBox = $('#suapPreviewBox');
+  let lastParsed = null;
+
+  $$('[data-close-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.closeDialog)?.close?.()));
+  $('#openSuapImportBtn')?.addEventListener('click', () => { lastParsed = null; if (applyBtn) applyBtn.hidden = true; if (previewBox) previewBox.hidden = true; suapDlg?.showModal?.(); });
+  $('#openMeuBsiSyncBtn')?.addEventListener('click', () => { const qw = $('#meuBsiQrWrap'); if (qw) qw.hidden = true; syncDlg?.showModal?.(); });
+
+  function renderSuapPreview(rawText) {
+    const targetMatrix = (state.version === 'bsi2017' || state.version === 'bsi2024') ? state.version : 'bsi2024';
+    lastParsed = api.parseSuapTranscript(rawText, DATA, targetMatrix);
+    if (!previewBox || !applyBtn) return;
+    previewBox.hidden = false;
+    if (!lastParsed.matchedCourses.length) {
+      applyBtn.hidden = true;
+      previewBox.innerHTML = '<strong>Nenhuma disciplina aprovada reconhecida nesta matriz.</strong><p>Verifique se copiou as linhas com status APR/APROVADO do histórico SUAP ou troque a matriz (PPC 2024 / 2017).</p>';
+      return;
+    }
+    applyBtn.hidden = false;
+    const creStr = lastParsed.cre != null ? lastParsed.cre.toFixed(2).replace('.', ',') : '—';
+    const capStr = lastParsed.cap != null ? lastParsed.cap.toFixed(2).replace('.', ',') : '—';
+    const listHtml = lastParsed.matchedCourses.map(c => `<li><span>${c.semester}º sem. · <strong>${c.name}</strong> (${c.hours}h)</span>${c.grade != null ? `<code>${c.grade.toFixed(1).replace('.', ',')}</code>` : ''}</li>`).join('');
+    previewBox.innerHTML = `
+      <div class="suap-preview-kpis">
+        <span class="hub-badge hub-badge--primary">${lastParsed.matchedCourses.length} aprovadas reconhecidas</span>
+        <span class="hub-badge">CRE est.: ${creStr}</span>
+        <span class="hub-badge">CAP est.: ${capStr}</span>
+        <span class="hub-badge">RPF: ${lastParsed.rpf} · NS: ${lastParsed.ns}</span>
+      </div>
+      <ul class="suap-preview-list">${listHtml}</ul>`;
+  }
+
+  async function handlePdfFile(file) {
+    if (!file) return;
+    if (dropLabel) dropLabel.textContent = `Lendo ${file.name} localmente...`;
+    try {
+      const txt = await api.extractTextFromPdfFile(file);
+      if (textInput) textInput.value = txt;
+      if (dropLabel) dropLabel.textContent = `Arquivo lido localmente: ${file.name}`;
+      renderSuapPreview(txt);
+    } catch (err) {
+      if (dropLabel) dropLabel.textContent = 'Clique ou arraste o PDF do histórico SUAP aqui';
+      toast(err.message || 'Falha ao ler PDF.');
+    }
+  }
+
+  pdfInput?.addEventListener('change', () => handlePdfFile(pdfInput.files?.[0]));
+  dropzone?.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('is-over'); });
+  dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('is-over'));
+  dropzone?.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('is-over'); handlePdfFile(e.dataTransfer?.files?.[0]); });
+  parseBtn?.addEventListener('click', () => renderSuapPreview(textInput?.value || ''));
+
+  applyBtn?.addEventListener('click', () => {
+    if (!lastParsed || !lastParsed.matchedCourses.length) return;
+    if (state.version !== lastParsed.matrixId) {
+      state.course = 'sistemas-de-informacao';
+      state.version = lastParsed.matrixId;
+      safeSavePrefs();
+    }
+    const prevDone = loadDone();
+    const prevAuto = loadAuto(prevDone);
+    const nextDone = new Set(prevDone);
+    const nextAuto = new Set(prevAuto);
+    lastParsed.matchedCourses.forEach(c => { nextDone.add(c.id); nextAuto.delete(c.id); });
+    saveProgress(nextDone, nextAuto);
+    api.saveProfile({ cre: lastParsed.cre, nd: lastParsed.nd, rpf: lastParsed.rpf, ns: lastParsed.ns, cap: lastParsed.cap });
+    suapDlg?.close?.();
+    renderAll();
+    toast(`${lastParsed.matchedCourses.length} disciplinas importadas do histórico SUAP!`, () => { saveProgress(prevDone, prevAuto); renderAll(); });
+  });
+
+  $('#copyMeuBsiLinkBtn')?.addEventListener('click', async () => {
+    const snap = api.exportSnapshot(state.version === 'bsi2017' ? 'bsi2017' : 'bsi2024');
+    const url = `${location.origin}${location.pathname}#meubsi=${api.encodeState(snap)}`;
+    try { await navigator.clipboard.writeText(url); toast('Link de backup Meu BSI copiado!'); }
+    catch { prompt('Copie seu link Meu BSI:', url); }
+  });
+
+  $('#genMeuBsiQrBtn')?.addEventListener('click', async () => {
+    const snap = api.exportSnapshot(state.version === 'bsi2017' ? 'bsi2017' : 'bsi2024');
+    const url = `${location.origin}${location.pathname}#meubsi=${api.encodeState(snap)}`;
+    const qrWrap = $('#meuBsiQrWrap');
+    const canvas = $('#meuBsiQrCanvas');
+    if (!qrWrap || !canvas) return;
+    try {
+      await api.renderQrToCanvas(canvas, url, '../../js/qr-mini.js');
+      qrWrap.hidden = false;
+    } catch (err) {
+      toast(err.message || 'Use "Copiar link de backup" para backups extensos.');
+    }
+  });
+
+  function importToken(raw) {
+    const hit = String(raw || '').match(/meubsi=([A-Za-z0-9_-]+)/i);
+    const token = hit ? hit[1] : String(raw || '').trim();
+    const decoded = api.decodeState(token);
+    if (!decoded) { toast('Código ou link Meu BSI inválido.'); return false; }
+    const res = api.applySnapshot(decoded, DATA);
+    if (!res) return false;
+    state.course = 'sistemas-de-informacao';
+    state.version = res.matrixId;
+    safeSavePrefs();
+    renderAll();
+    syncDlg?.close?.();
+    toast(`Meu BSI restaurado (${res.count} disciplinas${res.scheduleCount ? ` · ${res.scheduleCount} na grade` : ''}).`);
+    return true;
+  }
+
+  $('#applyMeuBsiImportBtn')?.addEventListener('click', () => importToken($('#meuBsiImportInput')?.value || ''));
+
+  // Auto-detect #meubsi=... backup link on load
+  if (/meubsi=/i.test(location.hash)) {
+    const decoded = api.decodeState(location.hash.match(/meubsi=([A-Za-z0-9_-]+)/i)?.[1] || '');
+    if (decoded) {
+      const count = Array.isArray(decoded.d) ? decoded.d.length : 0;
+      toast(`Backup Meu BSI detectado (${count} disciplinas).`, () => {
+        importToken(location.hash);
+        try { history.replaceState(null, '', location.pathname); } catch {}
+      });
+      // Replace label on the undo button for clarity
+      const btn = document.querySelector('#toast .toast-undo');
+      if (btn) btn.textContent = 'Restaurar agora';
+    }
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === api.KEYS.BAREMA_SUMMARY || e.key === api.KEYS.BAREMA_SELECTIONS) renderColacaoPanel(loadDone());
+  });
+})();
 function getSharedThemeMode(){try{return localStorage.getItem('hubThemeMode')||'auto'}catch{return 'auto'}}
 function syncSharedTheme(){const mode=getSharedThemeMode();const resolved=mode==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode}
 syncSharedTheme();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(getSharedThemeMode()==='auto')syncSharedTheme()});window.addEventListener('storage',e=>{if(e.key==='hubThemeMode')syncSharedTheme()});
@@ -1070,7 +1357,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.08f449a223fe.js"></script>
+<script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js"></script>
   <script defer src="../../sidebar/hub-user-state.js"></script>
   <script defer src="../../sidebar/sidebar.js"></script>

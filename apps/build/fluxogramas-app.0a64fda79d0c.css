@@ -528,3 +528,40 @@ html[data-theme="light"] .pdf-frame{background:var(--ifba-bg-subtle)}
 .sem-mark-btn.is-on{border-color:var(--ifba-primary);background:var(--ifba-primary-fill);color:var(--ifba-primary-ink)}
 .toast-undo{border:1px solid var(--ifba-border-strong);border-radius:var(--radius-xs);background:var(--ifba-primary-soft);color:var(--ifba-primary);font:inherit;font-weight:800;cursor:pointer;padding:2px 8px;line-height:1.35}
 .toast-undo:hover{background:var(--ifba-primary-fill);color:var(--ifba-primary-ink);border-color:transparent}
+
+/* Meu BSI: Checklist Rumo à Colação, SUAP Importer & Backup/QR Dialogs */
+.colacao-panel{margin:10px 0 12px;padding:14px;border:1px solid var(--ifba-border-strong);border-radius:var(--radius-lg);background:var(--ifba-surface);display:grid;gap:12px}
+.colacao-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.colacao-kicker{display:block;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ifba-primary);margin-bottom:2px}
+.colacao-head h3{margin:0;font-size:1.05rem;color:var(--ifba-ink)}
+.colacao-head p{margin:3px 0 0;font-size:.82rem;color:var(--ifba-muted)}
+.colacao-actions{display:flex;gap:6px;flex-wrap:wrap}
+.colacao-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}
+.colacao-card{display:grid;gap:6px;padding:10px 11px;border:1px solid var(--ifba-border);border-radius:var(--radius-md);background:var(--ifba-surface-2)}
+.colacao-card.is-ok{border-color:color-mix(in srgb,var(--ifba-primary) 55%,var(--ifba-border))}
+.colacao-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.78rem}
+.colacao-card-top span{color:var(--ifba-muted);font-weight:700}
+.colacao-card-top strong{color:var(--ifba-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.colacao-card small{color:var(--ifba-muted);font-size:.72rem;line-height:1.35}
+.hub-progress-track{height:7px;border-radius:var(--radius-xs);background:var(--ifba-bg);border:1px solid var(--ifba-border);overflow:hidden}
+.hub-progress-fill{height:100%;width:0;background:var(--ifba-primary);transition:width .2s ease}
+.colacao-remaining{padding:8px 10px;border:1px solid var(--ifba-border);border-radius:var(--radius-sm);background:var(--ifba-bg-subtle);font-size:.8rem;color:var(--ifba-text);line-height:1.45}
+.meubsi-dialog{border:0;padding:0;background:transparent;width:min(560px,calc(100vw - 24px));max-width:none;color:var(--ifba-ink)}
+.meubsi-dialog::backdrop{background:var(--ifba-backdrop,rgba(0,0,0,.62))}
+.meubsi-modal-card{display:grid;gap:10px;padding:16px;border:1px solid var(--ifba-border-strong);border-radius:var(--radius-lg);background:var(--ifba-surface);box-shadow:var(--ifba-shadow-lg)}
+.meubsi-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.meubsi-modal-head h3{margin:0;font-size:1.05rem}
+.meubsi-close{width:32px;height:32px;border:1px solid var(--ifba-border);border-radius:var(--radius-sm);background:var(--ifba-surface-2);color:var(--ifba-ink);font-size:1.1rem;cursor:pointer}
+.meubsi-hint{margin:0;font-size:.82rem;color:var(--ifba-muted);line-height:1.45}
+.suap-dropzone{display:grid;gap:4px;place-items:center;text-align:center;padding:16px 12px;border:1.5px dashed var(--ifba-border-strong);border-radius:var(--radius-md);background:var(--ifba-surface-2);cursor:pointer}
+.suap-dropzone.is-over,.suap-dropzone:hover{border-color:var(--ifba-primary);background:var(--ifba-primary-soft)}
+.suap-dropzone strong{font-size:.84rem;color:var(--ifba-ink)}
+.suap-dropzone small{font-size:.74rem;color:var(--ifba-muted)}
+.meubsi-field-label{display:grid;gap:5px;font-size:.76rem;font-weight:700;color:var(--ifba-muted)}
+.meubsi-modal-actions{display:flex;gap:8px;flex-wrap:wrap}
+.suap-preview{display:grid;gap:8px;padding:10px;border:1px solid var(--ifba-border);border-radius:var(--radius-md);background:var(--ifba-bg-subtle);max-height:220px;overflow-y:auto}
+.suap-preview-kpis{display:flex;flex-wrap:wrap;gap:6px}
+.suap-preview-list{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.78rem}
+.suap-preview-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:var(--radius-xs);background:var(--ifba-surface)}
+.meubsi-qr-wrap{display:grid;place-items:center;gap:6px;padding:10px;border:1px solid var(--ifba-border);border-radius:var(--radius-md);background:var(--ifba-bg-subtle);text-align:center}
+.meubsi-qr-wrap canvas{display:block;border-radius:4px}

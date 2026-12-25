@@ -40,9 +40,9 @@
     }
   </script>
   <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
-  <link rel="icon" href="../../favicon.ico?v=2" sizes="any" />
-  <link rel=\"apple-touch-icon\" href=\"../../assets/apple-touch-icon.png?v=2\" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3" />
+  <link rel="icon" href="../../favicon.ico?v=3" sizes="any" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=3" />
   <script>
     (() => {
       try {
@@ -60,7 +60,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.f1659a1a3a19.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.11eea52156b6.css" />
-  <link rel="stylesheet" href="../build/grade-app.e80c4d44960d.css" />
+  <link rel="stylesheet" href="../build/grade-app.60de1514665c.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -82,7 +82,7 @@
           <button type="button" data-matrix="bsi2024" aria-pressed="true" class="active">PPC 2024</button>
           <button type="button" data-matrix="bsi2017" aria-pressed="false">PPC 2017</button>
         </div>
-        <a class="hub-button hub-button--ghost hub-button--sm" href="../fluxogramas/">Fluxograma</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="../fluxogramas/#rumo-a-colacao">Rumo à Colação</a>
       </div>
     </header>
 
@@ -96,6 +96,22 @@
           <button type="button" id="modePrereqBtn" data-grade-mode="prereq" aria-pressed="false">Por pré-requisitos (Recomendado)</button>
           <button type="button" id="modeFreeBtn" data-grade-mode="free" aria-pressed="true" class="active">Todas as disciplinas</button>
         </div>
+      </div>
+
+      <div id="sharedScheduleBanner" class="grade-shared-banner" hidden>
+        <span id="sharedScheduleText">Visualizando grade compartilhada via link.</span>
+        <div class="grade-shared-actions">
+          <button type="button" id="applySharedScheduleBtn" class="hub-button hub-button--primary hub-button--sm">Salvar como minha grade</button>
+          <button type="button" id="exitSharedScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Voltar à minha grade</button>
+        </div>
+      </div>
+
+      <div id="gradeRule60Strip" class="grade-rule60-strip" aria-live="polite">
+        <div class="grade-rule60-meta">
+          <strong id="gradeRule60Label">Regra dos 60% · 0h / 1.854h (de 3.090h)</strong>
+          <a href="../fluxogramas/#rumo-a-colacao" class="grade-inline-link">Ver Checklist Colação →</a>
+        </div>
+        <div class="hub-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gradeRule60Wrap"><div class="hub-progress-fill" id="gradeRule60Fill"></div></div>
       </div>
 
       <div id="gradeOnboardingBanner" class="grade-onboarding" hidden>
@@ -209,6 +225,7 @@
               <h2 id="timetableTitle">Grade Semanal</h2>
             </div>
             <div class="timetable-actions">
+              <button type="button" id="shareScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Compartilhar grade</button>
               <button type="button" id="exportIcsBtn" class="hub-button hub-button--primary hub-button--sm">Baixar .ics</button>
               <button type="button" id="copyScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Copiar</button>
               <button type="button" id="printScheduleBtn" class="hub-button hub-button--ghost hub-button--sm">Imprimir</button>
@@ -322,10 +339,11 @@
   <div id="gradeToast" class="grade-toast" role="status" aria-live="polite" hidden></div>
 
   <script defer src="../../assets/build/data.de558fae8067.js"></script>
-  <script defer src="../../assets/build/design-system.08f449a223fe.js"></script>
+  <script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
+  <script defer src="../../js/meu-bsi.js"></script>
   <script defer src="../build/fluxogramas-data.a37b87063d78.js"></script>
   <script defer src="../build/planner-core.4c698165b484.js"></script>
-  <script defer src="../build/grade-app.dba1f1f14c1c.js"></script>
+  <script defer src="../build/grade-app.bb48bceb8d59.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js"></script>
   <script defer src="../../sidebar/hub-user-state.js"></script>
   <script defer src="../../sidebar/sidebar.js"></script>

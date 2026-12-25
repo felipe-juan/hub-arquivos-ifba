@@ -87,6 +87,14 @@
     onlyAvailable: document.getElementById('onlyAvailableToggle'),
     hideClashes: document.getElementById('hideClashesToggle'),
     clearBtn: document.getElementById('clearSelectionBtn'),
+    shareBtn: document.getElementById('shareScheduleBtn'),
+    sharedBanner: document.getElementById('sharedScheduleBanner'),
+    sharedText: document.getElementById('sharedScheduleText'),
+    applySharedBtn: document.getElementById('applySharedScheduleBtn'),
+    exitSharedBtn: document.getElementById('exitSharedScheduleBtn'),
+    rule60Label: document.getElementById('gradeRule60Label'),
+    rule60Wrap: document.getElementById('gradeRule60Wrap'),
+    rule60Fill: document.getElementById('gradeRule60Fill'),
     copyBtn: document.getElementById('copyScheduleBtn'),
     exportIcsBtn: document.getElementById('exportIcsBtn'),
     printBtn: document.getElementById('printScheduleBtn'),
@@ -408,9 +416,14 @@
       const badges = [];
       badges.push(`<span class="hub-badge">${escapeHtml(o.semester || '')}</span>`);
       if (isDone) badges.push('<span class="hub-badge hub-badge--primary">Concluída</span>');
+      else if (prCheck.ok) badges.push('<span class="hub-badge hub-badge--info">Liberada</span>');
+      else badges.push(`<span class="hub-badge hub-badge--warn" title="Pré-requisitos pendentes: ${escapeHtml(prCheck.missing.join(', '))}">Travada (${prCheck.missing.length})</span>`);
       if (clashed) badges.push('<span class="hub-badge hub-badge--danger">Choque</span>');
       else if (willClash) badges.push('<span class="hub-badge hub-badge--warn">Choca</span>');
-      if (!prCheck.ok && !isDone) badges.push(`<span class="hub-badge hub-badge--warn">Pré-req. (${prCheck.missing.length})</span>`);
+
+      const missingLine = !isDone && !prCheck.ok
+        ? `<div class="offering-prereq-note">Falta: ${escapeHtml(prCheck.missing.join(', '))}</div>`
+        : '';
 
       const cls = ['offering-item'];
       if (clashed) cls.push('is-clashed');
@@ -429,6 +442,7 @@
             <span>${escapeHtml(daysText)} · ${escapeHtml(o.hours || '')}</span>
             <span>${escapeHtml(o.professor || 'Prof. a definir')}</span>
           </div>
+          ${missingLine}
           <div class="offering-foot">
             <div class="offering-badges">${badges.join('')}</div>
             <span class="offering-code">${escapeHtml(o.code || o.offerCode)} · ${Number(o.credits) || 4} cr.</span>
@@ -606,6 +620,24 @@
     els.reconcileNotice.dataset.names = JSON.stringify(names);
   }
 
+  function renderRule60() {
+    if (!els.rule60Label || !els.rule60Fill) return;
+    const fluxData = window.FLUXOGRAMA_DATA?.DATA || null;
+    const doneIds = new Set();
+    state.matrixSemesters.forEach(sem => sem.courses.forEach(c => {
+      if (state.completed.has(c.normName)) doneIds.add(c.id);
+    }));
+    const colacao = window.HUB_MEU_BSI?.computeColacaoProgress?.(fluxData, state.matrix, doneIds);
+    if (!colacao) return;
+    const r = colacao.rule60;
+    const fmt = n => Number(n || 0).toLocaleString('pt-BR');
+    els.rule60Label.textContent = r.met
+      ? `Regra dos 60% atingida · ${fmt(r.done)}h / ${fmt(r.base)}h (${r.pct.toFixed(1).replace('.', ',')}%) — Estágio e Barema liberados`
+      : `Regra dos 60% · ${fmt(r.done)}h / ${fmt(r.target)}h de ${fmt(r.base)}h (${r.pct.toFixed(1).replace('.', ',')}%, faltam ${fmt(r.remaining)}h)`;
+    els.rule60Fill.style.width = `${Math.min(100, Math.round((r.done / Math.max(1, r.target)) * 100))}%`;
+    if (els.rule60Wrap) els.rule60Wrap.setAttribute('aria-valuenow', String(Math.round(r.pct)));
+  }
+
   function renderAll() {
     const selected = selectedOfferings();
     const evaluation = CORE.evaluateSchedule(selected, {
@@ -615,6 +647,7 @@
     });
     const catalogView = computeCatalogView();
     renderModeControls(catalogView.modeResult, catalogView.full);
+    renderRule60();
     if (state.mode === 'prereq' && state.completedPanelOpen) {
       renderCompletedSelector();
     }
@@ -795,6 +828,65 @@
       showToast('Grade limpa.');
     });
 
+    let ownDraftBackup = null;
+
+    els.shareBtn?.addEventListener('click', async () => {
+      const selected = selectedOfferings();
+      if (!selected.length) { showToast('Adicione disciplinas antes de compartilhar.'); return; }
+      const hash = window.HUB_MEU_BSI?.encodeScheduleHash?.(state.matrix, [...state.selectedCodes], state.offerings);
+      if (!hash) return;
+      const shareUrl = `${location.origin}${location.pathname}${hash}`;
+      try { history.replaceState(null, '', hash); } catch (_) {}
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Link da grade copiado! Envie para colegas ou abra em outro dispositivo.');
+      } catch (_) {
+        showToast('Link gerado na barra de endereço.');
+      }
+    });
+
+    els.applySharedBtn?.addEventListener('click', () => {
+      ownDraftBackup = null;
+      saveDraft();
+      if (els.sharedBanner) els.sharedBanner.hidden = true;
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      showToast('Grade compartilhada salva como sua grade.');
+    });
+
+    els.exitSharedBtn?.addEventListener('click', () => {
+      if (ownDraftBackup) {
+        state.matrix = ownDraftBackup.matrix;
+        state.selectedCodes = new Set(ownDraftBackup.selectedCodes);
+        ownDraftBackup = null;
+      } else {
+        loadDraft();
+      }
+      if (els.sharedBanner) els.sharedBanner.hidden = true;
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      refreshPrereqs();
+      renderAll();
+      showToast('Sua grade pessoal foi restaurada.');
+    });
+
+    window.__hubApplySharedHash = () => {
+      const parsed = window.HUB_MEU_BSI?.decodeScheduleHash?.(location.hash, state.offerings);
+      if (!parsed || !parsed.selectedCodes.length) return false;
+      ownDraftBackup = { matrix: state.matrix, selectedCodes: [...state.selectedCodes] };
+      state.matrix = parsed.matrix;
+      state.selectedCodes = new Set(parsed.selectedCodes);
+      document.querySelectorAll('[data-matrix]').forEach(b => {
+        const active = b.dataset.matrix === state.matrix;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (els.sharedBanner && els.sharedText) {
+        els.sharedText.textContent = `Visualizando grade compartilhada (${parsed.selectedCodes.length} disciplina(s) · ${state.matrix === 'bsi2017' ? 'PPC 2017' : 'PPC 2024'}).`;
+        els.sharedBanner.hidden = false;
+      }
+      refreshPrereqs();
+      return true;
+    };
+
     els.copyBtn.addEventListener('click', async () => {
       const selected = selectedOfferings();
       if (!selected.length) { showToast('Adicione disciplinas antes de copiar.'); return; }
@@ -874,11 +966,19 @@
       if (toIso(cal?.inicio)) state.semesterStart = toIso(cal.inicio);
       if (toIso(cal?.termino)) state.semesterEnd = toIso(cal.termino);
 
-      // Prune stale saved offerCodes if period changes
+      // Prune stale saved offerCodes if period changes, then apply shared #g=... if present
       const validCodes = new Set(state.offerings.map(o => o.offerCode));
       state.selectedCodes = new Set([...state.selectedCodes].filter(c => validCodes.has(c)));
+      const sharedLoaded = typeof window.__hubApplySharedHash === 'function' ? window.__hubApplySharedHash() : false;
+      const profile = window.HUB_MEU_BSI?.readProfile?.();
+      if (profile) {
+        if (els.capCre && !els.capCre.value && profile.cre != null) els.capCre.value = String(profile.cre);
+        if (els.capRpf && !els.capRpf.value && profile.rpf != null) els.capRpf.value = String(profile.rpf);
+        if (els.capNs && !els.capNs.value && profile.ns != null) els.capNs.value = String(profile.ns);
+      }
       renderAll();
       renderCAP();
+      if (sharedLoaded) showToast('Grade compartilhada carregada em modo visualização.');
     } catch (error) {
       els.offeringsList.innerHTML = `<div class="hub-empty-state"><strong>Não foi possível carregar as ofertas ${escapeHtml(state.period)}</strong><span>${escapeHtml(error.message || 'Erro de rede')}</span></div>`;
     }

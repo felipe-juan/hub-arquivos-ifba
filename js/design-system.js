@@ -118,85 +118,52 @@
     sortByOrder: (a = []) => [...a].sort((x, y) => (Number(x?.order) || 1e4) - (Number(y?.order) || 1e4))
   });
 
-  function toast(message, options = {}) {
-    let host = document.querySelector(".hub-update-toast-host");
-    if (!host) {
-      host = document.createElement("div");
-      host.className = "hub-update-toast-host";
-      host.setAttribute("aria-live", "polite");
-      document.body.appendChild(host);
+  function toast(msg, o = {}) {
+    let h = document.querySelector(".hub-update-toast-host");
+    if (!h) { h = document.createElement("div"); h.className = "hub-update-toast-host"; h.setAttribute("aria-live", "polite"); document.body.appendChild(h); }
+    const el = document.createElement("div"); el.className = "hub-update-toast";
+    if (o.tone) el.dataset.tone = o.tone;
+    const p = document.createElement("p"); p.textContent = msg; el.appendChild(p);
+    if (o.actionLabel && typeof o.onAction === "function") {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = o.actionLabel;
+      b.addEventListener("click", () => o.onAction(el)); el.appendChild(b);
     }
-    const item = document.createElement("div");
-    item.className = "hub-update-toast";
-    if (options.tone) item.dataset.tone = options.tone;
-    const paragraph = document.createElement("p");
-    paragraph.textContent = message;
-    item.appendChild(paragraph);
-    if (options.actionLabel && typeof options.onAction === "function") {
-      const action = document.createElement("button");
-      action.type = "button";
-      action.textContent = options.actionLabel;
-      action.addEventListener("click", () => options.onAction(item));
-      item.appendChild(action);
-    }
-    host.appendChild(item);
-    if (options.duration !== 0) {
-      window.setTimeout(() => item.remove(), Number(options.duration || 5000));
-    }
-    return item;
+    h.appendChild(el);
+    if (o.duration !== 0) setTimeout(() => el.remove(), Number(o.duration || 5000));
+    return el;
   }
 
-  function compactReportValue(value, limit = 240) {
-    const clean = String(value || "").replace(/\s+/g, " ").trim();
-    return clean.length > limit ? `${clean.slice(0, limit - 1)}…` : clean;
+  function compactReportValue(v, n = 240) {
+    const c = String(v || "").replace(/\s+/g, " ").trim();
+    return c.length > n ? `${c.slice(0, n - 1)}…` : c;
   }
 
   function issueReportMessage(extra = {}) {
-    let runtime = {};
-    try { runtime = window.HUB_REPORT_CONTEXT?.() || {}; } catch (_) {}
-    const label = compactReportValue(
-      extra.context || extra.title || runtime.area || document.title || "HUB SI",
-      100
-    );
+    let rt = {};
+    try { rt = window.HUB_REPORT_CONTEXT?.() || {}; } catch (_) {}
+    const lbl = compactReportValue(extra.context || extra.title || rt.area || document.title || "HUB SI", 100);
     const route = `${location.pathname}${location.hash || ""}`;
-    const pageContext = label && !route.includes(label) ? `${label} · ${route}` : (route || label);
-    const base = `Olá! Encontrei um problema no HUB Arquivos IFBA (página: ${pageContext}): `;
+    const ctx = lbl && !route.includes(lbl) ? `${lbl} · ${route}` : (route || lbl);
+    const base = `Olá! Encontrei um problema no HUB Arquivos IFBA (página: ${ctx}): `;
     const details = [
-      runtime.diagnosticId ? `Diagnóstico: ${compactReportValue(runtime.diagnosticId, 80)}` : "",
-      runtime.lastUserMessage ? `Última pergunta: ${compactReportValue(runtime.lastUserMessage, 180)}` : ""
+      rt.diagnosticId ? `Diagnóstico: ${compactReportValue(rt.diagnosticId, 80)}` : "",
+      rt.lastUserMessage ? `Última pergunta: ${compactReportValue(rt.lastUserMessage, 180)}` : ""
     ].filter(Boolean);
     return details.length ? `${base}\n\n(${details.join(" | ")})` : base;
   }
 
-  function issueUrl(extra = {}) {
-    return `https://wa.me/${REPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(issueReportMessage(extra))}`;
-  }
+  const issueUrl = (extra = {}) => `https://wa.me/${REPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(issueReportMessage(extra))}`;
 
   function openIssue(extra = {}) {
-    const href = issueUrl(extra);
-    const link = document.createElement("a");
-    link.href = href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.click();
-    return href;
+    loadAssetScript("hubReportModalScript", "js/report-modal.js", () => window.HUB_REPORT_MODAL?.open?.(extra));
+    return issueUrl(extra);
   }
 
-  function setupReportButton(button, extra = {}) {
-    if (!button || button.dataset.hubReportReady === "1" || button.dataset.whatsappIssueBound === "1") return;
-    button.dataset.hubReportReady = "1";
-    button.dataset.whatsappIssueBound = "1";
-    if (button.tagName === "A") {
-      const syncHref = () => { button.href = issueUrl(extra); };
-      button.target = "_blank";
-      button.rel = "noopener noreferrer";
-      syncHref();
-      button.addEventListener("pointerenter", syncHref);
-      button.addEventListener("focus", syncHref);
-      button.addEventListener("click", syncHref);
-    } else {
-      button.addEventListener("click", () => openIssue(extra));
-    }
+  function setupReportButton(btn, extra = {}) {
+    if (!btn || btn.dataset.hubReportReady === "1" || btn.dataset.whatsappIssueBound === "1") return;
+    btn.dataset.hubReportReady = btn.dataset.whatsappIssueBound = "1";
+    if (btn.tagName === "A") { btn.href = issueUrl(extra); btn.target = "_blank"; btn.rel = "noopener noreferrer"; }
+    btn.addEventListener("click", e => { e.preventDefault(); openIssue(extra); });
   }
 
   function promptWorker(worker) {
@@ -216,26 +183,20 @@
   async function registerServiceWorker({ url = "service-worker.js", scope = "./" } = {}) {
     if (!("serviceWorker" in navigator)) return null;
     try {
-      const hadController = Boolean(navigator.serviceWorker.controller);
-      const registration = await navigator.serviceWorker.register(url, { scope });
-      if (registration.waiting && hadController) promptWorker(registration.waiting);
-      registration.addEventListener("updatefound", () => {
-        const installing = registration.installing;
-        if (!installing) return;
-        installing.addEventListener("statechange", () => {
-          if (installing.state === "installed" && navigator.serviceWorker.controller) promptWorker(installing);
+      const had = Boolean(navigator.serviceWorker.controller);
+      const reg = await navigator.serviceWorker.register(url, { scope });
+      if (reg.waiting && had) promptWorker(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const inst = reg.installing;
+        inst?.addEventListener("statechange", () => {
+          if (inst.state === "installed" && navigator.serviceWorker.controller) promptWorker(inst);
         });
       });
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!hadController || reloadScheduled) return;
-        reloadScheduled = true;
-        location.reload();
+        if (had && !reloadScheduled) { reloadScheduled = true; location.reload(); }
       });
-      return registration;
-    } catch (error) {
-      console.warn("Service worker não registrado:", error);
-      return null;
-    }
+      return reg;
+    } catch (_) { return null; }
   }
 
   const PIXEL_KEY = "hubPixelModeV1";
@@ -246,23 +207,15 @@
     if (window.HUB_URLS?.resolve) return window.HUB_URLS.resolve(relPath);
     try {
       if (dsScriptSrc) {
-        const base = new URL(dsScriptSrc, location.href);
-        const root = /\/assets\/build\//i.test(base.pathname)
-          ? new URL("../../", base)
-          : new URL("../", base);
-        return new URL(relPath, root).href;
+        const b = new URL(dsScriptSrc, location.href);
+        return new URL(relPath, new URL(/\/assets\/build\//i.test(b.pathname) ? "../../" : "../", b)).href;
       }
     } catch (_) {}
     return /\/apps\/[^/]+\//i.test(location.pathname) ? `../../${relPath}` : relPath;
   }
 
-  function resolvePixelCssUrl() {
-    return resolveHubAsset("assets/pixel-mode.css");
-  }
-
-  function isPixelActive() {
-    return document.documentElement.classList.contains("hub-pixel-mode");
-  }
+  const resolvePixelCssUrl = () => resolveHubAsset("assets/pixel-mode.css");
+  const isPixelActive = () => document.documentElement.classList.contains("hub-pixel-mode");
 
   function ensurePixelExitPill() {
     if (!document.body || document.getElementById("hubPixelExitBtn")) return;
@@ -276,14 +229,24 @@
     document.body.appendChild(btn);
   }
 
+  function loadAssetScript(id, relPath, onLoad) {
+    if (id && document.getElementById(id)) { onLoad?.(); return; }
+    const s = document.createElement("script");
+    if (id) s.id = id;
+    s.src = resolveHubAsset(relPath);
+    s.defer = true;
+    if (onLoad) s.onload = onLoad;
+    document.head.appendChild(s);
+    return s;
+  }
+
   function enablePixelMode({ silent = false } = {}) {
     if (!document.getElementById(PIXEL_LINK_ID)) {
-      const link = document.createElement("link");
-      link.id = PIXEL_LINK_ID;
-      link.rel = "stylesheet";
-      link.href = resolvePixelCssUrl();
-      document.head.appendChild(link);
+      const l = document.createElement("link");
+      l.id = PIXEL_LINK_ID; l.rel = "stylesheet"; l.href = resolvePixelCssUrl();
+      document.head.appendChild(l);
     }
+    loadAssetScript("hubPixelFxScript", "assets/pixel-mode-fx.js", () => window.HUB_PIXEL_FX?.mount?.());
     document.documentElement.classList.add("hub-pixel-mode");
     try { localStorage.setItem(PIXEL_KEY, "1"); } catch (_) {}
     if (document.body) ensurePixelExitPill();
@@ -295,51 +258,30 @@
     document.documentElement.classList.remove("hub-pixel-mode");
     try { localStorage.removeItem(PIXEL_KEY); } catch (_) {}
     document.getElementById("hubPixelExitBtn")?.remove();
+    window.HUB_PIXEL_FX?.unmount?.();
     if (!silent) toast("Modo normal restaurado.", { duration: 3000 });
   }
 
-  function togglePixelMode() {
-    if (isPixelActive()) disablePixelMode();
-    else enablePixelMode();
-    return isPixelActive();
-  }
+  const togglePixelMode = () => (isPixelActive() ? disablePixelMode() : enablePixelMode(), isPixelActive());
 
   function bindPixelLogoTrigger(el) {
     if (!el || el.dataset.pixelLogoBound === "1") return;
     el.dataset.pixelLogoBound = "1";
-    let clicks = 0;
-    let lastAt = 0;
-    let pulseTimer = 0;
-    let navTimer = 0;
-    el.addEventListener("click", event => {
-      const parentLink = el.closest("a[href]");
-      const now = Date.now();
+    let clicks = 0, lastAt = 0, pulseTimer = 0, navTimer = 0;
+    el.addEventListener("click", e => {
+      const link = el.closest("a[href]"), now = Date.now();
       clicks = now - lastAt <= 1400 ? clicks + 1 : 1;
       lastAt = now;
-      if (parentLink) {
-        event.preventDefault();
-        event.stopPropagation();
-        clearTimeout(navTimer);
-        if (clicks === 1) {
-          const dest = parentLink.href;
-          navTimer = setTimeout(() => {
-            if (clicks === 1) location.href = dest;
-          }, 280);
-        }
+      if (link) {
+        e.preventDefault(); e.stopPropagation(); clearTimeout(navTimer);
+        if (clicks === 1) navTimer = setTimeout(() => { if (clicks === 1) location.href = link.href; }, 280);
       }
       if (clicks === 3 || clicks === 4) {
-        el.dataset.pixelPulse = "1";
-        clearTimeout(pulseTimer);
-        pulseTimer = setTimeout(() => { delete el.dataset.pixelPulse; }, 220);
-        if (clicks === 4) {
-          toast(isPixelActive() ? "Mais 1 clique para voltar ao normal…" : "Mais 1 clique para o Modo Pixel…", { duration: 1400 });
-        }
+        el.dataset.pixelPulse = "1"; clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => delete el.dataset.pixelPulse, 220);
+        if (clicks === 4) toast(isPixelActive() ? "Mais 1 clique para voltar ao normal…" : "Mais 1 clique para o Modo Pixel…", { duration: 1400 });
       }
-      if (clicks >= 5) {
-        clicks = 0;
-        lastAt = 0;
-        togglePixelMode();
-      }
+      if (clicks >= 5) { clicks = lastAt = 0; togglePixelMode(); }
     });
   }
 
@@ -349,41 +291,21 @@
     { id: "runner", title: "F-Runner — Jogo offline IFBA", subtitle: "Correr e pular obstáculos do BSI no estilo Dino", icon: "gamepad", triggers: ["/offline", "/runner", "sem internet", "dino", "f-runner"] }
   ]);
 
-  function normalizeEasterQuery(raw = "") {
-    return String(raw || "")
-      .trim()
-      .replace(/^(["'])(.+)\1$/, "$2")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function matchEasterEgg(raw = "") {
-    const clean = normalizeEasterQuery(raw);
-    if (!clean) return null;
-    return EASTER_EGGS.find(item => item.triggers.includes(clean)) || null;
-  }
+  const normalizeEasterQuery = (raw = "") => String(raw || "").trim().replace(/^(["'])(.+)\1$/, "$2").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const matchEasterEgg = (raw = "") => { const c = normalizeEasterQuery(raw); return c ? (EASTER_EGGS.find(i => i.triggers.includes(c)) || null) : null; };
 
   function launchDoomWithGrant() {
-    if (typeof window.HUB_LAUNCH_DOOM === "function") {
-      window.HUB_LAUNCH_DOOM();
-      return true;
-    }
+    if (typeof window.HUB_LAUNCH_DOOM === "function") { window.HUB_LAUNCH_DOOM(); return true; }
     const issuedAt = Date.now();
-    const rand = globalThis.crypto?.getRandomValues
-      ? [...globalThis.crypto.getRandomValues(new Uint32Array(2))].map(v => v.toString(36)).join("")
-      : Math.random().toString(36).slice(2);
+    const rand = globalThis.crypto?.getRandomValues ? [...globalThis.crypto.getRandomValues(new Uint32Array(2))].map(v => v.toString(36)).join("") : Math.random().toString(36).slice(2);
     const token = `${issuedAt.toString(36)}-${rand}`;
     try {
       sessionStorage.setItem("hubDoomReturnContextV1", JSON.stringify({ returnUrl: location.href }));
       sessionStorage.setItem("hubDoomLaunchGrantV1", JSON.stringify({ source: "search-result", issuedAt, token }));
     } catch (_) {}
-    const target = new URL(resolveHubAsset("apps/doom/"), location.href);
-    target.searchParams.set("from", "hub");
-    target.searchParams.set("grant", token);
-    location.assign(target.href);
+    const t = new URL(resolveHubAsset("apps/doom/"), location.href);
+    t.searchParams.set("from", "hub"); t.searchParams.set("grant", token);
+    location.assign(t.href);
     return true;
   }
 
@@ -393,53 +315,32 @@
     if (id === "runner") {
       if (window.HUB_NETWORK?.launchRunner) { window.HUB_NETWORK.launchRunner(); return true; }
       if (window.HUB_RUNNER?.open) { window.HUB_RUNNER.open(); return true; }
-      const script = document.createElement("script");
-      script.src = resolveHubAsset("js/offline-runner.js");
-      script.defer = true;
-      script.dataset.hubRunner = "1";
-      script.onload = () => window.HUB_RUNNER?.open?.();
-      document.head.appendChild(script);
+      const s = loadAssetScript("", "js/offline-runner.js", () => window.HUB_RUNNER?.open?.());
+      if (s) s.dataset.hubRunner = "1";
       return true;
     }
     return false;
   }
 
-  function bindAllLogoTriggers() {
-    document.querySelectorAll(".hub-inst-mark, #siteSidebar .brand-mark, .mobile-topbar .brand-mark").forEach(bindPixelLogoTrigger);
-  }
+  const bindAllLogoTriggers = () => document.querySelectorAll(".hub-inst-mark, #siteSidebar .brand-mark, .mobile-topbar .brand-mark").forEach(bindPixelLogoTrigger);
 
   function decorate() {
-    document.querySelectorAll(".primary-button").forEach(node => node.classList.add("hub-button", "hub-button--primary"));
-    document.querySelectorAll(".secondary-button,.reset-preferences,.campus-portal,.hub-shell-reset,.hub-shell-portal").forEach(node => node.classList.add("hub-button", "hub-button--ghost"));
-    document.querySelectorAll("input[type='search'],input[type='text'],input[type='number'],select,textarea").forEach(node => {
-      if (!node.closest(".sidebar-search-form")) node.classList.add("hub-field");
-    });
+    document.querySelectorAll(".primary-button").forEach(n => n.classList.add("hub-button", "hub-button--primary"));
+    document.querySelectorAll(".secondary-button,.reset-preferences,.campus-portal,.hub-shell-reset,.hub-shell-portal").forEach(n => n.classList.add("hub-button", "hub-button--ghost"));
+    document.querySelectorAll("input[type='search'],input[type='text'],input[type='number'],select,textarea").forEach(n => { if (!n.closest(".sidebar-search-form")) n.classList.add("hub-field"); });
     bindAllLogoTriggers();
     document.addEventListener("hub:sidebar-ready", bindAllLogoTriggers);
+    try { if (localStorage.getItem(PIXEL_KEY) === "1") enablePixelMode({ silent: true }); } catch (_) {}
     try {
-      if (localStorage.getItem(PIXEL_KEY) === "1") enablePixelMode({ silent: true });
+      if (sessionStorage.getItem("hubUpdateNotice")) {
+        sessionStorage.removeItem("hubUpdateNotice");
+        toast(`HUB atualizado para v${HUB_VERSION}.`, { tone: "success", duration: 4200 });
+      }
     } catch (_) {}
-    const updated = (() => { try { return sessionStorage.getItem("hubUpdateNotice"); } catch (_) { return ""; } })();
-    if (updated) {
-      try { sessionStorage.removeItem("hubUpdateNotice"); } catch (_) {}
-      toast(`HUB atualizado para v${HUB_VERSION}.`, { tone: "success", duration: 4200 });
-    }
   }
 
-  window.HUB_PIXEL = Object.freeze({
-    isActive: isPixelActive,
-    enable: enablePixelMode,
-    disable: disablePixelMode,
-    toggle: togglePixelMode,
-    bindLogoTrigger: bindPixelLogoTrigger
-  });
-  window.HUB_EASTER_EGGS = Object.freeze({
-    list: EASTER_EGGS,
-    match: matchEasterEgg,
-    launch: launchEasterEgg,
-    resolveAsset: resolveHubAsset
-  });
+  window.HUB_PIXEL = Object.freeze({ isActive: isPixelActive, enable: enablePixelMode, disable: disablePixelMode, toggle: togglePixelMode, bindLogoTrigger: bindPixelLogoTrigger });
+  window.HUB_EASTER_EGGS = Object.freeze({ list: EASTER_EGGS, match: matchEasterEgg, launch: launchEasterEgg, resolveAsset: resolveHubAsset });
   window.HUB_UI = { HUB_VERSION, toast, issueUrl, openIssue, setupReportButton, registerServiceWorker, decorate };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorate, { once: true });
-  else decorate();
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", decorate, { once: true }) : decorate();
 })();

@@ -163,7 +163,6 @@
       else saveStore(CHECKED_AT_KEY, String(Date.now()));
       if (announce) showToast('HUB atualizado', 'online');
     } catch {
-      // Falhar ao consultar a versão não muda a detecção física da conexão.
     }
     render();
   }
@@ -193,14 +192,12 @@
       try { targetUrl = new URL(anchor.href, location.href); } catch { return; }
       if (!/^https?:$/i.test(targetUrl.protocol)) return;
 
-      // External links cannot open offline: show clean inline notice instead of a dead tab.
       if (targetUrl.origin !== location.origin) {
         event.preventDefault();
         showToast('Link externo indisponível sem internet. Os apps e documentos salvos do HUB continuam funcionando.', 'offline', 4600);
         return;
       }
 
-      // Local PDFs / document-viewer links: allow if already cached, otherwise warn cleanly.
       const isDoc = /\.pdf(?:$|\?)/i.test(targetUrl.pathname) || /document-viewer\.html$/i.test(targetUrl.pathname);
       if (!isDoc || typeof caches === 'undefined') return;
       const pdfParam = targetUrl.searchParams.get('file');

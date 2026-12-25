@@ -1599,6 +1599,39 @@ async function run() {
 
   await verifyMultiTurn('frontend', async (q, opts) => runFrontend(q, opts));
 
+  // Phase 2 trigger hardening: ordinals, student slang/typos, false-positive guardrails, and disambiguation chips
+  {
+    const fe = q => runFrontend(q);
+    // Ordinals & typos/slang
+    assert.equal(fe('2ª chamada de prova').cardId, 'segunda-chamada-atestado', '2ª chamada ordinal must route to segunda-chamada');
+    assert.equal(fe('como funciona o bandejão do ifba').cardId, 'rotina-onibus-campus', 'bandejão must route to rotina-onibus-campus');
+    assert.equal(fe('horario do busu').cardId, 'rotina-onibus-campus', 'busu typo must route to rotina-onibus-campus');
+    assert.equal(fe('como conectar no wi-fi do campus').cardId, 'email-institucional-beneficios', 'wi-fi must route to eduroam/email');
+    assert.equal(fe('como conseguir estajio no bsi').cardId, 'estagio-caens', 'estajio typo must route to estagio-caens');
+    // Word-boundary false-positive guardrails
+    assert.equal(fe('whatsapp do capne').cardId, 'capne-inclusao-nome-social', 'capne must NOT be hijacked by cap');
+    assert.notEqual(fe('curso de capacitacao no barema').cardId, 'rotina-onibus-campus', 'curso/capacitacao must NOT trigger ru/cap');
+    assert.notEqual(fe('posso ir a pe pro campus').intent, 'schedule', 'a pe must NOT hijack to Probabilidade e Estatística');
+    assert.equal(fe('horario de pe t3').intent, 'schedule', 'explicit horario de pe t3 must still match schedule');
+    // Broad ambiguity triggers disambiguation with 2–4 quick-reply chips
+    for (const [ambig, expectedCard] of [
+      ['horas', 'horas-disambiguation'],
+      ['fluxograma', 'fluxograma-disambiguation'],
+      ['bolsa', 'bolsa-disambiguation'],
+      ['carteirinha', 'carteirinha-disambiguation'],
+      ['trancamento', 'trancamento-disambiguation'],
+      ['biblioteca', 'biblioteca-disambiguation'],
+      ['nota', 'prova-disambiguation'],
+      ['dp', 'prova-disambiguation'],
+      ['cola', 'cola-disambiguation'],
+      ['setores', 'contact-clarification'],
+    ]) {
+      const r = fe(ambig);
+      assert.equal(r.cardId, expectedCard, `Ambiguous "${ambig}" should return ${expectedCard}, got ${r.cardId}`);
+      assert.ok(Array.isArray(r.options) && r.options.length >= 2, `Ambiguous "${ambig}" must return >= 2 quick-reply chips`);
+    }
+  }
+
   let workerTested = false;
   if (workerBundlePath) {
     assert.ok(fs.existsSync(workerBundlePath), `worker bundle not found: ${workerBundlePath}`);

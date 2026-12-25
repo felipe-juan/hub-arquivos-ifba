@@ -1154,6 +1154,7 @@
         <textarea class="feedback-note-input" data-feedback-note="${escapeHtml(message.id)}" rows="2" maxlength="500" placeholder="Descreva o problema ou informe a correção (opcional)..." aria-label="Descreva o problema ou informe a correção">${escapeHtml(draftNote)}</textarea>
         <div class="feedback-popover-actions">
           <button type="button" class="feedback-cancel-btn" data-feedback-cancel="${escapeHtml(message.id)}">Cancelar</button>
+          <button type="button" class="feedback-radar-btn" data-feedback-radar="${escapeHtml(message.id)}"${canSubmitFeedback ? '' : ' disabled'}>Registrar anônimo</button>
           <button type="button" class="feedback-whatsapp-btn" data-feedback-submit="${escapeHtml(message.id)}"${canSubmitFeedback ? '' : ' disabled'}>Enviar no WhatsApp</button>
         </div>
       </div>` : '';
@@ -1823,11 +1824,21 @@
   }
 
   function normalizeOffline(value = '') {
-    return safeText(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/\btranacamento\b/g,'trancamento').replace(/\btrancamneto\b/g,'trancamento')
+    return safeText(value)
+      .replace(/(\d+)\s*[ª]/g, '$1a')
+      .replace(/(\d+)\s*[º°]/g, '$1o')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/\btranacamento\b/g,'trancamento').replace(/\btrancamneto\b/g,'trancamento').replace(/\btrancmento\b/g,'trancamento')
       .replace(/\bmatricual\b/g,'matricula').replace(/\bmatriucula\b/g,'matricula')
       .replace(/\bcauculo\b/g,'calculo').replace(/\bcrecencio\b/g,'crescencio')
       .replace(/\bcaledario\b/g,'calendario').replace(/\bfluxogama\b/g,'fluxograma')
+      .replace(/\b(?:estajio|estgio)\b/g,'estagio')
+      .replace(/\b(?:atestdo|atestad)\b/g,'atestado')
+      .replace(/\b(?:protcolo|protoclo)\b/g,'protocolo')
+      .replace(/\b(?:auxilo|auxiilio)\b/g,'auxilio')
+      .replace(/\b(?:bandejao|bandeco)\b/g,'refeitorio')
+      .replace(/\bbusu\b/g,'buzu')
+      .replace(/\bwi[\s-]?fi\b/g,'eduroam wifi')
       .replace(/\bhj\b/g,'hoje').replace(/\b(?:amnh|amnha)\b/g,'amanha')
       .replace(/\bsab\b/g,'sabado').replace(/\b(?:zap|wpp|whats)\b/g,'whatsapp')
       .replace(/\b(?:qnt|qnto|qto)\b/g,'quanto').replace(/\b(?:qts|qtas|qtos)\b/g,'quantas')
@@ -1865,15 +1876,16 @@
     return best?.professor || null;
   }
 
-  const LOCAL_AMBIGUOUS_SHORT_ALIASES = new Set(['so', 'si', 'ma', 'es', 'ca', 'dc']);
+  const LOCAL_AMBIGUOUS_SHORT_ALIASES = new Set(['so', 'si', 'ma', 'es', 'ca', 'dc', 'pe', 'ed', 'bd']);
   function isSafeLocalDisciplineAlias(query, alias, { allowShortStandalone = false } = {}) {
     if (!containsNormalizedPhrase(query, alias)) return false;
     if (alias.length > 2) return true;
     if (alias === 'si' && /\b(?:curso\s+de\s+si|hub\s+si|bsi|si\s+ifba|si\s+vca)\b/u.test(query)) return false;
     if (alias === 'so' && /\bso\s+(?:quero|queria|preciso|precisa|tem|ha|na|no|para|pra|hoje|amanha|um|uma|que|se|o|a|os|as|nao|com|sem|pra)\b/u.test(query)) return false;
+    if (alias === 'pe' && /\b(?:a\s+pe|de\s+pe|pe\s+de)\b/u.test(query)) return false;
     if (allowShortStandalone && query === alias) return true;
     if (LOCAL_AMBIGUOUS_SHORT_ALIASES.has(alias)) {
-      return new RegExp(`(?:^|\\s)(?:horario|horarios|sala|salas|aula|aulas|professor|professora|prof|disciplina|materia|turma|pre\\s+requisito|carga\\s+horaria)\\s+(?:de\\s+|da\\s+|do\\s+)?${alias}(?:\\s|$)|(?:^|\\s)${alias}\\s+(?:horario|horarios|sala|salas|professor|aula|aulas)(?:\\s|$)`, 'u').test(query);
+      return new RegExp(`(?:^|\\s)(?:horario|horarios|sala|salas|aula|aulas|professor|professora|prof|disciplina|materia|turma|pre\\s+requisito|carga\\s+horaria)\\s+(?:de\\s+|da\\s+|do\\s+)?${alias}(?:\\s|$)|(?:^|\\s)${alias}\\s+(?:horario|horarios|sala|salas|professor|aula|aulas|t3|t4)(?:\\s|$)`, 'u').test(query);
     }
     return true;
   }
@@ -2484,6 +2496,110 @@
       }
     }
 
+    if (/^(?:horas|horas\s+complementares\s+ou\s+extensao|carga\s+horaria\s+complementar)$/u.test(query)) {
+      return {
+        text: '**Horas no BSI — qual categoria você quer consultar?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'horas-disambiguation',
+        options: [
+          { id: 'hrs-acc', label: 'Atividades Complementares / Barema (110h / 200h)', value: 'Como funciona o barema e atividades complementares?', kind: 'choice' },
+          { id: 'hrs-acex', label: 'ACEX — Extensão Curricular (330h)', value: 'Como funciona ACEX / extensão?', kind: 'choice' },
+          { id: 'hrs-60', label: 'Regra dos 60% (Estágio / Barema)', value: 'Regras, documentos e onde encontrar estágio', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Horas e Barema', sync: true, subject: 'Horas — escolher assunto'
+      };
+    }
+
+    if (/^(?:fluxograma|matriz|matriz\s+curricular|grade\s+curricular)$/u.test(query)) {
+      return {
+        text: '**Fluxograma e Matriz Curricular — o que você procura?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'fluxograma-disambiguation',
+        options: [
+          { id: 'flx-mat', label: 'Fluxograma interativo (PPC 2024 / 2017)', value: 'Diferença entre matriz 2024 e 2017 e optativas', kind: 'choice' },
+          { id: 'flx-pre', label: 'Pré-requisitos de uma disciplina', value: 'Qual o pré-requisito?', kind: 'choice' },
+          { id: 'flx-grd', label: 'Montador de Grade 2027.1', value: 'grade', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Fluxograma e Matriz', sync: true, subject: 'Fluxograma — escolher assunto'
+      };
+    }
+
+    if (/^(?:bolsa|bolsas|bolsas?\s+ifba|bolsas?\s+e\s+auxilios?)$/u.test(query)) {
+      return {
+        text: '**Bolsas e Auxílios — qual modalidade você procura?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'bolsa-disambiguation',
+        options: [
+          { id: 'bls-paae', label: 'Auxílios PAAE / Bolsa Estudo (Serviço Social)', value: 'Quais auxílios estudantis existem no PAAE?', kind: 'choice' },
+          { id: 'bls-pesq', label: 'PIBIC, PIBITI, Monitoria e Polo de Inovação', value: 'Como participar de PIBIC, PIBITI e monitoria?', kind: 'choice' },
+          { id: 'bls-est', label: 'Estágio remunerado e vagas', value: 'Regras, documentos e onde encontrar estágio', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Bolsas e Auxílios', sync: true, subject: 'Bolsas — escolher assunto'
+      };
+    }
+
+    if (/^(?:carteirinha|carteirinhas|carteirinha\s+estudantil|carteirinha\s+de\s+estudante)$/u.test(query)) {
+      return {
+        text: '**Carteirinha e Meia-Entrada — qual documento você precisa?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'carteirinha-disambiguation',
+        options: [
+          { id: 'crt-atuv', label: 'Cartão de ônibus estudantil (ATUV / VoDeBuzu)', value: 'Como funciona o cartão estudantil ATUV e VoDeBuzu?', kind: 'choice' },
+          { id: 'crt-cie', label: 'CIE / Meia-entrada (Lei 12.933)', value: 'Como emitir carteirinha CIE meia entrada?', kind: 'choice' },
+          { id: 'crt-suap', label: 'Declaração de Matrícula (SUAP)', value: 'Como emitir declaração de matrícula no SUAP?', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Carteirinha estudantil', sync: true, subject: 'Carteirinha — escolher assunto'
+      };
+    }
+
+    if (/^(?:trancamento|trancar|trancar\s+matricula|trancar\s+disciplina)$/u.test(query)) {
+      return {
+        text: '**Trancamento — o que você quer consultar?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'trancamento-disambiguation',
+        options: [
+          { id: 'trn-prazos', label: 'Prazos de trancamento no Calendário 2027', value: 'Qual o prazo de trancamento 2027?', kind: 'choice' },
+          { id: 'trn-regras', label: 'Regras (total, parcial, 1º semestre)', value: 'Como funciona trancamento total e parcial?', kind: 'choice' },
+          { id: 'trn-prot', label: 'Abrir Protocolo oficial', value: 'Como abrir protocolo?', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Trancamento', sync: true, subject: 'Trancamento — escolher assunto'
+      };
+    }
+
+    if (/^(?:biblioteca|livros?)$/u.test(query)) {
+      return {
+        text: '**Biblioteca e Acervos — o que você procura?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'biblioteca-disambiguation',
+        options: [
+          { id: 'bib-perg', label: 'Biblioteca física e Pergamum', value: 'Como funciona o empréstimo na biblioteca Pergamum?', kind: 'choice' },
+          { id: 'bib-tcc', label: 'Buscar TCCs publicados (RI-IFBA)', value: 'Ver TCCs publicados', kind: 'choice' },
+          { id: 'bib-not', label: 'Repositório BSI 2.0 e provas passadas', value: 'Onde encontro provas passadas do BSI?', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Biblioteca e Acervos', sync: true, subject: 'Biblioteca — escolher assunto'
+      };
+    }
+
+    if (/^(?:dp|reprovacao|reprovei|peguei\s+dp|ficar\s+de\s+dp|final|prova\s+final|nota|notas)$/u.test(query)) {
+      return {
+        text: '**Notas, Prova Final e Reprovação (DP) — o que você precisa ver?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'prova-disambiguation',
+        options: [
+          { id: 'nt-calc', label: 'Quanto preciso tirar na final?', value: 'Quanto preciso tirar na final?', kind: 'choice' },
+          { id: 'nt-datas', label: 'Datas das provas finais 2027', value: 'Quando são as provas finais 2027?', kind: 'choice' },
+          { id: 'nt-rev', label: 'Segunda chamada e revisão de nota', value: 'Como pedir revisão de nota ou segunda chamada?', kind: 'choice' },
+          { id: 'nt-cap', label: 'Limite de faltas (75%) e CAP', value: 'Como funciona o limite de faltas e o CAP?', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Notas e Provas', sync: true, subject: 'Notas e Provas — escolher assunto'
+      };
+    }
+
+    if (/^(?:cola|colar)$/u.test(query)) {
+      return {
+        text: '**Você quis dizer Colação de Grau ou regras disciplinares (PAPRE)?**\n\nEscolha uma opção abaixo:',
+        intent: 'disambiguation', cardId: 'cola-disambiguation',
+        options: [
+          { id: 'cl-grau', label: 'Datas de Colação de Grau 2027', value: 'Quando é a colação de grau 2027?', kind: 'choice' },
+          { id: 'cl-papre', label: 'PAPRE / Regulamento Discente (Res. 86/2022)', value: 'O que é PAPRE no regulamento discente 86/2022?', kind: 'choice' }
+        ],
+        sources: [], context: null, clearsContext: true, titleHint: 'Colação ou PAPRE', sync: true, subject: 'Esclarecer assunto'
+      };
+    }
+
     return null;
   }
 
@@ -2502,7 +2618,7 @@
     if (/^(?:horario|horarios|aula|aulas|minha\s+aula|minhas\s+aulas|qual\s+(?:a\s+)?aula|quais\s+aulas|tem\s+aula|sala|salas|qual\s+a\s+sala|onde\s+e\s+a\s+aula|ensalamento|turma|turmas)$/u.test(query)) {
       return buildLocalScheduleClarification(data);
     }
-    if (/^(?:email|e\s+mail|qual\s+o\s+email|contato|contatos|whatsapp|telefone|prof|professor|professora|professores|docente|docentes|email\s+(?:do|da|de)\s+professor[ae]?|contato\s+(?:do|da|de)\s+professor[ae]?|sala\s+(?:do|da|de)\s+professor[ae]?|horario\s+(?:do|da|de)\s+professor[ae]?)$/u.test(query)) {
+    if (/^(?:email|e\s+mail|qual\s+o\s+email|contato|contatos|setor|setores|whatsapp|telefone|prof|professor|professora|professores|docente|docentes|email\s+(?:do|da|de)\s+professor[ae]?|contato\s+(?:do|da|de)\s+professor[ae]?|sala\s+(?:do|da|de)\s+professor[ae]?|horario\s+(?:do|da|de)\s+professor[ae]?)$/u.test(query)) {
       const wantsRoom = /\bsala\b/u.test(query);
       return {
         text: wantsRoom
@@ -3439,6 +3555,8 @@
     });
     const submitBtn = container.querySelector('[data-feedback-submit]');
     if (submitBtn) submitBtn.disabled = !(selected || note);
+    const radarBtn = container.querySelector('[data-feedback-radar]');
+    if (radarBtn) radarBtn.disabled = !(selected || note);
   }
 
   function toggleFeedbackReasonChip(messageId, reasonCode) {
@@ -3452,6 +3570,31 @@
     state.feedbackMenuMessageId = '';
     state.feedbackDraft = { reason: '', note: '' };
     renderMessages();
+  }
+
+  async function submitNegativeFeedbackRadar(messageId) {
+    const message = messageById(messageId);
+    if (!message) return;
+    const noteInput = document.querySelector(`[data-feedback-note="${CSS.escape(messageId)}"]`);
+    const note = safeText(noteInput ? noteInput.value : state.feedbackDraft?.note).trim();
+    const reasonCode = String(state.feedbackDraft?.reason || '');
+    const reasonLabel = reasonCode ? (FEEDBACK_REASONS[reasonCode] || '') : '';
+    if (!reasonLabel && !note) {
+      showToast('Selecione um motivo ou escreva os detalhes antes de registrar.');
+      return;
+    }
+    message.feedback = 'not-helpful';
+    message.feedbackReason = reasonLabel || 'Registrado anonimamente';
+    state.feedbackMenuMessageId = '';
+    state.feedbackDraft = { reason: '', note: '' };
+    saveState();
+    renderMessages();
+    try {
+      await postFeedbackPayload(message, 'not-helpful', reasonCode || 'other', note || reasonLabel);
+      showToast('Feedback anônimo registrado no radar.');
+    } catch {
+      showToast('Feedback salvo neste dispositivo.');
+    }
   }
 
   async function submitNegativeFeedbackWhatsApp(messageId) {
@@ -3509,12 +3652,16 @@
   }
 
   async function postFeedbackPayload(message, value, reasonCode = '', comment = '') {
+    // Only downvotes (not-helpful) send anonymous query context to the D1 feedback radar; upvotes never record query/PII
+    const isDownvote = value === 'not-helpful';
+    const query = isDownvote ? safeText(priorUserText(message.id)).trim().slice(0, 320) : '';
+    const matched = message.meta?.intent !== 'fallback';
     await request(CONFIG.feedbackPath || '/api/assistant/feedback', {
-      sessionId: currentConversation().sessionId,
       messageId: message.serverId || message.id,
       value,
       reasonCode,
-      comment
+      comment: safeText(comment).slice(0, 500),
+      ...(isDownvote && query ? { query, matched } : {})
     }, 8000);
   }
 
@@ -3699,6 +3846,7 @@
       const copy = event.target.closest('[data-copy-message]');
       const feedback = event.target.closest('[data-feedback]');
       const feedbackReason = event.target.closest('[data-feedback-reason]');
+      const feedbackRadar = event.target.closest('[data-feedback-radar]');
       const feedbackSubmit = event.target.closest('[data-feedback-submit]');
       const feedbackCancel = event.target.closest('[data-feedback-cancel]');
       const regenerate = event.target.closest('[data-regenerate-message]');
@@ -3722,6 +3870,7 @@
       }
       else if (copy) copyMessage(copy.dataset.copyMessage);
       else if (feedbackReason) toggleFeedbackReasonChip(feedbackReason.dataset.message, feedbackReason.dataset.feedbackReason);
+      else if (feedbackRadar) submitNegativeFeedbackRadar(feedbackRadar.dataset.feedbackRadar);
       else if (feedbackSubmit) submitNegativeFeedbackWhatsApp(feedbackSubmit.dataset.feedbackSubmit);
       else if (feedbackCancel) closeNegativeFeedbackMenu();
       else if (correction) sendCorrectionForMessage(correction.dataset.correctionMessage);

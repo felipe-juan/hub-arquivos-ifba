@@ -38,9 +38,9 @@
     }
   </script>
   <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
-  <link rel="icon" href="../../favicon.ico?v=2" sizes="any" />
-  <link rel=\"apple-touch-icon\" href=\"../../assets/apple-touch-icon.png?v=2\" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3" />
+  <link rel="icon" href="../../favicon.ico?v=3" sizes="any" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=3" />
   <meta name="theme-color" content="#14532d" />
 <script>
     (()=>{try{const mode=localStorage.getItem("hubThemeMode")||"auto";const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode;}catch{}})();
@@ -51,7 +51,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.f1659a1a3a19.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.11eea52156b6.css" />
-  <link rel="stylesheet" href="../build/barema-app.49fca0ef7ceb.css" />
+  <link rel="stylesheet" href="../build/barema-app.5e5ebbd2dac1.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -84,11 +84,13 @@
           <small id="caacSubtitle">Conferência automática para envio a caac.bsi.vdc@ifba.edu.br (PDF único na ordem do barema).</small>
         </div>
         <div class="caac-actions">
+          <button type="button" id="buildBaremaPdfBtn" class="hub-button hub-button--primary hub-button--sm">Montar PDF dos comprovantes</button>
           <button type="button" id="copyCaacSummary" class="hub-button hub-button--ghost hub-button--sm">Copiar resumo</button>
-          <a id="emailCaacDraft" class="hub-button hub-button--primary hub-button--sm" href="mailto:caac.bsi.vdc@ifba.edu.br">Preparar e-mail CAAC</a>
+          <a id="emailCaacDraft" class="hub-button hub-button--ghost hub-button--sm" href="mailto:caac.bsi.vdc@ifba.edu.br">Preparar e-mail CAAC</a>
         </div>
       </div>
       <div id="caacGates" class="caac-gates"></div>
+      <div id="baremaPdfStatus" class="barema-pdf-status" role="status" aria-live="polite" hidden></div>
     </section>
     <section id="interactiveView" class="app-grid">
       <aside class="panel"><div class="panel-head"><h2>Categorias</h2><span class="small muted" id="categoryHint">toque para filtrar</span></div><div class="panel-body"><div id="categoryList" class="categories"></div><div class="view-note small" id="baremaNote" style="margin-top:.85rem">O barema exige <strong>110h</strong> (PPC 2024) ou <strong>200h</strong> (2010–2017) em pelo menos <strong>3 categorias</strong>. Atividades de ACEX I–IV não contam como ACC (Art. 11 §2º).</div></div></aside>
@@ -107,6 +109,7 @@
     </div>
     <p class="footer">IFBA · Campus Vitória da Conquista · Barema de Atividades Complementares · sempre confirme a regra oficial na planilha/documento original.</p>
   </main>
+  <script src="../../js/meu-bsi.js"></script>
   <script src="../build/barema-data.3e08590f218f.js"></script>
   <script>
     const BAREMA_DATA = window.BAREMA_DATA;
@@ -135,15 +138,123 @@
     function filteredActivities(){const version=currentVersion();const q=normalize(state.query);let items=version.activities;if(q){const terms=q.split(/\s+/).filter(Boolean);items=items.filter(item=>terms.every(term=>normalize(`${item.title} ${item.variant} ${item.unit} ${item.category}`).includes(term)))}else{items=items.filter(item=>item.category===state.category)}return items}
     function renderCategories(){const version=currentVersion();const counts=groupBy(version.activities,a=>a.category);$("categoryList").innerHTML=categoryOrder.map(cat=>{const sample=(counts[cat]||[])[0];const icon=sample?.icon||"•";const total=(counts[cat]||[]).length;return `<button class="category-button ${state.category===cat?"active":""}" type="button" data-category="${escapeHtml(cat)}"><span class="emoji">${icon}</span><span><strong>${escapeHtml(cat)}</strong><span>${total} itens · limite <b class="cap">${formatHours(categoryCap(cat))}</b></span></span><span>›</span></button>`}).join("");document.querySelectorAll(".category-button").forEach(btn=>btn.addEventListener("click",()=>{state.category=btn.dataset.category;state.query="";saveState();renderAll()}))}
     function renderCards(){const items=filteredActivities();const q=state.query.trim();$("resultsTitle").textContent=q?`Resultados para “${q}”`:state.category;$("resultsSubtitle").textContent=q?`${items.length} atividade(s) encontrada(s) nesta versão`:`${items.length} opção(ões) nesta categoria`;$("resetFilter").style.display=q||state.category!==categoryOrder[0]?"inline-flex":"none";if(!items.length){$("activityCards").innerHTML=`<div class="empty">Nenhuma atividade encontrada. Tente outro termo ou selecione uma categoria.</div>`;return}$("activityCards").innerHTML=items.map(item=>{const selectedQty=allSelections()[item.id]||"";return `<article class="activity-card"><div class="activity-top"><span class="badge">${item.icon} ${escapeHtml(item.categoryShort)}</span><span class="pill">linha ${item.sourceRow}</span></div><h3>${highlight(item.title)}</h3>${item.variant?`<div class="variant">${highlight(item.variant)}</div>`:""}<div class="meta"><span class="pill">${escapeHtml(item.unit)}</span><span class="pill">${formatHours(item.hoursPerUnit)} por unidade</span><span class="pill">máx. ${escapeHtml(item.maxUnits)} unidade(s)</span><span class="pill">até ${formatHours(item.maxHours)}</span></div><div class="addrow"><input class="qty" type="number" min="0" step="1" max="${escapeHtml(item.maxUnits)}" value="${escapeHtml(selectedQty)}" placeholder="Qtd." data-qty="${item.id}"><button class="btn primary" type="button" data-add="${item.id}">Adicionar / atualizar</button></div></article>`}).join("");document.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.add;const input=document.querySelector(`[data-qty="${CSS.escape(id)}"]`);const item=currentVersion().activities.find(a=>a.id===id);let qty=Math.max(0,Number(input.value||0));if(item)qty=Math.min(qty,Number(item.maxUnits)||qty);if(!state.selections[state.version])state.selections[state.version]={};if(qty>0)state.selections[state.version][id]=qty;else delete state.selections[state.version][id];saveState();renderSummary();renderSelected()}))}
-    function renderSummary(){const version=currentVersion();const totals=computeTotals();const totalPossible=Object.values(version.caps).reduce((sum,n)=>sum+Number(n||0),0);$("totalAccepted").textContent=formatHours(totals.total);$("hoursRemaining").textContent=formatHours(Math.max(0,version.totalRequired-totals.total));if($("hoursRemainingLabel"))$("hoursRemainingLabel").textContent=`faltam para o mínimo de ${formatHours(version.totalRequired)}`;$("usedCategories").textContent=`${totals.used}/${version.minCategories}`;$("possibleHours").textContent=formatHours(totalPossible);$("mainProgress").style.width=`${Math.min(100,totals.total/version.totalRequired*100)}%`;const warnings=[];if(totals.total>=version.totalRequired&&totals.used>=version.minCategories)warnings.push(`<div class="warning ok">Requisitos principais do simulador atingidos: mínimo de horas e categorias.</div>`);else{if(totals.total<version.totalRequired)warnings.push(`<div class="warning">Faltam ${formatHours(version.totalRequired-totals.total)} para o mínimo de ${formatHours(version.totalRequired)}.</div>`);if(totals.used<version.minCategories)warnings.push(`<div class="warning">Faltam horas em ${version.minCategories-totals.used} categoria(s) diferente(s).</div>`)}$("warnings").innerHTML=warnings.join("");$("catProgress").innerHTML=categoryOrder.map(cat=>{const raw=totals.byCatRaw[cat]||0;const accepted=totals.byCatAccepted[cat]||0;const cap=version.caps[cat]||0;const pct=cap?Math.min(100,accepted/cap*100):0;return `<div class="cat-line"><span>${escapeHtml(cat)}</span><strong>${formatHours(accepted)} / ${formatHours(cap)}</strong><div class="progress"><i style="width:${pct}%"></i></div>${raw>accepted?`<span class="small" style="grid-column:1/-1;color:var(--amber)">Há ${formatHours(raw-accepted)} acima do limite desta categoria.</span>`:""}</div>`}).join("");renderCaacReadiness(version,totals)}
+    function renderSummary(){const version=currentVersion();const totals=computeTotals();const totalPossible=Object.values(version.caps).reduce((sum,n)=>sum+Number(n||0),0);$("totalAccepted").textContent=formatHours(totals.total);$("hoursRemaining").textContent=formatHours(Math.max(0,version.totalRequired-totals.total));if($("hoursRemainingLabel"))$("hoursRemainingLabel").textContent=`faltam para o mínimo de ${formatHours(version.totalRequired)}`;$("usedCategories").textContent=`${totals.used}/${version.minCategories}`;$("possibleHours").textContent=formatHours(totalPossible);$("mainProgress").style.width=`${Math.min(100,totals.total/version.totalRequired*100)}%`;const warnings=[];if(totals.total>=version.totalRequired&&totals.used>=version.minCategories)warnings.push(`<div class="warning ok">Requisitos principais do simulador atingidos: mínimo de horas e categorias.</div>`);else{if(totals.total<version.totalRequired)warnings.push(`<div class="warning">Faltam ${formatHours(version.totalRequired-totals.total)} para o mínimo de ${formatHours(version.totalRequired)}.</div>`);if(totals.used<version.minCategories)warnings.push(`<div class="warning">Faltam horas em ${version.minCategories-totals.used} categoria(s) diferente(s).</div>`)}$("warnings").innerHTML=warnings.join("");$("catProgress").innerHTML=categoryOrder.map(cat=>{const raw=totals.byCatRaw[cat]||0;const accepted=totals.byCatAccepted[cat]||0;const cap=version.caps[cat]||0;const pct=cap?Math.min(100,accepted/cap*100):0;return `<div class="cat-line"><span>${escapeHtml(cat)}</span><strong>${formatHours(accepted)} / ${formatHours(cap)}</strong><div class="progress"><i style="width:${pct}%"></i></div>${raw>accepted?`<span class="small" style="grid-column:1/-1;color:var(--amber)">Há ${formatHours(raw-accepted)} acima do limite desta categoria.</span>`:""}</div>`}).join("");window.HUB_MEU_BSI?.saveBaremaSummary?.(version.key==="2024"?"2024":"2017",{hours:totals.total,rawHours:Object.values(totals.byCatRaw).reduce((a,b)=>a+b,0),categories:totals.used,required:version.totalRequired,minCategories:version.minCategories});renderCaacReadiness(version,totals)}
     function readFluxProgressPct(versionKey){try{const meta=JSON.parse(safeGet("hubBsiProgressMetaV1","{}"));const mKey=versionKey==="2024"?"bsi2024":"bsi2017";const entry=meta[mKey];if(entry&&typeof entry.pct60==="number")return entry}catch{}return null}
     function buildCaacSummaryText(version,totals){const entries=selectedEntries();const lines=[`Solicitação de Validação de Atividades Complementares — ${version.label}`,"",`Total contabilizado no simulador: ${formatHours(totals.total)} / ${formatHours(version.totalRequired)} (${totals.used}/${version.minCategories} categorias)`,"","Resumo por categoria:"];for(const cat of categoryOrder){const acc=totals.byCatAccepted[cat]||0;if(acc>0)lines.push(`- ${cat}: ${formatHours(acc)} (limite ${formatHours(version.caps[cat]||0)})`)}if(entries.length){lines.push("","Itens lançados:");entries.forEach(({item,qty,raw})=>lines.push(`- [${item.categoryShort}] ${item.title}${item.variant?` (${item.variant})`:""} — qtd. ${qty} (${formatHours(raw)})`))}lines.push("","Anexo: documentação comprobatória em PDF único na ordem do barema.");return lines.join("\n")}
     function renderCaacReadiness(version,totals){const box=$("caacGates");if(!box)return;const hoursOk=totals.total>=version.totalRequired;const catsOk=totals.used>=version.minCategories;const prog=readFluxProgressPct(version.key);const pctLabel=prog?`${prog.pct60.toFixed(1).replace(".",",")}% (${prog.hours60}h/${prog.base60}h)`:null;const gate60Ok=prog?prog.pct60>=60:null;const gates=[`<span class="hub-badge ${hoursOk?"hub-badge--primary":"hub-badge--warn"}">${hoursOk?"OK":"Pendente"} · Horas: ${formatHours(totals.total)}/${formatHours(version.totalRequired)}</span>`,`<span class="hub-badge ${catsOk?"hub-badge--primary":"hub-badge--warn"}">${catsOk?"OK":"Pendente"} · Categorias: ${totals.used}/${version.minCategories}</span>`,gate60Ok===null?`<a class="hub-badge hub-badge--info" href="../fluxogramas/">60% do curso: marcar no Fluxograma →</a>`:`<span class="hub-badge ${gate60Ok?"hub-badge--primary":"hub-badge--warn"}">${gate60Ok?"OK":"Pendente"} · 60% do curso: ${pctLabel}</span>`,`<span class="hub-badge">Regra: ACEX I–IV não contam como ACC (Art. 11 §2º)</span>`];box.innerHTML=gates.join("");const body=buildCaacSummaryText(version,totals);const mail=$("emailCaacDraft");if(mail){const subj=`Validação de Atividades Complementares (ACC) — ${version.label}`;mail.href=`mailto:caac.bsi.vdc@ifba.edu.br?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`}}
-    function renderSelected(){const entries=selectedEntries();if(!entries.length){$("selectedList").innerHTML=`<div class="empty">Adicione atividades pelos cards. O cálculo aplica o limite máximo de cada atividade e depois o limite da categoria.</div>`;return}$("selectedList").innerHTML=entries.map(({item,qty,raw})=>`<div class="selected-item"><div class="selected-item-top"><div><strong>${escapeHtml(item.title)}</strong>${item.variant?`<div class="small muted">${escapeHtml(item.variant)}</div>`:""}</div><button class="remove" type="button" data-remove="${item.id}" title="Remover">×</button></div><div class="selected-controls"><input class="qty" type="number" min="0" step="1" max="${escapeHtml(item.maxUnits)}" value="${escapeHtml(qty)}" data-selected-qty="${item.id}"><span class="small muted">${formatHours(item.hoursPerUnit)} × qtd. = <strong style="color:var(--ink)">${formatHours(raw)}</strong></span><span class="pill">${escapeHtml(item.categoryShort)}</span></div></div>`).join("");document.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{delete state.selections[state.version][btn.dataset.remove];saveState();renderAll()}));document.querySelectorAll("[data-selected-qty]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.selectedQty;const item=currentVersion().activities.find(a=>a.id===id);let qty=Math.max(0,Number(input.value||0));if(item)qty=Math.min(qty,Number(item.maxUnits)||qty);if(qty>0)state.selections[state.version][id]=qty;else delete state.selections[state.version][id];saveState();renderAll()}))}
+    const attachedFiles = new Map();
+    function setPdfStatus(msg, tone = "info") {
+      const box = $("baremaPdfStatus");
+      if (!box) return;
+      if (!msg) { box.hidden = true; box.textContent = ""; return; }
+      box.hidden = false;
+      box.dataset.tone = tone;
+      box.textContent = msg;
+    }
+    let pdfLibPromise = null;
+    function loadPdfLib() {
+      if (window.PDFLib) return Promise.resolve(window.PDFLib);
+      if (pdfLibPromise) return pdfLibPromise;
+      const urls = [
+        "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+        "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"
+      ];
+      pdfLibPromise = (async () => {
+        for (const src of urls) {
+          try {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = src;
+              s.referrerPolicy = "no-referrer";
+              s.onload = () => window.PDFLib ? resolve() : reject(new Error("PDFLib ausente"));
+              s.onerror = () => reject(new Error("Falha ao baixar pdf-lib"));
+              document.head.appendChild(s);
+            });
+            if (window.PDFLib) return window.PDFLib;
+          } catch {}
+        }
+        pdfLibPromise = null;
+        throw new Error("Não foi possível carregar o montador de PDF (verifique sua conexão).");
+      })();
+      return pdfLibPromise;
+    }
+    async function fileToPngBytes(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+        return new Uint8Array(await blob.arrayBuffer());
+      } finally { URL.revokeObjectURL(url); }
+    }
+    async function buildBaremaCertificatePdf() {
+      const entries = selectedEntries();
+      if (!entries.length) { setPdfStatus("Adicione atividades no Simulador antes de montar o pacote PDF.", "warn"); return; }
+      const missing = entries.filter(({item}) => !(attachedFiles.get(item.id)?.length));
+      const totalFiles = entries.reduce((sum, {item}) => sum + (attachedFiles.get(item.id)?.length || 0), 0);
+      if (!totalFiles) {
+        setPdfStatus(`Nenhum comprovante anexado ainda. Anexe os PDFs ou imagens nos ${entries.length} item(ns) listados no Simulador.`, "warn");
+        return;
+      }
+      const btn = $("buildBaremaPdfBtn");
+      if (btn) btn.disabled = true;
+      try {
+        setPdfStatus("Carregando motor PDF localmente no navegador...", "info");
+        const { PDFDocument } = await loadPdfLib();
+        const merged = await PDFDocument.create();
+        let processed = 0;
+        for (let idx = 0; idx < entries.length; idx++) {
+          const { item } = entries[idx];
+          const files = attachedFiles.get(item.id) || [];
+          for (const file of files) {
+            processed++;
+            setPdfStatus(`Mesclando comprovante ${processed}/${totalFiles} (item #${idx + 1}: ${item.title.slice(0, 42)})...`, "info");
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+            if (isPdf) {
+              const srcPdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+              const pages = await merged.copyPages(srcPdf, srcPdf.getPageIndices());
+              pages.forEach(p => merged.addPage(p));
+            } else {
+              let embedded;
+              if (/image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name)) embedded = await merged.embedJpg(bytes);
+              else if (/image\/png/i.test(file.type) || /\.png$/i.test(file.name)) embedded = await merged.embedPng(bytes);
+              else embedded = await merged.embedPng(await fileToPngBytes(file));
+              const page = merged.addPage([595.28, 841.89]); // A4 portrait
+              const margin = 32;
+              const maxW = 595.28 - margin * 2;
+              const maxH = 841.89 - margin * 2;
+              const scale = Math.min(maxW / embedded.width, maxH / embedded.height, 1);
+              const w = embedded.width * scale;
+              const h = embedded.height * scale;
+              page.drawImage(embedded, { x: (595.28 - w) / 2, y: (841.89 - h) / 2, width: w, height: h });
+            }
+          }
+        }
+        const outBytes = await merged.save();
+        const blob = new Blob([outBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `barema-comprovantes-bsi-${currentVersion().key}.pdf`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        const warnPart = missing.length ? ` Atenção: ${missing.length} item(ns) do barema estavam sem arquivo anexado.` : "";
+        setPdfStatus(`PDF único gerado com ${merged.getPageCount()} página(s) na ordem exata do barema.${warnPart}`, missing.length ? "warn" : "ok");
+      } catch (err) {
+        setPdfStatus(`Erro ao montar PDF: ${err.message || err}`, "warn");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    function renderSelected(){const entries=selectedEntries();if(!entries.length){$("selectedList").innerHTML=`<div class="empty">Adicione atividades pelos cards. O cálculo aplica o limite máximo de cada atividade e depois o limite da categoria.</div>`;return}$("selectedList").innerHTML=entries.map(({item,qty,raw},idx)=>{const files=attachedFiles.get(item.id)||[];const fileNames=files.map(f=>escapeHtml(f.name)).join(", ");return `<div class="selected-item"><div class="selected-item-top"><div><strong>#${idx+1} · ${escapeHtml(item.title)}</strong>${item.variant?`<div class="small muted">${escapeHtml(item.variant)}</div>`:""}</div><button class="remove" type="button" data-remove="${item.id}" title="Remover">×</button></div><div class="selected-controls"><input class="qty" type="number" min="0" step="1" max="${escapeHtml(item.maxUnits)}" value="${escapeHtml(qty)}" data-selected-qty="${item.id}"><span class="small muted">${formatHours(item.hoursPerUnit)} × qtd. = <strong style="color:var(--ink)">${formatHours(raw)}</strong></span><span class="pill">${escapeHtml(item.categoryShort)}</span></div><div class="barema-attach-row"><label class="barema-attach-btn"><input type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple data-attach-item="${escapeHtml(item.id)}" hidden /><span>${files.length?`+ Trocar/anexar (${files.length})`:`Anexar comprovante (PDF/img)`}</span></label>${files.length?`<span class="barema-file-list" title="${fileNames}">${fileNames}</span><button type="button" class="barema-clear-file" data-clear-attach="${escapeHtml(item.id)}" title="Remover anexos">×</button>`:`<span class="barema-file-missing">Sem arquivo</span>`}</div></div>`}).join("");document.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{attachedFiles.delete(btn.dataset.remove);delete state.selections[state.version][btn.dataset.remove];saveState();renderAll()}));document.querySelectorAll("[data-selected-qty]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.selectedQty;const item=currentVersion().activities.find(a=>a.id===id);let qty=Math.max(0,Number(input.value||0));if(item)qty=Math.min(qty,Number(item.maxUnits)||qty);if(qty>0)state.selections[state.version][id]=qty;else{attachedFiles.delete(id);delete state.selections[state.version][id]}saveState();renderAll()}));document.querySelectorAll("[data-attach-item]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.attachItem;const list=[...(input.files||[])];if(list.length)attachedFiles.set(id,list);setPdfStatus("");renderSelected()}));document.querySelectorAll("[data-clear-attach]").forEach(btn=>btn.addEventListener("click",()=>{attachedFiles.delete(btn.dataset.clearAttach);setPdfStatus("");renderSelected()}))}
     function renderSheet(){const version=currentVersion();const q=normalize(state.query);let rows=version.table;if(q){const terms=q.split(/\s+/).filter(Boolean);rows=rows.filter(row=>terms.every(term=>normalize(`${row.category} ${row.title} ${row.variant} ${row.unit}`).includes(term)))}$("tableCount").textContent=`${rows.length} linha(s) exibida(s) · ${version.label}`;const tbody=$("sheetTable").querySelector("tbody");let lastCat="";tbody.innerHTML=rows.map(row=>{const section=row.category!==lastCat?`<tr class="section-row"><td colspan="9">${escapeHtml(row.category)} · limite ${formatHours(categoryCap(row.category))}</td></tr>`:"";lastCat=row.category;return section+`<tr><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.number)}</td><td>${highlight(row.title)}</td><td>${highlight(row.variant||"—")}</td><td>${escapeHtml(row.unit||"—")}</td><td>${formatHours(row.hoursPerUnit)}</td><td>${escapeHtml(row.maxUnits)}</td><td>${formatHours(row.maxHours)}</td><td>${escapeHtml(row.sourceRow)}</td></tr>`}).join("")}
     function renderMode(){const interactive=state.mode==="interativo";$("interactiveView").style.display=interactive?"":"none";$("sheetView").style.display=interactive?"none":""}
     function renderAll(){renderControls();renderMode();renderCategories();renderCards();renderSummary();renderSelected();renderSheet()}
-    function bindEvents(){$("versionSelect").addEventListener("change",e=>{state.version=e.target.value;if(!state.selections[state.version])state.selections[state.version]={};saveState();renderAll()});$("modeSelect").addEventListener("change",e=>{state.mode=e.target.value;saveState();renderAll()});$("searchInput").addEventListener("input",e=>{state.query=e.target.value;saveState();renderAll()});$("clearSearch").addEventListener("click",()=>{state.query="";saveState();renderAll();$("searchInput").focus()});$("resetFilter").addEventListener("click",()=>{state.query="";state.category=categoryOrder[0];saveState();renderAll()});$("clearSelection").addEventListener("click",()=>{state.selections[state.version]={};saveState();renderAll()});$("copyLink").addEventListener("click",async()=>{setHash();const url=location.href;try{await navigator.clipboard.writeText(url);$("copyFeedback").textContent="Link direto copiado."}catch{$("copyFeedback").textContent=url}setTimeout(()=>$("copyFeedback").textContent="",2800)});$("copyCaacSummary")?.addEventListener("click",async()=>{const text=buildCaacSummaryText(currentVersion(),computeTotals());try{await navigator.clipboard.writeText(text);$("copyFeedback").textContent="Resumo para a CAAC copiado."}catch{$("copyFeedback").textContent="Não foi possível copiar automaticamente."}setTimeout(()=>$("copyFeedback").textContent="",2800)});window.addEventListener("hashchange",()=>{routeFromHash();saveState();renderAll()})}
+    function bindEvents(){$("versionSelect").addEventListener("change",e=>{state.version=e.target.value;if(!state.selections[state.version])state.selections[state.version]={};saveState();renderAll()});$("modeSelect").addEventListener("change",e=>{state.mode=e.target.value;saveState();renderAll()});$("searchInput").addEventListener("input",e=>{state.query=e.target.value;saveState();renderAll()});$("clearSearch").addEventListener("click",()=>{state.query="";saveState();renderAll();$("searchInput").focus()});$("resetFilter").addEventListener("click",()=>{state.query="";state.category=categoryOrder[0];saveState();renderAll()});$("clearSelection").addEventListener("click",()=>{attachedFiles.clear();state.selections[state.version]={};setPdfStatus("");saveState();renderAll()});$("buildBaremaPdfBtn")?.addEventListener("click",buildBaremaCertificatePdf);$("copyLink").addEventListener("click",async()=>{setHash();const url=location.href;try{await navigator.clipboard.writeText(url);$("copyFeedback").textContent="Link direto copiado."}catch{$("copyFeedback").textContent=url}setTimeout(()=>$("copyFeedback").textContent="",2800)});$("copyCaacSummary")?.addEventListener("click",async()=>{const text=buildCaacSummaryText(currentVersion(),computeTotals());try{await navigator.clipboard.writeText(text);$("copyFeedback").textContent="Resumo para a CAAC copiado."}catch{$("copyFeedback").textContent="Não foi possível copiar automaticamente."}setTimeout(()=>$("copyFeedback").textContent="",2800)});window.addEventListener("hashchange",()=>{routeFromHash();saveState();renderAll()})}
     loadState();bindEvents();renderAll();
   
     function syncSharedTheme(){let mode="auto";try{mode=localStorage.getItem("hubThemeMode")||"auto";}catch{}const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode;}
@@ -152,7 +263,7 @@
     window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();});
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.08f449a223fe.js"></script>
+<script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js"></script>
   <script defer src="../../sidebar/hub-user-state.js"></script>
   <script defer src="../../sidebar/sidebar.js"></script>

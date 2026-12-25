@@ -1,31 +1,6 @@
 "use strict";
-
-function prefGet(key, fallback = null) {
-  try {
-    const value = localStorage.getItem(key);
-    return value === null ? fallback : value;
-  } catch (_) {
-    return fallback;
-  }
-}
-
-function prefSet(key, value) {
-  try { localStorage.setItem(key, value); } catch (_) {}
-}
-
-function prefRemove(key) {
-  try { localStorage.removeItem(key); } catch (_) {}
-}
-
-function prefGetJson(key, fallback = null) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (_) {
-    return fallback;
-  }
-}
-
-function prefSetJson(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
-}
+const prefGet=(k,f=null)=>{try{const v=localStorage.getItem(k);return v===null?f:v}catch{return f}};
+const prefSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const prefRemove=k=>{try{localStorage.removeItem(k)}catch{}};
+const prefGetJson=(k,f=null)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):f}catch{return f}};
+const prefSetJson=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};

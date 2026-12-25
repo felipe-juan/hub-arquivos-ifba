@@ -1,0 +1,559 @@
+/* HUB Acadêmico BSI — Camada unificada "Meu BSI", Parser SUAP 100% local, URL compartilhável e Checklist "Rumo à Colação" */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HUB_MEU_BSI = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const KEYS = Object.freeze({
+    PROFILE: 'hubMeuBsiProfileV1',
+    COMPLETED: 'hubBsiCompletedV1',
+    PROGRESS_META: 'hubBsiProgressMetaV1',
+    GRADE_DRAFT: 'hubBsiGradeDraftV1',
+    BAREMA_SELECTIONS: 'hubBarema:selections:v3',
+    BAREMA_VERSION: 'hubBarema:lastVersion',
+    BAREMA_SUMMARY: 'hubBsiBaremaSummaryV1',
+    FLUX_PREFIX: 'fluxapp:',
+    FLUX_AUTO_PREFIX: 'fluxapp:auto:',
+  });
+
+  const EQUIVALENTS = Object.freeze({
+    'algoritmo e programacao': 'algoritmos e programacao',
+    'introducao a programacao': 'algoritmos e programacao',
+    'ingles instrumental': 'ingles aplicado a computacao',
+    'ingles tecnico instrumental': 'ingles aplicado a computacao',
+    'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
+    'direito e legislacao em informatica': 'direito cibernetico',
+    'programacao web': 'programacao web i',
+    'seguranca e auditoria de sistemas': 'seguranca da informacao',
+    'gestao e avaliacao de sistemas': 'gestao e governanca de ti',
+    'analise e modelagem de sistemas i': 'analise e modelagem de sistemas',
+    'analise e modelagem de sistemas ii': 'processo de desenvolvimento de software',
+    'acex i': 'atividades curriculares de extensao i',
+    'acex ii': 'atividades curriculares de extensao ii',
+    'acex iii': 'atividades curriculares de extensao iii',
+    'acex iv': 'atividades curriculares de extensao iv',
+    'tcc i': 'trabalho de conclusao de curso i',
+    'tcc ii': 'trabalho de conclusao de curso ii',
+    'pfc i': 'trabalho de conclusao de curso i',
+    'pfc ii': 'trabalho de conclusao de curso ii',
+    'leitura e producao de textos': 'leitura e producao de generos academicos',
+    'calculo i': 'calculo diferencial aplicado a computacao',
+    'calculo diferencial e integral i': 'calculo diferencial aplicado a computacao',
+  });
+
+  function norm(value) {
+    const clean = String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\(\s*t\d+\s*\)/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    return EQUIVALENTS[clean] || clean;
+  }
+
+  function safeReadJson(key, fallback) {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+
+  function safeWriteJson(key, value) {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(key, JSON.stringify(value));
+    } catch {}
+  }
+
+  function b64UrlEncode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = typeof btoa === 'function' ? btoa(bin) : Buffer.from(bytes).toString('base64');
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function b64UrlDecode(token) {
+    const clean = String(token || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    const padded = clean + '==='.slice((clean.length + 3) % 4);
+    if (typeof atob === 'function') {
+      const bin = atob(padded);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    return Buffer.from(padded, 'base64').toString('utf8');
+  }
+
+  function readProfile() {
+    const p = safeReadJson(KEYS.PROFILE, {});
+    return p && typeof p === 'object' ? p : {};
+  }
+
+  function saveProfile(patch) {
+    const next = { ...readProfile(), ...(patch || {}), updatedAt: Date.now() };
+    safeWriteJson(KEYS.PROFILE, next);
+    return next;
+  }
+
+  function readBaremaSummary(matrixId) {
+    const stored = safeReadJson(KEYS.BAREMA_SUMMARY, null);
+    const key = matrixId === 'bsi2017' ? '2017' : '2024';
+    if (stored && stored[key]) return stored[key];
+    // Fallback: estimate directly from hubBarema:selections:v3 if user already populated Barema
+    const sels = safeReadJson(KEYS.BAREMA_SELECTIONS, {});
+    const verSel = sels && sels[key];
+    if (verSel && typeof verSel === 'object') {
+      let total = 0;
+      const cats = new Set();
+      Object.entries(verSel).forEach(([id, entry]) => {
+        const hrs = Number(entry?.hours || entry?.totalHours || 0);
+        if (hrs > 0) {
+          total += hrs;
+          const catPart = String(id).split('-')[1] || 'geral';
+          cats.add(catPart);
+        }
+      });
+      if (total > 0) return { hours: total, categories: cats.size, required: key === '2017' ? 200 : 110 };
+    }
+    return { hours: 0, categories: 0, required: key === '2017' ? 200 : 110 };
+  }
+
+  function saveBaremaSummary(versionKey, summary) {
+    const cur = safeReadJson(KEYS.BAREMA_SUMMARY, {});
+    const next = cur && typeof cur === 'object' ? { ...cur } : {};
+    next[String(versionKey)] = {
+      hours: Number(summary?.hours || 0),
+      rawHours: Number(summary?.rawHours || 0),
+      categories: Number(summary?.categories || 0),
+      required: Number(summary?.required || (versionKey === '2017' ? 200 : 110)),
+      minCategories: Number(summary?.minCategories || 3),
+      updatedAt: Date.now(),
+    };
+    safeWriteJson(KEYS.BAREMA_SUMMARY, next);
+    return next;
+  }
+
+  function exportSnapshot(matrixId = 'bsi2024') {
+    const m = matrixId === 'bsi2017' ? 'bsi2017' : 'bsi2024';
+    const doneIds = safeReadJson(KEYS.FLUX_PREFIX + m, []);
+    const draft = safeReadJson(KEYS.GRADE_DRAFT, {});
+    const profile = readProfile();
+    const barema = readBaremaSummary(m);
+    // Compact representation: extract only sX:dY indices from doneIds for ultra-short QR/URL tokens
+    const compactDone = (Array.isArray(doneIds) ? doneIds : []).map(id => {
+      const hit = String(id).match(/:s(\d+):d(\d+):/);
+      return hit ? `${hit[1]}.${hit[2]}` : String(id);
+    });
+    return {
+      v: 1,
+      m: m === 'bsi2017' ? '17' : '24',
+      d: compactDone,
+      g: Array.isArray(draft?.selectedCodes) ? draft.selectedCodes : [],
+      b: barema?.hours ? [Math.round(barema.hours), Number(barema.categories || 0)] : undefined,
+      p: profile?.cre != null ? [Number(profile.cre), Number(profile.rpf || 0), Number(profile.ns || 0)] : undefined,
+    };
+  }
+
+  function encodeState(snapshot) {
+    return b64UrlEncode(JSON.stringify(snapshot));
+  }
+
+  function decodeState(token) {
+    try {
+      const clean = String(token || '').replace(/^#?(?:meubsi=)?/i, '').trim();
+      if (!clean) return null;
+      const obj = JSON.parse(b64UrlDecode(clean));
+      if (!obj || typeof obj !== 'object' || obj.v !== 1) return null;
+      return obj;
+    } catch { return null; }
+  }
+
+  function applySnapshot(snapshot, fluxData) {
+    if (!snapshot || typeof snapshot !== 'object') return null;
+    const matrixId = snapshot.m === '17' ? 'bsi2017' : 'bsi2024';
+    const matrix = fluxData && fluxData[matrixId];
+    const resolvedIds = [];
+    const resolvedNames = [];
+    if (matrix && Array.isArray(matrix.semesters)) {
+      const byCoord = new Map();
+      matrix.semesters.forEach((sem, si) => {
+        sem.forEach((d, di) => {
+          const slug = String(d.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+          const id = `${matrixId}:s${si}:d${di}:${slug}`;
+          byCoord.set(`${si}.${di}`, { id, name: d.name });
+        });
+      });
+      (Array.isArray(snapshot.d) ? snapshot.d : []).forEach(entry => {
+        const hit = byCoord.get(String(entry));
+        if (hit) {
+          resolvedIds.push(hit.id);
+          resolvedNames.push(hit.name);
+        } else if (String(entry).startsWith(`${matrixId}:`)) {
+          resolvedIds.push(String(entry));
+        }
+      });
+    }
+    safeWriteJson(KEYS.FLUX_PREFIX + matrixId, resolvedIds);
+    safeWriteJson(KEYS.FLUX_AUTO_PREFIX + matrixId, []);
+    const shared = safeReadJson(KEYS.COMPLETED, {});
+    shared[matrixId] = resolvedNames;
+    safeWriteJson(KEYS.COMPLETED, shared);
+    if (Array.isArray(snapshot.g)) {
+      safeWriteJson(KEYS.GRADE_DRAFT, { matrix: matrixId, selectedCodes: snapshot.g });
+    }
+    if (Array.isArray(snapshot.b)) {
+      saveBaremaSummary(matrixId === 'bsi2017' ? '2017' : '2024', {
+        hours: Number(snapshot.b[0] || 0),
+        categories: Number(snapshot.b[1] || 0),
+        required: matrixId === 'bsi2017' ? 200 : 110,
+      });
+    }
+    if (Array.isArray(snapshot.p)) {
+      const [cre, rpf, ns] = snapshot.p.map(Number);
+      const nd = resolvedIds.length;
+      const cap = Number((cre * nd - rpf * ns).toFixed(2));
+      saveProfile({ cre, rpf, ns, nd, cap });
+    }
+    return { matrixId, count: resolvedIds.length, scheduleCount: (snapshot.g || []).length };
+  }
+
+  /** Shareable schedule URL hash (#g=...) for Montador de Grade */
+  function encodeScheduleHash(matrixId, selectedCodes, offerings = []) {
+    const m = matrixId === 'bsi2017' ? '17' : '24';
+    const indexByCode = new Map(offerings.map((o, idx) => [o.offerCode, idx]));
+    const parts = [];
+    for (const code of selectedCodes || []) {
+      if (indexByCode.has(code)) parts.push(String(indexByCode.get(code)));
+      else parts.push(encodeURIComponent(String(code)));
+    }
+    const payload = `${m}:${parts.join(',')}`;
+    return `#g=${b64UrlEncode(payload)}`;
+  }
+
+  function decodeScheduleHash(hash, offerings = []) {
+    const match = String(hash || '').match(/(?:^|[#&])g=([A-Za-z0-9_-]+)/);
+    if (!match) return null;
+    try {
+      const decoded = b64UrlDecode(match[1]);
+      const [mPart, listPart = ''] = decoded.split(':');
+      const matrix = mPart === '17' ? 'bsi2017' : 'bsi2024';
+      const tokens = listPart ? listPart.split(',').filter(Boolean) : [];
+      const selectedCodes = [];
+      for (const tok of tokens) {
+        if (/^\d+$/.test(tok)) {
+          const item = offerings[Number(tok)];
+          if (item?.offerCode) selectedCodes.push(item.offerCode);
+        } else {
+          const code = decodeURIComponent(tok);
+          if (offerings.some(o => o.offerCode === code)) selectedCodes.push(code);
+        }
+      }
+      return { matrix, selectedCodes: [...new Set(selectedCodes)] };
+    } catch { return null; }
+  }
+
+  /** 100% Client-side SUAP Transcript Parser (supports pasted text or extracted PDF text) */
+  function parseSuapTranscript(rawText, fluxData, matrixId = 'bsi2024') {
+    const text = String(rawText || '').replace(/\r/g, '\n');
+    const matrix = fluxData && fluxData[matrixId];
+    const catalog = [];
+    if (matrix && Array.isArray(matrix.semesters)) {
+      matrix.semesters.forEach((sem, si) => {
+        sem.forEach((d, di) => {
+          const slug = String(d.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+          catalog.push({
+            id: `${matrixId}:s${si}:d${di}:${slug}`,
+            name: d.name,
+            normName: norm(d.name),
+            hours: Number(d.h) || 60,
+            semester: si + 1,
+          });
+        });
+      });
+    }
+
+    const lines = text.split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const matchedMap = new Map();
+    const unmatchedApproved = [];
+    const semestersSeen = new Set();
+    let rpfCount = 0;
+    let weightedSum = 0;
+    let weightedHours = 0;
+    let gradeSum = 0;
+    let gradeCount = 0;
+
+    // Detect explicit CRE / IRA / Coeficiente in header if present
+    let explicitCre = null;
+    const creMatch = text.match(/(?:cre|coeficiente\s+de\s+rendimento(?:\s+escolar)?|ira)\s*[:=\-]?\s*(\d{1,2}[.,]\d{1,2})/i);
+    if (creMatch) {
+      const val = Number(creMatch[1].replace(',', '.'));
+      if (Number.isFinite(val) && val >= 0 && val <= 10) explicitCre = val;
+    }
+
+    const approvedRe = /\b(?:APR|APROVAD[OA]|APROV\.?|DISP(?:ENS(?:A|AD[OA]))?|APROVEIT(?:AMENTO)?|CUMPRID[OA]|EQUIV(?:ALENTE)?|INTEGRALIZAD[OA]|ISENT[OA])\b/i;
+    const repFaltaRe = /\b(?:REPF|RF|REPROVAD[OA]\s+POR\s+FALTA|REP\.?\s*FALTA)\b/i;
+    const repRe = /\b(?:REP|REPROVAD[OA]|TRANC(?:ADO|AMENTO)?|CANCELAD[OA]|MATR(?:ICULAD[OA])?|CURSANDO|EM\s+CURSO)\b/i;
+
+    for (const line of lines) {
+      const semHits = line.match(/\b(20[12]\d\.[12])\b/g);
+      if (semHits) semHits.forEach(s => semestersSeen.add(s));
+
+      if (repFaltaRe.test(line)) {
+        rpfCount += 1;
+        continue;
+      }
+
+      const isApproved = approvedRe.test(line) && !repRe.test(line);
+      if (!isApproved) continue;
+
+      const normLine = norm(line);
+      // Extract workload (e.g. 60h / 60 h / 60.0) & grade (e.g. 8,5 or 8.5 or 85)
+      const chMatch = line.match(/\b(30|45|60|75|90|110|120|200|330)\s*h?\b/i);
+      const chVal = chMatch ? Number(chMatch[1]) : 60;
+      // Find grade token near end (0.0-10.0 or 0-100 SUAP scale)
+      let grade = null;
+      const numTokens = [...line.matchAll(/\b(\d{1,3}(?:[.,]\d{1,2})?)\b/g)].map(m => m[1]);
+      for (let i = numTokens.length - 1; i >= 0; i--) {
+        const rawTok = numTokens[i];
+        if (/^20[12]\d\.[12]$/.test(rawTok)) continue;
+        const n = Number(rawTok.replace(',', '.'));
+        if (!Number.isFinite(n)) continue;
+        if (n >= 5 && n <= 10 && /[.,]/.test(rawTok)) { grade = n; break; }
+        if (n >= 50 && n <= 100 && !/[.,]/.test(rawTok) && n !== chVal) { grade = n / 10; break; }
+        if (n >= 5 && n <= 10 && n !== chVal && n !== 6 && n !== 7 && n !== 8) { grade = n; break; }
+      }
+      if (grade === null) {
+        const decMatch = line.match(/\b([5-9][.,]\d|10[.,]0)\b/);
+        if (decMatch) grade = Number(decMatch[1].replace(',', '.'));
+      }
+
+      // Match longest catalog course name present in this approved line
+      let bestCourse = null;
+      for (const c of catalog) {
+        if (!c.normName || c.normName.length < 4) continue;
+        if (` ${normLine} `.includes(` ${c.normName} `)) {
+          if (!bestCourse || c.normName.length > bestCourse.normName.length) bestCourse = c;
+        }
+      }
+      // Also check equivalents directly against raw un-aliased normalized text
+      if (!bestCourse) {
+        const rawNorm = String(line).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        for (const [alias, canonical] of Object.entries(EQUIVALENTS)) {
+          if (` ${rawNorm} `.includes(` ${alias} `)) {
+            const found = catalog.find(c => c.normName === canonical);
+            if (found && (!bestCourse || alias.length > bestCourse.normName.length)) bestCourse = found;
+          }
+        }
+      }
+
+      if (bestCourse) {
+        if (!matchedMap.has(bestCourse.id)) {
+          matchedMap.set(bestCourse.id, { ...bestCourse, grade, ch: bestCourse.hours });
+          if (grade !== null) {
+            weightedSum += grade * bestCourse.hours;
+            weightedHours += bestCourse.hours;
+            gradeSum += grade;
+            gradeCount += 1;
+          }
+        }
+      } else if (line.length > 10) {
+        unmatchedApproved.push(line.slice(0, 90));
+      }
+    }
+
+    const matchedCourses = [...matchedMap.values()].sort((a, b) => a.semester - b.semester || a.name.localeCompare(b.name, 'pt-BR'));
+    const nd = matchedCourses.length;
+    const computedCre = weightedHours > 0
+      ? Number((weightedSum / weightedHours).toFixed(2))
+      : (gradeCount > 0 ? Number((gradeSum / gradeCount).toFixed(2)) : null);
+    const cre = explicitCre !== null ? explicitCre : computedCre;
+    const ns = semestersSeen.size || (nd > 0 ? Math.max(1, Math.ceil(nd / 5)) : 0);
+    const cap = cre !== null ? Number((cre * nd - rpfCount * ns).toFixed(2)) : null;
+
+    return {
+      matrixId,
+      matchedCourses,
+      unmatchedApproved: unmatchedApproved.slice(0, 12),
+      nd,
+      cre,
+      rpf: rpfCount,
+      ns,
+      cap,
+    };
+  }
+
+  /** Lazy-load PDF.js strictly on demand to extract text from a local SUAP PDF file (0 bytes upload!) */
+  async function extractTextFromPdfFile(file) {
+    if (!file) throw new Error('Nenhum arquivo selecionado.');
+    if (!window.pdfjsLib) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.referrerPolicy = 'no-referrer';
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Não foi possível carregar o leitor PDF offline. Cole o texto do histórico abaixo.'));
+        document.head.appendChild(s);
+      });
+    }
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error('Leitor PDF indisponível.');
+    if (lib.GlobalWorkerOptions && !lib.GlobalWorkerOptions.workerSrc) {
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    const buf = await file.arrayBuffer();
+    const pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+    const pageTexts = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      // Group text items by approximate Y coordinate to preserve SUAP table rows
+      const rows = new Map();
+      for (const item of content.items || []) {
+        const y = Math.round((item.transform?.[5] || 0) / 4) * 4;
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push({ x: item.transform?.[4] || 0, str: item.str || '' });
+      }
+      const sortedYs = [...rows.keys()].sort((a, b) => b - a);
+      for (const y of sortedYs) {
+        const rowText = rows.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+        if (rowText) pageTexts.push(rowText);
+      }
+    }
+    return pageTexts.join('\n');
+  }
+
+  /** Lazy-load tiny offline QR canvas renderer on demand */
+  async function renderQrToCanvas(canvas, text, scriptUrl) {
+    if (!window.HUB_QR_MINI) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = scriptUrl || '../../js/qr-mini.js';
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Falha ao carregar gerador de QR Code.'));
+        document.head.appendChild(s);
+      });
+    }
+    return window.HUB_QR_MINI.drawToCanvas(canvas, text);
+  }
+
+  /** Phase 5 — Consolidated Graduation Checklist ("Rumo à Colação") without double-counting ACEX */
+  function computeColacaoProgress(fluxData, matrixId = 'bsi2024', doneIds = new Set(), baremaOverride = null) {
+    const is2024 = matrixId !== 'bsi2017';
+    const done = doneIds instanceof Set ? doneIds : new Set(doneIds || []);
+    const matrix = fluxData && fluxData[is2024 ? 'bsi2024' : 'bsi2017'];
+    const barema = baremaOverride || readBaremaSummary(is2024 ? 'bsi2024' : 'bsi2017');
+
+    let compDone = 0;
+    let compTotal = 0;
+    let acexDone = 0;
+    let acexTotal = 0;
+    let tcc1Done = false;
+    let tcc2Done = false;
+    let tccDone = 0;
+    let tccTotal = 0;
+    let estagioDone = 0;
+    let estagioTotal = 0;
+
+    if (matrix && Array.isArray(matrix.semesters)) {
+      matrix.semesters.forEach((sem, si) => {
+        sem.forEach((d, di) => {
+          const slug = String(d.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+          const id = `${is2024 ? 'bsi2024' : 'bsi2017'}:s${si}:d${di}:${slug}`;
+          const h = Number(d.h) || 0;
+          const n = norm(d.name);
+          const t = String(d.type || '').toUpperCase();
+          const isAccRow = t === 'ACC' || n.includes('atividades complementares');
+          const isEstRow = t === 'EST' || n.includes('estagio supervisionado');
+          const isAcexRow = t === 'ACEX' || t === 'EXT' || n.includes('atividades curriculares de extensao') || n.startsWith('acex');
+          const isTcc1 = n === 'trabalho de conclusao de curso i' || n === 'projeto final de curso i';
+          const isTcc2 = n === 'trabalho de conclusao de curso ii' || n === 'projeto final de curso ii';
+          const isChecked = done.has(id);
+
+          if (isAccRow) return; // ACC comes from Barema, never double-counted
+          if (isEstRow) {
+            estagioTotal += h;
+            if (isChecked) estagioDone += h;
+            return;
+          }
+          compTotal += h;
+          if (isChecked) compDone += h;
+          if (isAcexRow) {
+            acexTotal += h;
+            if (isChecked) acexDone += h;
+          }
+          if (isTcc1 || isTcc2) {
+            tccTotal += h;
+            if (isChecked) tccDone += h;
+            if (isTcc1 && isChecked) tcc1Done = true;
+            if (isTcc2 && isChecked) tcc2Done = true;
+          }
+        });
+      });
+    }
+
+    // Official PPC 2024 canonical targets: 3090h components (including 330h ACEX + 60h TCC) + 110h ACC = 3200h
+    const componentsTarget = is2024 ? 3090 : (compTotal || 2790);
+    const acexTarget = is2024 ? 330 : 0;
+    const accTarget = is2024 ? 110 : 200;
+    const tccTarget = tccTotal || 60;
+    const estagioTarget = is2024 ? 0 : (estagioTotal || 330);
+    const rule60Target = Math.ceil(componentsTarget * 0.6); // 1854h in PPC 2024
+    const accHours = Math.min(accTarget, Math.max(0, Number(barema?.hours || 0)));
+    const accCategories = Number(barema?.categories || 0);
+
+    // Total graduation progress WITHOUT double-counting ACEX (ACEX is inside components!)
+    const totalTarget = is2024 ? 3200 : (componentsTarget + accTarget + estagioTarget);
+    const totalDone = Math.min(componentsTarget, compDone) + accHours + (is2024 ? 0 : Math.min(estagioTarget, estagioDone));
+    const totalPct = totalTarget ? Math.min(100, Number(((totalDone / totalTarget) * 100).toFixed(1))) : 0;
+    const rule60Pct = componentsTarget ? Math.min(100, Number(((compDone / componentsTarget) * 100).toFixed(1))) : 0;
+    const rule60Met = compDone >= rule60Target;
+
+    const remaining = [];
+    const compRem = Math.max(0, componentsTarget - compDone);
+    if (compRem > 0) remaining.push(`${compRem}h de componentes curriculares${is2024 && acexDone < acexTarget ? ` (incluindo ${acexTarget - acexDone}h de ACEX)` : ''}`);
+    if (is2024 && acexDone < acexTarget && compRem === 0) remaining.push(`${acexTarget - acexDone}h de ACEX`);
+    const accRem = Math.max(0, accTarget - accHours);
+    if (accRem > 0) remaining.push(`${accRem}h de Atividades Complementares (Barema)`);
+    else if (accCategories > 0 && accCategories < 3) remaining.push(`distribuir Barema em pelo menos 3 categorias (atual: ${accCategories})`);
+    if (!tcc1Done && !tcc2Done) remaining.push('TCC I e TCC II (60h)');
+    else if (!tcc1Done) remaining.push('TCC I (30h)');
+    else if (!tcc2Done) remaining.push('TCC II (30h)');
+    if (!is2024 && estagioDone < estagioTarget) remaining.push(`Estágio Supervisionado (${estagioTarget - estagioDone}h)`);
+
+    return {
+      matrixId: is2024 ? 'bsi2024' : 'bsi2017',
+      is2024,
+      components: { done: compDone, target: componentsTarget, pct: Math.min(100, Math.round((compDone / componentsTarget) * 100)), includesAcex: is2024 },
+      acex: { done: acexDone, target: acexTarget, pct: acexTarget ? Math.min(100, Math.round((acexDone / acexTarget) * 100)) : 100 },
+      acc: { done: accHours, raw: Number(barema?.hours || 0), target: accTarget, categories: accCategories, minCategories: 3, pct: Math.min(100, Math.round((accHours / accTarget) * 100)) },
+      tcc: { done: tccDone, target: tccTarget, tcc1Done, tcc2Done, pct: Math.min(100, Math.round((tccDone / tccTarget) * 100)) },
+      estagio: { done: estagioDone, target: estagioTarget, required: !is2024 },
+      rule60: { done: compDone, target: rule60Target, base: componentsTarget, pct: rule60Pct, met: rule60Met, remaining: Math.max(0, rule60Target - compDone) },
+      total: { done: totalDone, target: totalTarget, pct: totalPct, remainingHours: Math.max(0, totalTarget - totalDone) },
+      remaining,
+      readyToGraduate: remaining.length === 0,
+    };
+  }
+
+  return Object.freeze({
+    KEYS,
+    norm,
+    readProfile,
+    saveProfile,
+    readBaremaSummary,
+    saveBaremaSummary,
+    exportSnapshot,
+    encodeState,
+    decodeState,
+    applySnapshot,
+    encodeScheduleHash,
+    decodeScheduleHash,
+    parseSuapTranscript,
+    extractTextFromPdfFile,
+    renderQrToCanvas,
+    computeColacaoProgress,
+  });
+});

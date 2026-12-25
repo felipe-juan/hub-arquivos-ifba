@@ -1049,3 +1049,55 @@
 }
 .grade-reconcile[hidden] { display: none; }
 .grade-reconcile-actions { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+
+/* Meu BSI: shared schedule banner, live 60% rule progress & prereq note */
+.grade-shared-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--ifba-info);
+  border-radius: var(--radius-md);
+  background: var(--ifba-info-soft, rgba(59, 130, 246, 0.12));
+  color: var(--ifba-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.grade-shared-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.grade-rule60-strip {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-md);
+  background: var(--ifba-surface-2);
+}
+.grade-rule60-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--ifba-ink);
+}
+.hub-progress-track {
+  height: 7px;
+  border-radius: var(--radius-xs);
+  background: var(--ifba-bg);
+  border: 1px solid var(--ifba-border);
+  overflow: hidden;
+}
+.hub-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--ifba-primary);
+  transition: width 0.2s ease;
+}
+.offering-prereq-note {
+  font-size: 0.74rem;
+  color: var(--ifba-warn);
+  line-height: 1.3;
+}

@@ -4139,6 +4139,20 @@
           "url": "apps/barema/",
           "kind": "app"
         }
+      ],
+      "options": [
+        {
+          "id": "brm-acex",
+          "label": "Diferença ACEX (330h) vs. ACC",
+          "value": "Como funciona ACEX / extensão?",
+          "kind": "choice"
+        },
+        {
+          "id": "brm-cert",
+          "label": "Emitir certificados de eventos",
+          "value": "Onde emitir certificados de eventos do IFBA?",
+          "kind": "choice"
+        }
       ]
     },
     {
@@ -4639,6 +4653,26 @@
         {
           "title": "Montador de Protocolos & Requerimentos (HUB)",
           "url": "apps/protocolos/"
+        }
+      ],
+      "options": [
+        {
+          "id": "prt-tranc",
+          "label": "Regras de trancamento",
+          "value": "Como funciona trancamento total e parcial?",
+          "kind": "choice"
+        },
+        {
+          "id": "prt-2ch",
+          "label": "Segunda chamada / revisão",
+          "value": "Perdi a prova, posso fazer segunda chamada?",
+          "kind": "choice"
+        },
+        {
+          "id": "prt-end",
+          "label": "Endereço e blocos do campus",
+          "value": "Qual o endereço e blocos do IFBA Conquista?",
+          "kind": "choice"
         }
       ]
     },
