@@ -219,6 +219,22 @@ if (fs.existsSync(workerPath)) {
   assert.equal(resilientRes.status, 200, 'Transient D1 error must not crash chat answers');
   await Promise.all(waited);
 
+  // /api/assistant/popular CORS reflection for localhost dev + D1 outage resilience
+  const popRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/popular?period=today', {
+    method: 'GET',
+    headers: { origin: 'http://localhost:8000' },
+  }), { DB: failingDb });
+  assert.equal(popRes.status, 200, 'Popular endpoint must degrade gracefully on D1 outage');
+  assert.equal(popRes.headers.get('access-control-allow-origin'), 'http://localhost:8000', 'Popular endpoint must reflect allowed Origin');
+
+  // Frontend <-> Worker canonical KB & manifest parity
+  const feAcad = fs.readFileSync(path.join(ROOT, 'apps/assistente/offline-academic.json'), 'utf8');
+  const wkAcad = fs.readFileSync(path.join(path.dirname(workerPath), 'data/offline-academic.json'), 'utf8');
+  assert.equal(wkAcad, feAcad, 'Worker src/data/offline-academic.json must stay in exact parity with frontend');
+  const feMan = fs.readFileSync(path.join(ROOT, 'documents/manifest-summary.json'), 'utf8');
+  const wkMan = fs.readFileSync(path.join(path.dirname(workerPath), 'data/manifest-summary.json'), 'utf8');
+  assert.equal(wkMan, feMan, 'Worker src/data/manifest-summary.json must stay in exact parity with frontend');
+
   // Rate limit check (> 12 writes/min from same IP -> 429)
   let got429 = false;
   for (let k = 0; k < 15; k++) {

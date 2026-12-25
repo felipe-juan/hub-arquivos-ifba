@@ -3946,7 +3946,7 @@ function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
     "assets/build/enhancements.fa08602c27f5.js",
-    "assets/build/experience.2a19f1a31cbc.js",
+    "assets/build/experience.1b5e74a5e7e9.js",
     "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "assets/build/performance-monitor.fc01eeddbd53.js"
   ];

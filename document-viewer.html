@@ -255,10 +255,11 @@
       };
       const safeLocal = value => {
         const clean = String(value || "").trim();
-        if (!clean) return null;
+        if (!clean || /^(?:javascript|data|vbscript|blob):/i.test(clean)) return null;
         try {
           const url = new URL(clean, location.href);
           if (url.origin !== location.origin) throw new Error("Origem externa");
+          if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Protocolo inválido");
           return url;
         } catch (_) {
           return null;

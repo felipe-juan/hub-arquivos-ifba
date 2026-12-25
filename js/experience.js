@@ -266,12 +266,15 @@
       if (typeof window.HUB_NAVIGATE_TO_ANCHOR === "function") window.HUB_NAVIGATE_TO_ANCHOR(item.url);
       else qs(item.url)?.scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (item.url) {
-      const external = /^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url);
-      if (external) window.open(item.url, "_blank", "noopener"); else location.href = item.url;
+      const rawUrl = String(item.url).trim();
+      if (/^(?:javascript|data|vbscript):/i.test(rawUrl)) return;
+      const external = /^(https?:|mailto:|tel:)/i.test(rawUrl) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(rawUrl);
+      if (external) window.open(rawUrl, "_blank", "noopener,noreferrer"); else location.href = rawUrl;
     }
   }
 
   document.addEventListener("keydown", event => {
+    if (event.defaultPrevented) return;
     const paletteShortcut = (event.ctrlKey || event.metaKey) && (event.key.toLowerCase() === "k" || (event.shiftKey && event.key.toLowerCase() === "p"));
     if (paletteShortcut) { event.preventDefault(); openPalette(); return; }
     if (!palette?.open) return;

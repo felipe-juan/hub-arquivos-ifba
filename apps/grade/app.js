@@ -747,15 +747,22 @@
       renderAll();
     });
 
+    const readReconcileNames = () => {
+      try {
+        const parsed = JSON.parse(els.reconcileNotice?.dataset?.names || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
+    };
     els.reconcileApplyBtn?.addEventListener('click', () => {
-      const names = JSON.parse(els.reconcileNotice.dataset.names || '[]');
+      const names = readReconcileNames();
+      if (!names.length) return;
       names.forEach(n => state.completed.add(n));
       persistCompletedCourses();
       renderAll();
       showToast(`${names.length} pré-requisito(s) marcados como concluídos.`);
     });
     els.reconcileDismissBtn?.addEventListener('click', () => {
-      const names = JSON.parse(els.reconcileNotice.dataset.names || '[]');
+      const names = readReconcileNames();
       try { localStorage.setItem(STORAGE_RECONCILE_KEY, reconcileSignature(names)); } catch (_) {}
       renderReconcile();
     });

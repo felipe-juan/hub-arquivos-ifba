@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-b4a83201";
+const VERSION = "hub-ifba-v0.4.0-48edc7be";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -15,10 +15,15 @@ const CORE = [
   "assets/build/hub-ui.86fa6ffe56a7.css",
   "assets/build/styles.cf7b43ddfdd1.css",
   "assets/build/data.de558fae8067.js",
-  "assets/build/app.2c667cc04a18.js",
+  "assets/build/app.639e5b1be5ae.js",
   "assets/build/storage.788158b25090.js",
   "assets/build/design-system.76bf899e7e64.js",
   "assets/build/where-data.a73613f02048.js",
+  "assets/build/home-tools.421559d89247.js",
+  "assets/build/home-preview-modal.af27ca167808.js",
+  "assets/build/home-directory.8c8b3eb015da.js",
+  "./js/meu-bsi.js",
+  "./js/academic-rules.js",
   "./assets/logo-pixel.png",
   "./assets/logo-pixel-64.png",
   "./assets/apple-touch-icon.png",
@@ -33,6 +38,7 @@ const CORE = [
   "./apps/assistente/",
   "./apps/assistente/index.html?v=2.0.51",
   "./apps/assistente/config.js?v=2.0.51",
+  "./apps/assistente/assistant-core.js",
   "./apps/assistente/app.css?v=2.0.51",
   "./apps/assistente/app.js?v=2.0.51",
   "./apps/assistente/offline-data.json?v=2.0.51",
@@ -71,7 +77,7 @@ const CORE = [
   "./apps/grade/index.html",
   "apps/build/grade-app.dbdd88af5dd4.css",
   "apps/build/planner-core.df4542e0340a.js",
-  "apps/build/grade-app.77fcf670e614.js",
+  "apps/build/grade-app.d9f412ad256e.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
   "apps/build/protocolos-app.87dc68b2cf8f.css",
@@ -87,7 +93,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.86fa6ffe56a7.css", "assets/build/styles.cf7b43ddfdd1.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.2c667cc04a18.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.76bf899e7e64.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/data.de558fae8067.js", "assets/build/app.639e5b1be5ae.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.76bf899e7e64.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
