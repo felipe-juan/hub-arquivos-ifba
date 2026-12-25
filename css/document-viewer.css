@@ -1,11 +1,11 @@
 /* HUB Acadêmico BSI — Visualizador de PDF (consumes css/hub-tokens.css + css/hub-ui.css) */
 :root {
-  --hit: rgba(212, 155, 53, 0.48);
+  --hit: var(--ifba-mark-bg);
   --toolbar-h: 58px;
 }
 
 html[data-theme="light"] {
-  --hit: rgba(212, 155, 53, 0.38);
+  --hit: var(--ifba-mark-bg);
 }
 
 html, body {
@@ -187,8 +187,8 @@ button, a, input { font: inherit; }
   min-width: 180px;
   min-height: 240px;
   display: block;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px var(--ifba-border), 0 2px 10px rgba(0, 0, 0, 0.16);
+  background: var(--ifba-on-accent);
+  box-shadow: 0 0 0 1px var(--ifba-border), 0 2px 10px var(--ifba-shade-xs);
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -196,7 +196,7 @@ button, a, input { font: inherit; }
 .paper canvas {
   display: block;
   border: 0;
-  background: #ffffff;
+  background: var(--ifba-on-accent);
   transition: opacity 0.16s ease;
 }
 
@@ -243,7 +243,7 @@ button, a, input { font: inherit; }
 
 .textLayer span.markedContent { top: 0; height: 0; }
 .textLayer span::selection,
-.textLayer mark::selection { background: rgba(25, 107, 66, 0.32); }
+.textLayer mark::selection { background: var(--ifba-cal-emerald-line); }
 .textLayer .search-hit { background: transparent; box-shadow: none; border-radius: 0; }
 .textLayer mark.search-hit {
   position: static;
@@ -344,13 +344,13 @@ button, a, input { font: inherit; }
   display: block;
   min-width: 180px;
   min-height: 240px;
-  background: #ffffff;
+  background: var(--ifba-on-accent);
   border: 0;
-  box-shadow: 0 0 0 1px var(--ifba-border), 0 2px 10px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 0 0 1px var(--ifba-border), 0 2px 10px var(--ifba-shade-xs);
   overflow: hidden;
 }
 
-.continuous-page canvas { display: block; border: 0; background: #ffffff; }
+.continuous-page canvas { display: block; border: 0; background: var(--ifba-on-accent); }
 .continuous-page .highlightLayer,
 .continuous-page .textLayer { inset: 0; }
 
@@ -365,8 +365,8 @@ button, a, input { font: inherit; }
   height: 24px;
   padding: 0 6px;
   border-radius: var(--radius-xs);
-  background: rgba(17, 21, 24, 0.82);
-  color: #ffffff;
+  background: var(--ifba-overlay-hud);
+  color: var(--ifba-on-accent);
   font-size: 0.7rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -428,8 +428,8 @@ button, a, input { font: inherit; }
     transform: translateX(-50%);
     padding: 5px 10px;
     border-radius: var(--radius-pill);
-    background: rgba(17, 21, 24, 0.75);
-    color: #ffffff;
+    background: var(--ifba-overlay-hud);
+    color: var(--ifba-on-accent);
     font-size: 0.68rem;
     pointer-events: none;
     opacity: 0;

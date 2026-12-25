@@ -1,10 +1,26 @@
 /* HUB Acadêmico BSI — Montador de Grade: núcleo puro de cálculo e validação NAES */
 (function (root, factory) {
-  const api = factory();
+  let rules = root && root.HUB_ACADEMIC_RULES ? root.HUB_ACADEMIC_RULES : null;
+  if (!rules && typeof require === 'function') {
+    try { rules = require('../../data/academic-rules.json'); } catch (_) {}
+  }
+  const api = factory(rules);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.HUB_GRADE_CORE = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (RULES) {
   'use strict';
+
+  const ATTENDANCE = (RULES && RULES.attendance) || { minFrequencyPct: 75, maxAbsencePct: 25, lessonsPerClockHour: 1.2 };
+  const ENROLLMENT = (RULES && RULES.enrollment) || { minDisciplines: 3 };
+  const GRADING = (RULES && RULES.grading) || {
+    directApprovalMin: 7,
+    finalExamMinMp: 2.5,
+    finalApprovalMinMf: 5,
+    finalWeightMp: 2,
+    finalWeightPf: 1,
+    finalDivisor: 3,
+    pfTargetSum: 15,
+  };
 
   const DAYS = Object.freeze([
     { key: 'segunda-feira', short: 'Seg', label: 'Segunda', ics: 'MO', index: 0 },
@@ -22,19 +38,20 @@
     { id: 'night_2', label: '20h20–22h00', caption: '5º–6º Noturno' },
   ]);
 
-  const CANONICAL_EQUIVALENTS = Object.freeze({
-    'algoritmo e programacao': 'algoritmos e programacao',
-    'ingles instrumental': 'ingles aplicado a computacao',
-    'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
-    'direito e legislacao em informatica': 'direito cibernetico',
-    'programacao web': 'programacao web i',
-    'seguranca e auditoria de sistemas': 'seguranca da informacao',
-    'sistemas de apoio a decisao': 'sistemas de apoio a decisao',
-    'acex i': 'atividades curriculares de extensao i',
-    'acex ii': 'atividades curriculares de extensao ii',
-    'acex iii': 'atividades curriculares de extensao iii',
-    'acex iv': 'atividades curriculares de extensao iv',
-  });
+  const CANONICAL_EQUIVALENTS = Object.freeze(
+    (RULES && RULES.canonicalEquivalents) || {
+      'algoritmo e programacao': 'algoritmos e programacao',
+      'ingles instrumental': 'ingles aplicado a computacao',
+      'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
+      'direito e legislacao em informatica': 'direito cibernetico',
+      'programacao web': 'programacao web i',
+      'seguranca e auditoria de sistemas': 'seguranca da informacao',
+      'acex i': 'atividades curriculares de extensao i',
+      'acex ii': 'atividades curriculares de extensao ii',
+      'acex iii': 'atividades curriculares de extensao iii',
+      'acex iv': 'atividades curriculares de extensao iv',
+    }
+  );
 
   function stripAccents(value) {
     return String(value || '')
@@ -291,9 +308,10 @@
 
   function computeAbsenceBudget(hours, credits) {
     const ch = Number(hours) || ((Number(credits) || 4) * 15);
-    // IFBA 1h relógio = 60 min; 1 hora-aula = 50 min => CH * 60 / 50 = CH * 1.2 aulas
-    const totalLessons = Math.round(ch * 1.2);
-    const maxAbsenceLessons = Math.floor(totalLessons * 0.25);
+    const ratio = Number(ATTENDANCE.lessonsPerClockHour) || 1.2;
+    const maxPct = (Number(ATTENDANCE.maxAbsencePct) || 25) / 100;
+    const totalLessons = Math.round(ch * ratio);
+    const maxAbsenceLessons = Math.floor(totalLessons * maxPct);
     const lessonsPerMeeting = (Number(credits) || 4) >= 4 ? 4 : 2;
     const maxAbsenceMeetings = Math.floor(maxAbsenceLessons / lessonsPerMeeting);
     return {
@@ -348,7 +366,8 @@
     }
 
     const totalDisciplines = list.length;
-    const minDisciplinesWarning = totalDisciplines > 0 && totalDisciplines < 3;
+    const minDisc = Number(ENROLLMENT.minDisciplines) || 3;
+    const minDisciplinesWarning = totalDisciplines > 0 && totalDisciplines < minDisc;
 
     return {
       totalDisciplines,
@@ -363,6 +382,41 @@
       absenceBudgets,
       isValidForEnrollment: clashes.length === 0 && duplicateDisciplines.length === 0 && prereqWarnings.length === 0 && !minDisciplinesWarning,
     };
+  }
+
+  function computeGradeSituation(partialGrades, pfGrade = null) {
+    const vals = (Array.isArray(partialGrades) ? partialGrades : [])
+      .map(Number)
+      .filter(v => Number.isFinite(v) && v >= 0 && v <= 10);
+    if (!vals.length) return null;
+    const mp = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+    const directMin = Number(GRADING.directApprovalMin) || 7;
+    const finalMinMp = Number(GRADING.finalExamMinMp) || 2.5;
+    const finalMinMf = Number(GRADING.finalApprovalMinMf) || 5;
+    const wMp = Number(GRADING.finalWeightMp) || 2;
+    const wPf = Number(GRADING.finalWeightPf) || 1;
+    const div = Number(GRADING.finalDivisor) || 3;
+    const pfTarget = Number(GRADING.pfTargetSum) || 15;
+
+    if (mp >= directMin) {
+      return { status: 'approved', mp, neededPf: 0, mf: mp };
+    }
+    if (mp < finalMinMp) {
+      return { status: 'failed_direct', mp, neededPf: null, mf: mp };
+    }
+    const neededPf = Number(Math.max(0, Math.min(10, (pfTarget - wMp * mp) / wPf)).toFixed(2));
+    const pfNum = pfGrade !== null && pfGrade !== '' ? Number(pfGrade) : null;
+    if (pfNum !== null && Number.isFinite(pfNum) && pfNum >= 0 && pfNum <= 10) {
+      const mf = Number(((wMp * mp + wPf * pfNum) / div).toFixed(2));
+      return {
+        status: mf >= finalMinMf ? 'approved_final' : 'failed_final',
+        mp,
+        neededPf,
+        pf: pfNum,
+        mf,
+      };
+    }
+    return { status: 'final_exam', mp, neededPf, mf: null };
   }
 
   function computeCAP({ cre, nd, rpf, ns }) {
@@ -672,6 +726,7 @@
     detectClashes,
     computeAbsenceBudget,
     evaluateSchedule,
+    computeGradeSituation,
     computeCAP,
     formatTime,
     formatScheduleText,

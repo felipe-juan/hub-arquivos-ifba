@@ -39,10 +39,12 @@
       "keywords": "Montador de Grade BSI 2027.1, horários BSI IFBA Vitória da Conquista, simulador de matrícula Sistemas de Informação, choque de horário, pré-requisitos, calculadora de faltas 75%, CAP matrícula IFBA"
     }
   </script>
-  <link rel="manifest" href="../../manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3" />
-  <link rel="icon" href="../../favicon.ico?v=3" sizes="any" />
-  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=3" />
+  <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="../../manifest.webmanifest?v=80fb8be8" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
+  <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=91720df4" />
   <script>
     (() => {
       try {
@@ -52,16 +54,23 @@
           : mode;
         document.documentElement.dataset.theme = resolved;
         document.documentElement.dataset.themeMode = mode;
+        const sidebarWidth = Number(localStorage.getItem("hubSidebarWidth"));
+        if (Number.isFinite(sidebarWidth) && sidebarWidth >= 58 && sidebarWidth <= 420) {
+          const compact = sidebarWidth <= 96;
+          document.documentElement.style.setProperty("--sidebar-w", `${compact ? 58 : sidebarWidth}px`);
+          if (compact) document.documentElement.classList.add("sidebar-icons-only-preload");
+        }
       } catch (_) {}
     })();
   </script>
+  <!-- /HUB_PARTIAL:HEAD_ICONS_THEME -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.f1659a1a3a19.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.11eea52156b6.css" />
-  <link rel="stylesheet" href="../build/grade-app.60de1514665c.css" />
-  <link rel="stylesheet" href="../../sidebar/sidebar.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.72fc73e125eb.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
+  <link rel="stylesheet" href="../build/grade-app.dbdd88af5dd4.css" />
+  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
@@ -340,14 +349,16 @@
 
   <script defer src="../../assets/build/data.de558fae8067.js"></script>
   <script defer src="../../assets/build/design-system.a9ca6152d8b4.js"></script>
-  <script defer src="../../js/meu-bsi.js"></script>
+  <script defer src="../../assets/build/storage.788158b25090.js"></script>
+  <script defer src="../../js/academic-rules.js?v=5d508087"></script>
+  <script defer src="../../js/meu-bsi.js?v=cf30ada0"></script>
   <script defer src="../build/fluxogramas-data.a37b87063d78.js"></script>
-  <script defer src="../build/planner-core.4c698165b484.js"></script>
+  <script defer src="../build/planner-core.df4542e0340a.js"></script>
   <script defer src="../build/grade-app.bb48bceb8d59.js"></script>
-  <script defer src="../../sidebar/hub-url-resolver.js"></script>
-  <script defer src="../../sidebar/hub-user-state.js"></script>
-  <script defer src="../../sidebar/sidebar.js"></script>
-  <script defer src="../../sidebar/hub-search.js"></script>
-  <script defer src="../../sidebar/hub-network.js"></script>
+  <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
+  <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
+  <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>
+  <script defer src="../../sidebar/hub-search.js?v=19d7d343"></script>
+  <script defer src="../../sidebar/hub-network.js?v=9d981aa1"></script>
 </body>
 </html>

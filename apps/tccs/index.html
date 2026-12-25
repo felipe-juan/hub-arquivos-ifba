@@ -39,18 +39,38 @@
       "keywords": "Repositório de TCCs BSI IFBA Vitória da Conquista, monografias Sistemas de Informação, trabalhos de conclusão de curso IFBA VCA, RI-IFBA, orientadores BSI"
     }
   </script>
-  <link rel="manifest" href="../../manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3">
-  <link rel="icon" href="../../favicon.ico?v=3" sizes="any">
-  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=3" />
-  <script>(()=>{try{const m=localStorage.getItem('hubThemeMode')||'auto';const r=m==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=r;document.documentElement.dataset.themeMode=m;}catch{}})();</script>
+  <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="../../manifest.webmanifest?v=80fb8be8" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
+  <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png?v=91720df4" />
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("hubThemeMode") || "auto";
+        const resolved = mode === "auto"
+          ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+          : mode;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.themeMode = mode;
+        const sidebarWidth = Number(localStorage.getItem("hubSidebarWidth"));
+        if (Number.isFinite(sidebarWidth) && sidebarWidth >= 58 && sidebarWidth <= 420) {
+          const compact = sidebarWidth <= 96;
+          document.documentElement.style.setProperty("--sidebar-w", `${compact ? 58 : sidebarWidth}px`);
+          if (compact) document.documentElement.classList.add("sidebar-icons-only-preload");
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <!-- /HUB_PARTIAL:HEAD_ICONS_THEME -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
   <link rel="stylesheet" href="../../css/hub-tokens.css?v=2.0.51">
   <link rel="stylesheet" href="../../css/hub-ui.css?v=2.0.51">
   <link rel="stylesheet" href="app.css?v=2.0.51">
-  <link rel="stylesheet" href="../../sidebar/sidebar.css" />
+  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body>
   <main class="tcc-app">
@@ -101,10 +121,10 @@
   <script defer src="../../js/design-system.js"></script>
   <script defer src="../assistente/config.js?v=2.0.51"></script>
   <script defer src="app.js?v=2.0.51"></script>
-  <script defer src="../../sidebar/hub-url-resolver.js"></script>
-  <script defer src="../../sidebar/hub-user-state.js"></script>
-  <script defer src="../../sidebar/sidebar.js"></script>
-  <script defer src="../../sidebar/hub-search.js"></script>
-  <script defer src="../../sidebar/hub-network.js"></script>
+  <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
+  <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
+  <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>
+  <script defer src="../../sidebar/hub-search.js?v=19d7d343"></script>
+  <script defer src="../../sidebar/hub-network.js?v=9d981aa1"></script>
 </body>
 </html>

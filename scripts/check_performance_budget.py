@@ -148,6 +148,70 @@ except Exception as exc:
     bench = {"medianMs": 0, "p95Ms": 0, "worstMs": 0}
     errors.append(f"Benchmark da busca falhou: {exc}")
 
-print("Orçamento de desempenho: " f"JS={metrics['jsRaw']} B (gzip {metrics['jsGzip']}, br {metrics['jsBrotli']}), " f"CSS={metrics['cssRaw']} B (gzip {metrics['cssGzip']}, br {metrics['cssBrotli']}), " f"requisições={request_count}, busca mediana/p95/pior={bench['medianMs']}/{bench['p95Ms']}/{bench['worstMs']} ms.")
+# Font loading hygiene: display=swap & zero pixel font in initial standard load.
+for gf_url in re.findall(r'https://fonts\.googleapis\.com/css2\?[^"\']+', index):
+    if "display=swap" not in gf_url:
+        errors.append(f"Google Fonts sem display=swap em index.html: {gf_url}")
+if "pixel-mode.css" in index or "Monocraft" in index:
+    errors.append("Modo Pixel / fonte Monocraft não deve ser carregado inicialmente em index.html")
+pixel_css_path = ROOT / "assets/pixel-mode.css"
+if pixel_css_path.is_file() and "font-display: swap" not in pixel_css_path.read_text(encoding="utf-8"):
+    errors.append("assets/pixel-mode.css sem font-display: swap")
+
+
+def _file_sizes(refs: list[str]) -> list[tuple[str, int, int]]:
+    rows = []
+    for ref in refs:
+        p = ROOT / ref
+        if not p.is_file():
+            continue
+        raw = p.read_bytes()
+        br = len(brotli.compress(raw, quality=11)) if brotli else 0
+        rows.append((ref, len(raw), br))
+    rows.sort(key=lambda r: (-r[2], -r[1], r[0]))
+    return rows
+
+
+def _print_table(title: str, rows: list[tuple[str, int, int]], total_br: int, ceiling: int | None = None) -> None:
+    print(f"\n{title}")
+    print(f"  {'Arquivo':46s} {'Raw (B)':>9s} {'Brotli (B)':>11s} {'%':>6s}")
+    print(f"  {'-' * 46} {'-' * 9} {'-' * 11} {'-' * 6}")
+    sum_br = sum(r[2] for r in rows) or 1
+    for ref, raw_b, br_b in rows:
+        pct = (br_b / sum_br * 100.0) if brotli else 0.0
+        print(f"  {ref:46s} {raw_b:9,d} {br_b:11,d} {pct:5.1f}%")
+    if ceiling is not None:
+        headroom = ceiling - total_br
+        print(f"  {'TOTAL (bundle combinado)':46s} {sum(r[1] for r in rows):9,d} {total_br:11,d}  teto {ceiling:,d} B | margem {headroom:+,d} B")
+
+
+_print_table("Critical Homepage JS (ordenado por Brotli):", _file_sizes(script_refs), metrics["jsBrotli"], limits["maxJavaScriptBrotliBytes"])
+_print_table("Critical Homepage CSS (ordenado por Brotli):", _file_sizes(style_refs), metrics["cssBrotli"], limits["maxCssBrotliBytes"])
+
+lazy_and_subapps = [
+    "js/where-data.js",
+    "js/home-tools.js",
+    "js/home-preview-modal.js",
+    "js/home-directory.js",
+    "js/offline-runner.js",
+    "js/report-modal.js",
+    "js/meu-bsi.js",
+    "js/qr-mini.js",
+    "js/academic-rules.js",
+    "assets/pixel-mode.css",
+    "assets/pixel-mode-fx.js",
+    "apps/grade/planner-core.js",
+    "apps/grade/app.js",
+    "apps/assistente/assistant-core.js",
+    "apps/assistente/app.js",
+]
+lazy_rows = _file_sizes(lazy_and_subapps)
+print("\nLazy-Loaded & Sub-App Bundles (informativo, fora do bundle crítico):")
+print(f"  {'Arquivo':46s} {'Raw (B)':>9s} {'Brotli (B)':>11s}")
+print(f"  {'-' * 46} {'-' * 9} {'-' * 11}")
+for ref, raw_b, br_b in lazy_rows:
+    print(f"  {ref:46s} {raw_b:9,d} {br_b:11,d}")
+
+print("\nOrçamento de desempenho: " f"JS={metrics['jsRaw']} B (gzip {metrics['jsGzip']}, br {metrics['jsBrotli']}), " f"CSS={metrics['cssRaw']} B (gzip {metrics['cssGzip']}, br {metrics['cssBrotli']}), " f"requisições={request_count}, busca mediana/p95/pior={bench['medianMs']}/{bench['p95Ms']}/{bench['worstMs']} ms.")
 for error in errors: print("ERRO:", error)
 sys.exit(1 if errors else 0)

@@ -1,0 +1,1164 @@
+{
+  "schemaVersion": 1,
+  "matrices": {
+    "bsi2024": {
+      "title": "Matriz 2024",
+      "course": "Sistemas de Informação",
+      "semesterCount": 8,
+      "courses": [
+        {
+          "id": "bsi2024:s0:d0:algoritmos-e-programacao",
+          "name": "Algoritmos e Programação",
+          "semester": 1,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s0:d1:leitura-e-producao-de-generos-academicos",
+          "name": "Leitura e Produção de Gêneros Acadêmicos",
+          "semester": 1,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s0:d2:fundamentos-de-sistemas-de-informacao",
+          "name": "Fundamentos de Sistemas de Informação",
+          "semester": 1,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s0:d3:matematica-discreta-i",
+          "name": "Matemática Discreta I",
+          "semester": 1,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s0:d4:introducao-a-ciencia-da-computacao",
+          "name": "Introdução à Ciência da Computação",
+          "semester": 1,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s0:d5:ingles-aplicado-a-computacao",
+          "name": "Inglês Aplicado à Computação",
+          "semester": 1,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s1:d0:linguagem-de-programacao-i",
+          "name": "Linguagem de Programação I",
+          "semester": 2,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Algoritmos e Programação"
+          ],
+          "prereqIds": [
+            "bsi2024:s0:d0:algoritmos-e-programacao"
+          ]
+        },
+        {
+          "id": "bsi2024:s1:d1:organizacao-e-arquitetura-de-computadore",
+          "name": "Organização e Arquitetura de Computadores",
+          "semester": 2,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s1:d2:computador-etica-e-sociedade",
+          "name": "Computador, Ética e Sociedade",
+          "semester": 2,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s1:d3:matematica-discreta-ii",
+          "name": "Matemática Discreta II",
+          "semester": 2,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [
+            "Matemática Discreta I"
+          ],
+          "prereqIds": [
+            "bsi2024:s0:d3:matematica-discreta-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s1:d4:calculo-diferencial-aplicado-a-computaca",
+          "name": "Cálculo Diferencial Aplicado à Computação",
+          "semester": 2,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [
+            "Matemática Discreta I"
+          ],
+          "prereqIds": [
+            "bsi2024:s0:d3:matematica-discreta-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s1:d5:administracao",
+          "name": "Administração",
+          "semester": 2,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s2:d0:linguagem-de-programacao-ii",
+          "name": "Linguagem de Programação II",
+          "semester": 3,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Linguagem de Programação I"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d0:linguagem-de-programacao-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s2:d1:estruturas-de-dados",
+          "name": "Estruturas de Dados",
+          "semester": 3,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Linguagem de Programação I"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d0:linguagem-de-programacao-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s2:d2:sistemas-operacionais",
+          "name": "Sistemas Operacionais",
+          "semester": 3,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Organização e Arquitetura de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d1:organizacao-e-arquitetura-de-computadore"
+          ]
+        },
+        {
+          "id": "bsi2024:s2:d3:probabilidade-e-estatistica",
+          "name": "Probabilidade e Estatística",
+          "semester": 3,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s2:d4:direito-cibernetico",
+          "name": "Direito Cibernético",
+          "semester": 3,
+          "hours": 60,
+          "type": "HUM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s2:d5:organizacao-sistemas-e-metodos",
+          "name": "Organização, Sistemas e Métodos",
+          "semester": 3,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [
+            "Administração"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d5:administracao"
+          ]
+        },
+        {
+          "id": "bsi2024:s3:d0:metodologia-da-pesquisa-cientifica",
+          "name": "Metodologia da Pesquisa Científica",
+          "semester": 4,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s3:d1:analise-e-modelagem-de-sistemas",
+          "name": "Análise e Modelagem de Sistemas",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação II"
+          ],
+          "prereqIds": [
+            "bsi2024:s2:d0:linguagem-de-programacao-ii"
+          ]
+        },
+        {
+          "id": "bsi2024:s3:d2:banco-de-dados-i",
+          "name": "Banco de Dados I",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação I"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d0:linguagem-de-programacao-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s3:d3:redes-de-computadores",
+          "name": "Redes de Computadores",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Sistemas Operacionais"
+          ],
+          "prereqIds": [
+            "bsi2024:s2:d2:sistemas-operacionais"
+          ]
+        },
+        {
+          "id": "bsi2024:s3:d4:programacao-web-i",
+          "name": "Programação Web I",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação II"
+          ],
+          "prereqIds": [
+            "bsi2024:s2:d0:linguagem-de-programacao-ii"
+          ]
+        },
+        {
+          "id": "bsi2024:s3:d5:empreendedorismo",
+          "name": "Empreendedorismo",
+          "semester": 4,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [
+            "Administração"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d5:administracao"
+          ]
+        },
+        {
+          "id": "bsi2024:s3:d6:atividades-curriculares-de-extensao-i",
+          "name": "Atividades Curriculares de Extensão I",
+          "semester": 4,
+          "hours": 90,
+          "type": "ACEX",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s4:d0:processo-de-desenvolvimento-de-software",
+          "name": "Processo de Desenvolvimento de Software",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Análise e Modelagem de Sistemas"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d1:analise-e-modelagem-de-sistemas"
+          ]
+        },
+        {
+          "id": "bsi2024:s4:d1:complexidade-de-algoritmos",
+          "name": "Complexidade de Algoritmos",
+          "semester": 5,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Cálculo Diferencial Aplicado à Computação",
+            "Estruturas de Dados"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d4:calculo-diferencial-aplicado-a-computaca",
+            "bsi2024:s2:d1:estruturas-de-dados"
+          ]
+        },
+        {
+          "id": "bsi2024:s4:d2:banco-de-dados-ii",
+          "name": "Banco de Dados II",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Banco de Dados I",
+            "Linguagem de Programação II"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d2:banco-de-dados-i",
+            "bsi2024:s2:d0:linguagem-de-programacao-ii"
+          ]
+        },
+        {
+          "id": "bsi2024:s4:d3:projeto-e-administracao-de-redes",
+          "name": "Projeto e Administração de Redes",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Redes de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d3:redes-de-computadores"
+          ]
+        },
+        {
+          "id": "bsi2024:s4:d4:programacao-web-ii",
+          "name": "Programação Web II",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Banco de Dados I",
+            "Programação Web I"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d2:banco-de-dados-i",
+            "bsi2024:s3:d4:programacao-web-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s4:d5:economia",
+          "name": "Economia",
+          "semester": 5,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s4:d6:atividades-curriculares-de-extensao-ii",
+          "name": "Atividades Curriculares de Extensão II",
+          "semester": 5,
+          "hours": 90,
+          "type": "ACEX",
+          "prereqs": [
+            "Atividades Curriculares de Extensão I"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d6:atividades-curriculares-de-extensao-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d0:inteligencia-artificial",
+          "name": "Inteligência Artificial",
+          "semester": 6,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Linguagem de Programação II",
+            "Matemática Discreta II"
+          ],
+          "prereqIds": [
+            "bsi2024:s2:d0:linguagem-de-programacao-ii",
+            "bsi2024:s1:d3:matematica-discreta-ii"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d1:programacao-para-dispositivos-moveis",
+          "name": "Programação para Dispositivos Móveis",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Processo de Desenvolvimento de Software"
+          ],
+          "prereqIds": [
+            "bsi2024:s4:d0:processo-de-desenvolvimento-de-software"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d2:engenharia-de-software",
+          "name": "Engenharia de Software",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Processo de Desenvolvimento de Software"
+          ],
+          "prereqIds": [
+            "bsi2024:s4:d0:processo-de-desenvolvimento-de-software"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d3:sistemas-distribuidos",
+          "name": "Sistemas Distribuídos",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Redes de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d3:redes-de-computadores"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d4:seguranca-da-informacao",
+          "name": "Segurança da Informação",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Banco de Dados I",
+            "Redes de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2024:s3:d2:banco-de-dados-i",
+            "bsi2024:s3:d3:redes-de-computadores"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d5:gestao-de-projetos",
+          "name": "Gestão de Projetos",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Administração",
+            "Processo de Desenvolvimento de Software"
+          ],
+          "prereqIds": [
+            "bsi2024:s1:d5:administracao",
+            "bsi2024:s4:d0:processo-de-desenvolvimento-de-software"
+          ]
+        },
+        {
+          "id": "bsi2024:s5:d6:atividades-curriculares-de-extensao-iii",
+          "name": "Atividades Curriculares de Extensão III",
+          "semester": 6,
+          "hours": 75,
+          "type": "ACEX",
+          "prereqs": [
+            "Atividades Curriculares de Extensão II"
+          ],
+          "prereqIds": [
+            "bsi2024:s4:d6:atividades-curriculares-de-extensao-ii"
+          ]
+        },
+        {
+          "id": "bsi2024:s6:d0:desenvolvimento-distribuido-na-internet",
+          "name": "Desenvolvimento Distribuído na Internet",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Processo de Desenvolvimento de Software",
+            "Sistemas Distribuídos"
+          ],
+          "prereqIds": [
+            "bsi2024:s4:d0:processo-de-desenvolvimento-de-software",
+            "bsi2024:s5:d3:sistemas-distribuidos"
+          ]
+        },
+        {
+          "id": "bsi2024:s6:d1:qualidade-de-software",
+          "name": "Qualidade de Software",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Engenharia de Software"
+          ],
+          "prereqIds": [
+            "bsi2024:s5:d2:engenharia-de-software"
+          ]
+        },
+        {
+          "id": "bsi2024:s6:d2:trabalho-de-conclusao-de-curso-i",
+          "name": "Trabalho de Conclusão de Curso I",
+          "semester": 7,
+          "hours": 30,
+          "type": "TCC",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s6:d3:interface-homem-maquina",
+          "name": "Interface Homem-Máquina",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Engenharia de Software"
+          ],
+          "prereqIds": [
+            "bsi2024:s5:d2:engenharia-de-software"
+          ]
+        },
+        {
+          "id": "bsi2024:s6:d4:sistemas-de-apoio-a-decisao",
+          "name": "Sistemas de Apoio à Decisão",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Gestão de Projetos"
+          ],
+          "prereqIds": [
+            "bsi2024:s5:d5:gestao-de-projetos"
+          ]
+        },
+        {
+          "id": "bsi2024:s6:d5:atividades-curriculares-de-extensao-iv",
+          "name": "Atividades Curriculares de Extensão IV",
+          "semester": 7,
+          "hours": 75,
+          "type": "ACEX",
+          "prereqs": [
+            "Atividades Curriculares de Extensão III"
+          ],
+          "prereqIds": [
+            "bsi2024:s5:d6:atividades-curriculares-de-extensao-iii"
+          ]
+        },
+        {
+          "id": "bsi2024:s6:d6:optativa-a",
+          "name": "Optativa A",
+          "semester": 7,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s7:d0:meio-ambiente",
+          "name": "Meio Ambiente",
+          "semester": 8,
+          "hours": 60,
+          "type": "HUM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s7:d1:gestao-e-governanca-de-ti",
+          "name": "Gestão e Governança de TI",
+          "semester": 8,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Gestão de Projetos",
+            "Segurança da Informação"
+          ],
+          "prereqIds": [
+            "bsi2024:s5:d5:gestao-de-projetos",
+            "bsi2024:s5:d4:seguranca-da-informacao"
+          ]
+        },
+        {
+          "id": "bsi2024:s7:d2:trabalho-de-conclusao-de-curso-ii",
+          "name": "Trabalho de Conclusão de Curso II",
+          "semester": 8,
+          "hours": 30,
+          "type": "TCC",
+          "prereqs": [
+            "Trabalho de Conclusão de Curso I"
+          ],
+          "prereqIds": [
+            "bsi2024:s6:d2:trabalho-de-conclusao-de-curso-i"
+          ]
+        },
+        {
+          "id": "bsi2024:s7:d3:optativa-b",
+          "name": "Optativa B",
+          "semester": 8,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2024:s7:d4:optativa-c",
+          "name": "Optativa C",
+          "semester": 8,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        }
+      ]
+    },
+    "bsi2017": {
+      "title": "Matriz 2017",
+      "course": "Sistemas de Informação",
+      "semesterCount": 8,
+      "courses": [
+        {
+          "id": "bsi2017:s0:d0:algoritmos-e-programacao",
+          "name": "Algoritmos e Programação",
+          "semester": 1,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s0:d1:leitura-e-producao-de-generos-academicos",
+          "name": "Leitura e Produção de Gêneros Acadêmicos",
+          "semester": 1,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s0:d2:fundamentos-de-sistemas-de-informacao",
+          "name": "Fundamentos de Sistemas de Informação",
+          "semester": 1,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s0:d3:matematica-discreta-i",
+          "name": "Matemática Discreta I",
+          "semester": 1,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s0:d4:introducao-a-ciencia-da-computacao",
+          "name": "Introdução à Ciência da Computação",
+          "semester": 1,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s0:d5:ingles-instrumental",
+          "name": "Inglês Instrumental",
+          "semester": 1,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s1:d0:linguagem-de-programacao-i",
+          "name": "Linguagem de Programação I",
+          "semester": 2,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Algoritmos e Programação"
+          ],
+          "prereqIds": [
+            "bsi2017:s0:d0:algoritmos-e-programacao"
+          ]
+        },
+        {
+          "id": "bsi2017:s1:d1:organizacao-e-arquitetura-de-computadore",
+          "name": "Organização e Arquitetura de Computadores",
+          "semester": 2,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s1:d2:computador-etica-e-sociedade",
+          "name": "Computador, Ética e Sociedade",
+          "semester": 2,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s1:d3:matematica-discreta-ii",
+          "name": "Matemática Discreta II",
+          "semester": 2,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [
+            "Matemática Discreta I"
+          ],
+          "prereqIds": [
+            "bsi2017:s0:d3:matematica-discreta-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s1:d4:calculo-diferencial-aplicado-a-computaca",
+          "name": "Cálculo Diferencial Aplicado à Computação",
+          "semester": 2,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [
+            "Matemática Discreta I"
+          ],
+          "prereqIds": [
+            "bsi2017:s0:d3:matematica-discreta-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s1:d5:administracao",
+          "name": "Administração",
+          "semester": 2,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s2:d0:linguagem-de-programacao-ii",
+          "name": "Linguagem de Programação II",
+          "semester": 3,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Linguagem de Programação I"
+          ],
+          "prereqIds": [
+            "bsi2017:s1:d0:linguagem-de-programacao-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s2:d1:estruturas-de-dados",
+          "name": "Estruturas de Dados",
+          "semester": 3,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Linguagem de Programação I"
+          ],
+          "prereqIds": [
+            "bsi2017:s1:d0:linguagem-de-programacao-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s2:d2:sistemas-operacionais",
+          "name": "Sistemas Operacionais",
+          "semester": 3,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Organização e Arquitetura de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2017:s1:d1:organizacao-e-arquitetura-de-computadore"
+          ]
+        },
+        {
+          "id": "bsi2017:s2:d3:probabilidade-e-estatistica",
+          "name": "Probabilidade e Estatística",
+          "semester": 3,
+          "hours": 60,
+          "type": "MAT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s2:d4:direito-e-legislacao-em-informatica",
+          "name": "Direito e Legislação em Informática",
+          "semester": 3,
+          "hours": 60,
+          "type": "HUM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s2:d5:organizacoes-sistemas-e-metodos",
+          "name": "Organizações, Sistemas e Métodos",
+          "semester": 3,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s3:d0:metodologia-da-pesquisa-cientifica",
+          "name": "Metodologia da Pesquisa Científica",
+          "semester": 4,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s3:d1:analise-e-modelagem-de-sistemas",
+          "name": "Análise e Modelagem de Sistemas",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação II"
+          ],
+          "prereqIds": [
+            "bsi2017:s2:d0:linguagem-de-programacao-ii"
+          ]
+        },
+        {
+          "id": "bsi2017:s3:d2:banco-de-dados-i",
+          "name": "Banco de Dados I",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação I"
+          ],
+          "prereqIds": [
+            "bsi2017:s1:d0:linguagem-de-programacao-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s3:d3:redes-de-computadores",
+          "name": "Redes de Computadores",
+          "semester": 4,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Sistemas Operacionais"
+          ],
+          "prereqIds": [
+            "bsi2017:s2:d2:sistemas-operacionais"
+          ]
+        },
+        {
+          "id": "bsi2017:s3:d4:paradigmas-de-linguagens-de-programacao",
+          "name": "Paradigmas de Linguagens de Programação",
+          "semester": 4,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Linguagem de Programação II"
+          ],
+          "prereqIds": [
+            "bsi2017:s2:d0:linguagem-de-programacao-ii"
+          ]
+        },
+        {
+          "id": "bsi2017:s3:d5:empreendedorismo",
+          "name": "Empreendedorismo",
+          "semester": 4,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s4:d0:programacao-web",
+          "name": "Programação Web",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação II",
+            "Banco de Dados I"
+          ],
+          "prereqIds": [
+            "bsi2017:s2:d0:linguagem-de-programacao-ii",
+            "bsi2017:s3:d2:banco-de-dados-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s4:d1:processo-de-desenvolvimento-de-software",
+          "name": "Processo de Desenvolvimento de Software",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Análise e Modelagem de Sistemas"
+          ],
+          "prereqIds": [
+            "bsi2017:s3:d1:analise-e-modelagem-de-sistemas"
+          ]
+        },
+        {
+          "id": "bsi2017:s4:d2:banco-de-dados-ii",
+          "name": "Banco de Dados II",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Linguagem de Programação II",
+            "Banco de Dados I"
+          ],
+          "prereqIds": [
+            "bsi2017:s2:d0:linguagem-de-programacao-ii",
+            "bsi2017:s3:d2:banco-de-dados-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s4:d3:projeto-e-administracao-de-redes",
+          "name": "Projeto e Administração de Redes",
+          "semester": 5,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Redes de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2017:s3:d3:redes-de-computadores"
+          ]
+        },
+        {
+          "id": "bsi2017:s4:d4:complexidade-de-algoritmos",
+          "name": "Complexidade de Algoritmos",
+          "semester": 5,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Cálculo Diferencial Aplicado à Computação",
+            "Estruturas de Dados"
+          ],
+          "prereqIds": [
+            "bsi2017:s1:d4:calculo-diferencial-aplicado-a-computaca",
+            "bsi2017:s2:d1:estruturas-de-dados"
+          ]
+        },
+        {
+          "id": "bsi2017:s4:d5:economia",
+          "name": "Economia",
+          "semester": 5,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s5:d0:inteligencia-artificial",
+          "name": "Inteligência Artificial",
+          "semester": 6,
+          "hours": 60,
+          "type": "CCO",
+          "prereqs": [
+            "Matemática Discreta II"
+          ],
+          "prereqIds": [
+            "bsi2017:s1:d3:matematica-discreta-ii"
+          ]
+        },
+        {
+          "id": "bsi2017:s5:d1:contabilidade-geral-e-custos",
+          "name": "Contabilidade Geral e Custos",
+          "semester": 6,
+          "hours": 60,
+          "type": "COM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s5:d2:engenharia-de-software",
+          "name": "Engenharia de Software",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Processo de Desenvolvimento de Software"
+          ],
+          "prereqIds": [
+            "bsi2017:s4:d1:processo-de-desenvolvimento-de-software"
+          ]
+        },
+        {
+          "id": "bsi2017:s5:d3:seguranca-e-auditoria-de-sistemas",
+          "name": "Segurança e Auditoria de Sistemas",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Redes de Computadores",
+            "Banco de Dados II"
+          ],
+          "prereqIds": [
+            "bsi2017:s3:d3:redes-de-computadores",
+            "bsi2017:s4:d2:banco-de-dados-ii"
+          ]
+        },
+        {
+          "id": "bsi2017:s5:d4:sistemas-distribuidos",
+          "name": "Sistemas Distribuídos",
+          "semester": 6,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Redes de Computadores"
+          ],
+          "prereqIds": [
+            "bsi2017:s3:d3:redes-de-computadores"
+          ]
+        },
+        {
+          "id": "bsi2017:s5:d5:optativa-a",
+          "name": "Optativa A",
+          "semester": 6,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s6:d0:qualidade-de-software",
+          "name": "Qualidade de Software",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Engenharia de Software"
+          ],
+          "prereqIds": [
+            "bsi2017:s5:d2:engenharia-de-software"
+          ]
+        },
+        {
+          "id": "bsi2017:s6:d1:trabalho-de-conclusao-de-curso-i",
+          "name": "Trabalho de Conclusão de Curso I",
+          "semester": 7,
+          "hours": 60,
+          "type": "SUP",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s6:d2:interface-homem-maquina",
+          "name": "Interface Homem-Máquina",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Engenharia de Software"
+          ],
+          "prereqIds": [
+            "bsi2017:s5:d2:engenharia-de-software"
+          ]
+        },
+        {
+          "id": "bsi2017:s6:d3:estagio-supervisionado",
+          "name": "Estágio Supervisionado",
+          "semester": 7,
+          "hours": 330,
+          "type": "SUP",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s6:d4:gestao-de-projetos",
+          "name": "Gestão de Projetos",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Engenharia de Software"
+          ],
+          "prereqIds": [
+            "bsi2017:s5:d2:engenharia-de-software"
+          ]
+        },
+        {
+          "id": "bsi2017:s6:d5:optativa-b",
+          "name": "Optativa B",
+          "semester": 7,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s6:d6:gestao-e-governanca-de-ti",
+          "name": "Gestão e Governança de TI",
+          "semester": 7,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Fundamentos de Sistemas de Informação",
+            "Organizações, Sistemas e Métodos"
+          ],
+          "prereqIds": [
+            "bsi2017:s0:d2:fundamentos-de-sistemas-de-informacao",
+            "bsi2017:s2:d5:organizacoes-sistemas-e-metodos"
+          ]
+        },
+        {
+          "id": "bsi2017:s7:d0:meio-ambiente",
+          "name": "Meio Ambiente",
+          "semester": 8,
+          "hours": 60,
+          "type": "HUM",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s7:d1:trabalho-de-conclusao-de-curso-ii",
+          "name": "Trabalho de Conclusão de Curso II",
+          "semester": 8,
+          "hours": 60,
+          "type": "SUP",
+          "prereqs": [
+            "Trabalho de Conclusão de Curso I"
+          ],
+          "prereqIds": [
+            "bsi2017:s6:d1:trabalho-de-conclusao-de-curso-i"
+          ]
+        },
+        {
+          "id": "bsi2017:s7:d2:sistemas-de-apoio-a-decisao",
+          "name": "Sistemas de Apoio a Decisão",
+          "semester": 8,
+          "hours": 60,
+          "type": "TEC",
+          "prereqs": [
+            "Fundamentos de Sistemas de Informação"
+          ],
+          "prereqIds": [
+            "bsi2017:s0:d2:fundamentos-de-sistemas-de-informacao"
+          ]
+        },
+        {
+          "id": "bsi2017:s7:d3:optativa-c",
+          "name": "Optativa C",
+          "semester": 8,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        },
+        {
+          "id": "bsi2017:s7:d4:optativa-d",
+          "name": "Optativa D",
+          "semester": 8,
+          "hours": 60,
+          "type": "OPT",
+          "prereqs": [],
+          "prereqIds": []
+        }
+      ]
+    }
+  }
+}

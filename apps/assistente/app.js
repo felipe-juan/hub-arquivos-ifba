@@ -615,12 +615,15 @@
       renderPopularQuestions();
       return;
     }
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 6000) : 0;
     try {
-      const response = await fetch(apiUrl(`/api/assistant/popular?period=${encodeURIComponent(period)}`), { cache:'no-store' });
+      const response = await fetch(apiUrl(`/api/assistant/popular?period=${encodeURIComponent(period)}`), { cache:'no-store', signal: controller ? controller.signal : undefined });
       if (!response.ok) throw new Error(`Popular HTTP ${response.status}`);
-      const data = await response.json().catch(() => ({}));
+      const data = await response.json().catch(() => null);
+      if (!data || typeof data !== 'object' || !Array.isArray(data.items)) throw new Error('Invalid popular payload');
       if (period !== state.popularPeriod) return;
-      const items = Array.isArray(data.items) ? data.items.slice(0, 8) : [];
+      const items = data.items.slice(0, 8);
       state.popularQuestions = items;
       state.popularStale = false;
       state.popularCache = {
@@ -634,6 +637,8 @@
       if (Array.isArray(fallback?.items)) state.popularQuestions = fallback.items.slice(0, 8);
       state.popularStale = Boolean(state.popularQuestions.length);
       renderPopularQuestions();
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -1664,7 +1669,7 @@
     return true;
   }
 
-  function beginMessageRequest(timeoutMs = Number(CONFIG.requestStartTimeoutMs || CONFIG.requestTimeoutMs || 20000)) {
+  function beginMessageRequest(timeoutMs = Number(CONFIG.requestStartTimeoutMs || CONFIG.requestTimeoutMs || 10000)) {
     abortMessageRequest('superseded');
     const id = ++state.requestSerial;
     const controller = new AbortController();
@@ -1722,7 +1727,7 @@
   async function request(path, payload, options = {}) {
     if (!CONFIG.apiBaseUrl) throw new Error('A API do Assistente não está configurada nesta versão.');
     const normalized = typeof options === 'number' ? { timeoutMs: options } : (options || {});
-    const timeoutMs = Number(normalized.timeoutMs || CONFIG.requestTimeoutMs || 25000);
+    const timeoutMs = Number(normalized.timeoutMs || CONFIG.requestTimeoutMs || 10000);
     const ownController = normalized.signal ? null : new AbortController();
     const signal = normalized.signal || ownController.signal;
     const timer = ownController ? setTimeout(() => ownController.abort('timeout'), timeoutMs) : 0;
@@ -1733,8 +1738,9 @@
         body: JSON.stringify(telemetryPayload(payload)),
         signal
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || `Erro HTTP ${response.status}`);
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error((data && typeof data.error === 'string' && data.error) || `Erro HTTP ${response.status}`);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Resposta inválida do servidor.');
       return data;
     } finally { if (timer) clearTimeout(timer); }
   }
@@ -1750,10 +1756,18 @@
     const contentType = String(response.headers.get('content-type') || '');
     if (!response.ok) {
       const errorPayload = /json/iu.test(contentType) ? await response.json().catch(() => ({})) : {};
-      throw new Error(errorPayload.error || `Erro HTTP ${response.status}`);
+      throw new Error(errorPayload?.error || `Erro HTTP ${response.status}`);
     }
     if (!/application\/x-ndjson/iu.test(contentType) || !response.body?.getReader) {
-      return { streamed:false, data:await response.json() };
+      const jsonData = await response.json().catch(() => null);
+      if (!jsonData || typeof jsonData !== 'object' || Array.isArray(jsonData)) {
+        throw new Error('Resposta JSON inválida do servidor.');
+      }
+      if (window.HUB_ASSISTANT_CORE?.validateWorkerResponse) {
+        const check = window.HUB_ASSISTANT_CORE.validateWorkerResponse(jsonData);
+        if (!check.ok) throw new Error(check.reason || 'Resposta inválida do servidor.');
+      }
+      return { streamed:false, data:jsonData };
     }
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -1761,7 +1775,9 @@
     let envelope = null;
     const consume = line => {
       if (!line.trim()) return;
-      const event = JSON.parse(line);
+      let event;
+      try { event = JSON.parse(line); } catch { return; }
+      if (!event || typeof event !== 'object') return;
       onActivity?.();
       if (event.type === 'envelope') { envelope = event.payload || {}; onEnvelope?.(envelope); }
       else if (event.type === 'reply-start') onReplyStart?.(event.reply || {});
@@ -1824,6 +1840,7 @@
   }
 
   function normalizeOffline(value = '') {
+    if (window.HUB_ASSISTANT_CORE?.normalizeQuery) return window.HUB_ASSISTANT_CORE.normalizeQuery(value);
     return safeText(value)
       .replace(/(\d+)\s*[ª]/g, '$1a')
       .replace(/(\d+)\s*[º°]/g, '$1o')
@@ -1852,6 +1869,7 @@
   }
 
   function containsNormalizedPhrase(query, phrase) {
+    if (window.HUB_ASSISTANT_CORE?.containsPhrase) return window.HUB_ASSISTANT_CORE.containsPhrase(query, phrase);
     const clean = normalizeOffline(phrase);
     if (!clean) return false;
     return (` ${query} `).includes(` ${clean} `);
@@ -3662,7 +3680,7 @@
       reasonCode,
       comment: safeText(comment).slice(0, 500),
       ...(isDownvote && query ? { query, matched } : {})
-    }, 8000);
+    }, 5500);
   }
 
   async function toggleNegativeFeedbackMenu(messageId) {

@@ -79,6 +79,8 @@
       submitBtn.disabled = true;
       status.dataset.tone = "";
       status.textContent = "Enviando aviso...";
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort("timeout"), 6000) : 0;
       try {
         const res = await fetch(`${API_BASE}/api/reports`, {
           method: "POST",
@@ -87,11 +89,12 @@
             item: item.slice(0, 140),
             description: description.slice(0, 500),
             page: `${location.pathname}${location.hash || ""}`.slice(0, 160)
-          })
+          }),
+          signal: controller ? controller.signal : undefined
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || typeof data !== "object" || data.ok !== true) {
+          throw new Error((data && typeof data.error === "string" && data.error) || `HTTP ${res.status}`);
         }
         status.dataset.tone = "ok";
         status.textContent = "Aviso registrado! Obrigado por ajudar a manter o HUB atualizado.";
@@ -99,10 +102,14 @@
         setTimeout(() => { if (dlg.open) dlg.close(); }, 1400);
       } catch (err) {
         status.dataset.tone = "err";
+        const isTimeout = err?.name === "AbortError" || err === "timeout";
         status.textContent = err?.message === "Muitas tentativas. Aguarde um minuto."
           ? err.message
-          : "Sem conexão no momento. Tente novamente ou use o link do WhatsApp ao lado.";
+          : (isTimeout
+            ? "O servidor demorou para responder. Tente novamente ou use o WhatsApp ao lado."
+            : "Sem conexão no momento. Tente novamente ou use o link do WhatsApp ao lado.");
       } finally {
+        if (timer) clearTimeout(timer);
         submitBtn.disabled = false;
       }
     });

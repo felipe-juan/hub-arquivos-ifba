@@ -1,9 +1,13 @@
 /* HUB Acadêmico BSI — Camada unificada "Meu BSI", Parser SUAP 100% local, URL compartilhável e Checklist "Rumo à Colação" */
 (function (root, factory) {
-  const api = factory();
+  let rules = root && root.HUB_ACADEMIC_RULES ? root.HUB_ACADEMIC_RULES : null;
+  if (!rules && typeof require === 'function') {
+    try { rules = require('../data/academic-rules.json'); } catch (_) {}
+  }
+  const api = factory(rules, root);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.HUB_MEU_BSI = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (RULES, ROOT) {
   'use strict';
 
   const KEYS = Object.freeze({
@@ -18,30 +22,32 @@
     FLUX_AUTO_PREFIX: 'fluxapp:auto:',
   });
 
-  const EQUIVALENTS = Object.freeze({
-    'algoritmo e programacao': 'algoritmos e programacao',
-    'introducao a programacao': 'algoritmos e programacao',
-    'ingles instrumental': 'ingles aplicado a computacao',
-    'ingles tecnico instrumental': 'ingles aplicado a computacao',
-    'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
-    'direito e legislacao em informatica': 'direito cibernetico',
-    'programacao web': 'programacao web i',
-    'seguranca e auditoria de sistemas': 'seguranca da informacao',
-    'gestao e avaliacao de sistemas': 'gestao e governanca de ti',
-    'analise e modelagem de sistemas i': 'analise e modelagem de sistemas',
-    'analise e modelagem de sistemas ii': 'processo de desenvolvimento de software',
-    'acex i': 'atividades curriculares de extensao i',
-    'acex ii': 'atividades curriculares de extensao ii',
-    'acex iii': 'atividades curriculares de extensao iii',
-    'acex iv': 'atividades curriculares de extensao iv',
-    'tcc i': 'trabalho de conclusao de curso i',
-    'tcc ii': 'trabalho de conclusao de curso ii',
-    'pfc i': 'trabalho de conclusao de curso i',
-    'pfc ii': 'trabalho de conclusao de curso ii',
-    'leitura e producao de textos': 'leitura e producao de generos academicos',
-    'calculo i': 'calculo diferencial aplicado a computacao',
-    'calculo diferencial e integral i': 'calculo diferencial aplicado a computacao',
-  });
+  const EQUIVALENTS = Object.freeze(
+    (RULES && RULES.canonicalEquivalents) || {
+      'algoritmo e programacao': 'algoritmos e programacao',
+      'introducao a programacao': 'algoritmos e programacao',
+      'ingles instrumental': 'ingles aplicado a computacao',
+      'ingles tecnico instrumental': 'ingles aplicado a computacao',
+      'organizacoes sistemas e metodos': 'organizacao sistemas e metodos',
+      'direito e legislacao em informatica': 'direito cibernetico',
+      'programacao web': 'programacao web i',
+      'seguranca e auditoria de sistemas': 'seguranca da informacao',
+      'gestao e avaliacao de sistemas': 'gestao e governanca de ti',
+      'analise e modelagem de sistemas i': 'analise e modelagem de sistemas',
+      'analise e modelagem de sistemas ii': 'processo de desenvolvimento de software',
+      'acex i': 'atividades curriculares de extensao i',
+      'acex ii': 'atividades curriculares de extensao ii',
+      'acex iii': 'atividades curriculares de extensao iii',
+      'acex iv': 'atividades curriculares de extensao iv',
+      'tcc i': 'trabalho de conclusao de curso i',
+      'tcc ii': 'trabalho de conclusao de curso ii',
+      'pfc i': 'trabalho de conclusao de curso i',
+      'pfc ii': 'trabalho de conclusao de curso ii',
+      'leitura e producao de textos': 'leitura e producao de generos academicos',
+      'calculo i': 'calculo diferencial aplicado a computacao',
+      'calculo diferencial e integral i': 'calculo diferencial aplicado a computacao',
+    }
+  );
 
   function norm(value) {
     const clean = String(value || '')
@@ -54,17 +60,47 @@
     return EQUIVALENTS[clean] || clean;
   }
 
+  const _mem = new Map();
+  function _store() {
+    if (ROOT && ROOT.HUB_STORAGE) return ROOT.HUB_STORAGE;
+    if (typeof require === 'function') {
+      try { return require('./storage.js'); } catch (_) {}
+    }
+    return null;
+  }
+
   function safeReadJson(key, fallback) {
+    const st = _store();
+    if (st) return st.getJson(key, fallback);
     try {
       const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
-      return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
+      return raw ? JSON.parse(raw) : (_mem.has(key) ? _mem.get(key) : fallback);
+    } catch { return _mem.has(key) ? _mem.get(key) : fallback; }
   }
 
   function safeWriteJson(key, value) {
+    const st = _store();
+    if (st) { st.setJson(key, value); return; }
+    _mem.set(key, value);
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem(key, JSON.stringify(value));
     } catch {}
+  }
+
+  function safeReadVersioned(key, version, fallback) {
+    const st = _store();
+    if (st && typeof st.getVersioned === 'function') return st.getVersioned(key, version, fallback);
+    const val = safeReadJson(key, null);
+    if (val && typeof val === 'object' && !Array.isArray(val) && typeof val.v === 'number' && Object.prototype.hasOwnProperty.call(val, 'data')) {
+      return val.data;
+    }
+    return val === null ? fallback : val;
+  }
+
+  function safeWriteVersioned(key, version, data) {
+    const st = _store();
+    if (st && typeof st.setVersioned === 'function') { st.setVersioned(key, version, data); return; }
+    safeWriteJson(key, { v: version, data });
   }
 
   function b64UrlEncode(str) {
@@ -88,18 +124,18 @@
   }
 
   function readProfile() {
-    const p = safeReadJson(KEYS.PROFILE, {});
+    const p = safeReadVersioned(KEYS.PROFILE, 1, {});
     return p && typeof p === 'object' ? p : {};
   }
 
   function saveProfile(patch) {
     const next = { ...readProfile(), ...(patch || {}), updatedAt: Date.now() };
-    safeWriteJson(KEYS.PROFILE, next);
+    safeWriteVersioned(KEYS.PROFILE, 1, next);
     return next;
   }
 
   function readBaremaSummary(matrixId) {
-    const stored = safeReadJson(KEYS.BAREMA_SUMMARY, null);
+    const stored = safeReadVersioned(KEYS.BAREMA_SUMMARY, 1, null);
     const key = matrixId === 'bsi2017' ? '2017' : '2024';
     if (stored && stored[key]) return stored[key];
     // Fallback: estimate directly from hubBarema:selections:v3 if user already populated Barema
@@ -122,7 +158,7 @@
   }
 
   function saveBaremaSummary(versionKey, summary) {
-    const cur = safeReadJson(KEYS.BAREMA_SUMMARY, {});
+    const cur = safeReadVersioned(KEYS.BAREMA_SUMMARY, 1, {});
     const next = cur && typeof cur === 'object' ? { ...cur } : {};
     next[String(versionKey)] = {
       hours: Number(summary?.hours || 0),
@@ -132,7 +168,7 @@
       minCategories: Number(summary?.minCategories || 3),
       updatedAt: Date.now(),
     };
-    safeWriteJson(KEYS.BAREMA_SUMMARY, next);
+    safeWriteVersioned(KEYS.BAREMA_SUMMARY, 1, next);
     return next;
   }
 
@@ -494,18 +530,20 @@
       });
     }
 
-    // Official PPC 2024 canonical targets: 3090h components (including 330h ACEX + 60h TCC) + 110h ACC = 3200h
-    const componentsTarget = is2024 ? 3090 : (compTotal || 2790);
-    const acexTarget = is2024 ? 330 : 0;
-    const accTarget = is2024 ? 110 : 200;
-    const tccTarget = tccTotal || 60;
-    const estagioTarget = is2024 ? 0 : (estagioTotal || 330);
-    const rule60Target = Math.ceil(componentsTarget * 0.6); // 1854h in PPC 2024
+    // Official canonical targets from data/academic-rules.json (PPC 2024: 3090h components incl. 330h ACEX + 110h ACC = 3200h)
+    const matRule = RULES && RULES.matrices && RULES.matrices[is2024 ? 'bsi2024' : 'bsi2017'];
+    const componentsTarget = (matRule && matRule.componentsHours) || (is2024 ? 3090 : (compTotal || 2790));
+    const acexTarget = matRule ? Number(matRule.acexHours || 0) : (is2024 ? 330 : 0);
+    const accTarget = (matRule && matRule.accHours) || (is2024 ? 110 : 200);
+    const minCats = (matRule && matRule.accMinCategories) || 3;
+    const tccTarget = (matRule && matRule.tccHours) || tccTotal || 60;
+    const estagioTarget = matRule ? Number(matRule.estagioHours || 0) : (is2024 ? 0 : (estagioTotal || 330));
+    const rule60Target = (matRule && matRule.rule60Hours) || Math.ceil(componentsTarget * 0.6); // 1854h in PPC 2024
     const accHours = Math.min(accTarget, Math.max(0, Number(barema?.hours || 0)));
     const accCategories = Number(barema?.categories || 0);
 
     // Total graduation progress WITHOUT double-counting ACEX (ACEX is inside components!)
-    const totalTarget = is2024 ? 3200 : (componentsTarget + accTarget + estagioTarget);
+    const totalTarget = (matRule && matRule.totalHours) || (is2024 ? 3200 : (componentsTarget + accTarget + estagioTarget));
     const totalDone = Math.min(componentsTarget, compDone) + accHours + (is2024 ? 0 : Math.min(estagioTarget, estagioDone));
     const totalPct = totalTarget ? Math.min(100, Number(((totalDone / totalTarget) * 100).toFixed(1))) : 0;
     const rule60Pct = componentsTarget ? Math.min(100, Number(((compDone / componentsTarget) * 100).toFixed(1))) : 0;
@@ -517,7 +555,7 @@
     if (is2024 && acexDone < acexTarget && compRem === 0) remaining.push(`${acexTarget - acexDone}h de ACEX`);
     const accRem = Math.max(0, accTarget - accHours);
     if (accRem > 0) remaining.push(`${accRem}h de Atividades Complementares (Barema)`);
-    else if (accCategories > 0 && accCategories < 3) remaining.push(`distribuir Barema em pelo menos 3 categorias (atual: ${accCategories})`);
+    else if (accCategories > 0 && accCategories < minCats) remaining.push(`distribuir Barema em pelo menos ${minCats} categorias (atual: ${accCategories})`);
     if (!tcc1Done && !tcc2Done) remaining.push('TCC I e TCC II (60h)');
     else if (!tcc1Done) remaining.push('TCC I (30h)');
     else if (!tcc2Done) remaining.push('TCC II (30h)');

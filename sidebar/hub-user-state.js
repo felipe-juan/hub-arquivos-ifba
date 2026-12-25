@@ -8,8 +8,17 @@
   const ASSISTANT_LOCAL_KEYS = ['hubAssistantStateV1', 'hubAssistantStateV1:draft', 'hubAssistantSettingsV1', 'hubAssistantPopularCacheV1'];
   const INTERFACE_KEYS = ['hubSidebarCollapsed','hubSidebarWidth','hubSidebarAppsOpen','hubSidebarFavoritesOpen','hubSidebarLinksOpen','hubThemeMode','hubPopularPeriodV1'];
 
-  function readJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || ''); } catch { return fallback; } }
-  function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+  const _mem = new Map();
+  function readJson(key, fallback) {
+    if (window.HUB_STORAGE) return window.HUB_STORAGE.getJson(key, fallback);
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : (_mem.has(key) ? _mem.get(key) : fallback); }
+    catch { return _mem.has(key) ? _mem.get(key) : fallback; }
+  }
+  function writeJson(key, value) {
+    if (window.HUB_STORAGE) { window.HUB_STORAGE.setJson(key, value); return; }
+    _mem.set(key, value);
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
   function cleanText(value, max = 240) { return String(value || '').replace(/\s+/g, ' ').trim().slice(0, max); }
   function normalizeFavorite(item = {}, index = 0) {
     const allowed = new Set(['document','answer','app','tool','link']);

@@ -6,6 +6,7 @@
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F, U+2190-21FF, U+25A0-25FF;
 }
 
 html.hub-pixel-mode {

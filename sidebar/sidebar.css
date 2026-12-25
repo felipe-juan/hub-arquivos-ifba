@@ -1411,7 +1411,7 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
     transform: translateX(105%);
     border-right: 0;
     border-left: 1px solid var(--ifba-border);
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.24);
+    box-shadow: -8px 0 24px var(--ifba-shade-sm);
   }
 
   .sidebar-collapsed .site-sidebar {

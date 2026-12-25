@@ -13,13 +13,20 @@
     ],
     "mustNotLoadInitially": [
       "documents/search-index.json",
+      "js/where-data.js",
+      "js/home-tools.js",
+      "js/home-preview-modal.js",
+      "js/home-directory.js",
       "js/enhancements.js",
       "js/experience.js",
       "js/sidebar-quick-search.js",
       "js/performance-monitor.js",
       "js/pdf-runtime.js",
       "js/search-engine.js",
-      "js/search-worker.js"
+      "js/search-worker.js",
+      "js/offline-runner.js",
+      "js/report-modal.js",
+      "assets/pixel-mode-fx.js"
     ]
   },
   "search": {

@@ -16,6 +16,7 @@ VERSION=(ROOT/'VERSION').read_text().strip()
 
 ROOT_LEAVES=[
  'data.js','js/storage.js','js/design-system.js','js/where-data.js',
+ 'js/home-tools.js','js/home-preview-modal.js','js/home-directory.js',
  'js/enhancements.js','js/experience.js','js/sidebar-quick-search.js',
  'js/pdf-runtime.js','js/search-engine.js','js/performance-monitor.js',
  'css/hub-tokens.css','css/hub-ui.css','css/document-viewer.css','styles.css',
@@ -301,8 +302,75 @@ def sync_hub_registry() -> dict:
     return registry
 
 
+def short_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+
+
+def sync_academic_rules_js() -> None:
+    rules_path = ROOT / "data" / "academic-rules.json"
+    if not rules_path.is_file():
+        return
+    rules = json.loads(rules_path.read_text(encoding="utf-8"))
+    js_out = (
+        "/* Generated from data/academic-rules.json — do not edit directly */\n"
+        "(function(r,d){if(typeof module==='object'&&module.exports)module.exports=d;if(r)r.HUB_ACADEMIC_RULES=d;})"
+        f"(typeof globalThis!=='undefined'?globalThis:this,Object.freeze({json.dumps(rules, ensure_ascii=False, separators=(',', ':'))}));\n"
+    )
+    (ROOT / "js" / "academic-rules.js").write_text(js_out, encoding="utf-8")
+
+
+def inject_html_partials(all_html: list[Path]) -> None:
+    tpl_path = ROOT / "partials" / "head-icons-theme.html"
+    if not tpl_path.is_file():
+        return
+    tpl = tpl_path.read_text(encoding="utf-8").rstrip("\n")
+    tokens = {
+        "MANIFEST_V": short_hash(ROOT / "manifest.webmanifest"),
+        "FAVICON_SVG_V": short_hash(ROOT / "favicon.svg"),
+        "FAVICON_ICO_V": short_hash(ROOT / "favicon.ico"),
+        "APPLE_ICON_V": short_hash(ROOT / "assets" / "apple-touch-icon.png"),
+    }
+    start_tag = "<!-- HUB_PARTIAL:HEAD_ICONS_THEME -->"
+    end_tag = "<!-- /HUB_PARTIAL:HEAD_ICONS_THEME -->"
+    block_re = re.compile(re.escape(start_tag) + r"[\s\S]*?" + re.escape(end_tag))
+    for html in all_html:
+        if not html.is_file():
+            continue
+        text = html.read_text(encoding="utf-8")
+        if start_tag not in text or end_tag not in text:
+            continue
+        depth = len(html.relative_to(ROOT).parents) - 1
+        root_prefix = "../" * depth
+        rendered = tpl.replace("{{ROOT}}", root_prefix)
+        for k, v in tokens.items():
+            rendered = rendered.replace("{{" + k + "}}", v)
+        replacement = f"{start_tag}\n{rendered}\n  {end_tag}"
+        updated = block_re.sub(lambda _: replacement, text, count=1)
+        if updated != text:
+            html.write_text(updated, encoding="utf-8")
+
+
+STABLE_VERSIONED_ASSETS = ['js/meu-bsi.js', 'js/academic-rules.js', 'js/offline-runner.js', 'apps/assistente/assistant-core.js']
+
+
+def stamp_local_asset_hashes(text: str, html: Path) -> str:
+    import os
+    for rel_asset in STABLE_VERSIONED_ASSETS:
+        asset_path = ROOT / rel_asset
+        if not asset_path.is_file():
+            continue
+        rel = Path(os.path.relpath(asset_path, html.parent)).as_posix()
+        h = short_hash(asset_path)
+        pat = re.compile(r'((?:src|href)=["\'])' + re.escape(rel) + r'(?:\?v=[0-9a-fA-F.-]+)?(?=["\'])')
+        text = pat.sub(lambda m, target=f"{rel}?v={h}": m.group(1) + target, text)
+    return text
+
+
 def main():
+    sync_academic_rules_js()
     sync_hub_registry()
+    all_html = [*HTML_FILES, ROOT / "apps/assistente/index.html", ROOT / "apps/tccs/index.html"]
+    inject_html_partials(all_html)
     restore_previous()
     shutil.rmtree(ROOT_BUILD,ignore_errors=True);shutil.rmtree(APP_BUILD,ignore_errors=True)
     files={}
@@ -316,7 +384,7 @@ def main():
 
     # The hashed app copy points to hashed lazy modules and Worker.
     app_source=read_text('app.js')
-    for source in ['js/pdf-runtime.js','js/search-engine.js','js/search-worker.js','js/enhancements.js','js/experience.js','js/sidebar-quick-search.js','js/performance-monitor.js']:
+    for source in ['js/pdf-runtime.js','js/search-engine.js','js/search-worker.js','js/where-data.js','js/home-tools.js','js/home-preview-modal.js','js/home-directory.js','js/enhancements.js','js/experience.js','js/sidebar-quick-search.js','js/performance-monitor.js']:
         app_source=replace_ref(app_source,source,files[source])
     # Dynamic imports are resolved relative to the hashed app file inside
     # assets/build/, not relative to index.html. Keep lazy modules beside it.
@@ -330,12 +398,19 @@ def main():
         )
     files['app.js']=write_hashed('app.js',ROOT_BUILD,app_source.encode())
 
-    # Rewrite pages to load hashed copies.
+    # Rewrite pages to load hashed copies and deterministic ?v=<sha256> on unhashed local assets.
     for html in HTML_FILES:
         text=html.read_text(encoding='utf-8')
         for source,built in sorted(files.items(), key=lambda item: -len(item[0])):
             text=replace_ref(text,source,built,html)
+        text = stamp_local_asset_hashes(text, html)
         html.write_text(text,encoding='utf-8')
+    for extra_html in (ROOT / "apps/assistente/index.html", ROOT / "apps/tccs/index.html"):
+        if extra_html.is_file():
+            orig = extra_html.read_text(encoding="utf-8")
+            stamped = stamp_local_asset_hashes(orig, extra_html)
+            if stamped != orig:
+                extra_html.write_text(stamped, encoding="utf-8")
 
     # Precache exactly the files loaded by the pages and auto-stamp cache revision hash.
     sw=read_text('service-worker.js')

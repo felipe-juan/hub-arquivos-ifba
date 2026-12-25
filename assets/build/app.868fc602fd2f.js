@@ -1990,103 +1990,16 @@ function applySearchResultsView(value = "cards", { persist = true } = {}) {
   }
 }
 
-function sortedSearchDocumentResults(results = state.lastResults || []) {
-  const docs = results.map((result, resultIndex) => ({ result, resultIndex, doc: result.doc }))
-    .filter(item => item.result?.type === "document" && item.doc);
-  const sort = state.searchDirectorySort || "relevance";
-  if (sort === "relevance") return docs;
-  const [field, direction] = sort.split("-");
-  const multiplier = direction === "desc" ? -1 : 1;
-  return docs.sort((a, b) => {
-    if (field === "category") return multiplier * String(a.doc.documentType || a.doc.category || "").localeCompare(String(b.doc.documentType || b.doc.category || ""), "pt-BR", { sensitivity: "base" });
-    if (field === "date") return multiplier * (directoryDateValue(a.doc) - directoryDateValue(b.doc));
-    if (field === "size") return multiplier * (directoryFileSize(a.doc) - directoryFileSize(b.doc));
-    return multiplier * String(a.doc.title || "").localeCompare(String(b.doc.title || ""), "pt-BR", { sensitivity: "base" });
-  });
-}
-
-function defaultDirectorySortDirection(field = "name") {
-  return ["date", "size"].includes(field) ? "desc" : "asc";
-}
-
 function toggledDirectorySort(current = "name-asc", field = "name") {
-  const [currentField, currentDirection] = String(current || "").split("-");
-  const direction = currentField === field
-    ? (currentDirection === "asc" ? "desc" : "asc")
-    : defaultDirectorySortDirection(field);
-  return `${field}-${direction}`;
-}
-
-function syncDirectorySortHeaders(selector, sort = "") {
-  const [field, direction] = String(sort || "").split("-");
-  document.querySelectorAll(selector).forEach(button => {
-    const active = button.dataset.directorySortField === field || button.dataset.searchDirectorySortField === field;
-    const th = button.closest("th");
-    if (th) th.setAttribute("aria-sort", active ? (direction === "desc" ? "descending" : "ascending") : "none");
-    button.classList.toggle("active", active);
-    const icon = button.querySelector("span");
-    if (icon) icon.textContent = active ? (direction === "desc" ? "↓" : "↑") : "↕";
-  });
-}
-
-function renderSearchDirectoryPagination(total = 0, pageCount = 1) {
-  const box = document.getElementById("searchDirectoryPagination");
-  if (!box) return;
-  const page = Math.min(Math.max(1, state.searchDirectoryPage), Math.max(1, pageCount));
-  const from = total ? ((page - 1) * state.searchDirectoryRows) + 1 : 0;
-  const to = Math.min(total, page * state.searchDirectoryRows);
-  const pages = [];
-  for (let value = Math.max(1, page - 2); value <= Math.min(pageCount, page + 2); value += 1) pages.push(value);
-  box.innerHTML = `
-    <span>${from}–${to} de ${total} documento(s)</span>
-    <div class="directory-page-buttons">
-      <button type="button" data-search-directory-page="first" ${page <= 1 ? "disabled" : ""} aria-label="Primeira página">«</button>
-      <button type="button" data-search-directory-page="prev" ${page <= 1 ? "disabled" : ""} aria-label="Página anterior">‹</button>
-      ${pages.map(value => `<button type="button" data-search-directory-page="${value}" class="${value === page ? "active" : ""}" aria-current="${value === page ? "page" : "false"}">${value}</button>`).join("")}
-      <button type="button" data-search-directory-page="next" ${page >= pageCount ? "disabled" : ""} aria-label="Próxima página">›</button>
-      <button type="button" data-search-directory-page="last" ${page >= pageCount ? "disabled" : ""} aria-label="Última página">»</button>
-    </div>`;
+  if (window.HUB_HOME_DIRECTORY?.toggledDirectorySort) return window.HUB_HOME_DIRECTORY.toggledDirectorySort(current, field);
+  const [curField, curDir] = String(current || "").split("-");
+  const dir = curField === field ? (curDir === "asc" ? "desc" : "asc") : (["date", "size"].includes(field) ? "desc" : "asc");
+  return `${field}-${dir}`;
 }
 
 function renderSearchDirectory(results = state.lastResults || []) {
-  const tbody = document.getElementById("searchDirectoryTableBody");
-  const note = document.getElementById("searchDirectoryNote");
-  const sortSelect = document.getElementById("searchDirectorySortSelect");
-  const rowsSelect = document.getElementById("searchDirectoryRowsSelect");
-  if (!tbody) return;
-  if (sortSelect) sortSelect.value = state.searchDirectorySort;
-  if (rowsSelect) rowsSelect.value = String(state.searchDirectoryRows);
-  syncDirectorySortHeaders("[data-search-directory-sort-field]", state.searchDirectorySort);
-
-  const docs = sortedSearchDocumentResults(results);
-  const pageCount = Math.max(1, Math.ceil(docs.length / state.searchDirectoryRows));
-  state.searchDirectoryPage = Math.min(Math.max(1, state.searchDirectoryPage), pageCount);
-  const start = (state.searchDirectoryPage - 1) * state.searchDirectoryRows;
-  const pageDocs = docs.slice(start, start + state.searchDirectoryRows);
-  if (note) note.textContent = `${docs.length} documento(s) entre ${results.length} resultado(s). Esta visualização mostra exclusivamente documentos.`;
-
-  if (pageDocs.length) {
-    patchDirectoryRows(tbody, pageDocs.map(({ result, resultIndex, doc }) => {
-      const category = doc.documentType || doc.category || "Documentos";
-      const snippet = resultSnippet(result);
-      return {
-        key: `search-directory:${doc.id}`,
-        signature: JSON.stringify([doc.id, resultIndex, result.score, result.chunk?.page, snippet, state.effectiveSearchQuery]),
-        html: `<tr tabindex="-1" data-search-directory-doc="${escapeHtml(doc.id)}">
-          <td class="directory-thumb-cell">${thumbnailHtml(doc, "document", { page: result.chunk?.page })}</td>
-          <td class="directory-name-cell"><strong>${highlight(doc.title || "Documento", result.exactTerms || [], result.semanticTerms || [], result.strictTerms || [], result.matchPhrase || "")}</strong><small class="search-directory-snippet">${snippet}</small></td>
-          <td><span class="directory-category">${escapeHtml(category)}</span></td>
-          <td>${escapeHtml(createdDateText(doc))}</td>
-          <td>${escapeHtml(formatFileSize(directoryFileSize(doc)))}</td>
-          <td><div class="directory-actions"><button type="button" data-preview-index="${resultIndex}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc, result.chunk?.page, { query: state.effectiveSearchQuery, section: result.chunk?.heading || "" }))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category)}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button></div></td>
-        </tr>`
-      };
-    }));
-  } else {
-    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><strong>Nenhum documento entre os resultados.</strong><span>Use Cards para ver links, apps, contatos e respostas.</span></div></td></tr>`;
-  }
-  renderSearchDirectoryPagination(docs.length, pageCount);
-  schedulePdfThumbnailRender();
+  if (window.HUB_HOME_DIRECTORY?.renderSearchDirectory) return window.HUB_HOME_DIRECTORY.renderSearchDirectory(results);
+  ensureHomeDirectory().then(() => window.HUB_HOME_DIRECTORY?.renderSearchDirectory?.(results));
 }
 
 function setupSearchResultsView() {
@@ -3003,122 +2916,9 @@ function renderResourceCard(resource, kind) {
   `;
 }
 
-function directoryFileSize(doc = {}) {
-  const value = Number(doc.fileSize || doc.sizeBytes || doc.size || 0);
-  return Number.isFinite(value) && value > 0 ? value : 0;
-}
-
-function formatFileSize(bytes = 0) {
-  const value = Number(bytes || 0);
-  if (!Number.isFinite(value) || value <= 0) return "—";
-  const units = ["B", "KB", "MB", "GB"];
-  let size = value;
-  let unit = 0;
-  while (size >= 1024 && unit < units.length - 1) {
-    size /= 1024;
-    unit += 1;
-  }
-  const digits = unit === 0 ? 0 : size >= 10 ? 1 : 2;
-  return `${size.toLocaleString("pt-BR", { maximumFractionDigits: digits })} ${units[unit]}`;
-}
-
-function directoryDateValue(doc = {}) {
-  const raw = doc.createdDate || doc.creationDate || doc.createdAt || doc.docDate || doc.date || "";
-  if (!raw) return 0;
-  const iso = Date.parse(raw);
-  if (Number.isFinite(iso)) return iso;
-  const match = String(raw).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
-  if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1])).getTime();
-  return 0;
-}
-
-function sortedDirectoryDocuments() {
-  const list = [...documents];
-  const sort = state.directorySort || "name-asc";
-  const collator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
-  const [field, direction] = sort.split("-");
-  const multiplier = direction === "desc" ? -1 : 1;
-  list.sort((a, b) => {
-    if (field === "category") {
-      return multiplier * collator.compare(a.group || a.category || "", b.group || b.category || "");
-    }
-    if (field === "date") return multiplier * (directoryDateValue(a) - directoryDateValue(b));
-    if (field === "size") return multiplier * (directoryFileSize(a) - directoryFileSize(b));
-    return multiplier * collator.compare(a.title || "", b.title || "");
-  });
-  return list;
-}
-
-function renderDirectoryPagination(total, pageCount) {
-  const box = document.getElementById("directoryPagination");
-  if (!box) return;
-  const page = Math.min(Math.max(1, state.directoryPage), Math.max(1, pageCount));
-  const from = total ? ((page - 1) * state.directoryRows) + 1 : 0;
-  const to = Math.min(total, page * state.directoryRows);
-  const pages = [];
-  const low = Math.max(1, page - 2);
-  const high = Math.min(pageCount, page + 2);
-  for (let value = low; value <= high; value += 1) pages.push(value);
-  box.innerHTML = `
-    <span>Mostrando <strong>${from}–${to}</strong> de <strong>${total}</strong> documentos.</span>
-    <div class="directory-page-buttons">
-      <button type="button" data-directory-page="first" ${page <= 1 ? "disabled" : ""} aria-label="Primeira página">«</button>
-      <button type="button" data-directory-page="prev" ${page <= 1 ? "disabled" : ""} aria-label="Página anterior">‹</button>
-      ${pages.map(value => `<button type="button" data-directory-page="${value}" class="${value === page ? "active" : ""}" aria-current="${value === page ? "page" : "false"}">${value}</button>`).join("")}
-      <button type="button" data-directory-page="next" ${page >= pageCount ? "disabled" : ""} aria-label="Próxima página">›</button>
-      <button type="button" data-directory-page="last" ${page >= pageCount ? "disabled" : ""} aria-label="Última página">»</button>
-    </div>
-  `;
-}
-
 function renderDirectory() {
-  const container = document.getElementById("directoryGrid");
-  const tbody = document.getElementById("directoryTableBody");
-  if (!container || !tbody) return;
-
-  const sortSelect = document.getElementById("directorySortSelect");
-  const rowsSelect = document.getElementById("directoryRowsSelect");
-  if (sortSelect) sortSelect.value = state.directorySort;
-  if (rowsSelect) rowsSelect.value = String(state.directoryRows);
-  syncDirectorySortHeaders("[data-directory-sort-field]", state.directorySort);
-
-  if (!documents.length) {
-    tbody.innerHTML = `<tr><td colspan="6">${emptyStateHtml("Nenhum documento no diretório ainda", "Adicione documentos ao Acervo e gere o manifesto.")}</td></tr>`;
-    renderDirectoryPagination(0, 1);
-    return;
-  }
-
-  const sorted = sortedDirectoryDocuments();
-  const pageCount = Math.max(1, Math.ceil(sorted.length / state.directoryRows));
-  state.directoryPage = Math.min(Math.max(1, state.directoryPage), pageCount);
-  prefSet(HUB_PREF_KEYS.directoryPage, String(state.directoryPage));
-  const start = (state.directoryPage - 1) * state.directoryRows;
-  const pageDocs = sorted.slice(start, start + state.directoryRows);
-
-  patchDirectoryRows(tbody, pageDocs.map(doc => {
-    const fileUrl = doc.pdfUrl || doc.sourceUrl || "#";
-    const category = doc.group || doc.category || categoryFromPath(fileUrl);
-    return {
-      key: `directory:${doc.id}`,
-      signature: JSON.stringify([
-        doc.id, doc.title, category, createdDateText(doc), directoryFileSize(doc),
-        doc.thumbnailUrl, doc.thumbnailSrcset, fileUrl, doc.pdfUrl, doc.sourceUrl
-      ]),
-      html: `
-        <tr>
-          <td class="directory-thumb-cell">${thumbnailHtml(doc, "document")}</td>
-          <td class="directory-name-cell"><strong>${escapeHtml(doc.title || "Documento")}</strong><small>${escapeHtml((fileUrl.split("/").pop() || "arquivo").replace(/%20/g, " "))}</small></td>
-          <td><span class="directory-category">${escapeHtml(category || "Documentos")}</span></td>
-          <td>${escapeHtml(createdDateText(doc))}</td>
-          <td>${escapeHtml(formatFileSize(directoryFileSize(doc)))}</td>
-          <td><div class="directory-actions"><button type="button" data-directory-doc="${escapeHtml(doc.id)}">Prévia</button><a class="secondary-button" href="${escapeHtml(openPdfAtPage(doc))}" target="_blank" rel="noopener">Abrir</a>${documentDownloadLink(doc)}<button type="button" class="favorite-toggle" data-favorite-toggle data-favorite-id="${escapeHtml(doc.id)}" data-favorite-kind="document" data-favorite-title="${escapeHtml(doc.title || "Documento")}" data-favorite-url="${escapeHtml(openPdfAtPage(doc))}" data-favorite-meta="${escapeHtml(category || "Documentos")}" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">${favoriteStarSvg()}</button></div></td>
-        </tr>
-      `
-    };
-  }));
-
-  renderDirectoryPagination(sorted.length, pageCount);
-  schedulePdfThumbnailRender();
+  if (window.HUB_HOME_DIRECTORY?.renderDirectory) return window.HUB_HOME_DIRECTORY.renderDirectory();
+  ensureHomeDirectory().then(() => window.HUB_HOME_DIRECTORY?.renderDirectory?.());
 }
 
 function emptyStateHtml(title, text) {
@@ -3601,298 +3401,42 @@ function renderGuides() {
   // Seção de informações rápidas removida da interface.
 }
 
-function buildCitation(result) {
-  if (!result) return "";
-  if (result.type === "document") {
-    const date = createdDateText(result.doc);
-    const pages = pageCountText(result.doc);
-    return `${result.doc.title}. ${result.doc.documentType || result.doc.kind}. Página ${result.chunk?.page || "—"}, seção "${result.chunk?.heading || "—"}". ${date}. ${pages}. Fonte: ${result.doc.sourceUrl || result.doc.pdfUrl}.`;
-  }
-  return `${result.title}. ${typeLabel[result.type] || "Item"}. ${result.text || ""} URL: ${result.url || ""}`;
-}
-
-function fallbackCopyText(text = "") {
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  textarea.style.pointerEvents = "none";
-  document.body.appendChild(textarea);
-  textarea.select();
-  try { document.execCommand("copy"); } catch (error) {}
-  textarea.remove();
-  return Promise.resolve();
-}
-
-function copyText(text = "") {
-  if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
-  }
-  return fallbackCopyText(text);
-}
-
-
-function bestChunksForDoc(doc, exactTerms = [], semanticTerms = []) {
-  const terms = [...exactTerms, ...semanticTerms].map(normalize).filter(Boolean);
-  const exactSet = new Set(exactTerms.map(normalize));
-  const chunks = (doc.chunks || []).length ? doc.chunks : [
-    { id: `${doc.id}-summary`, page: "—", heading: doc.title, text: doc.summary || doc.title || "" }
-  ];
-
-  if (!terms.length) return chunks.slice(0, 3);
-
-  const metaHaystack = normalize(`${doc.title || ""} ${doc.summary || ""} ${doc.documentType || ""} ${doc.correspondent || ""} ${(doc.tags || []).join(" ")}`);
-  const scored = chunks.map(chunk => {
-    const chunkHaystack = normalize(`${chunk.heading || ""} ${chunk.text || ""} ${(chunk.semanticTags || []).join(" ")}`);
-    let score = 0;
-    terms.forEach(term => {
-      if (chunkHaystack.includes(term)) score += exactSet.has(term) ? 4 : 2;
-    });
-    return { chunk, score };
-  }).sort((a, b) => b.score - a.score);
-
-  const matched = scored.filter(item => item.score > 0).slice(0, 4).map(item => item.chunk);
-  if (matched.length) return matched;
-
-  // Title/metadata matches should still open a useful preview, but should not
-  // pretend every page/chunk matched internally.
-  if (terms.some(term => metaHaystack.includes(term))) return chunks.slice(0, 1);
-  return chunks.slice(0, 1);
-}
-
 function previewFocusableElements() {
-  const modal = document.getElementById("previewModal");
-  if (!modal || modal.getAttribute("aria-hidden") !== "false") return [];
-  return [...modal.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")]
-    .filter(element => !element.hidden && element.getClientRects().length > 0);
+  return window.HUB_PREVIEW_MODAL?.previewFocusableElements?.() || [];
 }
 
-function setPreviewModalOpen(open) {
+function closePreviewModal(options = { historyMode: "back" }) {
+  if (window.HUB_PREVIEW_MODAL?.closePreviewModal) return window.HUB_PREVIEW_MODAL.closePreviewModal(options);
   const modal = document.getElementById("previewModal");
-  if (!modal) return;
-  const wasOpen = modal.getAttribute("aria-hidden") === "false";
-  if (!open) previewOpenGeneration += 1;
-  modal.setAttribute("aria-hidden", open ? "false" : "true");
-  document.body.classList.toggle("modal-open", Boolean(open));
-  if (wasOpen && !open) {
-    const returnTarget = previewReturnFocus;
-    previewReturnFocus = null;
-    const fallbackTarget = document.getElementById("searchInput") || document.querySelector("a[href], button:not([disabled])");
-    const focusTarget = returnTarget?.isConnected && typeof returnTarget.focus === "function" ? returnTarget : fallbackTarget;
-    if (focusTarget && typeof focusTarget.focus === "function") {
-      requestAnimationFrame(() => focusTarget.focus({ preventScroll: true }));
-    }
-  }
-}
-
-function closePreviewModal({ historyMode = "back" } = {}) {
-  const modal = document.getElementById("previewModal");
-  const wasOpen = modal?.getAttribute("aria-hidden") === "false";
-  const canGoBack = Boolean(state.previewHistoryPushed);
-  setPreviewModalOpen(false);
+  if (modal) modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
   state.previewDocId = "";
   state.previewPage = "";
   state.previewHistoryPushed = false;
-  if (!wasOpen || restoringSearchHistory || historyMode === "none") return;
-  if (historyMode === "back" && canGoBack && history.state?.marker === SEARCH_HISTORY_MARKER && history.state?.previewDocId) {
-    history.back();
-    return;
-  }
-  syncSearchHistory("replace", { previewDocId: "", previewPage: "", previewHistoryPushed: false });
 }
 
 async function openPreviewFromDoc(doc, options = {}) {
-  if (!doc) return false;
-  const requestGeneration = Number(options.requestGeneration) || ++previewOpenGeneration;
-  const modalAlreadyOpen = document.getElementById("previewModal")?.getAttribute("aria-hidden") === "false";
-  if (!modalAlreadyOpen && !options.requestGeneration) previewReturnFocus = options.returnFocus || document.activeElement;
-  await hydrateDocumentPassages(doc);
-  if (requestGeneration !== previewOpenGeneration) return false;
-  const activeQuery = options.useSearchQuery ? String(state.effectiveSearchQuery || state.lastQuery || "").trim() : "";
-  const queryTerms = activeQuery ? expandedTerms(activeQuery) : { exact: [], semantic: [] };
-  const exactTerms = options.exactTerms || queryTerms.exact || [];
-  const semanticTerms = options.semanticTerms || queryTerms.semantic || [];
-  const strictTerms = options.strictTerms || [];
-  const chunk = options.chunk || bestChunksForDoc(doc, exactTerms, semanticTerms)[0] || doc.chunks?.[0] || { page: "—", heading: "Prévia", text: doc.summary || doc.title || "" };
-  return openPreview({ type: "document", doc, chunk, exactTerms, semanticTerms, strictTerms, searchQuery: activeQuery }, { ...options, requestGeneration });
+  await ensurePreviewModal();
+  return window.HUB_PREVIEW_MODAL?.openPreviewFromDoc?.(doc, options) || false;
 }
 
-async function openPreview(result, { historyMode = "push", restorePage = "", requestGeneration = 0, returnFocus = null } = {}) {
-  const modal = document.getElementById("previewModal");
-  const modalContent = document.getElementById("modalContent");
-  if (!modal || !modalContent || !result || result.type !== "document") return false;
-  const generation = Number(requestGeneration) || ++previewOpenGeneration;
-  const modalAlreadyOpen = modal.getAttribute("aria-hidden") === "false";
-  if (!modalAlreadyOpen && !requestGeneration) previewReturnFocus = returnFocus || document.activeElement;
-  const doc = result.doc;
-  if (!doc) return false;
-  await hydrateDocumentPassages(doc);
-  if (generation !== previewOpenGeneration) return false;
-  const exactTerms = result.exactTerms || [];
-  const semanticTerms = result.semanticTerms || [];
-  const strictTerms = result.strictTerms || [];
-  const chunks = (result.matchedChunks || []).length
-    ? result.matchedChunks
-    : bestChunksForDoc(doc, exactTerms, semanticTerms);
-  const shownChunks = chunks.length ? chunks : [{ page: "—", heading: "Prévia", text: doc.summary || doc.title || "Texto não indexado para este documento." }];
-  const requestedPage = String(restorePage || result.chunk?.page || "");
-  const firstPage = shownChunks.find(chunk => String(chunk.page || "") === requestedPage)?.page
-    || shownChunks.find(chunk => String(chunk.page || "").match(/\d+/))?.page
-    || result.chunk?.page
-    || "";
-  const citationText = buildCitation({ type: "document", doc, chunk: shownChunks[0] || result.chunk || {} });
-  const matchPhrase = result.matchPhrase || "";
-  const titleHtml = highlight(doc.title, exactTerms, semanticTerms, strictTerms, matchPhrase);
-  const infoHtml = `${escapeHtml(documentInfoInline(doc))}`;
-  const hasSearchTerms = [...exactTerms, ...strictTerms, ...semanticTerms].filter(Boolean).length > 0;
-  const previewQuery = hasSearchTerms ? String(result.searchQuery ?? state.effectiveSearchQuery ?? state.lastQuery ?? "").trim() : "";
-
-  modalContent.innerHTML = `
-    <div class="verified-preview">
-      <header class="verified-preview-head">
-        <div>
-          <h2 id="previewTitle">${titleHtml}</h2>
-          <p>${infoHtml}</p>
-        </div>
-      </header>
-
-      <section class="source-confidence" aria-label="Informações da fonte">
-        <div><span>Fonte</span><strong>${escapeHtml(doc.sourceLabel || doc.correspondent || "IFBA / fonte institucional")}</strong></div>
-        <div><span>Última conferência</span><strong>${escapeHtml(doc.reviewedDate || doc.collectedDate || "Não informada")}</strong></div>
-        <div><span>Situação</span><strong>${escapeHtml(doc.validityStatus || (doc.status === "verified" ? "Fonte conferida" : "A conferir"))}</strong></div>
-        ${doc.supersededBy ? `<div><span>Substituído por</span><strong>${escapeHtml(doc.supersededBy)}</strong></div>` : ""}
-      </section>
-
-      <section class="verified-preview-layout">
-        <aside class="verified-preview-left">
-          ${thumbnailHtml(doc, "document")}
-          <div class="preview-page-list" aria-label="Páginas encontradas">
-            ${shownChunks.map((chunk, i) => `
-              <button type="button" data-preview-scroll="preview-chunk-${i}" data-preview-page="${escapeHtml(chunk.page || "")}">
-                <strong>p. ${escapeHtml(chunk.page || "—")}</strong>
-                <span>${escapeHtml(compactText(chunk.heading || "Trecho encontrado", 46))}</span>
-              </button>
-            `).join("")}
-          </div>
-        </aside>
-
-        <section class="verified-preview-text">
-          <h3>Texto encontrado</h3>
-          ${shownChunks.map((chunk, i) => {
-            const text = chunk.text || doc.summary || doc.title || "Texto não indexado para este documento.";
-            const highlighted = highlight(text, exactTerms, semanticTerms, strictTerms, matchPhrase);
-            const finalText = !hasSearchTerms
-              ? escapeHtml(text)
-              : /<mark\b/i.test(highlighted)
-                ? highlighted
-                : `<span class="match-reason">Nenhum trecho interno destacou os termos. Este resultado pode ter vindo do título ou metadados.</span> ${escapeHtml(compactText(text, 520))}`;
-            return `
-              <article class="preview-paper" id="preview-chunk-${i}">
-                <div class="result-head">
-                  <span class="badge">p. ${escapeHtml(chunk.page || "—")}</span>
-                  <span class="badge">${highlight(chunk.heading || "Trecho", exactTerms, semanticTerms, strictTerms, matchPhrase)}</span>
-                  <a class="preview-passage-open" href="${escapeHtml(openPdfAtPage(doc, chunk.page, { query: previewQuery, section: chunk.heading || "" }))}" target="_blank" rel="noopener">Abrir nesta página</a>
-                </div>
-                <p>${finalText}</p>
-              </article>
-            `;
-          }).join("")}
-        </section>
-      </section>
-
-      <footer class="verified-preview-actions">
-        <a class="small-action" href="${escapeHtml(openPdfAtPage(doc, firstPage, { query: previewQuery, section: shownChunks.find(chunk => String(chunk.page || "") === String(firstPage || ""))?.heading || "" }))}" target="_blank" rel="noopener">Abrir PDF</a>
-        <button class="secondary-button" type="button" data-copy-reference="${escapeHtml(citationText)}">Copiar referência</button>
-        <button class="secondary-button" type="button" data-close-modal>Fechar</button>
-      </footer>
-    </div>
-  `;
-  if (generation !== previewOpenGeneration) return false;
-  setPreviewModalOpen(true);
-  state.previewDocId = doc.id || "";
-  state.previewPage = String(firstPage || "");
-  if (historyMode !== "none") state.previewHistoryPushed = historyMode === "push";
-  syncSearchHistory(historyMode, { previewDocId: state.previewDocId, previewPage: state.previewPage, previewHistoryPushed: state.previewHistoryPushed });
-  requestAnimationFrame(() => modal.querySelector("button[data-close-modal]")?.focus?.({ preventScroll: true }));
-  if (restorePage) {
-    const restoreIndex = shownChunks.findIndex(chunk => String(chunk.page || "") === String(restorePage));
-    if (restoreIndex >= 0) requestAnimationFrame(() => document.getElementById(`preview-chunk-${restoreIndex}`)?.scrollIntoView({ block: "start", behavior: "auto" }));
-  }
-  schedulePdfThumbnailRender();
-  return true;
+async function openPreview(result, options = {}) {
+  await ensurePreviewModal();
+  return window.HUB_PREVIEW_MODAL?.openPreview?.(result, options) || false;
 }
 
 function setupModal() {
-  const modal = document.getElementById("previewModal");
-  if (!modal) return;
-
+  if (!document.getElementById("previewModal")) return;
+  const triggerSelector = "[data-preview-index],[data-directory-doc],[data-doc-preview],[data-open-doc],[data-copy-resource],[data-copy-reference],[data-preview-scroll],[data-workflow-open],[data-close-modal]";
   document.body.addEventListener("click", event => {
-    const previewButton = event.target.closest("[data-preview-index]");
-    if (previewButton) {
-      state.selectedSearchIndex = Number(previewButton.dataset.previewIndex);
-      const result = state.lastResults[state.selectedSearchIndex];
-      const matchIndex = Number(previewButton.dataset.previewMatch);
-      if (result?.type === "document" && Number.isFinite(matchIndex) && matchIndex >= 0) {
-        const selectedChunk = (result.matchedChunks || [])[matchIndex];
-        openPreview({ ...result, chunk: selectedChunk || result.chunk }, { restorePage: selectedChunk?.page || "", returnFocus: previewButton });
-      } else {
-        openPreview(result, { returnFocus: previewButton });
-      }
+    if (!event.target.closest(triggerSelector)) return;
+    if (window.HUB_PREVIEW_MODAL?.handleBodyClick) {
+      window.HUB_PREVIEW_MODAL.handleBodyClick(event);
+      return;
     }
-
-    const directoryDoc = event.target.closest("[data-directory-doc]");
-    if (directoryDoc) {
-      event.preventDefault();
-      const doc = documents.find(item => item.id === directoryDoc.dataset.directoryDoc);
-      openPreviewFromDoc(doc, { returnFocus: directoryDoc });
-    }
-
-    const docPreviewButton = event.target.closest("[data-doc-preview]");
-    if (docPreviewButton) {
-      const doc = documents.find(item => item.id === docPreviewButton.dataset.docPreview);
-      openPreviewFromDoc(doc, { returnFocus: docPreviewButton });
-    }
-
-    const openDoc = event.target.closest("[data-open-doc]");
-    if (openDoc) {
-      const doc = documents.find(item => item.id === openDoc.dataset.openDoc);
-      openPreviewFromDoc(doc, { returnFocus: openDoc });
-    }
-
-    const copyButton = event.target.closest("[data-copy-resource]");
-    if (copyButton) {
-      const result = state.lastResults[Number(copyButton.dataset.copyResource)];
-      copyText(buildCitation(result));
-      const previous = copyButton.textContent;
-      copyButton.textContent = "Copiado";
-      setTimeout(() => copyButton.textContent = previous, 1400);
-    }
-
-    const copyRef = event.target.closest("[data-copy-reference]");
-    if (copyRef) {
-      copyText(copyRef.dataset.copyReference || "");
-      const previous = copyRef.textContent;
-      copyRef.textContent = "Referência copiada";
-      setTimeout(() => copyRef.textContent = previous, 1400);
-    }
-
-    const scrollPreview = event.target.closest("[data-preview-scroll]");
-    if (scrollPreview) {
-      const target = document.getElementById(scrollPreview.dataset.previewScroll);
-      state.previewPage = scrollPreview.dataset.previewPage || state.previewPage || "";
-      syncSearchHistory("replace", { previewDocId: state.previewDocId, previewPage: state.previewPage });
-      target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    const workflowButton = event.target.closest("[data-workflow-open]");
-    if (workflowButton) {
-      openWorkflow(workflowButton.dataset.workflowOpen);
-    }
-
-    if (event.target.closest("[data-close-modal]")) closePreviewModal();
+    if (event.target.closest("[data-directory-doc]")) event.preventDefault();
+    ensurePreviewModal().then(() => window.HUB_PREVIEW_MODAL?.handleBodyClick?.(event));
   });
-
 }
 
 document.addEventListener("keydown", event => {
@@ -4049,69 +3593,8 @@ function restoreSearchFiltersPreference() {
   });
 }
 
-function setupResizableDirectoryTable(tableSelector, storageKey, defaults = [74, 360, 180, 140, 110, 250]) {
-  const table = document.querySelector(tableSelector);
-  if (!table || table.dataset.resizableReady === "1") return;
-  table.dataset.resizableReady = "1";
-  const headers = [...table.querySelectorAll("thead th")];
-  if (!headers.length) return;
-  let widths = prefGetJson(storageKey, null);
-  if (!Array.isArray(widths) || widths.length !== headers.length) widths = defaults.slice(0, headers.length);
-  const minWidths = [60, 180, 120, 110, 90, 190];
-  let colgroup = table.querySelector("colgroup");
-  if (!colgroup) {
-    colgroup = document.createElement("colgroup");
-    colgroup.innerHTML = headers.map(() => "<col>").join("");
-    table.prepend(colgroup);
-  }
-  const cols = [...colgroup.children];
-  const applyWidths = () => {
-    widths = widths.map((value, index) => Math.max(minWidths[index] || 80, Number(value) || defaults[index] || 120));
-    cols.forEach((col, index) => { col.style.width = `${widths[index]}px`; });
-    headers.forEach((header, index) => { header.style.width = `${widths[index]}px`; });
-    table.style.tableLayout = "fixed";
-    table.style.width = `${widths.reduce((sum, value) => sum + value, 0)}px`;
-  };
-  applyWidths();
-  headers.forEach((header, index) => {
-    const handle = document.createElement("span");
-    handle.className = "directory-column-resizer";
-    handle.setAttribute("role", "separator");
-    handle.setAttribute("aria-orientation", "vertical");
-    handle.setAttribute("aria-label", `Redimensionar coluna ${header.textContent.trim()}`);
-    header.appendChild(handle);
-    let startX = 0;
-    let startWidth = 0;
-    const move = event => {
-      if (!startX) return;
-      widths[index] = Math.max(minWidths[index] || 80, startWidth + event.clientX - startX);
-      applyWidths();
-    };
-    const finish = event => {
-      if (!startX) return;
-      startX = 0;
-      document.body.classList.remove("directory-column-resizing");
-      try { handle.releasePointerCapture(event.pointerId); } catch (_) {}
-      prefSetJson(storageKey, widths.map(Math.round));
-    };
-    handle.addEventListener("pointerdown", event => {
-      startX = event.clientX;
-      startWidth = widths[index];
-      document.body.classList.add("directory-column-resizing");
-      handle.setPointerCapture(event.pointerId);
-      event.preventDefault();
-      event.stopPropagation();
-    });
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", finish);
-    handle.addEventListener("pointercancel", finish);
-    handle.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); });
-  });
-}
-
 function setupResizableDirectoryTables() {
-  setupResizableDirectoryTable("#directoryGrid .directory-table", HUB_PREF_KEYS.directoryColumnWidths);
-  setupResizableDirectoryTable("#searchDirectory .directory-table", HUB_PREF_KEYS.searchDirectoryColumnWidths, [74, 440, 170, 130, 110, 250]);
+  window.HUB_HOME_DIRECTORY?.setupResizableDirectoryTables?.();
 }
 
 function setupArchiveViews() {
@@ -4172,309 +3655,7 @@ function setupArchiveViews() {
 
 
 
-const whereResolveItems = window.HUB_WHERE_ITEMS || [];
-
-function resolveLinkedResource(id) {
-  return resourceById(id) || usefulLinks.find(item => item.id === id) || apps.find(item => item.id === id);
-}
-
-function linksForWhere(item = {}) {
-  return (item.links || [])
-    .map(id => {
-      const resource = resolveLinkedResource(id);
-      if (!resource) return null;
-      const type = apps.includes(resource) ? "app" : "link";
-      return { resource, type };
-    })
-    .filter(Boolean);
-}
-
-function renderWhereResolve() {
-  const options = document.getElementById("whereOptions");
-  const result = document.getElementById("whereResult");
-  const control = document.getElementById("whereMoreControl");
-  if (!options) return;
-
-  state.whereExpanded = prefGet(HUB_PREF_KEYS.whereExpanded, "0") === "1";
-  options.innerHTML = whereResolveItems.map(item => {
-    const linked = linksForWhere(item);
-    const actionLabel = item.action || item.checklist?.[0] || "Confira o caminho indicado.";
-    const contactLabel = item.sector || "Setor a confirmar";
-    const docLabel = item.docs?.[0] || "Documento a confirmar";
-    const linksHtml = linked.length
-      ? `<div class="where-link-list">${linked.map(({ resource, type }) => `
-          <a class="where-card-action" href="${escapeHtml(resource.url || "#")}"${linkTargetAttrs(resource)}>
-            <span>${resourceIconSvg(resource, type, 15)}</span>
-            <strong>${escapeHtml(resource.title)}</strong>
-          </a>
-        `).join("")}</div>`
-      : `<span class="where-card-action muted-action">Sem link direto</span>`;
-
-    return `
-      <article class="where-help-card" id="where-${escapeHtml(item.id)}">
-        <header>
-          <span class="where-help-emoji" aria-hidden="true">${resourceIconSvg(item, "workflow", 18)}</span>
-          <div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p></div>
-        </header>
-        <div class="where-help-grid">
-          <div><small>O que fazer?</small><strong>${escapeHtml(actionLabel)}</strong></div>
-          <div><small>Com quem falar?</small><strong>${escapeHtml(contactLabel)}</strong></div>
-          <div><small>Qual documento consultar?</small><strong>${escapeHtml(docLabel)}</strong></div>
-          <div class="where-links-cell"><small>Qual link usar?</small>${linksHtml}</div>
-        </div>
-        ${item.checklist?.length ? `<details class="where-checklist"><summary>Checklist rápido</summary><ul>${item.checklist.map(check => `<li>${escapeHtml(check)}</li>`).join("")}</ul></details>` : ""}
-      </article>
-    `;
-  }).join("");
-
-  const applyWhereLimit = () => {
-    const cards = [...options.children];
-    const limit = isMobileViewport() ? Math.min(2, cards.length) : Math.min(getGridColumnCount(options, 4), cards.length);
-    const remaining = Math.max(0, cards.length - limit);
-    cards.forEach((card, index) => card.classList.toggle("compact-hidden", remaining > 0 && !state.whereExpanded && index >= limit));
-    if (control) {
-      control.hidden = remaining <= 0;
-      control.innerHTML = remaining > 0 ? `<button type="button" class="secondary-button" data-where-more>${state.whereExpanded ? "Mostrar menos" : `Ver mais ${remaining}`}</button>` : "";
-    }
-  };
-  requestAnimationFrame(applyWhereLimit);
-  if (result) result.innerHTML = "";
-}
-
-function setupWhereResolve() {
-  const content = document.getElementById("whereSectionContent");
-  const toggle = document.getElementById("whereSectionToggle");
-  const applyOpen = (open, { persist = true } = {}) => {
-    state.whereSectionOpen = Boolean(open);
-    if (content) content.hidden = !state.whereSectionOpen;
-    if (toggle) {
-      toggle.setAttribute("aria-expanded", state.whereSectionOpen ? "true" : "false");
-      toggle.textContent = state.whereSectionOpen ? "Ocultar" : "Mostrar";
-    }
-    if (persist) prefSet(HUB_PREF_KEYS.whereSectionOpen, state.whereSectionOpen ? "1" : "0");
-  };
-  applyOpen(prefGet(HUB_PREF_KEYS.whereSectionOpen, "1") !== "0", { persist: false });
-  renderWhereResolve();
-  toggle?.addEventListener("click", () => applyOpen(!state.whereSectionOpen));
-  document.getElementById("whereMoreControl")?.addEventListener("click", event => {
-    if (!event.target.closest("[data-where-more]")) return;
-    state.whereExpanded = !state.whereExpanded;
-    prefSet(HUB_PREF_KEYS.whereExpanded, state.whereExpanded ? "1" : "0");
-    renderWhereResolve();
-  });
-  let whereResizeTimer = 0;
-  window.addEventListener("resize", () => {
-    window.clearTimeout(whereResizeTimer);
-    whereResizeTimer = window.setTimeout(renderWhereResolve, 120);
-  }, { passive: true });
-}
-
-function formatGrade(value) {
-  return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function setupCalculators() {
-  const finalButton = document.getElementById("finalGradeButton");
-  const finalOutput = document.getElementById("finalGradeResult");
-  const gradeList = document.getElementById("partialGrades");
-  const addGradeButton = document.getElementById("addGradeButton");
-  const clearGradesButton = document.getElementById("clearGradesButton");
-
-  if (!finalOutput || !gradeList) return;
-
-  function parseNumber(raw) {
-    const normalized = (raw ?? "").toString().replace(",", ".").trim();
-    if (!normalized) return null;
-    const value = Number(normalized);
-    return Number.isFinite(value) ? value : null;
-  }
-
-  function resultRangeClass(mp) {
-    if (!Number.isFinite(mp) || mp < 2.5 || mp >= 7) return "";
-    if (mp >= 6) return "result-range-g1";
-    if (mp >= 5) return "result-range-g2";
-    if (mp >= 4) return "result-range-g3";
-    if (mp >= 3) return "result-range-g4";
-    return "result-range-g5";
-  }
-
-  function setFinalResult(kind, html, mp = null) {
-    finalOutput.classList.remove("result-positive", "result-negative", "result-warning", "result-neutral", "result-range-g1", "result-range-g2", "result-range-g3", "result-range-g4", "result-range-g5");
-    const range = resultRangeClass(mp);
-    finalOutput.classList.add(range || `result-${kind}`);
-    finalOutput.innerHTML = html;
-  }
-
-  function readGradeInput(input) {
-    return parseNumber(input?.value);
-  }
-
-  function readGrade(id) {
-    return parseNumber(document.getElementById(id)?.value);
-  }
-
-  function renumberGrades() {
-    [...gradeList.querySelectorAll(".grade-row")].forEach((row, index) => {
-      const label = row.querySelector("label span");
-      if (label) label.textContent = `Nota ${index + 1}`;
-      const input = row.querySelector("input");
-      if (input) input.placeholder = index === 0 ? "Ex.: 6,5" : index === 1 ? "Ex.: 7,0" : "Ex.: 8,0";
-      const remove = row.querySelector("button");
-      if (remove) remove.disabled = (gradeList.querySelectorAll(".grade-row").length <= 1);
-    });
-  }
-
-  function createGradeRow(value = "") {
-    const row = document.createElement("div");
-    row.className = "grade-row";
-    row.innerHTML = `
-      <label><span>Nota</span><input type="number" class="partial-grade" min="0" max="10" step="0.01" inputmode="decimal" value="${escapeHtml(value)}" /></label>
-      <button class="remove-row" type="button" aria-label="Remover nota">×</button>
-    `;
-    row.querySelector("input")?.addEventListener("input", () => {
-      finalOutput.classList.remove("result-positive", "result-negative", "result-warning", "result-range-g1", "result-range-g2", "result-range-g3", "result-range-g4", "result-range-g5");
-      finalOutput.classList.add("result-neutral");
-    });
-    row.querySelector("button")?.addEventListener("click", () => {
-      row.remove();
-      if (!gradeList.querySelector(".grade-row")) createGradeRow();
-      renumberGrades();
-    });
-    gradeList.appendChild(row);
-    renumberGrades();
-  }
-
-  function resetGrades() {
-    gradeList.innerHTML = "";
-    createGradeRow();
-    createGradeRow();
-    const pfInput = document.getElementById("pfFinal");
-    if (pfInput) pfInput.value = "";
-    clearFinalExamHighlight();
-    setFinalResult("neutral", "Resultado: —");
-  }
-
-  function getPartialGrades() {
-    return [...gradeList.querySelectorAll(".partial-grade")]
-      .map(input => readGradeInput(input))
-      .filter(value => value !== null);
-  }
-
-  function calculateFinalSituation() {
-    const grades = getPartialGrades();
-    const pf = readGrade("pfFinal");
-
-    if (!grades.length) {
-      setFinalResult("warning", "Informe pelo menos uma nota parcial.");
-      return;
-    }
-
-    if (grades.some(value => value < 0 || value > 10) || (pf !== null && (pf < 0 || pf > 10))) {
-      setFinalResult("negative", "As notas devem estar entre 0 e 10.");
-      return;
-    }
-
-    const mp = grades.reduce((sum, value) => sum + value, 0) / grades.length;
-    const gradesText = grades.map(formatGrade).join(" · ");
-    const base = `<span class="calc-detail">Notas usadas: ${gradesText}</span><span class="calc-detail">MP: <strong>${formatGrade(mp)}</strong></span>`;
-    const rule = `<span class="calc-rule"><strong>Regra usada:</strong> MF = (MP × 2 + PF) / 3</span>`;
-
-    if (mp >= 7) {
-      clearFinalExamHighlight();
-      setFinalResult("positive", `<div class="official-result"><strong>Aprovado por média</strong>${base}<span class="calc-detail">Não precisa fazer prova final.</span>${rule}</div>`);
-      return;
-    }
-
-    if (mp < 2.5) {
-      clearFinalExamHighlight();
-      setFinalResult("negative", `<div class="official-result"><strong>Reprovado sem direito à final</strong>${base}<span class="calc-detail">A média parcial mínima para fazer final é 2,5.</span>${rule}</div>`);
-      return;
-    }
-
-    const neededPf = Math.max(0, 15 - (mp * 2));
-    highlightClosestFinalRow(mp);
-
-    if (pf === null) {
-      const resultKind = neededPf >= 7.2 ? "negative" : "warning";
-      setFinalResult(resultKind, `<div class="official-result"><strong>Vai para prova final</strong>${base}<span class="calc-detail">Precisa tirar <strong>${formatGrade(neededPf)}</strong> na final.</span>${rule}</div>`, mp);
-      return;
-    }
-
-    const mf = ((mp * 2) + pf) / 3;
-    if (mf >= 5) {
-      setFinalResult("positive", `<div class="official-result"><strong>Aprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp);
-    } else {
-      setFinalResult("negative", `<div class="official-result"><strong>Reprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span><span class="calc-detail">Precisava tirar ${formatGrade(neededPf)} na PF.</span>${rule}</div>`, mp);
-    }
-  }
-
-  addGradeButton?.addEventListener("click", () => {
-    createGradeRow();
-    gradeList.querySelector(".grade-row:last-child input")?.focus();
-  });
-  clearGradesButton?.addEventListener("click", resetGrades);
-  finalButton?.addEventListener("click", calculateFinalSituation);
-  document.getElementById("pfFinal")?.addEventListener("keydown", event => {
-    if (event.key === "Enter") calculateFinalSituation();
-  });
-
-  if (!gradeList.querySelector(".grade-row")) {
-    createGradeRow();
-    createGradeRow();
-  }
-
-  // Abas da calculadora acadêmica (Média/Final vs Faltas 75% & CAP)
-  const calcTabs = document.querySelectorAll("[data-calc-tab]");
-  const panelMedia = document.getElementById("calcPanelMedia");
-  const panelFaltas = document.getElementById("calcPanelFaltas");
-  calcTabs.forEach(tab => tab.addEventListener("click", () => {
-    const mode = tab.dataset.calcTab;
-    calcTabs.forEach(b => {
-      const active = b.dataset.calcTab === mode;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", String(active));
-    });
-    if (panelMedia) panelMedia.hidden = mode !== "media";
-    if (panelFaltas) panelFaltas.hidden = mode !== "faltas";
-  }));
-
-  const chSel = document.getElementById("absenceChSelect");
-  const absIn = document.getElementById("absenceUsedInput");
-  const absOut = document.getElementById("absenceCalcResult");
-  function updateAbsenceCalc() {
-    if (!chSel || !absIn || !absOut) return;
-    const ch = Number(chSel.value) || 60;
-    const total = Math.round(ch * 1.2);
-    const maxAbs = Math.floor(total * 0.25);
-    const used = Math.max(0, Math.floor(parseNumber(absIn.value) || 0));
-    const rem = maxAbs - used;
-    const pct = Math.max(0, ((total - used) / total) * 100);
-    absOut.className = `result-box ${rem < 0 ? "result-negative" : rem <= 4 ? "result-warning" : "result-positive"}`;
-    absOut.innerHTML = rem < 0
-      ? `Reprovação por falta: ${used}/${maxAbs} aulas (${pct.toFixed(1).replace(".", ",")}% de presença).`
-      : `Margem restante: <strong>${rem} aula(s)</strong> (teto ${maxAbs} de ${total} aulas · frequência atual ${pct.toFixed(1).replace(".", ",")}%).`;
-  }
-  chSel?.addEventListener("change", updateAbsenceCalc);
-  absIn?.addEventListener("input", updateAbsenceCalc);
-  updateAbsenceCalc();
-
-  const capIds = ["homeCapCre", "homeCapNd", "homeCapRpf", "homeCapNs"];
-  const capOut = document.getElementById("homeCapResult");
-  function updateHomeCap() {
-    if (!capOut) return;
-    const vals = capIds.map(id => parseNumber(document.getElementById(id)?.value));
-    if (vals[0] === null || vals[1] === null || vals[3] === null) {
-      capOut.className = "result-box result-neutral";
-      capOut.textContent = "Preencha CRE, ND, RPF e NS para calcular seu CAP.";
-      return;
-    }
-    const rpf = vals[2] || 0;
-    const cap = (vals[0] * vals[1]) - (rpf * vals[3]);
-    capOut.className = "result-box result-positive";
-    capOut.innerHTML = `CAP estimado: <strong>${formatGrade(cap)}</strong> (${formatGrade(vals[0] * vals[1])} − ${formatGrade(rpf * vals[3])}).`;
-  }
-  capIds.forEach(id => document.getElementById(id)?.addEventListener("input", updateHomeCap));
-}
+/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.effafd71b856.js */
 
 
 function renderSidebarLinks() {
@@ -4534,62 +3715,7 @@ function setupNavigation() {
   requestUpdate();
 }
 
-const finalExamGroups = [
-  { cls: "g1", rows: [[6.9,1.2],[6.8,1.4],[6.7,1.6],[6.6,1.8],[6.5,2.0],[6.4,2.2],[6.3,2.4],[6.2,2.6],[6.1,2.8],[6.0,3.0]] },
-  { cls: "g2", rows: [[5.9,3.2],[5.8,3.4],[5.7,3.6],[5.6,3.8],[5.5,4.0],[5.4,4.2],[5.3,4.4],[5.2,4.6],[5.1,4.8],[5.0,5.0]] },
-  { cls: "g3", rows: [[4.9,5.2],[4.8,5.4],[4.7,5.6],[4.6,5.8],[4.5,6.0],[4.4,6.2],[4.3,6.4],[4.2,6.6],[4.1,6.8],[4.0,7.0]] },
-  { cls: "g4", rows: [[3.9,7.2],[3.8,7.4],[3.7,7.6],[3.6,7.8],[3.5,8.0],[3.4,8.2],[3.3,8.4],[3.2,8.6],[3.1,8.8],[3.0,9.0]] },
-  { cls: "g5", rows: [[2.9,9.2],[2.8,9.4],[2.7,9.6],[2.6,9.8],[2.5,10.0]] }
-];
-
-function formatOneDecimal(value) {
-  const rounded = Math.round(Number(value) * 10) / 10;
-  return rounded.toLocaleString("pt-BR", { minimumFractionDigits: Number.isInteger(rounded) ? 0 : 1, maximumFractionDigits: 1 });
-}
-
-function clearFinalExamHighlight() {
-  document.querySelectorAll(".final-row-active").forEach(row => row.classList.remove("final-row-active"));
-}
-
-function highlightClosestFinalRow(mp) {
-  clearFinalExamHighlight();
-  if (!Number.isFinite(mp) || mp < 2.5 || mp >= 7) return;
-  const rows = [...document.querySelectorAll("#finalExamTable tr[data-media]")];
-  if (!rows.length) return;
-  const closest = rows.reduce((best, row) => {
-    const media = Number(row.dataset.media);
-    const distance = Math.abs(media - mp);
-    return !best || distance < best.distance ? { row, distance } : best;
-  }, null);
-  if (closest?.row) {
-    closest.row.classList.add("final-row-active");
-    closest.row.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-  }
-}
-
-function buildFinalExamTable() {
-  const container = document.getElementById("finalExamTable");
-  if (!container) return;
-  container.innerHTML = "";
-
-  finalExamGroups.forEach(group => {
-    const table = document.createElement("table");
-    table.className = `grade-group ${group.cls}`;
-    table.innerHTML = `<thead><tr><th>média</th><th>final</th></tr></thead>`;
-    const tbody = document.createElement("tbody");
-
-    group.rows.forEach(([media, final]) => {
-      const tr = document.createElement("tr");
-      tr.dataset.media = String(media);
-      tr.dataset.final = String(final);
-      tr.innerHTML = `<td>${formatOneDecimal(media)}</td><td>${formatOneDecimal(final)}</td>`;
-      tbody.appendChild(tr);
-    });
-
-    table.appendChild(tbody);
-    container.appendChild(table);
-  });
-}
+/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.effafd71b856.js */
 
 
 function setupFilterToggle() {
@@ -4683,25 +3809,78 @@ function waitForInitialPaint() {
 }
 
 
+const lazyScriptCache = new Map();
+function loadHubScript(src) {
+  if (lazyScriptCache.has(src)) return lazyScriptCache.get(src);
+  const promise = new Promise(resolve => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    const script = document.createElement("script");
+    script.src = src;
+    script.defer = true;
+    script.onload = resolve;
+    script.onerror = () => { console.warn("Módulo adiado não carregou:", src); resolve(); };
+    document.head.appendChild(script);
+  });
+  lazyScriptCache.set(src, promise);
+  return promise;
+}
+
+function exposeAppContext() {
+  if (window.HUB_APP_CTX) return;
+  window.HUB_APP_CTX = Object.freeze({
+    state, usefulLinks, apps, HUB_PREF_KEYS, SEARCH_HISTORY_MARKER, typeLabel,
+    escapeHtml, normalize, highlight, expandedTerms, hydrateDocumentPassages,
+    openPdfAtPage, documentDownloadLink, thumbnailHtml, createdDateText,
+    pageCountText, documentInfoInline, compactText, favoriteStarSvg,
+    resourceIconSvg, linkTargetAttrs, resourceById, isMobileViewport,
+    getGridColumnCount, schedulePdfThumbnailRender, syncSearchHistory,
+    resultSnippet, categoryFromPath, patchDirectoryRows, emptyStateHtml, openWorkflow,
+    getDocuments: () => documents,
+    getRestoringSearchHistory: () => restoringSearchHistory,
+    nextPreviewGeneration: () => ++previewOpenGeneration,
+    getPreviewGeneration: () => previewOpenGeneration,
+    getPreviewReturnFocus: () => previewReturnFocus,
+    setPreviewReturnFocus: el => { previewReturnFocus = el; },
+  });
+}
+
+function ensureHomeDirectory() {
+  exposeAppContext();
+  return loadHubScript("assets/build/home-directory.8c8b3eb015da.js");
+}
+
+function ensurePreviewModal() {
+  exposeAppContext();
+  return loadHubScript("assets/build/home-preview-modal.af27ca167808.js");
+}
+
+function ensureHomeTools() {
+  exposeAppContext();
+  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.effafd71b856.js"));
+}
+
 function loadDeferredFeatureScripts() {
+  exposeAppContext();
   const scripts = [
     "assets/build/enhancements.fa08602c27f5.js",
     "assets/build/experience.9f9a3dad790c.js",
     "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "assets/build/performance-monitor.fc01eeddbd53.js"
   ];
-  const load = src => new Promise(resolve => {
-    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
-    const script = document.createElement("script"); script.src = src; script.defer = true;
-    script.onload = resolve; script.onerror = () => { console.warn("Módulo adiado não carregou:", src); resolve(); };
-    document.head.appendChild(script);
-  });
-  const run = () => Promise.all(scripts.map(load));
-  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1800 });
-  else window.setTimeout(run, 250);
+  const run = () => Promise.all([
+    ensureHomeTools(),
+    ensurePreviewModal(),
+    ...scripts.map(loadHubScript)
+  ]);
+  if (/^#(?:onde-resolvo|resolver|media-final|calculadoras)/i.test(location.hash || "")) {
+    ensureHomeTools();
+  }
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1400 });
+  else window.setTimeout(run, 180);
 }
 
 async function boot() {
+  exposeAppContext();
   renderInitialLoadingPlaceholders();
   setupPwa();
   setLoadingStatus("Carregando interface...");
@@ -4717,11 +3896,7 @@ async function boot() {
   setupSavedSearches();
   setupModal();
   setupArchiveViews();
-  setupResizableDirectoryTables();
-  setupCalculators();
-  setupWhereResolve();
   setupFilterToggle();
-  buildFinalExamTable();
   setupInternalAnchorNavigation();
   window.HUB_UI?.setupReportButton(document.getElementById("reportIssueButton"), { title: "Página inicial" });
   setupNavigation();
@@ -4730,7 +3905,9 @@ async function boot() {
   searchWorkerAllowed = true;
   loadDeferredFeatureScripts();
   setLoadingStatus("Carregando documentos...");
+  const dirReady = ensureHomeDirectory();
   await loadManifestDocuments();
+  await dirReady;
 
   setLoadingStatus("Preparando busca e filtros...");
   populateFilters();

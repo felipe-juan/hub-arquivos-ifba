@@ -275,7 +275,7 @@ body {
 .hub-button--secondary {
   border-color: transparent;
   background: var(--ifba-info);
-  color: #ffffff;
+  color: var(--ifba-on-accent);
 }
 
 .hub-button--secondary:hover {
@@ -301,7 +301,7 @@ body {
 
 .hub-button--danger:hover {
   background: var(--ifba-danger);
-  color: #ffffff;
+  color: var(--ifba-on-accent);
 }
 
 .hub-button:disabled {

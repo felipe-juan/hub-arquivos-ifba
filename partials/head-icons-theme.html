@@ -1,0 +1,23 @@
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="{{ROOT}}manifest.webmanifest?v={{MANIFEST_V}}" />
+  <link rel="icon" type="image/svg+xml" href="{{ROOT}}favicon.svg?v={{FAVICON_SVG_V}}" />
+  <link rel="icon" href="{{ROOT}}favicon.ico?v={{FAVICON_ICO_V}}" sizes="any" />
+  <link rel="apple-touch-icon" href="{{ROOT}}assets/apple-touch-icon.png?v={{APPLE_ICON_V}}" />
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("hubThemeMode") || "auto";
+        const resolved = mode === "auto"
+          ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+          : mode;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.themeMode = mode;
+        const sidebarWidth = Number(localStorage.getItem("hubSidebarWidth"));
+        if (Number.isFinite(sidebarWidth) && sidebarWidth >= 58 && sidebarWidth <= 420) {
+          const compact = sidebarWidth <= 96;
+          document.documentElement.style.setProperty("--sidebar-w", `${compact ? 58 : sidebarWidth}px`);
+          if (compact) document.documentElement.classList.add("sidebar-icons-only-preload");
+        }
+      } catch (_) {}
+    })();
+  </script>

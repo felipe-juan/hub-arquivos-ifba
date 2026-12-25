@@ -183,6 +183,52 @@
   --hub-primary-hover: var(--ifba-primary-fill-hover);
   --hub-secondary: var(--ifba-info);
   --hub-danger: var(--ifba-danger);
+
+  /* Semantic surface tints, overlays, paper sheets, badges & exam bands */
+  --ifba-on-accent: #ffffff;
+  --ifba-on-bright: #111111;
+  --ifba-glass-xs: rgba(255, 255, 255, 0.04);
+  --ifba-glass-sm: rgba(255, 255, 255, 0.065);
+  --ifba-glass-md: rgba(255, 255, 255, 0.10);
+  --ifba-glass-lg: rgba(255, 255, 255, 0.16);
+  --ifba-shade-xs: rgba(0, 0, 0, 0.14);
+  --ifba-shade-sm: rgba(0, 0, 0, 0.24);
+  --ifba-shade-md: rgba(0, 0, 0, 0.38);
+  --ifba-shade-lg: rgba(0, 0, 0, 0.62);
+  --ifba-surface-veil: rgba(12, 15, 13, 0.88);
+  --ifba-overlay-hud: rgba(17, 21, 24, 0.82);
+  --ifba-doc-paper: #f4f7f6;
+  --ifba-doc-fold: #e6ecea;
+  --ifba-doc-ink: #10202c;
+  --ifba-doc-line: rgba(16, 32, 26, 0.14);
+  --ifba-placeholder: #78899d;
+  --ifba-mark-bg: rgba(212, 155, 53, 0.42);
+  --ifba-mark-ring: rgba(212, 155, 53, 0.38);
+  --ifba-grade-g1: #10a95b;
+  --ifba-grade-g2: #16b8e8;
+  --ifba-grade-g3: #fff22d;
+  --ifba-grade-g4: #f39a35;
+  --ifba-grade-g5: #e5484d;
+  --ifba-flux-bsi: #fff78a;
+  --ifba-flux-mat: #ff8fa5;
+  --ifba-flux-tec: #8bd4ff;
+  --ifba-flux-com: #8dffbf;
+  --ifba-flux-ext: #ffbd80;
+  --ifba-flux-opt: #ffd166;
+  --ifba-flux-sup: #ff758f;
+  --ifba-doom-red: #ff6f61;
+  --ifba-doom-border: rgba(255, 111, 97, 0.32);
+  --ifba-doom-bg: rgba(255, 111, 97, 0.14);
+  --ifba-cal-emerald-soft: rgba(53, 230, 168, 0.12);
+  --ifba-cal-emerald-line: rgba(53, 230, 168, 0.36);
+  --ifba-cal-cyan-soft: rgba(89, 216, 255, 0.12);
+  --ifba-cal-cyan-line: rgba(89, 216, 255, 0.36);
+  --ifba-cal-amber-soft: rgba(248, 193, 74, 0.12);
+  --ifba-cal-amber-line: rgba(248, 193, 74, 0.36);
+  --ifba-cal-rose-soft: rgba(251, 113, 133, 0.14);
+  --ifba-cal-rose-line: rgba(251, 113, 133, 0.48);
+  --ifba-cal-violet-soft: rgba(167, 139, 250, 0.14);
+  --ifba-cal-violet-line: rgba(167, 139, 250, 0.42);
 }
 
 html[data-theme="light"] {

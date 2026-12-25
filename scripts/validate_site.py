@@ -463,6 +463,58 @@ if sitemap_file.is_file():
     except Exception as exc:
         errors.append(f"sitemap.xml inválido: {exc}")
 
+# Integridade referencial do SSOT curricular (data/curriculum.json & data/academic-rules.json) e DAG acíclico.
+try:
+    rules_path = ROOT / "data/academic-rules.json"
+    curr_path = ROOT / "data/curriculum.json"
+    if not rules_path.is_file() or not curr_path.is_file():
+        errors.append("SSOT ausente: data/academic-rules.json ou data/curriculum.json")
+    else:
+        rules_ssot = json.loads(rules_path.read_text(encoding="utf-8"))
+        curr_ssot = json.loads(curr_path.read_text(encoding="utf-8"))
+        if rules_ssot.get("attendance", {}).get("minFrequencyPct") != 75:
+            errors.append("SSOT academic-rules: frequência mínima deve ser 75%")
+        if rules_ssot.get("enrollment", {}).get("minDisciplines") != 3:
+            errors.append("SSOT academic-rules: mínimo de disciplinas (Art. 73) deve ser 3")
+        if rules_ssot.get("matrices", {}).get("bsi2024", {}).get("rule60Hours") != 1854:
+            errors.append("SSOT academic-rules: regra 60% PPC 2024 deve ser 1854h")
+        if rules_ssot.get("matrices", {}).get("bsi2024", {}).get("accHours") != 110:
+            errors.append("SSOT academic-rules: ACC PPC 2024 deve ser 110h")
+        if rules_ssot.get("matrices", {}).get("bsi2017", {}).get("accHours") != 200:
+            errors.append("SSOT academic-rules: ACC PPC 2017 deve ser 200h")
+
+        for mat_id in ("bsi2024", "bsi2017"):
+            mat = (curr_ssot.get("matrices") or {}).get(mat_id)
+            if not mat or not mat.get("courses"):
+                errors.append(f"SSOT curriculum: matriz {mat_id} ausente ou vazia")
+                continue
+            courses_by_id = {c["id"]: c for c in mat["courses"]}
+            if len(courses_by_id) != len(mat["courses"]):
+                errors.append(f"SSOT curriculum: IDs duplicados em {mat_id}")
+            # Referential integrity of every prereqId
+            for c in mat["courses"]:
+                for pid in c.get("prereqIds", []):
+                    if pid not in courses_by_id:
+                        errors.append(f"SSOT curriculum ({mat_id}): pré-requisito inexistente '{pid}' em '{c['id']}'")
+            # DFS 3-color cycle detection (0=unvisited, 1=visiting, 2=done)
+            color: dict[str, int] = {}
+            def has_cycle(nid: str) -> bool:
+                color[nid] = 1
+                for dep in courses_by_id[nid].get("prereqIds", []):
+                    st = color.get(dep, 0)
+                    if st == 1:
+                        return True
+                    if st == 0 and dep in courses_by_id and has_cycle(dep):
+                        return True
+                color[nid] = 2
+                return False
+            for cid in courses_by_id:
+                if color.get(cid, 0) == 0 and has_cycle(cid):
+                    errors.append(f"SSOT curriculum ({mat_id}): ciclo detectado no grafo de pré-requisitos em '{cid}'")
+                    break
+except Exception as exc:
+    errors.append(f"Falha ao validar SSOT curricular: {exc}")
+
 # Integridade das turmas separadas de PE (T3 segunda / T4 quinta) e KB do Assistente.
 try:
     acad = json.loads((ROOT / "apps/assistente/offline-academic.json").read_text(encoding="utf-8"))
@@ -477,6 +529,41 @@ try:
     pe_sched_t4 = [r.get("day") for r in acad.get("scheduleEntries", []) if r.get("offerCode") == "MATV06 - 1288 - T4 - 2027.1"]
     if pe_sched_t3 != ["segunda-feira"] or pe_sched_t4 != ["quinta-feira"]:
         errors.append("scheduleEntries de PE T3/T4 divergentes de segunda-feira / quinta-feira")
+
+    # Integridade das ofertas 2027.1 (dias válidos, horários preenchidos e vínculo com matriz canônica).
+    valid_days = {"segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado"}
+    import unicodedata
+    def _norm_course(val: str) -> str:
+        s = unicodedata.normalize("NFD", str(val or ""))
+        s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn").lower()
+        s = re.sub(r"\(\s*t\d+\s*\)", " ", s)
+        s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+        eq = rules_ssot.get("canonicalEquivalents", {}) if "rules_ssot" in locals() else {}
+        return eq.get(s, s)
+
+    canonical_course_norms: set[str] = set()
+    if "curr_ssot" in locals():
+        for mat_id in ("bsi2024", "bsi2017"):
+            for c in ((curr_ssot.get("matrices") or {}).get(mat_id) or {}).get("courses", []):
+                canonical_course_norms.add(_norm_course(c.get("name", "")))
+    seen_offer_codes: set[str] = set()
+    for off in acad.get("offerings", []):
+        ocode = str(off.get("offerCode") or "").strip()
+        if not ocode or ocode in seen_offer_codes:
+            errors.append(f"Oferta 2027.1 com offerCode ausente ou duplicado: {ocode!r}")
+        seen_offer_codes.add(ocode)
+        days = off.get("days") or ([off.get("day")] if off.get("day") else [])
+        norm_days = [re.sub(r"[^a-z-]+", "", "".join(ch for ch in unicodedata.normalize("NFD", str(d)) if unicodedata.category(ch) != "Mn").lower()) for d in days]
+        if not norm_days or any(d not in valid_days for d in norm_days):
+            errors.append(f"Oferta 2027.1 '{ocode}' com dia inválido: {days!r}")
+        if not str(off.get("timeSlots") or off.get("hours") or "").strip():
+            errors.append(f"Oferta 2027.1 '{ocode}' sem horário/timeSlots")
+        norm_disc = _norm_course(off.get("discipline", ""))
+        is_opt = "optativa" in norm_disc or str(off.get("semester") or "").lower().startswith("opt")
+        if canonical_course_norms and not is_opt and norm_disc not in canonical_course_norms:
+            # Allow known elective / special topics courses not in mandatory list if flagged or containing 'topicos'
+            if "topicos" not in norm_disc and "libras" not in norm_disc:
+                warnings.append(f"Oferta 2027.1 '{ocode}' ({off.get('discipline')}) sem correspondência exata na matriz canônica")
 
     faq_guides = acad.get("faqGuides")
     if not isinstance(faq_guides, list) or len(faq_guides) < 26:

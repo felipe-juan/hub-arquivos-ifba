@@ -1060,7 +1060,7 @@
   padding: 10px 12px;
   border: 1px solid var(--ifba-info);
   border-radius: var(--radius-md);
-  background: var(--ifba-info-soft, rgba(59, 130, 246, 0.12));
+  background: var(--ifba-info-soft);
   color: var(--ifba-ink);
   font-size: 0.82rem;
   font-weight: 600;
