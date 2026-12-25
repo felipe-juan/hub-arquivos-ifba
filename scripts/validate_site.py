@@ -463,6 +463,42 @@ if sitemap_file.is_file():
     except Exception as exc:
         errors.append(f"sitemap.xml inválido: {exc}")
 
+# Integridade das turmas separadas de PE (T3 segunda / T4 quinta) e KB do Assistente.
+try:
+    acad = json.loads((ROOT / "apps/assistente/offline-academic.json").read_text(encoding="utf-8"))
+    pe_offers = {o.get("offerCode"): o for o in acad.get("offerings", []) if o.get("code") == "MATV06"}
+    pe_t3 = pe_offers.get("MATV06 - 1288 - T3 - 2027.1")
+    pe_t4 = pe_offers.get("MATV06 - 1288 - T4 - 2027.1")
+    if not pe_t3 or pe_t3.get("days") != ["segunda-feira"]:
+        errors.append("PE T3 (MATV06) deve ocupar exclusivamente segunda-feira em offline-academic.json")
+    if not pe_t4 or pe_t4.get("days") != ["quinta-feira"]:
+        errors.append("PE T4 (MATV06) deve ocupar exclusivamente quinta-feira em offline-academic.json")
+    pe_sched_t3 = [r.get("day") for r in acad.get("scheduleEntries", []) if r.get("offerCode") == "MATV06 - 1288 - T3 - 2027.1"]
+    pe_sched_t4 = [r.get("day") for r in acad.get("scheduleEntries", []) if r.get("offerCode") == "MATV06 - 1288 - T4 - 2027.1"]
+    if pe_sched_t3 != ["segunda-feira"] or pe_sched_t4 != ["quinta-feira"]:
+        errors.append("scheduleEntries de PE T3/T4 divergentes de segunda-feira / quinta-feira")
+
+    faq_guides = acad.get("faqGuides")
+    if not isinstance(faq_guides, list) or len(faq_guides) < 26:
+        errors.append("Assistant KB: faqGuides ausente ou incompleto")
+    else:
+        seen_guide_ids: set[str] = set()
+        for guide in faq_guides:
+            gid = str(guide.get("id") or "").strip()
+            if not gid or gid in seen_guide_ids:
+                errors.append(f"Assistant KB: id de faqGuide inválido ou duplicado: {gid!r}")
+            seen_guide_ids.add(gid)
+            if not str(guide.get("title") or "").strip() or not str(guide.get("text") or "").strip():
+                errors.append(f"Assistant KB: faqGuide {gid} sem title ou text")
+            patterns = guide.get("patterns")
+            if not isinstance(patterns, list) or not patterns:
+                errors.append(f"Assistant KB: faqGuide {gid} sem patterns válidos")
+    cfg_text = (ROOT / "apps/assistente/config.js").read_text(encoding="utf-8")
+    if "https://hub-assistente-ifba.felipejuan.workers.dev" not in cfg_text:
+        errors.append("apps/assistente/config.js apiBaseUrl foi alterado")
+except Exception as exc:
+    errors.append(f"Falha ao validar PE/Assistant KB: {exc}")
+
 print(f"Validação concluída: {len(errors)} erro(s), {len(warnings)} aviso(s).")
 for message in warnings[:100]:
     print("AVISO:", message)

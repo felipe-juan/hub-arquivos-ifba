@@ -517,17 +517,67 @@
     return out;
   }
 
-  /** Marca `targetIds` + todos os pré-requisitos diretos/transitivos. `added` = lote exato (para Desfazer). */
-  function markWithPrereqs(fluxData, matrixId, doneIds, targetIds) {
+  /** Marca `targetIds` + todos os pré-requisitos diretos/transitivos.
+   *  `targetIds` passam a ser explícitas; pré-requisitos recém-adicionados são marcados em `nextAuto`. */
+  function markWithPrereqs(fluxData, matrixId, doneIds, targetIds, autoIds) {
     const graph = matrixGraph(fluxData, matrixId);
     const next = new Set(doneIds || []);
+    const nextAuto = new Set([...(autoIds || [])].filter(id => next.has(id)));
+    const targetSet = new Set(targetIds || []);
     const added = [];
+    const autoAdded = [];
     (targetIds || []).forEach(target => {
-      [target, ...transitivePrereqIds(graph, target)].forEach(id => {
-        if (graph.byId.has(id) && !next.has(id)) { next.add(id); added.push(id); }
+      if (graph.byId.has(target)) {
+        nextAuto.delete(target);
+        if (!next.has(target)) { next.add(target); added.push(target); }
+      }
+      transitivePrereqIds(graph, target).forEach(id => {
+        if (graph.byId.has(id) && !next.has(id)) {
+          next.add(id);
+          added.push(id);
+          if (!targetSet.has(id)) {
+            nextAuto.add(id);
+            autoAdded.push(id);
+          }
+        }
       });
     });
-    return { next, added };
+    return { next, added, nextAuto, autoAdded };
+  }
+
+  /** Desmarca `targetIds` e remove automaticamente pré-requisitos que só estavam marcados
+   *  em `autoIds` por causa delas e não são mais exigidos por nenhuma disciplina explícita restante. */
+  function unmarkWithAutoPrereqs(fluxData, matrixId, doneIds, targetIds, autoIds) {
+    const graph = matrixGraph(fluxData, matrixId);
+    const next = new Set(doneIds || []);
+    const nextAuto = new Set([...(autoIds || [])].filter(id => next.has(id)));
+    const removed = [];
+    const autoRemoved = [];
+
+    (targetIds || []).forEach(id => {
+      if (next.has(id)) {
+        next.delete(id);
+        nextAuto.delete(id);
+        removed.push(id);
+      }
+    });
+
+    const keepRequired = new Set();
+    next.forEach(id => {
+      if (nextAuto.has(id)) return;
+      transitivePrereqIds(graph, id).forEach(preId => keepRequired.add(preId));
+    });
+
+    [...nextAuto].forEach(id => {
+      if (!keepRequired.has(id)) {
+        next.delete(id);
+        nextAuto.delete(id);
+        removed.push(id);
+        autoRemoved.push(id);
+      }
+    });
+
+    return { next, nextAuto, removed, autoRemoved };
   }
 
   /** Ids do semestre `semIdx` (0-based) ou de todos os semestres até ele (`upTo`). */
@@ -604,6 +654,7 @@
     matrixGraph,
     transitivePrereqIds,
     markWithPrereqs,
+    unmarkWithAutoPrereqs,
     semesterTargetIds,
     missingAncestorNames,
     partitionCatalog,

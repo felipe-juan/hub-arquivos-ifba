@@ -153,10 +153,58 @@ html.hub-pixel-mode .hero-icon {
 }
 
 @media (max-width: 640px) {
-  .hub-pixel-exit {
+  html.hub-pixel-mode body {
+    font-size: 13px;
+    letter-spacing: -0.03em;
+  }
+  html.hub-pixel-mode .hub-inst-strip {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  html.hub-pixel-mode .hub-inst-kicker,
+  html.hub-pixel-mode .hub-inst-sub,
+  html.hub-pixel-mode .search-topline,
+  html.hub-pixel-mode .section-heading h2 {
+    overflow-wrap: anywhere;
+  }
+  html.hub-pixel-mode .hub-inst-sub {
+    font-size: 0.68rem;
+  }
+  html.hub-pixel-mode .hub-source-chip {
+    font-size: 0.62rem;
+    padding: 3px 6px;
+  }
+  html.hub-pixel-mode .search-shell {
+    padding: 0.6rem;
+  }
+  html.hub-pixel-mode .main-search input {
+    font-size: 0.74rem;
+  }
+  html.hub-pixel-mode .main-search button[type="submit"] {
+    min-width: 48px;
+    padding-inline: 0.45rem;
+    font-size: 0.68rem;
+  }
+  html.hub-pixel-mode .quick-chips button {
+    font-size: 0.66rem;
+    padding: 0.3rem 0.48rem;
+  }
+  html.hub-pixel-mode .section-heading h2 {
+    font-size: 1.05rem;
+  }
+  html.hub-pixel-mode .hub-segmented button,
+  html.hub-pixel-mode .links-controls .secondary-button,
+  html.hub-pixel-mode .links-columns-control select {
+    font-size: 0.66rem;
+    padding-inline: 0.4rem;
+  }
+  html.hub-pixel-mode .recent-item strong {
+    font-size: 0.68rem;
+  }
+  html.hub-pixel-mode .hub-pixel-exit {
     right: 10px;
     bottom: 10px;
     padding: 5px 10px;
-    font-size: 0.66rem;
+    font-size: 0.64rem;
   }
 }

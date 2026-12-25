@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-af35974c";
+const VERSION = "hub-ifba-v0.4.0-e88133b8";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -12,8 +12,8 @@ const CORE = [
   "./offline.html",
   "./document-viewer.html",
   "assets/build/hub-tokens.f1659a1a3a19.css",
-  "assets/build/hub-ui.84d7691e5e03.css",
-  "assets/build/styles.475f7a0b0c29.css",
+  "assets/build/hub-ui.11eea52156b6.css",
+  "assets/build/styles.daf4323a4c25.css",
   "assets/build/data.de558fae8067.js",
   "assets/build/app.f86d9ce896bb.js",
   "assets/build/storage.aade70adc118.js",
@@ -59,7 +59,7 @@ const CORE = [
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.54a650e1f44b.css",
+  "apps/build/fluxogramas-app.1eb4e7f2fedc.css",
   "apps/build/fluxogramas-data.a37b87063d78.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
@@ -70,7 +70,7 @@ const CORE = [
   "./apps/grade/",
   "./apps/grade/index.html",
   "apps/build/grade-app.e80c4d44960d.css",
-  "apps/build/planner-core.6833ba57caf7.js",
+  "apps/build/planner-core.4c698165b484.js",
   "apps/build/grade-app.dba1f1f14c1c.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
@@ -86,7 +86,7 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.f1659a1a3a19.css", "assets/build/hub-ui.84d7691e5e03.css", "assets/build/styles.475f7a0b0c29.css",
+  "assets/build/hub-tokens.f1659a1a3a19.css", "assets/build/hub-ui.11eea52156b6.css", "assets/build/styles.daf4323a4c25.css",
   "assets/build/data.de558fae8067.js", "assets/build/app.f86d9ce896bb.js", "assets/build/storage.aade70adc118.js", "assets/build/design-system.08f449a223fe.js", "assets/build/where-data.a73613f02048.js",
 ]);
 

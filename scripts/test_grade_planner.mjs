@@ -25,11 +25,19 @@ for (const o of offerings) {
   assert.ok(slots.length >= 1, `Falha ao extrair horários de ${o.offerCode}: ${o.discipline}`);
 }
 
-// 2. Multi-day offerings (Probabilidade e Estatística, ACEX I..IV) produce multiple weekday slots
+// 2. PE turmas separated: T3 only on Monday, T4 only on Thursday; ACEX I..IV multi-day
 const probT3 = offerings.find(o => o.code === 'MATV06' && o.discipline.includes('T3'));
-const probSlots = core.parseOfferingSlots(probT3);
-assert.ok(probSlots.some(s => s.day === 'segunda-feira'), 'Probabilidade deve ter aula segunda');
-assert.ok(probSlots.some(s => s.day === 'quinta-feira'), 'Probabilidade deve ter aula quinta');
+const probT4 = offerings.find(o => o.code === 'MATV06' && o.discipline.includes('T4'));
+const probT3Slots = core.parseOfferingSlots(probT3);
+const probT4Slots = core.parseOfferingSlots(probT4);
+assert.ok(probT3Slots.length > 0 && probT3Slots.every(s => s.day === 'segunda-feira'), 'Probabilidade T3 deve ter aula apenas segunda');
+assert.ok(probT4Slots.length > 0 && probT4Slots.every(s => s.day === 'quinta-feira'), 'Probabilidade T4 deve ter aula apenas quinta');
+
+// PE T3 (segunda) + Direito Cibernético (quinta) must NOT clash; PE T4 (quinta) + Direito Cibernético MUST clash
+const dirCib = offerings.find(o => o.code === 'HUM17');
+assert.ok(dirCib, 'Direito Cibernético (HUM17) precisa existir em 2027.1');
+assert.equal(core.detectClashes([probT3, dirCib]).clashes.length, 0, 'PE T3 (segunda) não pode chocar com Direito Cibernético (quinta)');
+assert.equal(core.detectClashes([probT4, dirCib]).clashes.length, 1, 'PE T4 (quinta) deve chocar com Direito Cibernético (quinta)');
 
 const acex1 = offerings.find(o => o.code === 'EXT25');
 const acex1Slots = core.parseOfferingSlots(acex1);
@@ -62,9 +70,9 @@ const evalUnderMin = core.evaluateSchedule([acex1], { prereqMap: prereq2024, com
 assert.equal(evalUnderMin.minDisciplinesWarning, true);
 assert.equal(evalUnderMin.isValidForEnrollment, false);
 
-const probT4 = offerings.find(o => o.code === 'MATV06' && o.discipline.includes('T4'));
 const evalDup = core.evaluateSchedule([probT3, probT4], { prereqMap: prereq2024, completedSet: new Set() });
 assert.equal(evalDup.duplicateDisciplines.length, 1);
+assert.equal(evalDup.clashes.length, 0, 'PE T3 (segunda) e PE T4 (quinta) são duplicadas, mas não chocam em horário');
 
 // 6. Absence budget (75% frequency => 25% max absences on 50-min hours-aula)
 const b60 = core.computeAbsenceBudget(60, 4);

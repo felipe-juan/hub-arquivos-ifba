@@ -50,8 +50,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.f1659a1a3a19.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.84d7691e5e03.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.54a650e1f44b.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.11eea52156b6.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.1eb4e7f2fedc.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css" />
 </head>
 <body>
@@ -111,7 +111,7 @@
 </section>
 </div><div class="toast" id="toast"></div>
 <script src="../build/fluxogramas-data.a37b87063d78.js"></script>
-<script src="../build/planner-core.6833ba57caf7.js"></script>
+<script src="../build/planner-core.4c698165b484.js"></script>
 <script>
 const FLUXOGRAMA_DATA = window.FLUXOGRAMA_DATA;
 if (!FLUXOGRAMA_DATA || !Array.isArray(FLUXOGRAMA_DATA.COURSES) || !FLUXOGRAMA_DATA.DATA) {
@@ -662,8 +662,12 @@ function loadPrefs(){
   state=next;
 }
 function key(){return 'fluxapp:'+state.version}
+function autoKey(){return 'fluxapp:auto:'+state.version}
 function loadDone(){try{return new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch{return new Set()}}
-function saveDone(set){try{localStorage.setItem(key(),JSON.stringify([...set]));syncSharedProgress(set)}catch{}}
+function loadAuto(doneSet){try{const done=doneSet||loadDone();const raw=JSON.parse(localStorage.getItem(autoKey())||'[]');return new Set((Array.isArray(raw)?raw:[]).filter(id=>done.has(id)))}catch{return new Set()}}
+function saveAuto(autoSet,doneSet){try{const done=doneSet||loadDone();localStorage.setItem(autoKey(),JSON.stringify([...(autoSet||[])].filter(id=>done.has(id))))}catch{}}
+function saveDone(set){try{localStorage.setItem(key(),JSON.stringify([...set]));saveAuto(loadAuto(set),set);syncSharedProgress(set)}catch{}}
+function saveProgress(set,autoSet){saveDone(set);saveAuto(autoSet,set)}
 function computeProgressMetrics(doneSet){
   const data=currentData();
   const all=flatDiscs();
@@ -866,12 +870,16 @@ function toast(msg,undo){const t=$('#toast');t.textContent=msg;clearTimeout(toas
   if(undo){const b=document.createElement('button');b.type='button';b.className='toast-undo';b.textContent='Desfazer';b.onclick=()=>{clearTimeout(toastTimer);t.classList.remove('show');undo()};t.append(' · ',b)}
   t.classList.add('show');toastTimer=setTimeout(()=>t.classList.remove('show'),undo?7000:1800)}
 function applyMark(targetIds,label){
-  const core=window.HUB_GRADE_CORE;const cur=loadDone();
-  const {next,added}=core?core.markWithPrereqs(DATA,state.version,cur,targetIds):{next:new Set([...cur,...targetIds]),added:targetIds.filter(i=>!cur.has(i))};
-  if(!added.length){toast('Nada novo para marcar.');return}
-  saveDone(next);renderBoard();
-  const extra=added.length-1;
-  toast(`${label}${extra>0?` + ${extra} pré-requisito${extra>1?'s':''}`:''} marcad${extra>0?'os':'a'} como concluíd${extra>0?'os':'a'}`,()=>{const back=loadDone();added.forEach(i=>back.delete(i));saveDone(back);renderBoard()});
+  const core=window.HUB_GRADE_CORE;const prevDone=loadDone();const prevAuto=loadAuto(prevDone);
+  const res=core?core.markWithPrereqs(DATA,state.version,prevDone,targetIds,prevAuto):{next:new Set([...prevDone,...targetIds]),added:targetIds.filter(i=>!prevDone.has(i)),nextAuto:new Set(prevAuto),autoAdded:[]};
+  if(!res.added.length){toast('Nada novo para marcar.');return}
+  saveProgress(res.next,res.nextAuto);renderBoard();
+  const autoCount=res.autoAdded?res.autoAdded.length:Math.max(0,res.added.length-targetIds.length);
+  const msg=autoCount>0
+    ? `${label} + ${autoCount} pré-requisito${autoCount>1?'s':''} marcad${autoCount>1?'os':'o'}`
+    : `${label} marcada como concluída`;
+  const undoFn=(autoCount>0||res.added.length>1)?()=>{saveProgress(prevDone,prevAuto);renderBoard()}:null;
+  toast(msg,undoFn);
 }
 function renderCourses(){
   const sel=$('#courseSelect');
@@ -942,19 +950,36 @@ function renderBoard(){
     btn.addEventListener('click',e=>{
       e.stopPropagation();
       const id=btn.dataset.toggleDone;
-      const cur=loadDone();
-      if(cur.has(id)){cur.delete(id);saveDone(cur);renderBoard();return}
+      const prevDone=loadDone();
       const hit=flatDiscs().find(x=>x.id===id);
-      applyMark([id],hit?hit.d.name:'Disciplina');
+      const label=hit?hit.d.name:'Disciplina';
+      if(prevDone.has(id)){
+        const prevAuto=loadAuto(prevDone);
+        const core=window.HUB_GRADE_CORE;
+        const res=core&&core.unmarkWithAutoPrereqs
+          ? core.unmarkWithAutoPrereqs(DATA,state.version,prevDone,[id],prevAuto)
+          : (()=>{const next=new Set(prevDone);next.delete(id);const nextAuto=new Set(prevAuto);nextAuto.delete(id);return {next,nextAuto,removed:[id],autoRemoved:[]}})();
+        saveProgress(res.next,res.nextAuto);renderBoard();
+        if(res.autoRemoved.length>0){
+          const n=res.autoRemoved.length;
+          toast(`${label} + ${n} pré-requisito${n>1?'s':''} desmarcad${n>1?'os':'o'}`,()=>{saveProgress(prevDone,prevAuto);renderBoard()});
+        }
+        return;
+      }
+      applyMark([id],label);
     });
   });
   $$('.sem-mark-btn').forEach(btn=>btn.addEventListener('click',e=>{
     e.stopPropagation();
     const si=Number(btn.dataset.semMark);const core=window.HUB_GRADE_CORE;
     if(btn.getAttribute('aria-pressed')==='true'){
-      const cur=loadDone();const ids=core?core.semesterTargetIds(DATA,state.version,si,false):[];
-      const removed=ids.filter(i=>cur.has(i));ids.forEach(i=>cur.delete(i));saveDone(cur);renderBoard();
-      toast(`${si+1}º semestre desmarcado`,()=>{const back=loadDone();removed.forEach(i=>back.add(i));saveDone(back);renderBoard()});
+      const prevDone=loadDone();const prevAuto=loadAuto(prevDone);
+      const ids=core?core.semesterTargetIds(DATA,state.version,si,false):[];
+      const res=core&&core.unmarkWithAutoPrereqs
+        ? core.unmarkWithAutoPrereqs(DATA,state.version,prevDone,ids,prevAuto)
+        : (()=>{const next=new Set(prevDone);ids.forEach(i=>next.delete(i));return {next,nextAuto:new Set(prevAuto),removed:ids,autoRemoved:[]}})();
+      saveProgress(res.next,res.nextAuto);renderBoard();
+      toast(`${si+1}º semestre desmarcado`,()=>{saveProgress(prevDone,prevAuto);renderBoard()});
       return;
     }
     applyMark(core?core.semesterTargetIds(DATA,state.version,si,true):[],`Até o ${si+1}º semestre`);
@@ -1017,7 +1042,7 @@ function renderDocs(){
 function renderAll(){renderCourses();renderVersionSelect();renderMatrixSummary();if(state.query&&state.query.trim())focusSearchResult(false);renderToolbar();renderBoard();renderDetail();if(state.view==='document')renderDocs();else clearPdfPreview();$('#kindFilter').value=state.kind;const s=$('#fluxSearchInput');if(s)s.value=state.query||''}
 $('#fluxSearchInput').addEventListener('input',e=>setFluxQuery(e.target.value,true));$('#fluxSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter')setFluxQuery(e.target.value,true)});$('#fluxSearchClear').onclick=()=>{state.query='';selectedDisc=null;pathMode=false;safeSavePrefs();$('#fluxSearchInput').value='';renderBoard();renderDetail()};$('#kindFilter').onchange=e=>{state.kind=e.target.value;safeSavePrefs();renderBoard()};$('#interactiveBtn').onclick=()=>{state.view='interactive';safeSavePrefs();renderToolbar();renderBoard()};$('#documentBtn').onclick=()=>{state.view='document';clearPdfPreview();safeSavePrefs();renderToolbar();renderDocs();requestAnimationFrame(loadPdfPreview)};
 $('#filterAvailableBtn')?.addEventListener('click',()=>{filterOnlyAvailable=!filterOnlyAvailable;const btn=$('#filterAvailableBtn');btn?.setAttribute('aria-pressed',String(filterOnlyAvailable));btn?.classList.toggle('hub-button--primary',filterOnlyAvailable);btn?.classList.toggle('hub-button--ghost',!filterOnlyAvailable);renderBoard()});
-$('#clearProgressBtn')?.addEventListener('click',()=>{saveDone(new Set());renderBoard();toast('Progresso da matriz limpo.')});
+$('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new Set());renderBoard();toast('Progresso da matriz limpo.')});
 function getSharedThemeMode(){try{return localStorage.getItem('hubThemeMode')||'auto'}catch{return 'auto'}}
 function syncSharedTheme(){const mode=getSharedThemeMode();const resolved=mode==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode}
 syncSharedTheme();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(getSharedThemeMode()==='auto')syncSharedTheme()});window.addEventListener('storage',e=>{if(e.key==='hubThemeMode')syncSharedTheme()});

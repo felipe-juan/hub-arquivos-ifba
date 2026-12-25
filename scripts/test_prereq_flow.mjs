@@ -138,9 +138,52 @@ const veteran = core.markWithPrereqs(flux, M, new Set(), core.semesterTargetIds(
   assert.equal(reconciled.next.size, 3);
 }
 
-// 7) Wiring de UI (Fluxograma: atalho/Desfazer; Montador: bloco de pendências e reconciliação)
+// 7) Smart deselection: auto-selected prerequisites uncheck cleanly; explicit & shared remain
+{
+  // PPC 2024: Gestão e Governança de TI -> auto-selects chain; unchecking clears all auto-selected
+  const govId = idOf('Gestão e Governança de TI');
+  const markGov = core.markWithPrereqs(flux, M, new Set(), [govId], new Set());
+  assert.ok(markGov.autoAdded.length >= 1, 'Gestão e Governança de TI deve auto-marcar pré-requisitos');
+  assert.ok(!markGov.nextAuto.has(govId), 'Disciplina clicada deve ser explícita');
+  markGov.autoAdded.forEach(preId => assert.ok(markGov.nextAuto.has(preId), 'Pré-requisito recém-adicionado deve ser auto'));
+
+  const unmarkGov = core.unmarkWithAutoPrereqs(flux, M, markGov.next, [govId], markGov.nextAuto);
+  assert.equal(unmarkGov.next.size, 0, 'Desmarcar disciplina deve remover seus pré-requisitos auto-selecionados exclusivos');
+  assert.equal(unmarkGov.autoRemoved.length, markGov.autoAdded.length);
+
+  // Explicit course (or legacy localStorage selection with empty autoIds) stays checked
+  const admId = idOf('Administração');
+  const markWithExplicit = core.markWithPrereqs(flux, M, new Set([admId]), [govId], new Set());
+  assert.ok(!markWithExplicit.nextAuto.has(admId), 'Curso explícito/legado nunca vira auto');
+  const unmarkKeepExplicit = core.unmarkWithAutoPrereqs(flux, M, markWithExplicit.next, [govId], markWithExplicit.nextAuto);
+  assert.ok(unmarkKeepExplicit.next.has(admId), 'Curso explicitamente selecionado deve permanecer marcado');
+  assert.ok(!unmarkKeepExplicit.next.has(govId));
+
+  // Shared prerequisite stays checked when another explicit course still requires it
+  const edId = idOf('Estruturas de Dados');
+  const m1 = core.markWithPrereqs(flux, M, new Set(), [lp2], new Set());
+  const m2 = core.markWithPrereqs(flux, M, m1.next, [edId], m1.nextAuto);
+  // Both LP II and Estruturas de Dados depend on LP I -> Algoritmos
+  const u1 = core.unmarkWithAutoPrereqs(flux, M, m2.next, [lp2], m2.nextAuto);
+  assert.ok(!u1.next.has(lp2));
+  assert.ok(u1.next.has(edId));
+  assert.ok(u1.next.has(idOf('Linguagem de Programação I')), 'Pré-requisito compartilhado com outra disciplina explícita deve permanecer');
+  assert.ok(u1.next.has(idOf('Algoritmos e Programação')));
+  const u2 = core.unmarkWithAutoPrereqs(flux, M, u1.next, [edId], u1.nextAuto);
+  assert.equal(u2.next.size, 0, 'Ao desmarcar a última dependente, os pré-requisitos auto-selecionados são limpos');
+
+  // PPC 2017 parity
+  const sems17 = core.listMatrixSemesters(flux, 'bsi2017');
+  const lp2_17 = sems17.flatMap(s => s.courses).find(c => c.normName === N('Linguagem de Programação II')).id;
+  const m17 = core.markWithPrereqs(flux, 'bsi2017', new Set(), [lp2_17], new Set());
+  assert.equal(m17.autoAdded.length, 2, 'PPC 2017 LP II auto-marca LP I e Algoritmos');
+  const u17 = core.unmarkWithAutoPrereqs(flux, 'bsi2017', m17.next, [lp2_17], m17.nextAuto);
+  assert.equal(u17.next.size, 0, 'PPC 2017 desmarca pré-requisitos auto-selecionados');
+}
+
+// 8) Wiring de UI (Fluxograma: atalho/Desfazer/unmarkWithAutoPrereqs; Montador: bloco de pendências e reconciliação)
 const fluxHtml = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/index.html'), 'utf8');
-for (const marker of ['planner-core', 'markWithPrereqs', 'sem-mark-btn', 'Desfazer', 'Marcar até o']) assert.ok(fluxHtml.includes(marker), `fluxograma sem ${marker}`);
+for (const marker of ['planner-core', 'markWithPrereqs', 'unmarkWithAutoPrereqs', 'sem-mark-btn', 'Desfazer', 'Marcar até o']) assert.ok(fluxHtml.includes(marker), `fluxograma sem ${marker}`);
 const gradeJs = fs.readFileSync(path.join(ROOT, 'apps/grade/app.js'), 'utf8');
 for (const marker of ['Pendências de semestres anteriores', 'partitionCatalog', 'Completar pré-requisitos automaticamente', 'próximas disponíveis', 'pendências anteriores']) assert.ok(gradeJs.includes(marker), `montador sem ${marker}`);
 const tokens = fs.readFileSync(path.join(ROOT, 'css/hub-tokens.css'), 'utf8');

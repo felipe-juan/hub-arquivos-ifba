@@ -308,6 +308,23 @@ for (const pageUrl of [
   runnerScript.onload();
   assert.ok(env.body.querySelector(".hub-runner-modal"), "F-Runner modal must open");
   assert.ok(env.body.querySelector("canvas"), "F-Runner canvas must render");
+
+  // Verify F-Runner milestones, endless speed ramp, and post-Formado non-Trancamento copy
+  const runner = env.win.HUB_RUNNER;
+  assert.equal(runner.getMilestone(0).badge, "CALOURO");
+  assert.equal(runner.getMilestone(600).badge, "VETERANO");
+  assert.equal(runner.getMilestone(1400).badge, "FORMANDO");
+  assert.equal(runner.getMilestone(2399).graduated, false);
+  assert.equal(runner.getMilestone(2400).badge, "FORMADO!");
+  assert.equal(runner.getMilestone(2400).graduated, true);
+  assert.equal(runner.getMilestone(3400).badge, "ESPECIALISTA");
+  assert.equal(runner.getMilestone(6000).badge, "DOUTOR TI");
+  assert.ok(runner.computeSpeed(2400) > runner.computeSpeed(600), "Speed must ramp up toward Formado");
+  assert.ok(runner.computeSpeed(5500) > runner.computeSpeed(2400), "Speed must keep escalating past Formado");
+  assert.ok(runner.gameOverCopy(900, 900, true).heading.includes("TRANCAMENTO"), "Pre-Formado crash shows Trancamento");
+  const postGradOver = runner.gameOverCopy(2600, 2600, true);
+  assert.ok(!/trancamento/i.test(postGradOver.heading) && !/trancamento/i.test(postGradOver.sub), "Post-Formado must NEVER show Trancamento");
+
   env.doc.dispatchEvent({ type: "win:keydown", key: "Escape", preventDefault() {} });
   assert.equal(env.body.querySelector(".hub-runner-modal"), null, "Escape must close F-Runner modal cleanly");
   assert.ok(env.stats().canceledRafs >= 1, "Closing F-Runner must cancel RAF loop");
