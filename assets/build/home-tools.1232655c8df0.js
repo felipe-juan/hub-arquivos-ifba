@@ -8,6 +8,335 @@
 
   const { state, usefulLinks, apps, HUB_PREF_KEYS, escapeHtml, resourceIconSvg, linkTargetAttrs, resourceById, isMobileViewport, getGridColumnCount } = ctx;
 
+  const GRADE_DRAFT_KEY = "hubBsiGradeDraftV1";
+  const ATTENDANCE_STORAGE_KEY = "hubBsiAttendanceV1";
+  const DAY_INDEX_KEYS = ["domingo", "segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado"];
+  const DAY_LABELS = {
+    "domingo": "Domingo",
+    "segunda-feira": "Segunda-feira",
+    "terca-feira": "Terça-feira",
+    "quarta-feira": "Quarta-feira",
+    "quinta-feira": "Quinta-feira",
+    "sexta-feira": "Sexta-feira",
+    "sabado": "Sábado",
+  };
+
+  // Marcos críticos oficiais da Graduação no Calendário 2027 (IFBA VCA — Ata 5299965)
+  const CRITICAL_DEADLINES_2027 = [
+    { start: "2027-02-15", end: "2027-02-18", label: "Renovação de matrículas 2027.1", kind: "matricula" },
+    { start: "2027-02-22", end: "2027-02-23", label: "Reajuste de matrículas 2027.1", kind: "matricula" },
+    { start: "2027-03-01", end: "2027-03-01", label: "Início do semestre letivo 2027.1", kind: "periodo" },
+    { start: "2027-03-25", end: "2027-03-27", label: "Recesso de Semana Santa", kind: "feriado" },
+    { start: "2027-03-31", end: "2027-03-31", label: "Limite de trancamento (25%) — 2027.1", kind: "trancamento" },
+    { start: "2027-04-16", end: "2027-04-16", label: "Prazo p/ requerer 1ª Colação de Grau", kind: "colacao" },
+    { start: "2027-04-21", end: "2027-04-21", label: "Feriado — Tiradentes", kind: "feriado" },
+    { start: "2027-05-01", end: "2027-05-01", label: "Feriado — Dia do Trabalho", kind: "feriado" },
+    { start: "2027-05-27", end: "2027-05-27", label: "Feriado — Corpus Christi", kind: "feriado" },
+    { start: "2027-06-18", end: "2027-06-18", label: "Publicação dos horários 2027.2", kind: "planejamento" },
+    { start: "2027-06-21", end: "2027-06-26", label: "Recesso de São João", kind: "feriado" },
+    { start: "2027-07-02", end: "2027-07-02", label: "Feriado — Independência da Bahia", kind: "feriado" },
+    { start: "2027-07-14", end: "2027-07-14", label: "Término das aulas 2027.1", kind: "periodo" },
+    { start: "2027-07-15", end: "2027-07-21", label: "Provas Finais — 2027.1", kind: "avaliacao" },
+    { start: "2027-07-26", end: "2027-07-29", label: "Renovação de matrículas 2027.2", kind: "matricula" },
+    { start: "2027-08-02", end: "2027-08-03", label: "Reajuste de matrículas 2027.2", kind: "matricula" },
+    { start: "2027-08-09", end: "2027-08-09", label: "Início do semestre letivo 2027.2", kind: "periodo" },
+    { start: "2027-08-15", end: "2027-08-15", label: "Feriado — Padroeira de Vitória da Conquista", kind: "feriado" },
+    { start: "2027-09-07", end: "2027-09-07", label: "Feriado — Independência do Brasil", kind: "feriado" },
+    { start: "2027-09-08", end: "2027-09-08", label: "Limite de trancamento (25%) — 2027.2", kind: "trancamento" },
+    { start: "2027-09-24", end: "2027-09-24", label: "Prazo p/ requerer 2ª Colação de Grau", kind: "colacao" },
+    { start: "2027-10-11", end: "2027-10-12", label: "Servidor Público / Padroeira do Brasil", kind: "feriado" },
+    { start: "2027-10-18", end: "2027-10-23", label: "SACTEC IFBA", kind: "evento" },
+    { start: "2027-11-02", end: "2027-11-02", label: "Feriado — Finados", kind: "feriado" },
+    { start: "2027-11-09", end: "2027-11-09", label: "Feriado — Aniversário de Vitória da Conquista", kind: "feriado" },
+    { start: "2027-11-15", end: "2027-11-15", label: "Feriado — Proclamação da República", kind: "feriado" },
+    { start: "2027-11-20", end: "2027-11-20", label: "Feriado — Dia da Consciência Negra", kind: "feriado" },
+    { start: "2027-12-15", end: "2027-12-15", label: "Término das aulas 2027.2", kind: "periodo" },
+    { start: "2027-12-16", end: "2027-12-22", label: "Provas Finais — 2027.2", kind: "avaliacao" },
+  ];
+
+  let academicCachePromise = null;
+  function loadAcademicOfferings() {
+    if (!academicCachePromise) {
+      academicCachePromise = fetch("apps/assistente/offline-academic.json", { cache: "default" })
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => (Array.isArray(json?.offerings) ? json.offerings : []))
+        .catch(() => []);
+    }
+    return academicCachePromise;
+  }
+
+  function parseLocalIsoDate(iso) {
+    const [y, m, d] = String(iso || "").split("-").map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d);
+  }
+
+  function formatShortBrDate(iso) {
+    const dt = parseLocalIsoDate(iso);
+    if (!dt) return "";
+    return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function normDay(raw) {
+    const clean = String(raw || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    if (clean.startsWith("seg")) return "segunda-feira";
+    if (clean.startsWith("ter")) return "terca-feira";
+    if (clean.startsWith("qua")) return "quarta-feira";
+    if (clean.startsWith("qui")) return "quinta-feira";
+    if (clean.startsWith("sex")) return "sexta-feira";
+    if (clean.startsWith("sab")) return "sabado";
+    if (clean.startsWith("dom")) return "domingo";
+    return clean;
+  }
+
+  function readSavedGradeCodes() {
+    const raw = window.HUB_STORAGE ? window.HUB_STORAGE.getJson(GRADE_DRAFT_KEY, null) : null;
+    const payload = raw && typeof raw === "object" && "data" in raw && typeof raw.v === "number" ? raw.data : raw;
+    return Array.isArray(payload?.selectedCodes) ? payload.selectedCodes.filter(Boolean) : [];
+  }
+
+  function nextUpcomingDeadline(now = new Date()) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const MS_DAY = 86400000;
+    for (const ev of CRITICAL_DEADLINES_2027) {
+      const start = parseLocalIsoDate(ev.start);
+      const end = parseLocalIsoDate(ev.end || ev.start);
+      if (!start || !end) continue;
+      if (end < today) continue;
+      const diff = Math.round((start - today) / MS_DAY);
+      if (diff > 180) return null;
+      let badge;
+      if (diff <= 0) badge = ev.end && ev.end !== ev.start ? "Em andamento" : "Hoje";
+      else if (diff === 1) badge = "Amanhã";
+      else badge = `em ${diff} dias`;
+      const dateStr = ev.end && ev.end !== ev.start
+        ? `${formatShortBrDate(ev.start)}–${formatShortBrDate(ev.end)}`
+        : formatShortBrDate(ev.start);
+      return { ...ev, diff, badge, dateStr };
+    }
+    return null;
+  }
+
+  async function setupHojeNoIfba() {
+    const host = document.getElementById("hojeNoIfba");
+    if (!host) return;
+    const now = new Date();
+    const todayKey = DAY_INDEX_KEYS[now.getDay()] || "domingo";
+    const todayLabel = DAY_LABELS[todayKey] || "Hoje";
+    const deadline = nextUpcomingDeadline(now);
+    const savedCodes = readSavedGradeCodes();
+
+    let todayClasses = [];
+    if (savedCodes.length) {
+      const offerings = await loadAcademicOfferings();
+      const codeSet = new Set(savedCodes);
+      todayClasses = offerings.filter(off => {
+        if (!codeSet.has(off.offerCode)) return false;
+        const days = Array.isArray(off.days) && off.days.length ? off.days : (off.day ? [off.day] : []);
+        return days.some(d => normDay(d) === todayKey);
+      });
+    }
+
+    if (!deadline && !savedCodes.length) {
+      host.hidden = true;
+      return;
+    }
+
+    const classesHtml = savedCodes.length
+      ? (todayClasses.length
+        ? `<div class="hoje-ifba-classes">
+            <span class="hoje-ifba-kicker">Sua grade hoje (${escapeHtml(todayLabel)})</span>
+            <div class="hoje-ifba-pills">
+              ${todayClasses.map(item => {
+                const roomText = item.room && !/n[aã]o informada/i.test(item.room) ? ` · ${item.room}` : "";
+                const timeText = item.hours || "18h30–22h";
+                return `<span class="hoje-class-pill"><strong>${escapeHtml(item.discipline)}</strong><small>${escapeHtml(timeText)}${escapeHtml(roomText)}</small></span>`;
+              }).join("")}
+            </div>
+          </div>`
+        : `<div class="hoje-ifba-classes">
+            <span class="hoje-ifba-kicker">Sua grade hoje (${escapeHtml(todayLabel)})</span>
+            <span class="hoje-empty-note">Sem aulas na sua grade hoje (${savedCodes.length} disciplina${savedCodes.length === 1 ? "" : "s"} salva${savedCodes.length === 1 ? "" : "s"}).</span>
+          </div>`)
+      : "";
+
+    const deadlineHtml = deadline
+      ? `<div class="hoje-ifba-deadline">
+          <span class="hoje-ifba-kicker">Próximo marco · Calendário 2027</span>
+          <div class="hoje-deadline-row">
+            <span class="hoje-deadline-badge">${escapeHtml(deadline.badge)}</span>
+            <strong>${escapeHtml(deadline.label)}</strong>
+            <span class="hoje-deadline-date">${escapeHtml(deadline.dateStr)}</span>
+          </div>
+        </div>`
+      : "";
+
+    host.innerHTML = `
+      <div class="hoje-ifba-head">
+        <h2 id="hojeIfbaTitle" class="hoje-ifba-title">Hoje no IFBA</h2>
+        <div class="hoje-ifba-links">
+          <a class="hoje-ifba-link" href="apps/grade/" target="_blank" rel="noopener noreferrer">${savedCodes.length ? "Ver grade" : "Montar grade"} ↗</a>
+          <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário 2027 ↗</a>
+        </div>
+      </div>
+      <div class="hoje-ifba-body">
+        ${classesHtml}
+        ${deadlineHtml}
+      </div>
+    `;
+    host.hidden = false;
+  }
+
+  function setupAttendanceTracker(lessonsRatio, maxAbsencePct) {
+    const listEl = document.getElementById("attendanceCourseList");
+    const formEl = document.getElementById("attendanceAddForm");
+    const nameInput = document.getElementById("attendanceCourseName");
+    const chSelect = document.getElementById("attendanceCourseCh");
+    const importBtn = document.getElementById("attendanceImportBtn");
+    const statusEl = document.getElementById("attendanceImportStatus");
+    if (!listEl) return;
+
+    function readEntries() {
+      const raw = window.HUB_STORAGE
+        ? window.HUB_STORAGE.getVersioned(ATTENDANCE_STORAGE_KEY, 1, [])
+        : [];
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(item => item && typeof item.name === "string" && item.name.trim())
+        .map(item => ({
+          id: String(item.id || item.name),
+          name: item.name.trim().slice(0, 80),
+          ch: [30, 45, 60, 75, 90].includes(Number(item.ch)) ? Number(item.ch) : 60,
+          absences: Math.max(0, Math.floor(Number(item.absences) || 0)),
+        }));
+    }
+
+    function saveEntries(entries) {
+      if (window.HUB_STORAGE) window.HUB_STORAGE.setVersioned(ATTENDANCE_STORAGE_KEY, 1, entries);
+    }
+
+    function setStatus(msg) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.hidden = !msg;
+    }
+
+    let entries = readEntries();
+
+    function render() {
+      if (!entries.length) {
+        const hasGrade = readSavedGradeCodes().length > 0;
+        listEl.innerHTML = `<p class="attendance-empty">${hasGrade
+          ? "Você tem uma grade salva no Montador — clique em <strong>Importar da minha grade</strong> ou adicione uma disciplina acima."
+          : "Nenhuma disciplina adicionada ainda. Adicione suas disciplinas acima ou monte sua grade em <strong>Montador de Grade</strong> para importar em 1 clique."}</p>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(item => {
+        const total = Math.round(item.ch * lessonsRatio);
+        const maxAbs = Math.floor(total * maxAbsencePct);
+        const rem = maxAbs - item.absences;
+        const pct = Math.max(0, ((total - item.absences) / total) * 100);
+        const tone = rem < 0 ? "danger" : rem <= 4 ? "warn" : "ok";
+        const marginText = rem < 0
+          ? `Reprovado por falta (${item.absences}/${maxAbs})`
+          : `Restam ${rem} aula${rem === 1 ? "" : "s"} (teto ${maxAbs})`;
+        return `
+          <div class="attendance-item is-${tone}" data-att-id="${escapeHtml(item.id)}">
+            <div class="attendance-item-info">
+              <div class="attendance-item-title">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span class="attendance-ch-pill">${item.ch}h · ${total} aulas</span>
+              </div>
+              <div class="attendance-item-meta">
+                <span class="attendance-pct">${pct.toFixed(1).replace(".", ",")}% presença</span>
+                <span class="attendance-margin">${escapeHtml(marginText)}</span>
+              </div>
+            </div>
+            <div class="attendance-item-actions">
+              <button type="button" class="attendance-step-btn" data-att-dec="${escapeHtml(item.id)}" aria-label="Remover 1 falta de ${escapeHtml(item.name)}" ${item.absences <= 0 ? "disabled" : ""}>−1</button>
+              <span class="attendance-count" aria-label="Faltas acumuladas">${item.absences}</span>
+              <button type="button" class="attendance-step-btn attendance-step-plus" data-att-inc="${escapeHtml(item.id)}" aria-label="Adicionar 1 falta em ${escapeHtml(item.name)}">+1 falta</button>
+              <button type="button" class="attendance-util-btn" data-att-reset="${escapeHtml(item.id)}" aria-label="Zerar faltas de ${escapeHtml(item.name)}" title="Zerar faltas">↺</button>
+              <button type="button" class="attendance-util-btn" data-att-remove="${escapeHtml(item.id)}" aria-label="Remover ${escapeHtml(item.name)}" title="Remover disciplina">×</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    listEl.addEventListener("click", event => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      const inc = btn.dataset.attInc;
+      const dec = btn.dataset.attDec;
+      const rst = btn.dataset.attReset;
+      const rem = btn.dataset.attRemove;
+      if (inc) {
+        const found = entries.find(e => e.id === inc);
+        if (found) found.absences += 1;
+      } else if (dec) {
+        const found = entries.find(e => e.id === dec);
+        if (found) found.absences = Math.max(0, found.absences - 1);
+      } else if (rst) {
+        const found = entries.find(e => e.id === rst);
+        if (found) found.absences = 0;
+      } else if (rem) {
+        entries = entries.filter(e => e.id !== rem);
+      } else {
+        return;
+      }
+      saveEntries(entries);
+      render();
+    });
+
+    formEl?.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = String(nameInput?.value || "").trim();
+      if (!name) { nameInput?.focus(); return; }
+      const ch = Number(chSelect?.value) || 60;
+      const id = `manual:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 6)}`;
+      entries.push({ id, name: name.slice(0, 80), ch, absences: 0 });
+      saveEntries(entries);
+      if (nameInput) nameInput.value = "";
+      setStatus(`Disciplina "${name}" adicionada.`);
+      render();
+    });
+
+    importBtn?.addEventListener("click", async () => {
+      const savedCodes = readSavedGradeCodes();
+      if (!savedCodes.length) {
+        setStatus("Nenhuma grade salva encontrada. Selecione suas turmas no Montador de Grade primeiro.");
+        return;
+      }
+      const offerings = await loadAcademicOfferings();
+      const codeSet = new Set(savedCodes);
+      const matched = offerings.filter(o => codeSet.has(o.offerCode));
+      if (!matched.length) {
+        setStatus("Não foi possível carregar as turmas salvas offline.");
+        return;
+      }
+      const existingIds = new Set(entries.map(e => e.id));
+      let added = 0;
+      for (const off of matched) {
+        const id = `grade:${off.offerCode}`;
+        if (existingIds.has(id)) continue;
+        const credits = Number(off.credits) || 4;
+        const rawCh = credits * 15;
+        const ch = [30, 45, 60, 75, 90].includes(rawCh) ? rawCh : 60;
+        entries.push({ id, name: off.discipline, ch, absences: 0 });
+        existingIds.add(id);
+        added += 1;
+      }
+      saveEntries(entries);
+      render();
+      setStatus(added > 0
+        ? `${added} disciplina${added === 1 ? "" : "s"} importada${added === 1 ? "" : "s"} da sua grade salva.`
+        : "Todas as disciplinas da sua grade já estão na lista.");
+    });
+
+    render();
+  }
+
   function resolveLinkedResource(id) {
     return resourceById(id) || usefulLinks.find(item => item.id === id) || apps.find(item => item.id === id);
   }
@@ -351,12 +680,14 @@
       capOut.innerHTML = `CAP estimado: <strong>${formatGrade(cap)}</strong> (${formatGrade(vals[0] * vals[1])} − ${formatGrade(rpf * vals[3])}).`;
     }
     capIds.forEach(id => document.getElementById(id)?.addEventListener("input", updateHomeCap));
+    setupAttendanceTracker(lessonsRatio, maxAbsencePct);
   }
 
   let initialized = false;
   function init() {
     if (initialized) return;
     initialized = true;
+    setupHojeNoIfba();
     setupCalculators();
     setupWhereResolve();
     buildFinalExamTable();

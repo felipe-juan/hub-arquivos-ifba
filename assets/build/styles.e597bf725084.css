@@ -4403,6 +4403,295 @@ html[data-theme="light"] .thumb-document canvas {
   }
 }
 
+/* Hoje no IFBA — compact night-shift routine strip on Home */
+.hoje-ifba-strip {
+  margin-bottom: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-md);
+  background: var(--ifba-surface);
+  display: grid;
+  gap: 0.5rem;
+}
+.hoje-ifba-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.hoje-ifba-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ifba-primary);
+}
+.hoje-ifba-links {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.hoje-ifba-link {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ifba-muted);
+  text-decoration: none;
+  padding: 0.2rem 0.48rem;
+  border: 1px solid var(--ifba-border);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-surface-2);
+}
+.hoje-ifba-link:hover,
+.hoje-ifba-link:focus-visible {
+  color: var(--ifba-ink);
+  border-color: var(--ifba-primary);
+}
+.hoje-ifba-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.1rem;
+  flex-wrap: wrap;
+}
+.hoje-ifba-classes,
+.hoje-ifba-deadline {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.hoje-ifba-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ifba-muted);
+}
+.hoje-ifba-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.hoje-class-pill {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid var(--ifba-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-surface-2);
+  font-size: 0.78rem;
+  color: var(--ifba-ink);
+  max-width: 100%;
+}
+.hoje-class-pill small {
+  font-size: 0.7rem;
+  color: var(--ifba-muted);
+}
+.hoje-empty-note {
+  font-size: 0.8rem;
+  color: var(--ifba-muted);
+}
+.hoje-deadline-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--ifba-ink);
+}
+.hoje-deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--ifba-primary);
+  background: var(--ifba-primary-soft);
+  color: var(--ifba-primary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.hoje-deadline-date {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ifba-muted);
+}
+
+/* Per-course persistent attendance tracker (Faltas 75%) */
+.attendance-tracker-card {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.7rem;
+}
+.attendance-tracker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.attendance-add-form {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.attendance-name-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.attendance-ch-field {
+  flex: 0 1 155px;
+  min-width: 130px;
+}
+.attendance-add-form input,
+.attendance-add-form select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--ifba-input-border);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-input-bg);
+  color: var(--ifba-ink);
+  font: inherit;
+  font-size: 0.84rem;
+}
+.attendance-status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ifba-primary);
+  font-weight: 600;
+}
+.attendance-empty {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px dashed var(--ifba-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ifba-muted);
+  font-size: 0.82rem;
+}
+.attendance-course-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.attendance-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ifba-border);
+  border-left: 3px solid var(--ifba-primary);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-surface-2);
+}
+.attendance-item.is-warn {
+  border-left-color: var(--ifba-warn);
+}
+.attendance-item.is-danger {
+  border-left-color: var(--ifba-danger);
+  background: var(--ifba-danger-soft);
+}
+.attendance-item-info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.attendance-item-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--ifba-ink);
+}
+.attendance-ch-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--ifba-border-strong);
+  background: var(--ifba-surface);
+  color: var(--ifba-muted);
+}
+.attendance-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+.attendance-pct {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ifba-ink);
+}
+.attendance-margin {
+  color: var(--ifba-muted);
+}
+.attendance-item.is-warn .attendance-margin {
+  color: var(--ifba-warn);
+  font-weight: 700;
+}
+.attendance-item.is-danger .attendance-margin {
+  color: var(--ifba-danger);
+  font-weight: 700;
+}
+.attendance-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.attendance-step-btn,
+.attendance-util-btn {
+  min-height: 36px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--ifba-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-surface);
+  color: var(--ifba-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.attendance-step-plus {
+  border-color: var(--ifba-primary);
+  background: var(--ifba-primary-soft);
+  color: var(--ifba-primary);
+}
+.attendance-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.attendance-count {
+  min-width: 28px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ifba-ink);
+}
+@media (max-width: 640px) {
+  .hoje-ifba-strip {
+    padding: 0.55rem 0.68rem;
+  }
+  .attendance-step-btn,
+  .attendance-util-btn {
+    min-height: 40px;
+    padding: 0.35rem 0.65rem;
+  }
+  .attendance-add-form .secondary-button {
+    min-height: 40px;
+    flex: 1 1 100%;
+  }
+}
+
 /* Guarantee hidden attribute everywhere without specificity wars */
 .cards-grid > .resource-card {
   content-visibility: auto;

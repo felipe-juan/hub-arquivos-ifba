@@ -143,33 +143,68 @@ if (fs.existsSync(workerPath)) {
   assert.equal(optRes.status, 204);
   assert.equal(optRes.headers.get('access-control-allow-origin'), 'https://felipe-juan.github.io');
 
-  // Fallback message records anonymously in feedback_radar
+  // Fallback message records anonymously in feedback_radar AND logs full Q&A in query_logs via waitUntil
+  const waitPromises = [];
   const fbMsgRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.1' },
     body: JSON.stringify({ message: 'zzzzzxxyyzz desconhecido 999' }),
-  }), env);
+  }), env, { waitUntil(p) { waitPromises.push(p); } });
   assert.equal(fbMsgRes.status, 200);
+  const fbJson = await fbMsgRes.json();
+  await Promise.all(waitPromises);
   assert.ok(inserts.some(i => i.sql.includes('feedback_radar') && i.args[2] === 'fallback'), 'Fallback query must record in feedback_radar');
+  const qaLog = inserts.find(i => i.sql.includes('INSERT INTO query_logs') && i.sql.includes('response_text'));
+  assert.ok(qaLog, 'Worker must log full Q&A pair (response_text, is_fallback, disambiguated) into query_logs');
+  assert.equal(qaLog.args[6], 1, 'Fallback query must set is_fallback = 1');
+  assert.ok(typeof qaLog.args[5] === 'string' && qaLog.args[5].length > 0 && qaLog.args[5].length <= 3000, 'Logged response_text must be non-empty and <= 3000 chars');
 
-  // Helpful (👍) MUST NOT write to feedback_radar
+  // Ambiguous query must set disambiguated = 1 in query_logs
+  const ambigWaits = [];
+  const ambigRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.1' },
+    body: JSON.stringify({ message: 'estagio' }),
+  }), env, { waitUntil(p) { ambigWaits.push(p); } });
+  assert.equal(ambigRes.status, 200);
+  await Promise.all(ambigWaits);
+  assert.ok(
+    inserts.some(i => i.sql.includes('INSERT INTO query_logs') && i.sql.includes('disambiguated') && i.args[7] === 1),
+    'Ambiguous query must set disambiguated = 1 in query_logs'
+  );
+
+  // Helpful (👍) MUST NOT write to feedback_radar, but updates query_logs.feedback when messageId is supplied
   const beforeUp = inserts.filter(i => i.sql.includes('feedback_radar')).length;
+  const upWaits = [];
+  const fbMsgId = fbJson.replies?.[0]?.id;
+  assert.ok(fbMsgId, 'Worker reply must carry an id for feedback linking');
   const upRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/feedback', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.2' },
-    body: JSON.stringify({ value: 'helpful', query: 'calendario 2027' }),
-  }), env);
+    body: JSON.stringify({ value: 'helpful', query: 'calendario 2027', messageId: fbMsgId }),
+  }), env, { waitUntil(p) { upWaits.push(p); } });
   assert.equal(upRes.status, 200);
+  await Promise.all(upWaits);
   assert.equal(inserts.filter(i => i.sql.includes('feedback_radar')).length, beforeUp, 'Upvote must NOT write to feedback_radar');
+  assert.ok(
+    inserts.some(i => i.sql.includes('UPDATE query_logs SET feedback = ? WHERE message_id = ?') && i.args[0] === 'helpful' && i.args[1] === fbMsgId),
+    'Helpful feedback must update query_logs.feedback by message_id'
+  );
 
-  // Not-helpful (👎) MUST write anonymously to feedback_radar
+  // Not-helpful (👎) MUST write anonymously to feedback_radar AND update query_logs.feedback
+  const downWaits = [];
   const downRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/feedback', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.2' },
-    body: JSON.stringify({ value: 'not-helpful', query: 'sala de SO', matched: true, reasonCode: 'outdated', comment: 'Mudou para Lab 2' }),
-  }), env);
+    body: JSON.stringify({ value: 'not-helpful', query: 'sala de SO', messageId: 'msg-test-down', matched: true, reasonCode: 'outdated', comment: 'Mudou para Lab 2' }),
+  }), env, { waitUntil(p) { downWaits.push(p); } });
   assert.equal(downRes.status, 200);
+  await Promise.all(downWaits);
   assert.ok(inserts.some(i => i.sql.includes('feedback_radar') && i.args[2] === 'downvote' && i.args[0] === 'sala de SO'));
+  assert.ok(
+    inserts.some(i => i.sql.includes('UPDATE query_logs SET feedback = ? WHERE message_id = ?') && i.args[0] === 'not-helpful' && i.args[1] === 'msg-test-down'),
+    'Downvote feedback must update query_logs.feedback by message_id'
+  );
 
   // /api/reports validation & insert
   const badRep = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/reports', {

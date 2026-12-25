@@ -2,7 +2,7 @@
   "version": "0.4.0",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.639e5b1be5ae.js",
+    "app.js": "assets/build/app.1f0e2b88d4d3.js",
     "apps/barema/app.css": "apps/build/barema-app.2ef64e2659a3.css",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.3e08590f218f.js",
     "apps/calendario/app.css": "apps/build/calendario-app.9a6134856e64.css",
@@ -25,7 +25,7 @@
     "js/experience.js": "assets/build/experience.1b5e74a5e7e9.js",
     "js/home-directory.js": "assets/build/home-directory.8c8b3eb015da.js",
     "js/home-preview-modal.js": "assets/build/home-preview-modal.af27ca167808.js",
-    "js/home-tools.js": "assets/build/home-tools.421559d89247.js",
+    "js/home-tools.js": "assets/build/home-tools.1232655c8df0.js",
     "js/pdf-runtime.js": "assets/build/pdf-runtime.cf990fb0fd4a.js",
     "js/performance-monitor.js": "assets/build/performance-monitor.fc01eeddbd53.js",
     "js/search-engine.js": "assets/build/search-engine.241e64c24623.js",
@@ -33,6 +33,6 @@
     "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
     "js/storage.js": "assets/build/storage.788158b25090.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.cf7b43ddfdd1.css"
+    "styles.css": "assets/build/styles.e597bf725084.css"
   }
 }

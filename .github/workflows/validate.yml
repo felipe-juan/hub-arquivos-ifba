@@ -103,3 +103,18 @@ jobs:
           python3 -m compileall -q scripts
           bash -n scripts/update_documents_and_publish.sh
           bash -n scripts/vendor_doom_assets.sh
+
+  visual-smoke:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright & Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run visual & runtime smoke suite (360px & 1280px, Dark/Light/Pixel)
+        run: npm run test:smoke

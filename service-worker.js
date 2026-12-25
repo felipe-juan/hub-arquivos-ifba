@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.4.0-48edc7be";
+const VERSION = "hub-ifba-v0.4.0-2c4eb476";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -13,13 +13,13 @@ const CORE = [
   "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css",
   "assets/build/hub-ui.86fa6ffe56a7.css",
-  "assets/build/styles.cf7b43ddfdd1.css",
+  "assets/build/styles.e597bf725084.css",
   "assets/build/data.de558fae8067.js",
-  "assets/build/app.639e5b1be5ae.js",
+  "assets/build/app.1f0e2b88d4d3.js",
   "assets/build/storage.788158b25090.js",
   "assets/build/design-system.76bf899e7e64.js",
   "assets/build/where-data.a73613f02048.js",
-  "assets/build/home-tools.421559d89247.js",
+  "assets/build/home-tools.1232655c8df0.js",
   "assets/build/home-preview-modal.af27ca167808.js",
   "assets/build/home-directory.8c8b3eb015da.js",
   "./js/meu-bsi.js",
@@ -92,8 +92,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.86fa6ffe56a7.css", "assets/build/styles.cf7b43ddfdd1.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.639e5b1be5ae.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.76bf899e7e64.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.86fa6ffe56a7.css", "assets/build/styles.e597bf725084.css",
+  "assets/build/data.de558fae8067.js", "assets/build/app.1f0e2b88d4d3.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.76bf899e7e64.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
@@ -212,10 +212,18 @@ async function networkFirst(request, cacheName, fallback = null, maxEntries = 0,
     return response;
   } catch (_) {
     const cache = await caches.open(cacheName);
-    const staticCache = fallback ? await caches.open(STATIC_CACHE) : null;
-    return (await cache.match(request))
-      || (fallback ? (await staticCache.match(fallback)) || (await staticCache.match(fallback, { ignoreSearch: true })) || (await staticCache.match("./offline.html")) : null)
-      || Response.error();
+    const staticCache = await caches.open(STATIC_CACHE);
+    const cachedMatch = (await cache.match(request))
+      || (await staticCache.match(request))
+      || (await staticCache.match(request, { ignoreSearch: true }));
+    if (cachedMatch) return cachedMatch;
+    if (fallback) {
+      return (await staticCache.match(fallback))
+        || (await staticCache.match(fallback, { ignoreSearch: true }))
+        || (await staticCache.match("./offline.html"))
+        || Response.error();
+    }
+    return Response.error();
   }
 }
 
@@ -246,8 +254,8 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (/\/VERSION$/i.test(url.pathname)) { event.respondWith(networkFirst(new Request(request, { cache: "no-store" }), METADATA_CACHE, null, 2, event, 4000)); return; }
-  if (isMetadata(url) || /\/(?:offline-data|offline-academic|hub-registry|apps-registry|hub-academic-search)\.json$/i.test(url.pathname)) {
-    event.respondWith(staleWhileRevalidate(request, METADATA_CACHE, 32, event));
+  if (isMetadata(url) || /\/(?:data\/[^/]+|offline-data|offline-academic|hub-registry|apps-registry|hub-academic-search)\.json$/i.test(url.pathname)) {
+    event.respondWith(networkFirst(request, METADATA_CACHE, null, 32, event, 3500));
     return;
   }
   if (isThumbnail(url)) { event.respondWith(cacheFirst(request, IMAGE_CACHE, 120, event)); return; }

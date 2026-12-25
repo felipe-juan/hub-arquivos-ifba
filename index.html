@@ -61,8 +61,8 @@
     }
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
-  <meta name="theme-color" content="#14532d" />
-  <link rel="manifest" href="manifest.webmanifest?v=80fb8be8" />
+  <meta name="theme-color" content="#0C0F0D" />
+  <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=91720df4" />
@@ -90,7 +90,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="assets/build/hub-ui.86fa6ffe56a7.css" />
-  <link rel="stylesheet" href="assets/build/styles.cf7b43ddfdd1.css" />
+  <link rel="stylesheet" href="assets/build/styles.e597bf725084.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body class="hub-home-page">
@@ -119,6 +119,7 @@
         <a class="hub-source-chip" href="https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g" target="_blank" rel="noopener noreferrer">Horários 2027.1 ↗</a>
       </div>
     </div>
+    <section id="hojeNoIfba" class="hoje-ifba-strip" aria-labelledby="hojeIfbaTitle" hidden></section>
     <section id="buscar" class="search-home section" data-nav-section>
       <div class="search-recent-layout">
       <div class="search-shell search-first">
@@ -410,6 +411,34 @@
             <div class="result-box result-neutral" id="homeCapResult" aria-live="polite">Preencha CRE, ND, RPF e NS para calcular seu CAP.</div>
             <p class="calc-note">Dica: use o <a href="apps/grade/" target="_blank" rel="noopener noreferrer">Montador de Grade BSI</a> para montar toda a sua semana 2027.1 sem choques.</p>
           </article>
+          <article class="tool-card attendance-tracker-card" id="attendanceTrackerCard">
+            <div class="attendance-tracker-head">
+              <div>
+                <h3>Minhas faltas por disciplina (75%)</h3>
+                <p>Controle rápido salvo neste navegador — toque em <strong>+1 falta</strong> a cada hora-aula perdida (1 noite cheia = 4 aulas).</p>
+              </div>
+              <button type="button" class="secondary-button" id="attendanceImportBtn">Importar da minha grade</button>
+            </div>
+            <form id="attendanceAddForm" class="attendance-add-form" autocomplete="off">
+              <label class="attendance-name-field">
+                <span class="sr-only">Nome da disciplina</span>
+                <input type="text" id="attendanceCourseName" placeholder="Adicionar disciplina (ex.: Estruturas de Dados)" maxlength="80" />
+              </label>
+              <label class="attendance-ch-field">
+                <span class="sr-only">Carga horária</span>
+                <select id="attendanceCourseCh" aria-label="Carga horária da disciplina">
+                  <option value="60">60h (teto 18)</option>
+                  <option value="30">30h (teto 9)</option>
+                  <option value="45">45h (teto 13)</option>
+                  <option value="75">75h (teto 22)</option>
+                  <option value="90">90h (teto 27)</option>
+                </select>
+              </label>
+              <button type="submit" class="secondary-button">+ Adicionar</button>
+            </form>
+            <p id="attendanceImportStatus" class="attendance-status" role="status" aria-live="polite" hidden></p>
+            <div id="attendanceCourseList" class="attendance-course-list" aria-live="polite"></div>
+          </article>
         </div>
       </div>
 
@@ -518,7 +547,7 @@
   <script defer src="assets/build/data.de558fae8067.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
   <script defer src="assets/build/design-system.76bf899e7e64.js"></script>
-  <script defer src="assets/build/app.639e5b1be5ae.js"></script>
+  <script defer src="assets/build/app.1f0e2b88d4d3.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="sidebar/sidebar.js?v=a5c5f4f9"></script>

@@ -309,18 +309,33 @@ for (const pageUrl of [
   assert.ok(env.body.querySelector(".hub-runner-modal"), "F-Runner modal must open");
   assert.ok(env.body.querySelector("canvas"), "F-Runner canvas must render");
 
-  // Verify F-Runner milestones, endless speed ramp, and post-Formado non-Trancamento copy
+  // Verify F-Runner progressive milestones, HUD formatting (zero undefined/NaN), endless speed ramp, and post-Formado non-Trancamento copy
   const runner = env.win.HUB_RUNNER;
   assert.equal(runner.getMilestone(0).badge, "CALOURO");
-  assert.equal(runner.getMilestone(600).badge, "VETERANO");
-  assert.equal(runner.getMilestone(1400).badge, "FORMANDO");
-  assert.equal(runner.getMilestone(2399).graduated, false);
-  assert.equal(runner.getMilestone(2400).badge, "FORMADO!");
-  assert.equal(runner.getMilestone(2400).graduated, true);
-  assert.equal(runner.getMilestone(3400).badge, "ESPECIALISTA");
-  assert.equal(runner.getMilestone(6000).badge, "DOUTOR TI");
-  assert.ok(runner.computeSpeed(2400) > runner.computeSpeed(600), "Speed must ramp up toward Formado");
-  assert.ok(runner.computeSpeed(5500) > runner.computeSpeed(2400), "Speed must keep escalating past Formado");
+  assert.equal(runner.getMilestone(0).nextScore, 180);
+  assert.equal(runner.getMilestone(180).badge, "2º SEMESTRE");
+  assert.equal(runner.getMilestone(480).badge, "VETERANO");
+  assert.equal(runner.getMilestone(900).badge, "ESTAGIÁRIO");
+  assert.equal(runner.getMilestone(1450).badge, "FORMANDO");
+  assert.equal(runner.getMilestone(2199).graduated, false);
+  assert.equal(runner.getMilestone(2200).badge, "FORMADO!");
+  assert.equal(runner.getMilestone(2200).graduated, true);
+  assert.equal(runner.getMilestone(3100).badge, "PÓS-GRADUADO");
+  assert.equal(runner.getMilestone(4200).badge, "MESTRE SI");
+  assert.equal(runner.getMilestone(5500).badge, "DOUTOR TI");
+  assert.equal(runner.getMilestone(7000).badge, "LENDA BSI");
+  assert.equal(runner.getMilestone(8600).badge, "LENDA +1");
+  for (const pts of [0, 1, 179, 180, 480, 900, 1450, 2199, 2200, 3100, 4200, 5500, 7000, 8600, 12500]) {
+    const ms = runner.getMilestone(pts);
+    assert.ok(Number.isFinite(ms.nextScore) && ms.nextScore > ms.score, `nextScore must be valid at ${pts}`);
+    assert.ok(typeof ms.nextBadge === "string" && ms.nextBadge.length > 0, `nextBadge must be valid at ${pts}`);
+    const hud = runner.formatHudGoal(ms);
+    const foot = runner.formatFooterHint(ms, 0, "");
+    assert.ok(!/undefined|nan/i.test(hud), `HUD goal must never contain undefined/NaN at ${pts}: ${hud}`);
+    assert.ok(!/undefined|nan/i.test(foot), `Footer hint must never contain undefined/NaN at ${pts}: ${foot}`);
+  }
+  assert.ok(runner.computeSpeed(2200) > runner.computeSpeed(480), "Speed must ramp up toward Formado");
+  assert.ok(runner.computeSpeed(5500) > runner.computeSpeed(2200), "Speed must keep escalating past Formado");
   assert.ok(runner.gameOverCopy(900, 900, true).heading.includes("TRANCAMENTO"), "Pre-Formado crash shows Trancamento");
   const postGradOver = runner.gameOverCopy(2600, 2600, true);
   assert.ok(!/trancamento/i.test(postGradOver.heading) && !/trancamento/i.test(postGradOver.sub), "Post-Formado must NEVER show Trancamento");

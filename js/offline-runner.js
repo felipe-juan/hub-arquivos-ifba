@@ -11,17 +11,21 @@
   const GROUND_Y = 182;
 
   const MILESTONES = Object.freeze([
-    { score: 0,    badge: 'CALOURO',     title: 'Calouro BSI',     graduated: false },
-    { score: 600,  badge: 'VETERANO',    title: 'Veterano BSI',    graduated: false },
-    { score: 1400, badge: 'FORMANDO',    title: 'Formando BSI',    graduated: false },
-    { score: 2400, badge: 'FORMADO!',    title: 'Formado em BSI',  graduated: true  },
-    { score: 3400, badge: 'ESPECIALISTA',title: 'Pós-Graduado',    graduated: true  },
-    { score: 4600, badge: 'MESTRE SI',   title: 'Mestre em SI',    graduated: true  },
-    { score: 6000, badge: 'DOUTOR TI',   title: 'Doutor em TI',    graduated: true  },
-    { score: 7600, badge: 'LENDA IFBA',  title: 'Lenda do IFBA',   graduated: true  },
+    { score: 0,    badge: 'CALOURO',      title: 'Calouro BSI',     graduated: false },
+    { score: 180,  badge: '2º SEMESTRE',  title: '2º Semestre',     graduated: false },
+    { score: 480,  badge: 'VETERANO',     title: 'Veterano BSI',    graduated: false },
+    { score: 900,  badge: 'ESTAGIÁRIO',   title: 'Estagiário TI',   graduated: false },
+    { score: 1450, badge: 'FORMANDO',     title: 'Formando BSI',    graduated: false },
+    { score: 2200, badge: 'FORMADO!',     title: 'Formado em BSI',  graduated: true  },
+    { score: 3100, badge: 'PÓS-GRADUADO', title: 'Pós-Graduado',    graduated: true  },
+    { score: 4200, badge: 'MESTRE SI',    title: 'Mestre em SI',    graduated: true  },
+    { score: 5500, badge: 'DOUTOR TI',    title: 'Doutor em TI',    graduated: true  },
+    { score: 7000, badge: 'LENDA BSI',    title: 'Lenda do BSI',    graduated: true  },
   ]);
 
-  const GRADUATION_SCORE = 2400;
+  const GRADUATION_SCORE = 2200;
+  const ENDLESS_BASE_SCORE = 7000;
+  const ENDLESS_STEP = 1600;
 
   function getMilestone(pts) {
     const s = Math.max(0, Number(pts) || 0);
@@ -33,25 +37,55 @@
         next = MILESTONES[i + 1] || null;
       }
     }
-    if (s >= 9100) {
-      const extraTier = Math.floor((s - 7600) / 1500) + 1;
-      const baseScore = 7600 + (extraTier - 1) * 1500;
+    if (s >= ENDLESS_BASE_SCORE + ENDLESS_STEP) {
+      const extraTier = Math.floor((s - ENDLESS_BASE_SCORE) / ENDLESS_STEP);
+      const baseScore = ENDLESS_BASE_SCORE + extraTier * ENDLESS_STEP;
       return {
         score: baseScore,
         badge: `LENDA +${extraTier}`,
-        title: `Lenda do IFBA Nv.${extraTier}`,
+        title: `Lenda do BSI Nv.${extraTier}`,
         graduated: true,
-        nextScore: baseScore + 1500,
+        nextScore: baseScore + ENDLESS_STEP,
+        nextBadge: `LENDA +${extraTier + 1}`,
+        nextTitle: `Lenda do BSI Nv.${extraTier + 1}`,
       };
     }
-    return { ...current, nextScore: next ? next.score : 9100 };
+    if (next) {
+      return {
+        ...current,
+        nextScore: next.score,
+        nextBadge: next.badge,
+        nextTitle: next.title,
+      };
+    }
+    return {
+      ...current,
+      nextScore: ENDLESS_BASE_SCORE + ENDLESS_STEP,
+      nextBadge: 'LENDA +1',
+      nextTitle: 'Lenda do BSI Nv.1',
+    };
+  }
+
+  function formatHudGoal(ms) {
+    const safe = ms && Number.isFinite(ms.nextScore) && ms.nextBadge ? ms : getMilestone(ms?.score ?? 0);
+    const prefix = safe.graduated ? 'PRÓX' : 'META';
+    return `${prefix}: ${safe.nextScore} pts · ${safe.nextBadge}`;
+  }
+
+  function formatFooterHint(ms, hi, bestRank) {
+    const safe = ms && Number.isFinite(ms.nextScore) && ms.nextTitle ? ms : getMilestone(ms?.score ?? 0);
+    const recordSuffix = hi > 0 ? ` · Recorde: ${Math.floor(hi)}` : '';
+    if (safe.graduated) {
+      return `Formado! Próximo título infinito: ${safe.nextTitle} (${safe.nextScore} pts)${recordSuffix}`;
+    }
+    return `Próxima meta: ${safe.nextTitle} (${safe.nextScore} pts)${recordSuffix}`;
   }
 
   function computeSpeed(pts) {
     const s = Math.max(0, Number(pts) || 0);
-    // Smooth ramp through Formado (305 -> ~605 at 2400), continuing asymptotically toward 880 in endless
-    const pre = Math.min(s, GRADUATION_SCORE) * 0.125;
-    const post = s > GRADUATION_SCORE ? 275 * (1 - Math.exp(-(s - GRADUATION_SCORE) / 3600)) : 0;
+    // Smooth ramp through Formado (305 -> ~595 at 2200), continuing asymptotically toward 890 in endless
+    const pre = Math.min(s, GRADUATION_SCORE) * 0.132;
+    const post = s > GRADUATION_SCORE ? 295 * (1 - Math.exp(-(s - GRADUATION_SCORE) / 3600)) : 0;
     return Math.round(305 + pre + post);
   }
 
@@ -249,7 +283,7 @@
       { x: 380, y: 28, w: 46 },
       { x: 560, y: 52, w: 32 },
     ];
-    let currentMilestone = MILESTONES[0];
+    let currentMilestone = getMilestone(0);
     let milestoneFlash = 0;
     let milestoneBanner = '';
     let celebrationTimer = 0;
@@ -293,14 +327,14 @@
       player.vy = 0;
       player.grounded = true;
       player.ducking = false;
-      currentMilestone = MILESTONES[0];
+      currentMilestone = getMilestone(0);
       milestoneFlash = 0;
       milestoneBanner = '';
       celebrationTimer = 0;
       overCooldown = 0;
       status = 'running';
       updateBadge(currentMilestone);
-      if (hintEl) hintEl.textContent = bestRank ? `Melhor título: ${bestRank} · Recorde: ${hiScore}` : 'Chegue a 2400 pts para se formar em BSI';
+      if (hintEl) hintEl.textContent = formatFooterHint(currentMilestone, hiScore, bestRank);
     }
 
     function triggerJump() {
@@ -396,8 +430,8 @@
         return 0.96;
       }
 
-      // Stage 3 (Formando, 1400-2399): introduces ground+air weave & double hurdles
-      if (score >= 1400) {
+      // Stage 3 (Formando, 1450-2199): introduces ground+air weave & double hurdles
+      if (score >= 1450) {
         if (roll < 0.22) {
           const g = pushGround(0);
           pushGround(Math.max(205, speed * 0.42) + g.w);
@@ -411,8 +445,8 @@
         return 1.0;
       }
 
-      // Stage 2 (Veterano, 600-1399): flying obstacles join regularly
-      if (score >= 600) {
+      // Stage 2 (Veterano / Estagiário, 480-1449): flying obstacles join regularly
+      if (score >= 480) {
         if (roll < 0.38) {
           pushAir(0, false);
           return 1.02;
@@ -421,8 +455,8 @@
         return 1.0;
       }
 
-      // Stage 1 (Calouro, 0-599): approachable ramp, rare flying obstacle after 350
-      if (score >= 350 && roll < 0.22) {
+      // Stage 1 (Calouro / 2º Semestre, 0-479): approachable ramp, rare flying obstacle after 240
+      if (score >= 240 && roll < 0.22) {
         pushAir(0, false);
         return 1.08;
       }
@@ -594,20 +628,20 @@
       drawMascot(palette);
       drawParticles(palette);
 
-      // Top-left progress bar toward next milestone / endless rank
+      // Top-left progress bar toward immediate next milestone / endless rank
       if (status === 'running') {
-        const span = Math.max(1, currentMilestone.nextScore - currentMilestone.score);
-        const pct = Math.max(0, Math.min(1, (score - currentMilestone.score) / span));
+        const ms = Number.isFinite(currentMilestone?.nextScore) ? currentMilestone : getMilestone(score);
+        const span = Math.max(1, ms.nextScore - ms.score);
+        const pct = Math.max(0, Math.min(1, (score - ms.score) / span));
         ctx.fillStyle = palette.grid;
-        ctx.fillRect(14, 15, 96, 6);
-        ctx.fillStyle = currentMilestone.graduated ? palette.gold : palette.primary;
-        ctx.fillRect(14, 15, Math.round(96 * pct), 6);
+        ctx.fillRect(14, 15, 118, 6);
+        ctx.fillStyle = ms.graduated ? palette.gold : palette.primary;
+        ctx.fillRect(14, 15, Math.round(118 * pct), 6);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = palette.muted;
         ctx.font = `600 9.5px ${font}`;
-        const goalLabel = currentMilestone.graduated ? 'INFINITO' : `META ${currentMilestone.nextScore}`;
-        ctx.fillText(goalLabel, 14, 25);
+        ctx.fillText(formatHudGoal(ms), 14, 25);
       }
 
       // HUD (Top-right score & HI)
@@ -637,7 +671,7 @@
         ctx.fillText('PRESSIONE ESPAÇO OU TOQUE PARA CORRER', LOGICAL_W / 2, 86);
         ctx.fillStyle = palette.muted;
         ctx.font = `600 11px ${font}`;
-        ctx.fillText('Calouro → Veterano → Formando → Formado (2400) + Modo Infinito', LOGICAL_W / 2, 110);
+        ctx.fillText('Calouro → 2º Sem → Veterano → Formando → Formado (2200) + Infinito', LOGICAL_W / 2, 110);
       } else if (status === 'over') {
         const copy = gameOverCopy(score, hiScore, isNewBest);
         const accent = copy.tone === 'primary' ? palette.gold : palette.danger;
@@ -683,16 +717,15 @@
             celebrationTimer = 3.2;
             milestoneBanner = 'FORMADO EM BSI! MODO INFINITO LIBERADO!';
             spawnConfetti(34);
-            if (hintEl) hintEl.textContent = 'Diploma garantido! Continue para subir de título no modo infinito';
           } else if (currentMilestone.graduated) {
             celebrationTimer = 2.0;
             milestoneBanner = `NOVO TÍTULO: ${currentMilestone.title.toUpperCase()}!`;
             spawnConfetti(20);
-            if (hintEl) hintEl.textContent = `${currentMilestone.title} · Dificuldade crescente no modo infinito`;
           } else {
             milestoneBanner = `MARCO ALCANÇADO: ${currentMilestone.title.toUpperCase()}!`;
             spawnConfetti(12);
           }
+          if (hintEl) hintEl.textContent = formatFooterHint(currentMilestone, hiScore, bestRank);
         }
         if (milestoneFlash > 0) milestoneFlash = Math.max(0, milestoneFlash - dt);
         if (celebrationTimer > 0) celebrationTimer = Math.max(0, celebrationTimer - dt);
@@ -882,7 +915,10 @@
     open,
     close,
     mountInline,
+    MILESTONES,
     getMilestone,
+    formatHudGoal,
+    formatFooterHint,
     computeSpeed,
     gameOverCopy,
     GRADUATION_SCORE,
