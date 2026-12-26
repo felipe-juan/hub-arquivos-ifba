@@ -378,7 +378,139 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.equal(merged[0].messages.length, 1, 'Cópia mais recente deve vencer na mesclagem de conversas');
 }
 
-// 10. Canonical VERSION SSOT synchronization
+// 10. Home search layout, null-page omission, loading status clearing & canonical recent icons
+{
+  // 10a. Experience.js canonical icon enrichment + active-search hiding of #recentItemsPanel
+  const expPath = path.join(ROOT, 'js/experience.js');
+  const expSrc = fs.readFileSync(expPath, 'utf8');
+  const dataSrc = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8');
+  const dsSrc = fs.readFileSync(path.join(ROOT, 'js/design-system.js'), 'utf8');
+  const ls = new Map();
+  ls.set('hubRecentItemsV1', JSON.stringify([
+    { id: 'calendario', kind: 'app', title: 'Calendário Acadêmico 2027', url: 'apps/calendario/', meta: 'Calendário', icon: '', accent: '' },
+    { id: 'legacy-media', kind: 'app', title: 'Média e Prova Final', url: 'index.html#media-final', meta: 'Calculadora', icon: 'grid', accent: '' },
+  ]));
+  const bodyClasses = new Set();
+  const recentPanel = { hidden: false };
+  const recentList = { innerHTML: '' };
+  const expCtx = {
+    console, Date, Math, Map, Set, RegExp, JSON, Number, String, Boolean, Array, Object, URL, CustomEvent: function(n, o) { this.type = n; this.detail = o?.detail; },
+    localStorage: {
+      getItem: k => (ls.has(k) ? ls.get(k) : null),
+      setItem: (k, v) => ls.set(k, String(v)),
+      removeItem: k => ls.delete(k),
+    },
+    location: { origin: 'https://felipe-juan.github.io', href: 'https://felipe-juan.github.io/hub-arquivos-ifba/' },
+    document: {
+      baseURI: 'https://felipe-juan.github.io/hub-arquivos-ifba/',
+      body: { classList: { contains: c => bodyClasses.has(c), toggle: (c, v) => (v ? bodyClasses.add(c) : bodyClasses.delete(c)) } },
+      documentElement: { dataset: {}, classList: { toggle() {}, add() {}, remove() {}, contains: () => false } },
+      querySelector: sel => (sel === '#recentItemsPanel' ? recentPanel : sel === '#recentItemsList' ? recentList : null),
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+      dispatchEvent: () => {},
+    },
+    matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+    navigator: {},
+    setTimeout: () => 0, clearTimeout: () => {},
+  };
+  expCtx.window = expCtx;
+  expCtx.globalThis = expCtx;
+  expCtx.window.addEventListener = () => {};
+  expCtx.window.dispatchEvent = () => {};
+  vm.runInNewContext(dsSrc, expCtx, { filename: 'js/design-system.js' });
+  vm.runInNewContext(dataSrc, expCtx, { filename: 'data.js' });
+  vm.runInNewContext(expSrc, expCtx, { filename: 'js/experience.js' });
+
+  const resolvedCal = expCtx.window.HUB_RECENTS.resolve({ id: 'calendario', kind: 'app', title: 'Calendário Acadêmico 2027', url: 'apps/calendario/', icon: '' });
+  assert.equal(resolvedCal.icon, 'calendar', 'Calendário 2027 deve resolver ícone canônico calendar');
+  assert.equal(resolvedCal.accent, 'coral', 'Calendário 2027 deve resolver accent coral');
+
+  const resolvedMedia = expCtx.window.HUB_RECENTS.resolve({ id: 'legacy-media', kind: 'app', title: 'Média e Prova Final', url: 'index.html#media-final', icon: 'grid' });
+  assert.equal(resolvedMedia.icon, 'calc', 'Média e Prova Final deve resolver ícone canônico calc');
+  assert.equal(resolvedMedia.accent, 'blue', 'Média e Prova Final deve resolver accent blue');
+
+  expCtx.window.HUB_RECENTS.render();
+  assert.equal(recentPanel.hidden, false, 'Itens recentes visível em estado ocioso');
+  assert.ok(recentList.innerHTML.includes('data-icon-tone="coral"'), 'Ícone coral renderizado em recentes');
+  assert.ok(recentList.innerHTML.includes('data-icon-tone="blue"'), 'Ícone blue renderizado em recentes');
+
+  // Active search hides #recentItemsPanel even when recents exist
+  bodyClasses.add('home-search-active');
+  expCtx.window.HUB_RECENTS.render();
+  assert.equal(recentPanel.hidden, true, 'Itens recentes deve ocultar automaticamente durante busca ativa');
+
+  // 10b. app.js null-page helpers, loadingStatus clearing & syncActiveSearchUi
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const bootMarker = 'boot().catch(error => {';
+  const bootIdx = appSrc.lastIndexOf(bootMarker);
+  assert.ok(bootIdx > 0, 'boot() marker missing in app.js');
+  const appUnitSrc = `${appSrc.slice(0, bootIdx)}\nglobalThis.__HOME_UNIT__ = { validPageNumber, thumbnailHtml, matchSourceLabel, resultPassagesHtml, setLoadingStatus, clearLoadingStatusIfReady, syncActiveSearchUi };\n`;
+
+  const loadingBox = { textContent: 'Preparando busca e filtros...', dataset: { kind: 'info' }, hidden: false };
+  const buscarEl = { classes: new Set(), classList: { toggle(c, v) { v ? buscarEl.classes.add(c) : buscarEl.classes.delete(c); } } };
+  const appBodyClasses = new Set();
+  const appRecentPanel = { hidden: false, querySelector: () => ({}) };
+  const appCtx = {
+    console, Date, Intl, Math, Map, Set, RegExp, JSON, Number, String, Boolean, Array, Object, Promise, Error, URL, URLSearchParams,
+    setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => {},
+    location: { href: 'https://felipe-juan.github.io/hub-arquivos-ifba/', pathname: '/hub-arquivos-ifba/', search: '', hash: '' },
+    navigator: {},
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    document: {
+      getElementById: id => (id === 'loadingStatus' ? loadingBox : id === 'buscar' ? buscarEl : id === 'recentItemsPanel' ? appRecentPanel : null),
+      body: { classList: { toggle: (c, v) => (v ? appBodyClasses.add(c) : appBodyClasses.delete(c)), contains: c => appBodyClasses.has(c) } },
+      addEventListener: () => {},
+      querySelectorAll: () => [],
+      querySelector: () => null,
+    },
+    matchMedia: () => ({ matches: false }),
+  };
+  appCtx.window = appCtx;
+  appCtx.globalThis = appCtx;
+  appCtx.window.addEventListener = () => {};
+  appCtx.window.HUB_DATA = { documents: [], usefulLinks: [], apps: [], answers: [] };
+  vm.runInNewContext(appUnitSrc, appCtx, { filename: 'app.js' });
+  const hu = appCtx.__HOME_UNIT__;
+
+  assert.equal(hu.validPageNumber(null), '');
+  assert.equal(hu.validPageNumber('—'), '');
+  assert.equal(hu.validPageNumber('-'), '');
+  assert.equal(hu.validPageNumber('0'), '');
+  assert.equal(hu.validPageNumber('14'), '14');
+
+  const thumbNoPage = hu.thumbnailHtml({ title: 'PPC 2024', fileFormat: 'PDF', thumbnailUrl: 'assets/t.webp' }, 'document', { page: '—' });
+  assert.ok(!thumbNoPage.includes('thumb-page') && !/p\.\s*[—–-]/i.test(thumbNoPage), 'Miniatura não pode renderizar P. —');
+
+  const matchLineNoPage = hu.matchSourceLabel({ type: 'document', matchSources: { text: true }, chunk: { page: '—' } });
+  assert.equal(matchLineNoPage, 'Encontrado em: trecho do documento', 'Match line sem página válida deve omitir · página —');
+
+  const passagesNoPage = hu.resultPassagesHtml({
+    type: 'document',
+    id: 'doc-1',
+    doc: { id: 'doc-1', title: 'PPC 2024', pdfUrl: 'documents/ppc.pdf' },
+    matchedChunks: [
+      { page: '—', heading: 'Introdução', text: 'Texto um' },
+      { page: null, heading: '', text: 'Texto dois' },
+    ],
+  }, 0);
+  assert.ok(!/p\.\s*[—–-]/i.test(passagesNoPage) && !/P[áa]gina\s*[—–-]/i.test(passagesNoPage), 'Lista de trechos não pode renderizar p. —');
+
+  // Loading status clears "Preparando busca e filtros..." cleanly
+  hu.clearLoadingStatusIfReady();
+  assert.equal(loadingBox.textContent, '');
+  assert.equal(loadingBox.hidden, true, '#loadingStatus deve ocultar ao concluir hidratação');
+
+  // Active search hides recentItemsPanel and toggles home-search-active
+  hu.syncActiveSearchUi(true);
+  assert.equal(appBodyClasses.has('home-search-active'), true);
+  assert.equal(appRecentPanel.hidden, true);
+  hu.syncActiveSearchUi(false);
+  assert.equal(appBodyClasses.has('home-search-active'), false);
+  assert.equal(appRecentPanel.hidden, false);
+}
+
+// 11. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
   assert.match(canonicalVer, /^\d+\.\d+\.\d+$/);

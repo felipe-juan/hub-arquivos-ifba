@@ -921,13 +921,24 @@
           });
 
         const doc = this.docById.get(best.docId) || {};
-        const pages = unique(evidence.map(i => i.chunk?.page).filter(Boolean));
+        const validPage = value => {
+          if (value === null || value === undefined) return "";
+          const clean = String(value).trim();
+          if (!clean || /^[-–—]+$/.test(clean)) return "";
+          return /^\d+$/.test(clean) && Number(clean) > 0 ? clean : "";
+        };
+        const pages = unique(evidence.map(i => validPage(i.chunk?.page)).filter(Boolean));
         const kind = doc.documentType || doc.kind || best.documentType || "Documento";
+        const pagesText = pages.length === 1
+          ? `página ${pages[0]}`
+          : pages.length > 1
+            ? `páginas ${pages.slice(0, 3).join(", ")}${pages.length > 3 ? ` e mais ${pages.length - 3}` : ""}`
+            : "";
         const subtitle = internal.length
           ? [
               kind,
               `${internal.length} trecho${internal.length === 1 ? "" : "s"} encontrado${internal.length === 1 ? "" : "s"}`,
-              pages.length ? `páginas ${pages.slice(0, 3).join(", ")}${pages.length > 3 ? ` e mais ${pages.length - 3}` : ""}` : ""
+              pagesText
             ].filter(Boolean).join(" · ")
           : [kind, best.matchSources?.title ? "encontrado pelo título" : "encontrado por metadados"].join(" · ");
 

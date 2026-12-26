@@ -108,6 +108,16 @@ let deferredSearchIndexPromise = null;
 let deferredSearchIndexLoaded = false;
 let deferredSearchIndexRetryAt = 0;
 const SEARCH_INDEX_RETRY_DELAY_MS = 30000;
+let bootHydrated = false;
+
+function validPageNumber(value) {
+  if (value === null || value === undefined) return "";
+  const clean = String(value).trim();
+  if (!clean || /^[-–—]+$/.test(clean)) return "";
+  const match = clean.match(/^\d+$/);
+  if (!match) return "";
+  return Number(match[0]) > 0 ? match[0] : "";
+}
 
 function setLoadingStatus(message = "", kind = "info") {
   const box = document.getElementById("loadingStatus");
@@ -115,6 +125,24 @@ function setLoadingStatus(message = "", kind = "info") {
   box.textContent = message;
   box.dataset.kind = kind;
   box.hidden = !message;
+}
+
+function clearLoadingStatusIfReady() {
+  const box = document.getElementById("loadingStatus");
+  if (!box || box.dataset.kind === "error") return;
+  setLoadingStatus("");
+}
+
+function syncActiveSearchUi(isActive) {
+  const active = Boolean(isActive);
+  document.body?.classList?.toggle("home-search-active", active);
+  document.getElementById("buscar")?.classList?.toggle("is-searching", active);
+  const recentPanel = document.getElementById("recentItemsPanel");
+  if (recentPanel) {
+    if (active) recentPanel.hidden = true;
+    else if (typeof window.HUB_RECENTS?.render === "function") window.HUB_RECENTS.render();
+    else recentPanel.hidden = !recentPanel.querySelector(".recent-item");
+  }
 }
 
 function favoriteStarSvg() {
@@ -595,18 +623,22 @@ function literalMatchIndex(text = "", exactTerms = [], semanticTerms = [], stric
   return -1;
 }
 
-function snippetAroundLiteral(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 340, matchPhrase = "") {
+function snippetAroundLiteral(text = "", exactTerms = [], semanticTerms = [], strictTerms = [], limit = 260, matchPhrase = "") {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   if (!clean) return "";
   const hit = literalMatchIndex(clean, exactTerms, semanticTerms, strictTerms, matchPhrase);
   if (hit < 0) return "";
   if (clean.length <= limit) return clean;
-  let start = Math.max(0, hit - Math.floor(limit * 0.34));
+  let start = Math.max(0, hit - Math.floor(limit * 0.36));
   if (start > 0) {
     const nextSpace = clean.indexOf(" ", start);
     if (nextSpace > start && nextSpace - start < 24) start = nextSpace + 1;
   }
-  const end = Math.min(clean.length, start + limit);
+  let end = Math.min(clean.length, start + limit);
+  if (end < clean.length) {
+    const prevSpace = clean.lastIndexOf(" ", end);
+    if (prevSpace > start + Math.floor(limit * 0.65)) end = prevSpace;
+  }
   return `${start > 0 ? "…" : ""}${clean.slice(start, end).trim()}${end < clean.length ? "…" : ""}`;
 }
 
@@ -616,8 +648,14 @@ function resultCandidateTexts(result = {}) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
     if (clean && !candidates.some(item => item.text === clean)) candidates.push({ text: clean, label });
   };
-  (result.matchedChunks || []).forEach(chunk => add(`${chunk.heading || ""}. ${chunk.text || ""}`, chunk.page ? `trecho da página ${chunk.page}` : "trecho do documento"));
-  if (result.chunk) add(`${result.chunk.heading || ""}. ${result.chunk.text || ""}`, result.chunk.page ? `trecho da página ${result.chunk.page}` : "trecho do documento");
+  (result.matchedChunks || []).forEach(chunk => {
+    const cleanPage = validPageNumber(chunk.page);
+    add(`${chunk.heading || ""}. ${chunk.text || ""}`, cleanPage ? `trecho da página ${cleanPage}` : "trecho do documento");
+  });
+  if (result.chunk) {
+    const cleanPage = validPageNumber(result.chunk.page);
+    add(`${result.chunk.heading || ""}. ${result.chunk.text || ""}`, cleanPage ? `trecho da página ${cleanPage}` : "trecho do documento");
+  }
   add(result.text, result.type === "document" ? "trecho do documento" : "conteúdo");
   add(result.title, "título");
   add(result.subtitle, "metadados");
@@ -633,13 +671,13 @@ function resultSnippet(result) {
   const candidates = resultCandidateTexts(result);
 
   for (const candidate of candidates) {
-    const snippet = snippetAroundLiteral(candidate.text, exactTerms, [], strictTerms, 620, matchPhrase);
+    const snippet = snippetAroundLiteral(candidate.text, exactTerms, [], strictTerms, 260, matchPhrase);
     if (!snippet) continue;
     const highlighted = highlight(snippet, exactTerms, [], strictTerms, matchPhrase);
     if (/<mark\b/i.test(highlighted)) return highlighted;
   }
 
-  const fallback = compactText(result.doc?.summary || result.text || result.subtitle || result.title || "Resultado encontrado.", 520);
+  const fallback = compactText(result.doc?.summary || result.text || result.subtitle || result.title || "Resultado encontrado.", 240);
   return `<span class="match-reason">Resultado relacionado.</span> ${escapeHtml(fallback)}`;
 }
 
@@ -719,7 +757,7 @@ function pageCountText(resource = {}) {
   if (value === null || value === undefined || value === "") return "";
   if (typeof value === "number") return value > 0 ? `${value} ${value === 1 ? "página" : "páginas"}` : "";
   const clean = value.toString().trim();
-  if (!clean || clean === "—") return "";
+  if (!clean || /^[-–—]+$/.test(clean)) return "";
   if (/^\d+$/.test(clean)) {
     const count = Number(clean);
     return count > 0 ? `${count} ${count === 1 ? "página" : "páginas"}` : "";
@@ -815,7 +853,8 @@ function linkTargetAttrs(resource = {}) {
 function thumbnailHtml(resource, type = "document", options = {}) {
   const title = resource?.title || "Item";
   const format = resourceFormat(resource || {}, type);
-  const page = options.page ? `<span class="thumb-page">p. ${escapeHtml(options.page)}</span>` : "";
+  const cleanPage = validPageNumber(options.page);
+  const page = cleanPage ? `<span class="thumb-page">p. ${escapeHtml(cleanPage)}</span>` : "";
   const image = resource?.thumbnailUrl || resource?.coverUrl;
   const href = resource?.pdfUrl || resource?.fileUrl || resource?.sourceUrl || resource?.url || "#";
   const kindClass = `thumb-${type}`;
@@ -1033,7 +1072,7 @@ function normalizeManifestDocument(entry = {}, index = 0) {
   const id = entry.id || `doc-${slugify(`${category}-${title}-${index}`)}`;
   const summary = entry.summary || entry.description || `${kind} em ${category}.`;
   const text = entry.text || entry.content || summary;
-  const page = entry.page || entry.pageNumber || entry.pagina || "—";
+  const page = validPageNumber(entry.page || entry.pageNumber || entry.pagina);
 
   return {
     id,
@@ -1581,7 +1620,8 @@ function matchSourceLabel(result = {}) {
   if (sources.semantic && !sources.text) labels.push("conteúdo relacionado");
   if (sources.tag) labels.push("tag");
   if (sources.meta) labels.push("metadados");
-  const page = result.type === "document" && result.chunk?.page ? ` · página ${escapeHtml(result.chunk.page)}` : "";
+  const cleanPage = result.type === "document" ? validPageNumber(result.chunk?.page) : "";
+  const page = cleanPage ? ` · página ${escapeHtml(cleanPage)}` : "";
   const prefix = labels.length ? `Encontrado em: ${labels.join(", ")}` : "Encontrado no item";
   return `${prefix}${page}`;
 }
@@ -1785,6 +1825,9 @@ function renderResults(results, query, { effectiveQuery = query, correction = nu
   const columnsControl = document.getElementById("searchColumnsControl");
   const toolbar = document.getElementById("resultToolbar");
   const doomOnly = results.length === 1 && (results[0]?.type === "doom" || results[0]?.type === "easter");
+  const isSearchActive = Boolean(cleanQuery || activeFilter || doomOnly);
+  syncActiveSearchUi(isSearchActive);
+  if (bootHydrated || isSearchActive) clearLoadingStatusIfReady();
 
   if (doomOnly) {
     if (toolbar) toolbar.hidden = false;
@@ -1927,20 +1970,27 @@ function resultPassagesHtml(result, index) {
   if (chunks.length < 2) return "";
   const resultKey = String(result.id || result.doc?.id || index);
   const open = (state.expandedSearchResults || []).includes(resultKey) ? " open" : "";
+  const hasAnyPage = chunks.some(chunk => Boolean(validPageNumber(chunk.page)));
   return `
     <details class="result-passages" data-result-passages="${escapeHtml(resultKey)}"${open}>
-      <summary><span>${chunks.length} trechos encontrados</span><small>Expandir páginas</small></summary>
+      <summary><span>${chunks.length} trechos encontrados</span><small>${hasAnyPage ? "Expandir páginas" : "Expandir trechos"}</small></summary>
       <ol>
         ${chunks.map((chunk, chunkIndex) => {
-          const heading = compactText(chunk.heading || `Página ${chunk.page || "—"}`, 74);
+          const cleanPage = validPageNumber(chunk.page);
+          const heading = compactText(chunk.heading || (cleanPage ? `Página ${cleanPage}` : `Trecho ${chunkIndex + 1}`), 74);
           const text = compactText(chunk.text || "Trecho indexado do documento.", 170);
-          const pdfUrl = openPdfAtPage(result.doc, chunk.page, { query: state.effectiveSearchQuery, section: chunk.heading || "" });
+          const pdfUrl = openPdfAtPage(result.doc, cleanPage, { query: state.effectiveSearchQuery, section: chunk.heading || "" });
+          const labelHtml = cleanPage
+            ? `p. ${escapeHtml(cleanPage)} · ${escapeHtml(heading)}`
+            : escapeHtml(heading);
+          const linkLabel = cleanPage ? "Abrir página" : "Abrir PDF";
+          const ariaLabel = cleanPage ? `Abrir página ${escapeHtml(cleanPage)} no PDF` : "Abrir documento em PDF";
           return `<li>
             <button type="button" data-preview-index="${index}" data-preview-match="${chunkIndex}">
-              <strong>p. ${escapeHtml(chunk.page || "—")} · ${escapeHtml(heading)}</strong>
+              <strong>${labelHtml}</strong>
               <span>${highlight(text, result.exactTerms || [], [], result.strictTerms || [], result.matchPhrase || "")}</span>
             </button>
-            <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener" aria-label="Abrir página ${escapeHtml(chunk.page || "")} no PDF">Abrir página</a>
+            <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener" aria-label="${ariaLabel}">${linkLabel}</a>
           </li>`;
         }).join("")}
       </ol>
@@ -2257,7 +2307,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("assets/build/search-worker.2350ba9f8cea.js");
+    const worker = new Worker("assets/build/search-worker.90e44ba025b1.js");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2361,7 +2411,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./search-engine.241e64c24623.js");
+    if (!window.HubSearchEngine) await import("./search-engine.ff9bb27945e5.js");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -3744,7 +3794,7 @@ function setupArchiveViews() {
 
 
 
-/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.2bac42fc64de.js */
+/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.016dadc4237c.js */
 
 
 function renderSidebarLinks() {
@@ -3804,7 +3854,7 @@ function setupNavigation() {
   requestUpdate();
 }
 
-/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.2bac42fc64de.js */
+/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.016dadc4237c.js */
 
 
 function setupFilterToggle() {
@@ -3925,7 +3975,7 @@ function exposeAppContext() {
     state, usefulLinks, apps, HUB_PREF_KEYS, SEARCH_HISTORY_MARKER, typeLabel,
     escapeHtml, normalize, highlight, expandedTerms, hydrateDocumentPassages,
     openPdfAtPage, documentDownloadLink, thumbnailHtml, createdDateText,
-    pageCountText, documentInfoInline, compactText, favoriteStarSvg,
+    pageCountText, documentInfoInline, compactText, favoriteStarSvg, validPageNumber,
     resourceIconSvg, linkTargetAttrs, resourceById, isMobileViewport,
     getGridColumnCount, schedulePdfThumbnailRender, syncSearchHistory,
     resultSnippet, categoryFromPath, patchDirectoryRows, emptyStateHtml, openWorkflow,
@@ -3945,21 +3995,21 @@ function ensureHomeDirectory() {
 
 function ensurePreviewModal() {
   exposeAppContext();
-  return loadHubScript("assets/build/home-preview-modal.af27ca167808.js");
+  return loadHubScript("assets/build/home-preview-modal.64cf6dbeee84.js");
 }
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.2bac42fc64de.js"));
+  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.016dadc4237c.js"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
     "assets/build/enhancements.261630d6d4cf.js",
-    "assets/build/experience.bc1fb0f010e8.js",
-    ...(window.HUB_SEARCH?.active ? [] : ["assets/build/sidebar-quick-search.ae6ef4f2be93.js"]),
-    "assets/build/performance-monitor.e16f3635e90c.js"
+    "assets/build/experience.3a7ea893cdae.js",
+    ...(window.HUB_SEARCH?.active ? [] : ["assets/build/sidebar-quick-search.47faaa52db67.js"]),
+    "assets/build/performance-monitor.93e1efca8276.js"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),
@@ -4009,21 +4059,22 @@ async function boot() {
   renderDirectory();
   resetArchiveLimit();
   renderDocuments();
+  bootHydrated = true;
+  clearLoadingStatusIfReady();
   const sharedLinkRequest = sharedLinkRequestFromLocation();
   const restoredDoomSearch = restoreDoomSearchContext();
   if (!restoredDoomSearch) await initializeSearchHistoryNavigation();
   if (!restoredDoomSearch && sharedLinkRequest) handleSharedLink(sharedLinkRequest);
 
-  setLoadingStatus("Gerando prévias dos documentos...");
+  clearLoadingStatusIfReady();
   schedulePdfThumbnailRender();
-  window.setTimeout(() => setLoadingStatus(""), 1200);
 
   const scheduleBackgroundIndex = () => {
     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (conn?.saveData || ["slow-2g", "2g"].includes(conn?.effectiveType) || document.visibilityState === "hidden") return;
     ensureDeferredSearchIndex().catch(() => {});
     backgroundIndexMissingPdfText(3).catch(() => {}).finally(() => {
-      if (!state.lastQuery) setLoadingStatus("");
+      clearLoadingStatusIfReady();
       refreshCurrentSearchIfNeeded();
     });
   };

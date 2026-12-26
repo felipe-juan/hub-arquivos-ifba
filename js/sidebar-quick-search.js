@@ -323,12 +323,29 @@
   function recordRecentItem(resource) {
     if (!resource?.title || !resource?.url) return;
     if (window.HUB_RECENTS?.add) {
-      window.HUB_RECENTS.add({ id: resource.id, kind: resource.kind, title: resource.title, url: resource.url, meta: resource.meta, emoji: resource.icon });
+      window.HUB_RECENTS.add({
+        id: resource.id,
+        kind: resource.kind,
+        title: resource.title,
+        url: resource.url,
+        meta: resource.meta,
+        icon: resource.iconKey || resource.icon || "",
+        accent: resource.accent || ""
+      });
       return;
     }
     const items = recentItems(8);
     const key = `${resource.kind}:${resource.id || resource.url}`;
-    const next = [{ id: resource.id, kind: resource.kind, title: resource.title, url: resource.url, meta: resource.meta, emoji: resource.icon, timestamp: Date.now() }, ...items.filter(item => `${item.kind}:${item.id || item.url}` !== key)].slice(0, 8);
+    const next = [{
+      id: resource.id,
+      kind: resource.kind,
+      title: resource.title,
+      url: resource.url,
+      meta: resource.meta,
+      icon: resource.iconKey || resource.icon || "",
+      accent: resource.accent || "",
+      timestamp: Date.now()
+    }, ...items.filter(item => `${item.kind}:${item.id || item.url}` !== key)].slice(0, 8);
     writeJson(STORAGE.recentItems, next);
   }
 

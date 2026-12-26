@@ -42,6 +42,29 @@ assert(String(typo.effectiveQuery).toLowerCase().includes("matr"), "Consulta cor
 const advanced = engine.search('"matriclua"', filters);
 assert(advanced.correction?.changed === false, "Busca entre aspas não deve ser reescrita silenciosamente.");
 
+// Chunks with null/placeholder pages must never produce "páginas —" or "página —"
+const docNoPages = {
+  id: "ppc-sem-paginas",
+  title: "PPC 2024 BSI",
+  summary: "Projeto pedagógico do curso.",
+  tags: ["ppc", "matriz"],
+  status: "verified",
+  documentType: "PPC",
+  correspondent: "Colegiado BSI",
+  fileFormat: "PDF",
+  sourceUrl: "documents/ppc.pdf",
+  chunks: [
+    { id: "c1", page: "—", heading: "Seção 1", text: "Projeto pedagógico e estágio supervisionado do curso." },
+    { id: "c2", page: null, heading: "Seção 2", text: "Carga horária de estágio supervisionado obrigatório." },
+  ],
+};
+const noPageEngine = new HubSearchEngine({ documents: [docNoPages], links: [], apps: [], answers: [], conceptMap: {} });
+const noPageRes = noPageEngine.search("estagio supervisionado", filters);
+assert(noPageRes.results.length === 1, "Documento sem números de página deve ser encontrado.");
+assert(JSON.stringify(noPageRes.results[0]?.matchedPages) === "[]", "Páginas placeholder '—'/null não devem entrar em matchedPages.");
+assert(!/p[áa]ginas?\s*[—–-]/i.test(noPageRes.results[0]?.subtitle || ""), `Subtítulo não deve conter placeholder de página: ${noPageRes.results[0]?.subtitle}`);
+assert(noPageRes.results[0]?.subtitle === "PPC · 2 trechos encontrados", `Subtítulo esperado sem página: obtido '${noPageRes.results[0]?.subtitle}'`);
+
 if (failures.length) {
   console.error(`Search engine regression test failed with ${failures.length} issue(s):`);
   failures.forEach(item => console.error(`- ${item}`));

@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.6.0-e9a83964";
+const VERSION = "hub-ifba-v0.6.1-e0f1ee74";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -13,14 +13,14 @@ const CORE = [
   "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css",
   "assets/build/hub-ui.a61c4f37a242.css",
-  "assets/build/styles.72f5b4eac92e.css",
+  "assets/build/styles.42c0c2d77f40.css",
   "assets/build/data.de558fae8067.js",
-  "assets/build/app.ff61e6c70dbd.js",
+  "assets/build/app.8179f0a72c1f.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.75e9edf27132.js",
+  "assets/build/design-system.c752811b6cdc.js",
   "assets/build/where-data.a73613f02048.js",
-  "assets/build/home-tools.2bac42fc64de.js",
-  "assets/build/home-preview-modal.af27ca167808.js",
+  "assets/build/home-tools.016dadc4237c.js",
+  "assets/build/home-preview-modal.64cf6dbeee84.js",
   "assets/build/home-directory.ad3505d02a8a.js",
   "./js/meu-bsi.js",
   "./js/academic-rules.js",
@@ -94,8 +94,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.72f5b4eac92e.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.ff61e6c70dbd.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.75e9edf27132.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.42c0c2d77f40.css",
+  "assets/build/data.de558fae8067.js", "assets/build/app.8179f0a72c1f.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.c752811b6cdc.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

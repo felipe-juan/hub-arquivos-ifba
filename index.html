@@ -62,7 +62,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.0-cfaaa414" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.6.1-cfaaa414" data-sync-date="25/12" />
   <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
@@ -91,7 +91,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="assets/build/styles.72f5b4eac92e.css" />
+  <link rel="stylesheet" href="assets/build/styles.42c0c2d77f40.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body class="hub-home-page">
@@ -138,7 +138,7 @@
           <button id="searchHelpButton" class="search-help-button" type="button" aria-haspopup="dialog" aria-controls="searchHelpDialog" aria-label="Ajuda da busca" title="Ajuda da busca">?</button>
         </form>
         <div id="smartSuggestions" class="smart-suggestions" aria-label="Sugestões de busca"></div>
-        <div id="loadingStatus" class="loading-status" role="status" aria-live="polite">Carregando documentos...</div>
+        <div id="loadingStatus" class="loading-status" role="status" aria-live="polite" hidden></div>
 
         <div class="search-quick-row">
           <div class="quick-chips" aria-label="Buscas rápidas">
@@ -149,7 +149,10 @@
             <button type="button" data-example="protocolo">protocolo</button>
             <button type="button" data-example="média final">média final</button>
           </div>
-          <button id="saveCurrentSearch" class="save-search-button" type="button" disabled title="Digite uma busca ou aplique filtros para salvar">Salvar pesquisa atual</button>
+          <div class="search-utility-actions">
+            <button id="filterToggle" class="filter-toggle" type="button" aria-expanded="false">Filtros</button>
+            <button id="saveCurrentSearch" class="save-search-button" type="button" disabled title="Digite uma busca ou aplique filtros para salvar">Salvar pesquisa atual</button>
+          </div>
         </div>
 
         <div class="saved-searches" id="savedSearchesPanel" aria-label="Pesquisas salvas" hidden>
@@ -159,39 +162,39 @@
           <div id="savedSearchesList" class="saved-searches-list" aria-live="polite"></div>
         </div>
 
+        <div id="filtersHomeSlot" class="search-filters-slot">
+          <div class="filters-card expanded-filters" id="filtersCard">
+            <label>Item
+              <select id="typeFilter">
+                <option value="all">Tudo</option>
+                <option value="document">Documentos</option>
+                <option value="link">Links</option>
+                <option value="app">Apps</option>
+                <option value="answer">Contatos e respostas</option>
+              </select>
+            </label>
+            <label>Tipo doc.
+              <select id="docTypeFilter"><option value="all">Todos</option></select>
+            </label>
+            <label>Órgão / Emissor
+              <select id="correspondentFilter"><option value="all">Todos</option></select>
+            </label>
+            <label>Formato
+              <select id="formatFilter"><option value="all">Todos</option></select>
+            </label>
+            <button id="clearSearch" class="filter-clear-button" type="button" disabled>Limpar filtros</button>
+          </div>
+        </div>
+
       </div>
 
       <section id="recentItemsPanel" class="recent-strip" aria-labelledby="recentItemsTitle" hidden>
         <div class="recent-strip-head">
           <div><p class="eyebrow">Continuar de onde parou</p><h2 id="recentItemsTitle">Itens recentes</h2></div>
-          <button id="clearRecentItems" class="text-button" type="button">Limpar</button>
+          <button id="clearRecentItems" class="recent-clear-button" type="button">Limpar</button>
         </div>
         <div id="recentItemsList" class="recent-items-list" aria-live="polite"></div>
       </section>
-      </div>
-
-      <div id="filtersHomeSlot"></div>
-      <button id="filterToggle" class="filter-toggle" type="button" aria-expanded="false">Filtros</button>
-      <div class="filters-card expanded-filters" id="filtersCard">
-        <label>Item
-          <select id="typeFilter">
-            <option value="all">Tudo</option>
-            <option value="document">Documentos</option>
-            <option value="link">Links</option>
-            <option value="app">Apps</option>
-            <option value="answer">Contatos e respostas</option>
-          </select>
-        </label>
-        <label>Tipo doc.
-          <select id="docTypeFilter"><option value="all">Todos</option></select>
-        </label>
-        <label>Órgão / Emissor
-          <select id="correspondentFilter"><option value="all">Todos</option></select>
-        </label>
-        <label>Formato
-          <select id="formatFilter"><option value="all">Todos</option></select>
-        </label>
-        <button id="clearSearch" class="filter-clear-button" type="button" disabled>Limpar filtros</button>
       </div>
 
       <div id="resultToolbar" class="result-toolbar" hidden>
@@ -539,7 +542,7 @@
 
   <footer class="footer hub-inst-footer">
     <span><strong>IFBA · Campus Vitória da Conquista</strong> · Bacharelado em Sistemas de Informação</span>
-    <span>HUB SI · v0.6.0 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
+    <span>HUB SI · v0.6.1 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
     <nav class="hub-footer-nav" aria-label="Ferramentas do HUB SI">
       <a href="apps/assistente/">Assistente BSI</a>
       <a href="apps/grade/">Montador de Grade 2027.1</a>
@@ -554,8 +557,8 @@
 
   <script defer src="assets/build/data.de558fae8067.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
-  <script defer src="assets/build/design-system.75e9edf27132.js"></script>
-  <script defer src="assets/build/app.ff61e6c70dbd.js"></script>
+  <script defer src="assets/build/design-system.c752811b6cdc.js"></script>
+  <script defer src="assets/build/app.8179f0a72c1f.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="sidebar/sidebar.js?v=a5c5f4f9"></script>

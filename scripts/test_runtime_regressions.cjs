@@ -119,6 +119,17 @@ assert(hubSearch.includes("controller.abort('timeout')") && hubSearch.includes("
 assert(sidebar.includes("renderLinks, rootUrl") && sidebar.includes(">Redefinir<"), "sidebar/sidebar.js deve exportar renderLinks e usar rótulo Redefinir sem truncamento.");
 assert(assistant.includes("stateStore.delete('main')"), "apps/assistente/app.js deve limpar chave legada 'main' ao persistir estado v3.");
 
+// Regressões Home acima da dobra, busca e ícones recentes (v0.6.1)
+const homeHtml = fs.readFileSync("index.html", "utf8");
+const stylesCss = fs.readFileSync("styles.css", "utf8");
+const searchShellChunk = homeHtml.slice(homeHtml.indexOf('class="search-shell'), homeHtml.indexOf('id="recentItemsPanel"'));
+assert(searchShellChunk.includes('id="filterToggle"') && searchShellChunk.includes('id="filtersHomeSlot"') && searchShellChunk.includes('id="filtersCard"'), "Filtros devem ficar anexados diretamente ao cartão da Busca geral antes de Itens recentes.");
+assert(homeHtml.includes('id="loadingStatus" class="loading-status" role="status" aria-live="polite" hidden></div>'), "#loadingStatus não deve ficar estático visível no HTML inicial.");
+assert(!homeTools.includes("Salve sua grade 2027.1 para ver aulas, professores e salas aqui"), "HOJE NO IFBA vazio não deve duplicar CTA de montar grade.");
+assert(stylesCss.includes("body.home-search-active .hoje-ifba-strip"), "CSS deve recolher HOJE NO IFBA no mobile durante busca ativa.");
+assert(stylesCss.includes("-webkit-line-clamp: 3;"), "Snippets de busca devem ser limitados a 3 linhas.");
+assert(app.includes("function validPageNumber(") && app.includes("function syncActiveSearchUi("), "app.js precisa de validPageNumber e syncActiveSearchUi.");
+
 if (failures.length) {
   console.error(`Runtime regression test failed with ${failures.length} issue(s):`);
   failures.forEach(item => console.error(`- ${item}`));

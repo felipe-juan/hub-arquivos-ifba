@@ -1,5 +1,5 @@
 "use strict";
-importScripts("search-engine.241e64c24623.js");
+importScripts("search-engine.ff9bb27945e5.js");
 let engine = new self.HubSearchEngine();
 self.onmessage = event => {
   const message = event.data || {};

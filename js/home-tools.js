@@ -354,8 +354,11 @@
       return;
     }
 
+    const hasSavedSchedule = Boolean(savedCodes.length && daySchedule);
+    host.classList.toggle("is-compact-empty", !hasSavedSchedule);
+
     let scheduleHtml = "";
-    if (savedCodes.length && daySchedule) {
+    if (hasSavedSchedule) {
       const todayCards = daySchedule.todayClasses.map(item => renderHojeClassCard(item, attendanceLookup)).filter(Boolean).join("");
       const tomorrowCards = daySchedule.tomorrowClasses.map(item => renderHojeClassCard(item, attendanceLookup)).filter(Boolean).join("");
       const nextHint = daySchedule.nextAfterTomorrow
@@ -375,11 +378,6 @@
             ? `<div class="hoje-ifba-pills">${tomorrowCards}</div>`
             : `<span class="hoje-empty-note">Amanhã (${escapeHtml(daySchedule.tomorrowLabel)}): sem aulas na grade${escapeHtml(nextHint)}.</span>`}
         </div>
-      </div>`;
-    } else {
-      scheduleHtml = `<div class="hoje-ifba-slot">
-        <span class="hoje-ifba-kicker">Sua grade (Hoje e Amanhã)</span>
-        <a class="hoje-cta-inline" href="apps/grade/" target="_blank" rel="noopener noreferrer">Salve sua grade 2027.1 para ver aulas, professores e salas aqui ↗</a>
       </div>`;
     }
 
@@ -403,35 +401,53 @@
         : "");
 
     const deadlineHtml = deadline
-      ? `<div class="hoje-ifba-slot">
-          <span class="hoje-ifba-kicker">Próximo prazo · Calendário 2027</span>
+      ? `<div class="hoje-ifba-slot hoje-ifba-slot--deadline">
+          ${hasSavedSchedule ? `<span class="hoje-ifba-kicker">Próximo prazo · Calendário 2027</span>` : ""}
           <div class="hoje-deadline-row">
             <span class="hoje-deadline-badge">${escapeHtml(deadline.badge)}</span>
-            <strong>${escapeHtml(deadline.label)}</strong>
+            <strong class="hoje-deadline-label">${escapeHtml(deadline.label)}</strong>
             <span class="hoje-deadline-date">${escapeHtml(deadline.dateStr)}</span>
           </div>
         </div>`
       : "";
 
     const syncDate = readSyncDateText();
-    const syncHtml = syncDate ? `<span class="hoje-sync-pill" id="hubSyncBadge" title="Última sincronização dos dados acadêmicos offline">Dados sincronizados em ${escapeHtml(syncDate)}</span>` : "";
+    const syncHtml = syncDate ? `<span class="hoje-sync-pill" id="hubSyncBadge" title="Última sincronização dos dados acadêmicos offline">Sincronizado em ${escapeHtml(syncDate)}</span>` : "";
 
-    host.innerHTML = `
-      <div class="hoje-ifba-head">
-        <div class="hoje-ifba-title-group">
-          <h2 id="hojeIfbaTitle" class="hoje-ifba-title">Hoje no IFBA</h2>
-          ${syncHtml}
+    if (hasSavedSchedule) {
+      host.innerHTML = `
+        <div class="hoje-ifba-head">
+          <div class="hoje-ifba-title-group">
+            <h2 id="hojeIfbaTitle" class="hoje-ifba-title">Hoje no IFBA</h2>
+            ${syncHtml}
+          </div>
+          <div class="hoje-ifba-links">
+            <a class="hoje-ifba-link" href="apps/grade/" target="_blank" rel="noopener noreferrer">Grade ↗</a>
+            <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário ↗</a>
+          </div>
         </div>
-        <div class="hoje-ifba-links">
-          <a class="hoje-ifba-link" href="apps/grade/" target="_blank" rel="noopener noreferrer">${savedCodes.length ? "Grade" : "Montar grade"} ↗</a>
-          <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário ↗</a>
+        <div class="hoje-ifba-body">
+          ${scheduleHtml}
+          ${(criticalHtml || deadlineHtml) ? `<div class="hoje-meta-row">${criticalHtml}${deadlineHtml}</div>` : ""}
         </div>
-      </div>
-      <div class="hoje-ifba-body">
-        ${scheduleHtml}
-        ${(criticalHtml || deadlineHtml) ? `<div class="hoje-meta-row">${criticalHtml}${deadlineHtml}</div>` : ""}
-      </div>
-    `;
+      `;
+    } else {
+      host.innerHTML = `
+        <div class="hoje-ifba-head">
+          <div class="hoje-ifba-title-group">
+            <h2 id="hojeIfbaTitle" class="hoje-ifba-title">Hoje no IFBA</h2>
+            ${syncHtml}
+          </div>
+        </div>
+        <div class="hoje-ifba-body">
+          ${(deadlineHtml || criticalHtml) ? `<div class="hoje-meta-row hoje-meta-row--compact">${deadlineHtml}${criticalHtml}</div>` : ""}
+          <div class="hoje-ifba-links hoje-ifba-actions">
+            <a class="hoje-ifba-link hoje-ifba-link--primary" href="apps/grade/" target="_blank" rel="noopener noreferrer">Montar grade ↗</a>
+            <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário ↗</a>
+          </div>
+        </div>
+      `;
+    }
     host.hidden = false;
 
     host.querySelector("[data-jump-attendance]")?.addEventListener("click", () => {

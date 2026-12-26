@@ -1,8 +1,8 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.ff61e6c70dbd.js",
+    "app.js": "assets/build/app.8179f0a72c1f.js",
     "apps/barema/app.css": "apps/build/barema-app.2ef64e2659a3.css",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.3e08590f218f.js",
     "apps/calendario/app.css": "apps/build/calendario-app.9a6134856e64.css",
@@ -20,19 +20,19 @@
     "css/hub-tokens.css": "assets/build/hub-tokens.1d8c6d91c93c.css",
     "css/hub-ui.css": "assets/build/hub-ui.a61c4f37a242.css",
     "data.js": "assets/build/data.de558fae8067.js",
-    "js/design-system.js": "assets/build/design-system.75e9edf27132.js",
+    "js/design-system.js": "assets/build/design-system.c752811b6cdc.js",
     "js/enhancements.js": "assets/build/enhancements.261630d6d4cf.js",
-    "js/experience.js": "assets/build/experience.bc1fb0f010e8.js",
+    "js/experience.js": "assets/build/experience.3a7ea893cdae.js",
     "js/home-directory.js": "assets/build/home-directory.ad3505d02a8a.js",
-    "js/home-preview-modal.js": "assets/build/home-preview-modal.af27ca167808.js",
-    "js/home-tools.js": "assets/build/home-tools.2bac42fc64de.js",
+    "js/home-preview-modal.js": "assets/build/home-preview-modal.64cf6dbeee84.js",
+    "js/home-tools.js": "assets/build/home-tools.016dadc4237c.js",
     "js/pdf-runtime.js": "assets/build/pdf-runtime.cf990fb0fd4a.js",
-    "js/performance-monitor.js": "assets/build/performance-monitor.e16f3635e90c.js",
-    "js/search-engine.js": "assets/build/search-engine.241e64c24623.js",
-    "js/search-worker.js": "assets/build/search-worker.2350ba9f8cea.js",
-    "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
+    "js/performance-monitor.js": "assets/build/performance-monitor.93e1efca8276.js",
+    "js/search-engine.js": "assets/build/search-engine.ff9bb27945e5.js",
+    "js/search-worker.js": "assets/build/search-worker.90e44ba025b1.js",
+    "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.47faaa52db67.js",
     "js/storage.js": "assets/build/storage.788158b25090.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.72f5b4eac92e.css"
+    "styles.css": "assets/build/styles.42c0c2d77f40.css"
   }
 }

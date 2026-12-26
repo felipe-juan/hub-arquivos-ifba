@@ -16,12 +16,31 @@
     getPreviewReturnFocus, setPreviewReturnFocus
   } = ctx;
 
+  const validPage = ctx.validPageNumber || (value => {
+    if (value === null || value === undefined) return "";
+    const clean = String(value).trim();
+    return /^\d+$/.test(clean) && Number(clean) > 0 ? clean : "";
+  });
+
   function buildCitation(result) {
     if (!result) return "";
     if (result.type === "document") {
       const date = createdDateText(result.doc);
       const pages = pageCountText(result.doc);
-      return `${result.doc.title}. ${result.doc.documentType || result.doc.kind}. Página ${result.chunk?.page || "—"}, seção "${result.chunk?.heading || "—"}". ${date}. ${pages}. Fonte: ${result.doc.sourceUrl || result.doc.pdfUrl}.`;
+      const pageNum = validPage(result.chunk?.page);
+      const heading = String(result.chunk?.heading || "").trim();
+      const locParts = [
+        pageNum ? `Página ${pageNum}` : "",
+        heading && !/^[-–—]+$/.test(heading) ? `seção "${heading}"` : ""
+      ].filter(Boolean);
+      return [
+        result.doc.title,
+        result.doc.documentType || result.doc.kind,
+        locParts.join(", "),
+        date,
+        pages,
+        `Fonte: ${result.doc.sourceUrl || result.doc.pdfUrl}`
+      ].filter(Boolean).join(". ") + ".";
     }
     return `${result.title}. ${typeLabel[result.type] || "Item"}. ${result.text || ""} URL: ${result.url || ""}`;
   }
@@ -51,7 +70,7 @@
     const terms = [...exactTerms, ...semanticTerms].map(normalize).filter(Boolean);
     const exactSet = new Set(exactTerms.map(normalize));
     const chunks = (doc.chunks || []).length ? doc.chunks : [
-      { id: `${doc.id}-summary`, page: "—", heading: doc.title, text: doc.summary || doc.title || "" }
+      { id: `${doc.id}-summary`, page: "", heading: doc.title, text: doc.summary || doc.title || "" }
     ];
     if (!terms.length) return chunks.slice(0, 3);
 
@@ -124,7 +143,7 @@
     const exactTerms = options.exactTerms || queryTerms.exact || [];
     const semanticTerms = options.semanticTerms || queryTerms.semantic || [];
     const strictTerms = options.strictTerms || [];
-    const chunk = options.chunk || bestChunksForDoc(doc, exactTerms, semanticTerms)[0] || doc.chunks?.[0] || { page: "—", heading: "Prévia", text: doc.summary || doc.title || "" };
+    const chunk = options.chunk || bestChunksForDoc(doc, exactTerms, semanticTerms)[0] || doc.chunks?.[0] || { page: "", heading: "Prévia", text: doc.summary || doc.title || "" };
     return openPreview({ type: "document", doc, chunk, exactTerms, semanticTerms, strictTerms, searchQuery: activeQuery }, { ...options, requestGeneration });
   }
 
@@ -145,11 +164,11 @@
     const chunks = (result.matchedChunks || []).length
       ? result.matchedChunks
       : bestChunksForDoc(doc, exactTerms, semanticTerms);
-    const shownChunks = chunks.length ? chunks : [{ page: "—", heading: "Prévia", text: doc.summary || doc.title || "Texto não indexado para este documento." }];
-    const requestedPage = String(restorePage || result.chunk?.page || "");
-    const firstPage = shownChunks.find(chunk => String(chunk.page || "") === requestedPage)?.page
-      || shownChunks.find(chunk => String(chunk.page || "").match(/\d+/))?.page
-      || result.chunk?.page
+    const shownChunks = chunks.length ? chunks : [{ page: "", heading: "Prévia", text: doc.summary || doc.title || "Texto não indexado para este documento." }];
+    const requestedPage = validPage(restorePage || result.chunk?.page);
+    const firstPage = validPage(shownChunks.find(chunk => validPage(chunk.page) === requestedPage && requestedPage)?.page)
+      || validPage(shownChunks.find(chunk => validPage(chunk.page))?.page)
+      || validPage(result.chunk?.page)
       || "";
     const citationText = buildCitation({ type: "document", doc, chunk: shownChunks[0] || result.chunk || {} });
     const matchPhrase = result.matchPhrase || "";
@@ -177,19 +196,23 @@
         <section class="verified-preview-layout">
           <aside class="verified-preview-left">
             ${thumbnailHtml(doc, "document")}
-            <div class="preview-page-list" aria-label="Páginas encontradas">
-              ${shownChunks.map((chunk, i) => `
-                <button type="button" data-preview-scroll="preview-chunk-${i}" data-preview-page="${escapeHtml(chunk.page || "")}">
-                  <strong>p. ${escapeHtml(chunk.page || "—")}</strong>
+            <div class="preview-page-list" aria-label="Trechos encontrados">
+              ${shownChunks.map((chunk, i) => {
+                const cleanPage = validPage(chunk.page);
+                return `
+                <button type="button" data-preview-scroll="preview-chunk-${i}" data-preview-page="${escapeHtml(cleanPage)}">
+                  <strong>${cleanPage ? `p. ${escapeHtml(cleanPage)}` : `Trecho ${i + 1}`}</strong>
                   <span>${escapeHtml(compactText(chunk.heading || "Trecho encontrado", 46))}</span>
                 </button>
-              `).join("")}
+              `;
+              }).join("")}
             </div>
           </aside>
 
           <section class="verified-preview-text">
             <h3>Texto encontrado</h3>
             ${shownChunks.map((chunk, i) => {
+              const cleanPage = validPage(chunk.page);
               const text = chunk.text || doc.summary || doc.title || "Texto não indexado para este documento.";
               const highlighted = highlight(text, exactTerms, semanticTerms, strictTerms, matchPhrase);
               const finalText = !hasSearchTerms
@@ -200,9 +223,9 @@
               return `
                 <article class="preview-paper" id="preview-chunk-${i}">
                   <div class="result-head">
-                    <span class="badge">p. ${escapeHtml(chunk.page || "—")}</span>
+                    ${cleanPage ? `<span class="badge">p. ${escapeHtml(cleanPage)}</span>` : ""}
                     <span class="badge">${highlight(chunk.heading || "Trecho", exactTerms, semanticTerms, strictTerms, matchPhrase)}</span>
-                    <a class="preview-passage-open" href="${escapeHtml(openPdfAtPage(doc, chunk.page, { query: previewQuery, section: chunk.heading || "" }))}" target="_blank" rel="noopener">Abrir nesta página</a>
+                    <a class="preview-passage-open" href="${escapeHtml(openPdfAtPage(doc, cleanPage, { query: previewQuery, section: chunk.heading || "" }))}" target="_blank" rel="noopener">${cleanPage ? "Abrir nesta página" : "Abrir PDF"}</a>
                   </div>
                   <p>${finalText}</p>
                 </article>
