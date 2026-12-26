@@ -19,6 +19,19 @@ body {
   line-height: 1.5;
 }
 
+:where(a:not([class])) {
+  color: var(--ifba-primary);
+  text-underline-offset: 2px;
+}
+
+:where(a:not([class])):visited {
+  color: var(--ifba-primary);
+}
+
+:where(a:not([class])):hover {
+  color: var(--ifba-ink);
+}
+
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: none;
   box-shadow: var(--hub-focus);

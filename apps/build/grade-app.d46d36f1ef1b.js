@@ -107,6 +107,7 @@
   };
 
   let toastTimer = 0;
+  let ownDraftBackup = null;
 
   function showToast(message) {
     if (!els.toast) return;
@@ -195,7 +196,8 @@
     } catch (_) {}
   }
 
-  function saveDraft() {
+  function saveDraft({ force = false } = {}) {
+    if (ownDraftBackup && !force) return;
     try {
       localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify({
         matrix: state.matrix,
@@ -584,18 +586,21 @@
   }
 
   function renderCAP() {
-    const cre = els.capCre.value.trim();
-    const nd = els.capNd.value.trim();
-    const rpf = els.capRpf.value.trim() || '0';
-    const ns = els.capNs.value.trim();
+    const normalizeDec = v => String(v || '').trim().replace(',', '.');
+    const cre = normalizeDec(els.capCre.value);
+    const nd = normalizeDec(els.capNd.value);
+    const rpf = normalizeDec(els.capRpf.value) || '0';
+    const ns = normalizeDec(els.capNs.value);
+    const defaultCapMeta = 'Art. 120 NAES · CAP = CRE × ND − RPF × NS';
     if (!cre || !nd || !ns) {
       els.capResult.textContent = 'Informe CRE, ND, RPF e NS para estimar seu CAP.';
-      if (els.capDrawerMeta) els.capDrawerMeta.textContent = 'Art. 120 NAES · CAP = CRE × ND − RPF × NS';
+      if (els.capDrawerMeta) els.capDrawerMeta.textContent = defaultCapMeta;
       return;
     }
     const res = CORE.computeCAP({ cre, nd, rpf, ns });
     if (!res) {
-      els.capResult.textContent = 'Verifique os valores numéricos informados.';
+      els.capResult.textContent = 'Verifique os valores numéricos informados (CRE de 0 a 10).';
+      if (els.capDrawerMeta) els.capDrawerMeta.textContent = defaultCapMeta;
       return;
     }
     const formatted = res.cap.toFixed(2).replace('.', ',');
@@ -835,8 +840,6 @@
       showToast('Grade limpa.');
     });
 
-    let ownDraftBackup = null;
-
     els.shareBtn?.addEventListener('click', async () => {
       const selected = selectedOfferings();
       if (!selected.length) { showToast('Adicione disciplinas antes de compartilhar.'); return; }
@@ -854,7 +857,7 @@
 
     els.applySharedBtn?.addEventListener('click', () => {
       ownDraftBackup = null;
-      saveDraft();
+      saveDraft({ force: true });
       if (els.sharedBanner) els.sharedBanner.hidden = true;
       try { history.replaceState(null, '', location.pathname); } catch (_) {}
       showToast('Grade compartilhada salva como sua grade.');
@@ -865,6 +868,7 @@
         state.matrix = ownDraftBackup.matrix;
         state.selectedCodes = new Set(ownDraftBackup.selectedCodes);
         ownDraftBackup = null;
+        saveDraft({ force: true });
       } else {
         loadDraft();
       }
@@ -878,7 +882,9 @@
     window.__hubApplySharedHash = () => {
       const parsed = window.HUB_MEU_BSI?.decodeScheduleHash?.(location.hash, state.offerings);
       if (!parsed || !parsed.selectedCodes.length) return false;
-      ownDraftBackup = { matrix: state.matrix, selectedCodes: [...state.selectedCodes] };
+      if (!ownDraftBackup) {
+        ownDraftBackup = { matrix: state.matrix, selectedCodes: [...state.selectedCodes] };
+      }
       state.matrix = parsed.matrix;
       state.selectedCodes = new Set(parsed.selectedCodes);
       document.querySelectorAll('[data-matrix]').forEach(b => {
@@ -890,8 +896,8 @@
         const picked = state.offerings.filter(o => state.selectedCodes.has(o.offerCode));
         const totalCredits = picked.reduce((sum, o) => sum + (Number(o.credits) || 4), 0);
         const totalHours = totalCredits * 15;
-        const clashes = CORE.detectClashes ? CORE.detectClashes(picked) : [];
-        const clashLabel = clashes.length ? `${clashes.length} choque(s)` : 'Sem choques';
+        const clashList = CORE.detectClashes ? (CORE.detectClashes(picked)?.clashes || []) : [];
+        const clashLabel = clashList.length ? `${clashList.length} choque(s)` : 'Sem choques';
         els.sharedText.textContent = `Grade compartilhada · ${state.period} (${state.matrix === 'bsi2017' ? 'PPC 2017' : 'PPC 2024'}) · ${picked.length} disciplina(s) · ${totalHours}h (${totalCredits} cr.) · ${clashLabel}`;
         const pillsHost = document.getElementById('sharedSchedulePills');
         if (pillsHost) {
@@ -998,7 +1004,7 @@
       const profile = window.HUB_MEU_BSI?.readProfile?.();
       if (profile) {
         if (els.capCre && !els.capCre.value && profile.cre != null) els.capCre.value = String(profile.cre);
-        if (els.capRpf && !els.capRpf.value && profile.rpf != null) els.capRpf.value = String(profile.rpf);
+        if (els.capRpf && (!els.capRpf.value || els.capRpf.value === '0') && profile.rpf != null) els.capRpf.value = String(profile.rpf);
         if (els.capNs && !els.capNs.value && profile.ns != null) els.capNs.value = String(profile.ns);
       }
       renderAll();

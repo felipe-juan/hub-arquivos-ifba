@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "0.5.0";
+  const HUB_VERSION = "0.6.0";
   const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;
@@ -155,8 +155,17 @@
   const issueUrl = (extra = {}) => `https://wa.me/${REPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(issueReportMessage(extra))}`;
 
   function openIssue(extra = {}) {
-    loadAssetScript("hubReportModalScript", "js/report-modal.js", () => window.HUB_REPORT_MODAL?.open?.(extra));
-    return issueUrl(extra);
+    const waHref = issueUrl(extra);
+    loadAssetScript(
+      "hubReportModalScript",
+      "js/report-modal.js",
+      () => window.HUB_REPORT_MODAL?.open?.(extra),
+      () => {
+        toast("Não foi possível abrir o formulário local. Abrindo WhatsApp...", { duration: 3200 });
+        window.open(waHref, "_blank", "noopener,noreferrer");
+      }
+    );
+    return waHref;
   }
 
   function setupReportButton(btn, extra = {}) {
@@ -196,7 +205,7 @@
         });
       });
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (had && userApprovedReload && !reloadScheduled) { reloadScheduled = true; location.reload(); }
+        if (userApprovedReload && !reloadScheduled) { reloadScheduled = true; location.reload(); }
       });
       return reg;
     } catch (_) { return null; }
@@ -232,11 +241,14 @@
     document.body.appendChild(btn);
   }
 
-  function loadAssetScript(id, relPath, onLoad) {
+  function loadAssetScript(id, relPath, onLoad, onError) {
     const existing = id ? document.getElementById(id) : null;
     if (existing) {
       if (existing.dataset?.loaded === "1") onLoad?.();
-      else if (onLoad) (existing._hubOnLoad ||= []).push(onLoad);
+      else {
+        if (onLoad) (existing._hubOnLoad ||= []).push(onLoad);
+        if (onError) (existing._hubOnError ||= []).push(onError);
+      }
       return existing;
     }
     const s = document.createElement("script");
@@ -244,13 +256,21 @@
     s.src = resolveHubAsset(relPath);
     s.defer = true;
     s._hubOnLoad = onLoad ? [onLoad] : [];
+    s._hubOnError = onError ? [onError] : [];
     s.onload = () => {
       if (s.dataset) s.dataset.loaded = "1";
       const cbs = s._hubOnLoad || [];
       s._hubOnLoad = [];
+      s._hubOnError = [];
       cbs.forEach(fn => { try { fn(); } catch (_) {} });
     };
-    s.onerror = () => { s._hubOnLoad = []; s.remove?.(); };
+    s.onerror = () => {
+      const errs = s._hubOnError || [];
+      s._hubOnLoad = [];
+      s._hubOnError = [];
+      s.remove?.();
+      errs.forEach(fn => { try { fn(); } catch (_) {} });
+    };
     document.head.appendChild(s);
     return s;
   }
@@ -261,7 +281,7 @@
       l.id = PIXEL_LINK_ID; l.rel = "stylesheet"; l.href = resolvePixelCssUrl();
       document.head.appendChild(l);
     }
-    loadAssetScript("hubPixelFxScript", "assets/pixel-mode-fx.js", () => window.HUB_PIXEL_FX?.mount?.());
+    loadAssetScript("hubPixelFxScript", "assets/pixel-mode-fx.js", () => { if (isPixelActive()) window.HUB_PIXEL_FX?.mount?.(); });
     document.documentElement.classList.add("hub-pixel-mode");
     try { localStorage.setItem(PIXEL_KEY, "1"); } catch (_) {}
     if (document.body) ensurePixelExitPill();
@@ -328,7 +348,7 @@
     if (id === "doom") return launchDoomWithGrant();
     if (id === "pixel") { togglePixelMode(); return true; }
     if (id === "runner") {
-      if (window.HUB_NETWORK?.launchRunner) { window.HUB_NETWORK.launchRunner(); return true; }
+      if (window.HUB_NETWORK?.launchRunner) { Promise.resolve(window.HUB_NETWORK.launchRunner()).catch(() => {}); return true; }
       if (window.HUB_RUNNER?.open) { window.HUB_RUNNER.open(); return true; }
       const s = loadAssetScript("", "js/offline-runner.js", () => window.HUB_RUNNER?.open?.());
       if (s) s.dataset.hubRunner = "1";

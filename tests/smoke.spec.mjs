@@ -241,12 +241,12 @@ test("Fluxogramas: cascata de pré-requisitos e Desfazer", async ({ page }) => {
   await page.goto(`${serverInfo.origin}${SUBPATH}/apps/fluxogramas/`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".disc-card", { timeout: 8000 });
 
-  const initialChecked = await page.locator(".disc-card.is-done").count();
+  const initialChecked = await page.locator(".disc-card.done").count();
   const targetCard = page.locator(".disc-card", { hasText: /Gestão e Governança de TI|Engenharia de Software/i }).first();
-  await targetCard.click();
+  await targetCard.locator(".disc-done-btn").click();
   await page.waitForTimeout(150);
 
-  const afterClickChecked = await page.locator(".disc-card.is-done").count();
+  const afterClickChecked = await page.locator(".disc-card.done").count();
   expect(afterClickChecked).toBeGreaterThan(initialChecked + 1);
 
   const undoBtn = page.locator("button", { hasText: /Desfazer/i }).first();
@@ -254,7 +254,7 @@ test("Fluxogramas: cascata de pré-requisitos e Desfazer", async ({ page }) => {
   await undoBtn.click();
   await page.waitForTimeout(150);
 
-  const afterUndoChecked = await page.locator(".disc-card.is-done").count();
+  const afterUndoChecked = await page.locator(".disc-card.done").count();
   expect(afterUndoChecked).toBe(initialChecked);
 
   expect(guards.pageErrors).toEqual([]);
@@ -291,6 +291,44 @@ test("Montador de Grade: PE T3 (segunda) e T4 (quinta) sem falso conflito", asyn
   await t4.locator("input[type='checkbox'], button").first().click();
   await page.waitForTimeout(150);
   await expect(page.locator("#kpiClashes")).toHaveText("0");
+
+  expect(guards.pageErrors).toEqual([]);
+  expect(guards.consoleErrors).toEqual([]);
+  expect(guards.local404s).toEqual([]);
+});
+
+test("Assistente do HUB: Home enxuta, estado online/offline coerente, links temáticos e drawer de histórico", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const guards = await attachGuards(page, serverInfo.origin);
+
+  await page.goto(`${serverInfo.origin}${SUBPATH}/apps/assistente/`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(350);
+
+  // Max 6 starter cards and removed clutter blocks
+  const starterCount = await page.locator("#promptGrid button[data-prompt]").count();
+  expect(starterCount).toBeGreaterThanOrEqual(4);
+  expect(starterCount).toBeLessThanOrEqual(6);
+  await expect(page.locator("#favoritesPanel")).toHaveCount(0);
+  await expect(page.locator("#popularPanel")).toHaveCount(0);
+  await expect(page.locator(".welcome-examples")).toHaveCount(0);
+
+  // Empty history: Continue card hidden and offline banner hidden when online
+  await expect(page.locator("#continueConversationCard")).toBeHidden();
+  await expect(page.locator("#offlineBanner")).toBeHidden();
+
+  // History drawer opens and closes cleanly
+  await page.locator("#historyDrawerButton").click();
+  await expect(page.locator("#conversationHistoryDrawer")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#conversationHistoryDrawer")).toBeHidden();
+
+  // Disclaimer link is explicitly styled (not browser-default purple rgb(85, 26, 139))
+  const linkColor = await page.locator(".welcome .disclaimer a").evaluate(el => getComputedStyle(el).color);
+  expect(linkColor).not.toBe("rgb(85, 26, 139)");
+
+  // Sidebar footer button does not truncate
+  const resetText = (await page.locator("#resetPreferencesButton .preference-label").textContent() || "").trim();
+  expect(resetText).toBe("Redefinir");
 
   expect(guards.pageErrors).toEqual([]);
   expect(guards.consoleErrors).toEqual([]);

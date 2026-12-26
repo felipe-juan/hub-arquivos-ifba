@@ -71,7 +71,7 @@ assert(sidebar.includes('const setMobileOpen = open =>'), "Sidebar móvel dos ap
 assert(sidebar.includes("event.key === 'Escape'"), "Sidebar móvel dos apps não fecha com Escape.");
 assert(!flux.includes("insertAdjacentHTML('afterbegin',`<div class=\"flux-load-error\""), "Erro do Fluxograma ainda injeta mensagem por HTML.");
 assert(enhancements.includes("const queueFavoriteSync = () =>"), "Sincronização de favoritos ainda executa a cada mutação sem agrupar por frame.");
-assert(enhancements.includes("try {\n      const keys = [];"), "Restauração de preferências não tolera armazenamento bloqueado.");
+assert(/try\s*\{\s*const keys = \[\];/.test(enhancements), "Restauração de preferências não tolera armazenamento bloqueado.");
 assert(experience.includes('try { localStorage.removeItem(RECENTS_KEY); } catch (_) {}'), "Limpeza de recentes não tolera armazenamento bloqueado.");
 assert(sidebarSearch.includes("documents/manifest-summary.json"), "Busca rápida lateral ignora o catálogo resumido e baixa o manifesto completo primeiro.");
 
@@ -86,6 +86,38 @@ assert(viewer.includes("mark.className = \"search-hit\""), "Visualizador PDF ain
 assert(!design.includes("github.com/felipe-juan/hub-arquivos-ifba/issues"), "Design system ainda abre GitHub Issues em vez do WhatsApp.");
 assert(design.includes("5577981357782") && sidebar.includes("5577981357782") && viewer.includes("5577981357782"), "Links de relato de problema não estão unificados no WhatsApp.");
 assert(!assistant.includes("for (const delay of (0,"), "Assistente ainda usa operador vírgula em vez de array nos atrasos de foco/blur.");
+
+// Regressões P0/P1 auditadas (v0.6.0)
+const homeDir = fs.readFileSync("js/home-directory.js", "utf8");
+const homeTools = fs.readFileSync("js/home-tools.js", "utf8");
+const gradeApp = fs.readFileSync("apps/grade/app.js", "utf8");
+const barema = fs.readFileSync("apps/barema/index.html", "utf8");
+const protocolos = fs.readFileSync("apps/protocolos/app.js", "utf8");
+const tccs = fs.readFileSync("apps/tccs/app.js", "utf8");
+const runner = fs.readFileSync("js/offline-runner.js", "utf8");
+const hubSearch = fs.readFileSync("sidebar/hub-search.js", "utf8");
+const pixelFx = fs.readFileSync("assets/pixel-mode-fx.js", "utf8");
+
+assert(homeDir.includes("sortedSearchDocumentResults,"), "js/home-directory.js precisa exportar sortedSearchDocumentResults.");
+assert(app.includes("HUB_HOME_DIRECTORY?.sortedSearchDocumentResults?.()"), "app.js não deve chamar sortedSearchDocumentResults global inexistente.");
+assert(enhancements.includes("hasSharedState()") && enhancements.includes("if (!hasSharedSidebar())"), "js/enhancements.js não pode conflitar com HUB_USER_STATE nem duplicar reset/focus-trap.");
+assert(tccs.includes("function safeHttpUrl(") && tccs.includes("Array.isArray(payload.results)"), "apps/tccs/app.js precisa validar protocolo http(s) e formato de payload.results.");
+assert(experience.includes("function safeRecentUrl("), "js/experience.js precisa sanitizar URLs de recentes.");
+assert(!flux.includes("state.course = 'sistemas-de-informacao'"), "apps/fluxogramas/index.html não pode atribuir slug inválido ao state.course.");
+assert(flux.includes("const initialMeuBsiHash ="), "apps/fluxogramas/index.html precisa capturar #meubsi= antes de updateUrlForState().");
+assert(gradeApp.includes("CORE.detectClashes(picked)?.clashes"), "apps/grade/app.js precisa ler .clashes do retorno de detectClashes().");
+assert(gradeApp.includes("els.capRpf.value === '0'"), "apps/grade/app.js precisa pré-preencher RPF do perfil mesmo quando input inicia em 0.");
+assert(gradeApp.includes("if (ownDraftBackup && !force) return;"), "Preview de grade compartilhada não pode sobrescrever rascunho pessoal no localStorage.");
+assert(barema.includes("function sanitizeQty(") && barema.includes("try{hash=decodeURIComponent("), "apps/barema/index.html precisa sanitizar quantidades e proteger decodeURIComponent.");
+assert(protocolos.includes("generatorScriptPromise = null;"), "apps/protocolos/app.js precisa limpar promessa rejeitada para permitir retry.");
+assert(calendar.includes("Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())"), "apps/calendario/index.html deve calcular daysBetween via Date.UTC (imune a DST).");
+assert(design.includes("if (userApprovedReload && !reloadScheduled)"), "Atualização do SW precisa recarregar mesmo na sessão da primeira instalação.");
+assert(design.includes("if (isPixelActive()) window.HUB_PIXEL_FX?.mount?.()") && pixelFx.includes('if (!document.documentElement.classList.contains("hub-pixel-mode")) return;'), "Modo Pixel precisa evitar corrida de montagem após desativação.");
+assert(runner.includes("GROUND_Y - 22"), "Obstáculo aéreo baixo do F-Runner precisa colidir com jogador em pé.");
+assert(!homeTools.includes("Aprovado após a final</strong>${base}<span class=\"calc-detail\">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp)"), "Resultado pós-final não deve reutilizar cor de faixa da MP.");
+assert(hubSearch.includes("controller.abort('timeout')") && hubSearch.includes("if (event.defaultPrevented) return;"), "sidebar/hub-search.js precisa de timeout e respeito a event.defaultPrevented.");
+assert(sidebar.includes("renderLinks, rootUrl") && sidebar.includes(">Redefinir<"), "sidebar/sidebar.js deve exportar renderLinks e usar rótulo Redefinir sem truncamento.");
+assert(assistant.includes("stateStore.delete('main')"), "apps/assistente/app.js deve limpar chave legada 'main' ao persistir estado v3.");
 
 if (failures.length) {
   console.error(`Runtime regression test failed with ${failures.length} issue(s):`);

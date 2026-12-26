@@ -862,7 +862,12 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
-  if (!pdfRuntimePromise) pdfRuntimePromise = import("./pdf-runtime.cf990fb0fd4a.js");
+  if (!pdfRuntimePromise) {
+    pdfRuntimePromise = import("./pdf-runtime.cf990fb0fd4a.js").catch(err => {
+      pdfRuntimePromise = null;
+      throw err;
+    });
+  }
   return pdfRuntimePromise;
 }
 async function renderSinglePdfThumbnail(el) {
@@ -2105,7 +2110,7 @@ function setupSearchResultsView() {
   document.getElementById("searchDirectoryPagination")?.addEventListener("click", event => {
     const button = event.target.closest("[data-search-directory-page]");
     if (!button || button.disabled) return;
-    const total = sortedSearchDocumentResults().length;
+    const total = (window.HUB_HOME_DIRECTORY?.sortedSearchDocumentResults?.() || []).length;
     const pageCount = Math.max(1, Math.ceil(total / state.searchDirectoryRows));
     const action = button.dataset.searchDirectoryPage;
     if (action === "first") state.searchDirectoryPage = 1;
@@ -3561,7 +3566,8 @@ document.addEventListener("keydown", event => {
 
   if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
     event.preventDefault();
-    window.HUB_SIDEBAR_SEARCH?.open?.();
+    if (window.HUB_SEARCH?.active) window.HUB_SEARCH.open("");
+    else window.HUB_SIDEBAR_SEARCH?.open?.();
     return;
   }
 
@@ -3738,7 +3744,7 @@ function setupArchiveViews() {
 
 
 
-/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.5796db1efe3b.js */
+/* Onde resolvo, Calculadoras e Tabela da Prova Final são carregados sob demanda em assets/build/home-tools.2bac42fc64de.js */
 
 
 function renderSidebarLinks() {
@@ -3798,7 +3804,7 @@ function setupNavigation() {
   requestUpdate();
 }
 
-/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.5796db1efe3b.js */
+/* Tabela da Prova Final carregada sob demanda em assets/build/home-tools.2bac42fc64de.js */
 
 
 function setupFilterToggle() {
@@ -3901,7 +3907,12 @@ function loadHubScript(src) {
     script.src = src;
     script.defer = true;
     script.onload = resolve;
-    script.onerror = () => { console.warn("Módulo adiado não carregou:", src); resolve(); };
+    script.onerror = () => {
+      console.warn("Módulo adiado não carregou:", src);
+      lazyScriptCache.delete(src);
+      script.remove();
+      resolve();
+    };
     document.head.appendChild(script);
   });
   lazyScriptCache.set(src, promise);
@@ -3929,7 +3940,7 @@ function exposeAppContext() {
 
 function ensureHomeDirectory() {
   exposeAppContext();
-  return loadHubScript("assets/build/home-directory.8c8b3eb015da.js");
+  return loadHubScript("assets/build/home-directory.ad3505d02a8a.js");
 }
 
 function ensurePreviewModal() {
@@ -3939,16 +3950,16 @@ function ensurePreviewModal() {
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.5796db1efe3b.js"));
+  return loadHubScript("assets/build/where-data.a73613f02048.js").then(() => loadHubScript("assets/build/home-tools.2bac42fc64de.js"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
-    "assets/build/enhancements.fa08602c27f5.js",
-    "assets/build/experience.1b5e74a5e7e9.js",
-    "assets/build/sidebar-quick-search.ae6ef4f2be93.js",
-    "assets/build/performance-monitor.8162ea449f71.js"
+    "assets/build/enhancements.261630d6d4cf.js",
+    "assets/build/experience.bc1fb0f010e8.js",
+    ...(window.HUB_SEARCH?.active ? [] : ["assets/build/sidebar-quick-search.ae6ef4f2be93.js"]),
+    "assets/build/performance-monitor.e16f3635e90c.js"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),
@@ -4011,7 +4022,7 @@ async function boot() {
     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (conn?.saveData || ["slow-2g", "2g"].includes(conn?.effectiveType) || document.visibilityState === "hidden") return;
     ensureDeferredSearchIndex().catch(() => {});
-    backgroundIndexMissingPdfText(3).finally(() => {
+    backgroundIndexMissingPdfText(3).catch(() => {}).finally(() => {
       if (!state.lastQuery) setLoadingStatus("");
       refreshCurrentSearchIfNeeded();
     });

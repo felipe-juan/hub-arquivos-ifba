@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.5.0-cfaaa414" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.6.0-cfaaa414" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -68,7 +68,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.86fa6ffe56a7.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
   <link rel="stylesheet" href="../build/calendario-app.9a6134856e64.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
@@ -130,7 +130,10 @@ const DEFAULT_STATE = {
 let state = {...DEFAULT_STATE};
 
 function safeReadPrefs(){
-  try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return {}; }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch { return {}; }
 }
 function safeSavePrefs(){
   try {
@@ -223,7 +226,9 @@ function formatRange(ev){
 }
 function daysBetween(a,b){
   const ms = 24*60*60*1000;
-  return Math.floor((stripTime(b) - stripTime(a))/ms);
+  const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((utcB - utcA)/ms);
 }
 function stripTime(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function eventEnd(ev){ return parseLocal(ev.end || ev.start); }
@@ -1147,7 +1152,7 @@ try {
 
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.0945f5a3ff64.js"></script>
+<script defer src="../../assets/build/design-system.75e9edf27132.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

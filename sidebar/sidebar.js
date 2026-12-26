@@ -85,7 +85,7 @@
           <div class="sidebar-menu-group sidebar-links-group" data-sidebar-group="links"><div class="sidebar-menu-row"><a id="linksSectionLink" class="sidebar-menu-link" href="${escapeHtml(rootHref('index.html#links'))}" title="Links"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('link', 17)}</span><span class="sidebar-label">Links</span></a><button id="linksMenuToggle" class="sidebar-submenu-toggle" type="button" aria-expanded="false" aria-controls="sidebarLinksList" aria-label="Mostrar ou ocultar links"><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button></div><div id="sidebarLinksList" class="sidebar-submenu sidebar-links-list" aria-label="Links externos"></div></div>
           <div class="sidebar-menu-group" data-sidebar-group="favorites"><button id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="true" aria-controls="sidebarFavoritesList" title="Favoritos"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('star', 17)}</span><span class="sidebar-label">Favoritos</span><span id="sidebarFavoritesCount" class="sidebar-count" aria-label="0 favoritos">0</span><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button><div id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite"></div></div>
         </nav>
-        <div class="sidebar-bottom"><div class="sidebar-utility-actions"><a id="reportIssueButton" class="reset-preferences" href="${escapeHtml(issueReportHref({ title: document.title, context: currentAppId() || 'hub' }))}" target="_blank" rel="noopener noreferrer" aria-label="Avisar atualização ou erro" title="Avisar atualização / erro"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('flag', 15)}</span><span class="preference-label">Avisar erro</span></a><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Redefinir ajustes e dados locais" title="Escolher o que redefinir neste navegador (tema, sidebar, favoritos ou apps)"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('reset', 15)}</span><span class="preference-label">Redefinir ajustes</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático">${hubSvg('contrast', 15)}</button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro">${hubSvg('moon', 15)}</button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro">${hubSvg('sun', 15)}</button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
+        <div class="sidebar-bottom"><div class="sidebar-utility-actions"><a id="reportIssueButton" class="reset-preferences" href="${escapeHtml(issueReportHref({ title: document.title, context: currentAppId() || 'hub' }))}" target="_blank" rel="noopener noreferrer" aria-label="Avisar atualização ou erro" title="Avisar atualização / erro"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('flag', 15)}</span><span class="preference-label">Avisar erro</span></a><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Redefinir ajustes e dados locais" title="Escolher o que redefinir neste navegador (tema, sidebar, favoritos ou apps)"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('reset', 15)}</span><span class="preference-label">Redefinir</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático">${hubSvg('contrast', 15)}</button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro">${hubSvg('moon', 15)}</button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro">${hubSvg('sun', 15)}</button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
         <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" aria-orientation="vertical" aria-label="Redimensionar menu lateral" tabindex="0"></div>
       </aside>
       <button id="sidebarReopenButton" class="sidebar-reopen" type="button" aria-label="Mostrar menu" title="Mostrar menu">${hubSvg('chevRight', 17)}</button><div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
@@ -164,7 +164,18 @@
   function renderLinks() {
     const box = document.getElementById('sidebarLinksList');
     if (!box) return;
-    const items = sortEntries((Array.isArray(registry.links) ? registry.links : []).filter(canShowInSidebar));
+    let items = sortEntries((Array.isArray(registry.links) ? registry.links : []).filter(canShowInSidebar));
+    try {
+      const customOrder = JSON.parse(read('hubLinksCustomOrderV1', '[]'));
+      if (Array.isArray(customOrder) && customOrder.length) {
+        const rank = new Map(customOrder.map((id, idx) => [String(id), idx]));
+        items = [...items].sort((a, b) => {
+          const ra = rank.has(String(a.id)) ? rank.get(String(a.id)) : 1e6;
+          const rb = rank.has(String(b.id)) ? rank.get(String(b.id)) : 1e6;
+          return ra - rb;
+        });
+      }
+    } catch {}
     box.innerHTML = items.length ? items.map(item => renderRow(item, 'link')).join('') : '<p class="sidebar-empty">Nenhum atalho cadastrado.</p>';
   }
 
@@ -376,7 +387,7 @@
     loadRegistry();
   }
 
-  window.HUB_SHARED_SIDEBAR = { active: true, refresh, rootUrl: rootUrl.href };
+  window.HUB_SHARED_SIDEBAR = { active: true, refresh, renderLinks, rootUrl: rootUrl.href };
   window.HUB_SHARED_SIDEBAR_ACTIVE = true;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

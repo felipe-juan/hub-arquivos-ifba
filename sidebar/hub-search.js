@@ -210,9 +210,15 @@
   }
 
   async function loadJson(url) {
-    const response = await fetch(url, { cache: 'default' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 5000) : 0;
+    try {
+      const response = await fetch(url, { cache: 'default', signal: controller ? controller.signal : undefined });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   async function loadIndex({ force = false } = {}) {
@@ -476,6 +482,7 @@
     bindSidebar();
     document.addEventListener('hub:sidebar-ready', bindSidebar);
     document.addEventListener('keydown', event => {
+      if (event.defaultPrevented) return;
       if (event.key === 'Escape' && overlay && !overlay.hidden) { event.preventDefault(); close(); return; }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(''); }
     });

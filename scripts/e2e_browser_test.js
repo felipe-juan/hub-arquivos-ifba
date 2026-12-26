@@ -266,7 +266,9 @@ function cleanupTemp(dir){if(!dir)return;for(let attempt=0;attempt<8;attempt++){
       await checkpoint('histórico + rename + IndexedDB',async()=>{
         if(await cdp.eval("!document.querySelector('#welcome').hidden"))await cdp.eval("document.querySelector('#continueConversationCard')?.click()");
         await cdp.eval("document.querySelector('#newConversationButton')?.click()");
-        await cdp.waitJs("!document.querySelector('#welcome').hidden&&document.querySelectorAll('#messages .message-row').length===0&&!document.querySelector('#conversationHistoryPanel').hidden",5000);
+        await cdp.waitJs("!document.querySelector('#welcome').hidden&&document.querySelectorAll('#messages .message-row').length===0",5000);
+        await cdp.eval("document.querySelector('#historyDrawerButton')?.click()");
+        await cdp.waitJs("!document.querySelector('#conversationHistoryDrawer').hidden",4000);
         await cdp.eval("(()=>{const input=document.querySelector('#conversationHistorySearch');input.value='calendário';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
         await cdp.waitJs("document.querySelectorAll('#conversationHistoryList [data-conversation-id]').length>=1",4000);
         await cdp.eval("document.querySelector('#conversationHistoryList [data-rename-conversation]')?.click()");

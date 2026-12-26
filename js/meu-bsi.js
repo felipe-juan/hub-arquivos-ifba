@@ -559,17 +559,28 @@
   }
 
   /** Lazy-load PDF.js strictly on demand to extract text from a local SUAP PDF file (0 bytes upload!) */
+  let pdfJsLoadPromise = null;
   async function extractTextFromPdfFile(file) {
     if (!file) throw new Error('Nenhum arquivo selecionado.');
     if (!window.pdfjsLib) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        s.referrerPolicy = 'no-referrer';
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error('Não foi possível carregar o leitor PDF offline. Cole o texto do histórico abaixo.'));
-        document.head.appendChild(s);
-      });
+      if (!pdfJsLoadPromise) {
+        pdfJsLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+          s.referrerPolicy = 'no-referrer';
+          s.onload = () => {
+            if (window.pdfjsLib) resolve();
+            else { s.remove(); pdfJsLoadPromise = null; reject(new Error('Leitor PDF indisponível.')); }
+          };
+          s.onerror = () => {
+            s.remove();
+            pdfJsLoadPromise = null;
+            reject(new Error('Não foi possível carregar o leitor PDF offline. Cole o texto do histórico abaixo.'));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      await pdfJsLoadPromise;
     }
     const lib = window.pdfjsLib;
     if (!lib) throw new Error('Leitor PDF indisponível.');
@@ -578,36 +589,51 @@
     }
     const buf = await file.arrayBuffer();
     const pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
-    const pageTexts = [];
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      // Group text items by approximate Y coordinate to preserve SUAP table rows
-      const rows = new Map();
-      for (const item of content.items || []) {
-        const y = Math.round((item.transform?.[5] || 0) / 4) * 4;
-        if (!rows.has(y)) rows.set(y, []);
-        rows.get(y).push({ x: item.transform?.[4] || 0, str: item.str || '' });
+    try {
+      const pageTexts = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        // Group text items by approximate Y coordinate to preserve SUAP table rows
+        const rows = new Map();
+        for (const item of content.items || []) {
+          const y = Math.round((item.transform?.[5] || 0) / 4) * 4;
+          if (!rows.has(y)) rows.set(y, []);
+          rows.get(y).push({ x: item.transform?.[4] || 0, str: item.str || '' });
+        }
+        const sortedYs = [...rows.keys()].sort((a, b) => b - a);
+        for (const y of sortedYs) {
+          const rowText = rows.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+          if (rowText) pageTexts.push(rowText);
+        }
       }
-      const sortedYs = [...rows.keys()].sort((a, b) => b - a);
-      for (const y of sortedYs) {
-        const rowText = rows.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
-        if (rowText) pageTexts.push(rowText);
-      }
+      return pageTexts.join('\n');
+    } finally {
+      try { await pdf.destroy(); } catch {}
     }
-    return pageTexts.join('\n');
   }
 
   /** Lazy-load tiny offline QR canvas renderer on demand */
+  let qrMiniLoadPromise = null;
   async function renderQrToCanvas(canvas, text, scriptUrl) {
     if (!window.HUB_QR_MINI) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = scriptUrl || '../../js/qr-mini.js';
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error('Falha ao carregar gerador de QR Code.'));
-        document.head.appendChild(s);
-      });
+      if (!qrMiniLoadPromise) {
+        qrMiniLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = scriptUrl || '../../js/qr-mini.js';
+          s.onload = () => {
+            if (window.HUB_QR_MINI) resolve();
+            else { s.remove(); qrMiniLoadPromise = null; reject(new Error('Falha ao carregar gerador de QR Code.')); }
+          };
+          s.onerror = () => {
+            s.remove();
+            qrMiniLoadPromise = null;
+            reject(new Error('Falha ao carregar gerador de QR Code.'));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      await qrMiniLoadPromise;
     }
     return window.HUB_QR_MINI.drawToCanvas(canvas, text);
   }
@@ -673,7 +699,7 @@
     const acexTarget = matRule ? Number(matRule.acexHours || 0) : (is2024 ? 330 : 0);
     const accTarget = (matRule && matRule.accHours) || (is2024 ? 110 : 200);
     const minCats = (matRule && matRule.accMinCategories) || 3;
-    const tccTarget = (matRule && matRule.tccHours) || tccTotal || 60;
+    const tccTarget = tccTotal || (matRule && matRule.tccHours) || 60;
     const estagioTarget = matRule ? Number(matRule.estagioHours || 0) : (is2024 ? 0 : (estagioTotal || 330));
     const rule60Target = (matRule && matRule.rule60Hours) || Math.ceil(componentsTarget * 0.6); // 1854h in PPC 2024
     const accHours = Math.min(accTarget, Math.max(0, Number(barema?.hours || 0)));

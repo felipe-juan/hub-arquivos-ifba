@@ -54,7 +54,10 @@
     editingMessageId: '',
     feedbackMenuMessageId: '',
     feedbackDraft: { reason: '', note: '' },
-    offline: !navigator.onLine
+    connectionStatus: navigator.onLine === false ? 'offline' : 'checking',
+    healthSerial: 0,
+    historyDrawerOpen: false,
+    offline: navigator.onLine === false
   };
   const historyStore = {
     dbPromise: null,
@@ -182,12 +185,82 @@
     };
   }
 
+  function readLocalStorageState() {
+    try {
+      if (window.HUB_STORAGE?.getJson) {
+        const val = window.HUB_STORAGE.getJson(STORAGE_KEY, null);
+        return val && typeof val === 'object' ? val : null;
+      }
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch { return null; }
+  }
+
+  function writeLocalStorageState(payload) {
+    try {
+      const compact = {
+        schemaVersion: 3,
+        currentId: String(payload?.currentId || ''),
+        view: payload?.view === 'home' ? 'home' : 'conversation',
+        conversations: (Array.isArray(payload?.conversations) ? payload.conversations : []).slice(0, MAX_CONVERSATIONS)
+      };
+      if (window.HUB_STORAGE?.setJson) window.HUB_STORAGE.setJson(STORAGE_KEY, compact);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+    } catch {}
+  }
+
+  function mergeConversationLists(...lists) {
+    const byId = new Map();
+    for (const list of lists) {
+      for (const raw of Array.isArray(list) ? list : []) {
+        if (!raw || typeof raw !== 'object') continue;
+        const item = normalizeConversation(raw);
+        const existing = byId.get(item.id);
+        if (!existing) {
+          byId.set(item.id, item);
+          continue;
+        }
+        if (item.updatedAt > existing.updatedAt || (item.updatedAt === existing.updatedAt && item.messages.length > existing.messages.length)) {
+          byId.set(item.id, item);
+        }
+      }
+    }
+    return [...byId.values()];
+  }
+
   async function loadSavedState() {
-    const structured = await loadStructuredState();
-    if (structured) return structured;
-    const saved = await databaseGet('main');
-    if (saved) return saved;
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    const [structured, legacyDb] = await Promise.all([loadStructuredState(), databaseGet('main')]);
+    const localSnapshot = readLocalStorageState();
+    if (structured) {
+      const merged = localSnapshot?.schemaVersion >= 3
+        ? mergeConversationLists(structured.conversations, localSnapshot.conversations)
+        : structured.conversations;
+      return {
+        currentId: String(structured.currentId || localSnapshot?.currentId || ''),
+        view: structured.view || localSnapshot?.view || '',
+        conversations: merged
+      };
+    }
+    if (localSnapshot?.schemaVersion >= 3) {
+      return {
+        currentId: String(localSnapshot.currentId || ''),
+        view: localSnapshot.view || '',
+        conversations: mergeConversationLists(localSnapshot.conversations)
+      };
+    }
+    const primary = legacyDb || localSnapshot || {};
+    const merged = mergeConversationLists(
+      legacyDb?.conversations,
+      legacyDb?.conversation ? [legacyDb.conversation] : [],
+      localSnapshot?.conversations,
+      localSnapshot?.conversation ? [localSnapshot.conversation] : []
+    );
+    return {
+      currentId: String(primary?.currentId || primary?.conversation?.id || ''),
+      view: primary?.view || '',
+      conversations: merged
+    };
   }
 
   async function loadDraft() {
@@ -212,6 +285,7 @@
           const conversationStore = transaction.objectStore(DB_CONVERSATIONS);
           const messageStore = transaction.objectStore(DB_MESSAGES);
           stateStore.put({ currentId:String(payload.currentId || ''), view:payload.view === 'home' ? 'home' : 'conversation' }, 'main-v3');
+          try { stateStore.delete('main'); } catch {}
           const conversations = Array.isArray(payload.conversations) ? payload.conversations : [];
           const keepConversationIds = new Set(conversations.map(item => String(item.id || '')).filter(Boolean));
           for (const conversation of conversations) conversationStore.put(conversationMetadata(conversation));
@@ -229,10 +303,7 @@
             if (!keepConversationIds.has(String(cursor.value?.conversationId || ''))) cursor.delete();
             cursor.continue();
           };
-          const targets = historyStore.structuredReady
-            ? conversations.filter(item => item.id === payload.currentId)
-            : conversations;
-          for (const conversation of targets) {
+          for (const conversation of conversations) {
             const keep = new Set((conversation.messages || []).map(message => String(message.id || '')));
             let cursorRequest = null;
             try { cursorRequest = messageStore.index('conversationId').openCursor(IDBKeyRange.only(conversation.id)); } catch {}
@@ -250,12 +321,13 @@
         } catch (error) { reject(error); }
       });
     }).catch(() => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
+      writeLocalStorageState(payload);
     });
     return historyStore.queue;
   }
 
   function persistSavedState(value, { immediate = false } = {}) {
+    writeLocalStorageState(value);
     historyStore.pendingState = value;
     clearTimeout(historyStore.persistTimer);
     const flush = () => {
@@ -444,13 +516,55 @@
     ].join(' '));
   }
 
+  function savedConversations() {
+    return state.conversations
+      .filter(conversation => Array.isArray(conversation?.messages) && conversation.messages.length > 0)
+      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  }
+
+  function openHistoryDrawer() {
+    const drawer = $('conversationHistoryDrawer');
+    if (!drawer) return;
+    state.historyDrawerOpen = true;
+    drawer.hidden = false;
+    $('historyDrawerButton')?.setAttribute('aria-expanded', 'true');
+    renderHomeConversationPanels();
+    requestAnimationFrame(() => $('conversationHistorySearch')?.focus({ preventScroll: true }));
+  }
+
+  function closeHistoryDrawer({ restoreFocus = false } = {}) {
+    const drawer = $('conversationHistoryDrawer');
+    state.historyDrawerOpen = false;
+    if (drawer) drawer.hidden = true;
+    $('historyDrawerButton')?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) $('historyDrawerButton')?.focus({ preventScroll: true });
+  }
+
   function renderHomeConversationPanels() {
     const current = currentConversation();
+    const saved = savedConversations();
+    const resumeTarget = current.messages.length ? current : (saved[0] || null);
     const continueCard = $('continueConversationCard');
     const continueText = $('continueConversationText');
     if (continueCard) {
-      continueCard.hidden = !current.messages.length;
-      if (continueText && current.messages.length) continueText.textContent = conversationPreview(current);
+      continueCard.hidden = !resumeTarget;
+      continueCard.dataset.continueConversation = resumeTarget ? resumeTarget.id : '';
+      if (continueText) {
+        continueText.textContent = resumeTarget
+          ? conversationPreview(resumeTarget)
+          : 'Retomar exatamente de onde você parou.';
+      }
+    }
+    const badge = $('historyCountBadge');
+    const trigger = $('historyDrawerButton');
+    if (badge) {
+      badge.hidden = saved.length === 0;
+      badge.textContent = saved.length > 99 ? '99+' : String(saved.length);
+    }
+    if (trigger) {
+      const label = saved.length ? `Conversas salvas (${saved.length})` : 'Conversas salvas';
+      trigger.setAttribute('aria-label', label);
+      trigger.title = label;
     }
     const panel = $('conversationHistoryPanel');
     const list = $('conversationHistoryList');
@@ -458,15 +572,11 @@
     if (!panel || !list) return;
     if (search && document.activeElement !== search && search.value !== state.historyQuery) search.value = state.historyQuery;
     const query = normalizeOffline(state.historyQuery);
-    const history = state.conversations
-      .filter(conversation => conversation.messages.length)
-      .filter(conversation => !query || conversationSearchText(conversation).includes(query))
-      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
-    panel.hidden = !state.conversations.some(conversation => conversation.messages.length);
+    const history = saved.filter(conversation => !query || conversationSearchText(conversation).includes(query));
     if (!history.length) {
       list.innerHTML = query
         ? `<div class="saved-empty">Não encontrei conversa com “${escapeHtml(state.historyQuery)}”. A busca verifica títulos e todas as mensagens salvas.</div>`
-        : '<div class="saved-empty">Ainda não há conversas salvas.</div>';
+        : '<div class="saved-empty">Ainda não há conversas salvas. Envie uma pergunta para iniciar seu histórico local.</div>';
       return;
     }
     list.innerHTML = history.map(conversation => {
@@ -881,6 +991,7 @@
   }
 
   function showConversation(conversationId = state.currentId, { persist = true, messageId = '' } = {}) {
+    closeHistoryDrawer();
     const target = state.conversations.find(item => item.id === conversationId) || currentConversation();
     state.currentId = target.id;
     state.conversation = target;
@@ -897,6 +1008,7 @@
 
   async function startNewConversation() {
     if (state.sending) return;
+    closeHistoryDrawer();
     const conversation = freshConversation();
     state.conversations.unshift(conversation);
     state.currentId = conversation.id;
@@ -1701,27 +1813,49 @@
     return true;
   }
 
+  function resolveConnectionState(status, label = '', { online = navigator.onLine !== false } = {}) {
+    const clean = ['checking', 'online', 'degraded', 'offline'].includes(status) ? status : 'offline';
+    if (!online && clean !== 'offline') {
+      return { status: 'offline', label: 'Modo offline disponível', showBanner: true };
+    }
+    const defaultLabels = {
+      checking: 'Verificando conexão',
+      online: 'Conectado',
+      degraded: 'Assistente indisponível',
+      offline: 'Modo offline disponível'
+    };
+    return {
+      status: clean,
+      label: String(label || defaultLabels[clean] || defaultLabels.offline),
+      showBanner: clean === 'offline' || clean === 'degraded'
+    };
+  }
+
   function setConnection(status, label) {
-    state.offline = status !== 'online';
+    const resolved = resolveConnectionState(status, label);
+    state.connectionStatus = resolved.status;
+    state.offline = resolved.status !== 'online';
     const banner = $('offlineBanner');
     if (banner) {
-      banner.hidden = status === 'online' || status === 'checking';
-      if (!banner.hidden) {
-        const msg = status === 'degraded'
+      banner.hidden = !resolved.showBanner;
+      if (resolved.showBanner) {
+        const msg = resolved.status === 'degraded'
           ? 'O Assistente está temporariamente indisponível, mas documentos e ferramentas do HUB continuam funcionando.'
           : 'Você está offline. Ainda consigo responder consultas acadêmicas essenciais e abrir conteúdo salvo localmente no HUB.';
         banner.innerHTML = `<span>${escapeHtml(msg)}</span> <button type="button" class="inline-runner-btn" data-launch-runner>Jogar offline</button>`;
         banner.querySelector('[data-launch-runner]')?.addEventListener('click', () => {
           window.HUB_NETWORK?.launchRunner?.();
         });
+      } else {
+        banner.innerHTML = '';
       }
     }
     const element = $('connectionState');
     if (!element) return;
-    element.dataset.state = status;
+    element.dataset.state = resolved.status;
     const textNode = [...element.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
-    if (textNode) textNode.textContent = ` ${label}`;
-    else element.append(document.createTextNode(` ${label}`));
+    if (textNode) textNode.textContent = ` ${resolved.label}`;
+    else element.append(document.createTextNode(` ${resolved.label}`));
   }
 
   async function request(path, payload, options = {}) {
@@ -1799,6 +1933,11 @@
   }
 
   async function checkHealth() {
+    const serial = ++state.healthSerial;
+    if (navigator.onLine === false) {
+      setConnection('offline', 'Modo offline disponível');
+      return false;
+    }
     if (!CONFIG.apiBaseUrl) {
       setConnection('offline', 'API não configurada');
       return false;
@@ -1812,9 +1951,11 @@
     try {
       const response = await fetch(apiUrl(CONFIG.healthPath || '/health'), { cache: 'no-store', signal: controller.signal });
       if (!response.ok) throw new Error();
+      if (serial !== state.healthSerial) return false;
       setConnection('online', 'Conectado');
       return true;
     } catch {
+      if (serial !== state.healthSerial) return false;
       if (navigator.onLine === false) setConnection('offline', 'Modo offline disponível');
       else setConnection('degraded', 'Assistente indisponível');
       return false;
@@ -1822,21 +1963,27 @@
   }
 
   async function loadOfflineCatalog() {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 6000) : 0;
     try {
-      const response = await fetch(CONFIG.offlineCatalogPath || 'offline-data.json', { cache: 'no-store' });
+      const response = await fetch(CONFIG.offlineCatalogPath || 'offline-data.json', { cache: 'default', signal: controller ? controller.signal : undefined });
       if (!response.ok) throw new Error();
       const data = await response.json();
       state.offlineCatalog = data && typeof data === 'object' ? data : null;
     } catch { state.offlineCatalog = null; }
+    finally { if (timer) clearTimeout(timer); }
   }
 
   async function loadOfflineAcademic() {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 6000) : 0;
     try {
-      const response = await fetch(CONFIG.offlineAcademicPath || 'offline-academic.json', { cache:'no-store' });
+      const response = await fetch(CONFIG.offlineAcademicPath || 'offline-academic.json', { cache:'default', signal: controller ? controller.signal : undefined });
       if (!response.ok) throw new Error();
       const data = await response.json();
       state.offlineAcademic = data && typeof data === 'object' ? data : null;
     } catch { state.offlineAcademic = null; }
+    finally { if (timer) clearTimeout(timer); }
   }
 
   function normalizeOffline(value = '') {
@@ -3690,20 +3837,25 @@
     }, 5500);
   }
 
-  async function toggleNegativeFeedbackMenu(messageId) {
+  function toggleNegativeFeedbackMenu(messageId) {
     const message = messageById(messageId);
     if (!message) return;
     const opening = state.feedbackMenuMessageId !== messageId;
+    let shouldSendDownvote = false;
     if (opening && message.feedback !== 'not-helpful') {
       message.feedback = 'not-helpful';
       message.feedbackReason = '';
       saveState();
-      try { await postFeedbackPayload(message, 'not-helpful'); }
-      catch { showToast('Feedback salvo neste dispositivo'); }
+      shouldSendDownvote = true;
     }
     state.feedbackMenuMessageId = opening ? messageId : '';
     state.feedbackDraft = { reason: '', note: '' };
     renderMessages();
+    if (shouldSendDownvote) {
+      postFeedbackPayload(message, 'not-helpful').catch(() => {
+        showToast('Feedback salvo neste dispositivo');
+      });
+    }
   }
 
   function startEditMessage(messageId) {
@@ -3809,13 +3961,21 @@
     document.addEventListener('click', event => {
       const homeButton = event.target.closest('[data-assistant-home]');
       const newButton = event.target.closest('[data-assistant-new]');
-      if (homeButton) { event.preventDefault(); showHome(); }
+      const historyButton = event.target.closest('[data-assistant-history]');
+      if (homeButton) { event.preventDefault(); closeHistoryDrawer(); showHome(); }
       else if (newButton) { event.preventDefault(); startNewConversation(); }
+      else if (historyButton) {
+        event.preventDefault();
+        if (state.historyDrawerOpen) closeHistoryDrawer({ restoreFocus: true });
+        else openHistoryDrawer();
+      }
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && state.dialogState) { event.preventDefault(); closeAssistantDialog(null); return; }
+      if (event.key === 'Escape' && state.historyDrawerOpen) { event.preventDefault(); closeHistoryDrawer({ restoreFocus: true }); return; }
       if (event.altKey && !event.ctrlKey && !event.metaKey && String(event.key).toLowerCase() === 'h') {
         event.preventDefault();
+        closeHistoryDrawer();
         showHome();
       }
     });
@@ -3847,7 +4007,7 @@
         if (window.HUB_USER_STATE?.removeFavorite) window.HUB_USER_STATE.removeFavorite(id);
         else { state.favorites = state.favorites.filter(item => String(item.id || '') !== id); saveFavorites(); render(); }
         showToast('Removido dos favoritos');
-      } else if (continueConversation) showConversation(state.currentId);
+      } else if (continueConversation) showConversation(continueConversation.dataset.continueConversation || state.currentId);
       else if (renameHistory) renameConversation(renameHistory.dataset.renameConversation);
       else if (deleteHistory) deleteConversation(deleteHistory.dataset.deleteConversation);
       else if (historyConversation) showConversation(historyConversation.dataset.conversationId);
@@ -3933,6 +4093,16 @@
     $('anonymousModeToggle')?.addEventListener('click', toggleAnonymousMode);
     $('clearActiveContext')?.addEventListener('click', clearActiveContext);
     $('conversationHistorySearch')?.addEventListener('input', event => { state.historyQuery = String(event.currentTarget.value || '').slice(0,120); renderHomeConversationPanels(); });
+    $('closeHistoryDrawer')?.addEventListener('click', () => closeHistoryDrawer({ restoreFocus: true }));
+    $('conversationHistoryDrawer')?.addEventListener('click', event => {
+      if (event.target === $('conversationHistoryDrawer')) { closeHistoryDrawer({ restoreFocus: true }); return; }
+      const renameHistory = event.target.closest('[data-rename-conversation]');
+      const deleteHistory = event.target.closest('[data-delete-conversation]');
+      const historyConversation = event.target.closest('[data-conversation-id]');
+      if (renameHistory) renameConversation(renameHistory.dataset.renameConversation);
+      else if (deleteHistory) deleteConversation(deleteHistory.dataset.deleteConversation);
+      else if (historyConversation) showConversation(historyConversation.dataset.conversationId);
+    });
     $('assistantDialogClose')?.addEventListener('click', () => closeAssistantDialog(null));
     $('assistantDialogCancel')?.addEventListener('click', () => closeAssistantDialog(null));
     $('assistantDialogConfirm')?.addEventListener('click', () => {
@@ -3952,8 +4122,12 @@
       const confirmed = await confirmAssistantAction({ title:'Limpar conversa', message:'Remover todas as mensagens desta conversa? Favoritos globais e outras conversas serão preservados.', confirmLabel:'Limpar conversa' });
       if (confirmed) resetCurrent();
     });
-    window.addEventListener('online', checkHealth);
-    window.addEventListener('offline', () => setConnection('offline', 'Sem internet'));
+    window.addEventListener('online', () => {
+      checkHealth();
+      if (!state.offlineCatalog) loadOfflineCatalog();
+      if (!state.offlineAcademic) loadOfflineAcademic();
+    });
+    window.addEventListener('offline', () => { state.healthSerial += 1; setConnection('offline', 'Modo offline disponível'); });
     window.addEventListener('pageshow', () => {
       ensureComposerAttached();
       syncSendingUi();
@@ -4024,17 +4198,23 @@
         scheduleViewportSync(0);
       }
     });
-    window.addEventListener('pagehide', () => { persistDraft($('messageInput')?.value || '', { immediate: true }); });
+    window.addEventListener('pagehide', () => {
+      if (historyStore.pendingState) persistSavedState(historyStore.pendingState, { immediate: true });
+      persistDraft($('messageInput')?.value || '', { immediate: true });
+    });
   }
 
   async function bootstrap() {
     bindComposerGuard();
     bindViewport();
+    const offlineAssetsPromise = Promise.all([loadOfflineCatalog(), loadOfflineAcademic()]);
+    const [, draft] = await Promise.all([loadState(), loadDraft()]);
     bind();
-    const [, , , draft] = await Promise.all([loadState(), loadOfflineCatalog(), loadOfflineAcademic(), loadDraft()]);
-    loadPopularQuestions();
-    if (!state.popularRefreshTimer) {
-      state.popularRefreshTimer = setInterval(() => { if (!document.hidden) loadPopularQuestions(); }, 60_000);
+    if ($('popularPanel')) {
+      loadPopularQuestions();
+      if (!state.popularRefreshTimer) {
+        state.popularRefreshTimer = setInterval(() => { if (!document.hidden) loadPopularQuestions(); }, 60_000);
+      }
     }
     const input = $('messageInput');
     if (input && draft) input.value = String(draft).slice(0, 3000);
@@ -4042,6 +4222,7 @@
     syncSendingUi();
     render();
     resizeInput();
+    setConnection(navigator.onLine === false ? 'offline' : 'checking', navigator.onLine === false ? 'Modo offline disponível' : 'Verificando conexão');
     checkHealth();
     const searchParams = new URLSearchParams(location.search);
     const favoriteMessageId = searchParams.get('favorite');
@@ -4054,7 +4235,7 @@
       searchParams.delete('q');
       const cleanQuery = searchParams.toString();
       history.replaceState(null, '', `${location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${location.hash}`);
-      requestAnimationFrame(() => send(sharedSearchPrompt));
+      offlineAssetsPromise.finally(() => requestAnimationFrame(() => send(sharedSearchPrompt)));
     } else if (matchMedia('(pointer: fine)').matches) input?.focus({ preventScroll: true });
   }
 

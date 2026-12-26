@@ -40,7 +40,8 @@
       ".hub-report-status[data-tone='ok']{color:var(--ifba-primary,#2ea066);font-weight:700}" +
       ".hub-report-status[data-tone='err']{color:var(--ifba-danger,#e05a5a);font-weight:700}" +
       ".hub-report-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}" +
-      ".hub-report-wa{font-size:.74rem;color:var(--ifba-muted,#8e9b94);text-decoration:underline}";
+      ".hub-report-wa,.hub-report-wa:link,.hub-report-wa:visited{font-size:.74rem;color:var(--ifba-muted,#8e9b94);text-decoration:underline}" +
+      ".hub-report-wa:hover{color:var(--ifba-ink,#eff3f1)}";
     document.head.appendChild(style);
   }
 
@@ -92,8 +93,12 @@
       '</div>';
     document.body.appendChild(dlg);
 
-    dlg.querySelector("[data-report-close]")?.addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    const closeDlg = () => {
+      if (typeof dlg.close === "function") dlg.close();
+      else dlg.removeAttribute("open");
+    };
+    dlg.querySelector("[data-report-close]")?.addEventListener("click", closeDlg);
+    dlg.addEventListener("click", e => { if (e.target === dlg) closeDlg(); });
 
     dlg.querySelectorAll("[data-reason-chip]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -154,7 +159,7 @@
         form.reset();
         selectedChip = "";
         dlg.querySelectorAll("[data-reason-chip]").forEach(b => { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); });
-        setTimeout(() => { if (dlg.open) dlg.close(); }, 1300);
+        setTimeout(() => { if (dlg.open || dlg.hasAttribute("open")) closeDlg(); }, 1300);
       } catch (err) {
         status.dataset.tone = "err";
         const isTimeout = err?.name === "AbortError" || err === "timeout";

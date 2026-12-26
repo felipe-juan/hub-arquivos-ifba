@@ -87,6 +87,13 @@
 
   const recentTone = (item = {}) => window.HUB_ICONS?.tone?.(item, item.kind) || "emerald";
 
+  function safeRecentUrl(raw) {
+    const clean = String(raw || "").trim();
+    if (!clean || /^(?:javascript|data|vbscript):/i.test(clean)) return "#";
+    if (window.HUB_URLS?.resolve) return window.HUB_URLS.resolve(clean) || "#";
+    return clean;
+  }
+
   function renderRecents() {
     const panel = qs("#recentItemsPanel");
     const list = qs("#recentItemsList");
@@ -94,11 +101,12 @@
     const items = readRecents();
     panel.hidden = items.length === 0;
     list.innerHTML = items.map(item => {
+      const href = safeRecentUrl(item.url);
       const attrs = window.HUB_REGISTRY?.targetAttrs
-        ? window.HUB_REGISTRY.targetAttrs(item, item.url)
-        : (/^(https?:|mailto:|tel:)/i.test(item.url) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(item.url) ? ' target="_blank" rel="noopener"' : "");
+        ? window.HUB_REGISTRY.targetAttrs(item, href)
+        : (/^(https?:|mailto:|tel:)/i.test(href) || /\.(pdf|xlsx?|docx?)($|[?#])/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "");
       return `
-      <a class="recent-item" href="${escapeHtml(item.url)}"${attrs} data-recent-open="${escapeHtml(recentKey(item))}" title="${escapeHtml(item.title)}">
+      <a class="recent-item" href="${escapeHtml(href)}"${attrs} data-recent-open="${escapeHtml(recentKey(item))}" title="${escapeHtml(item.title)}">
         <span class="recent-item-icon" data-icon-tone="${escapeHtml(recentTone(item))}" aria-hidden="true">${recentSvg(item)}</span>
         <span><strong>${escapeHtml(cleanRecentTitle(item.title))}</strong><small>${escapeHtml(humanizeRecentMeta(item.meta))}</small></span>
       </a>

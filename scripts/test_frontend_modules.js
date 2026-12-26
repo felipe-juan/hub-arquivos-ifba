@@ -118,8 +118,12 @@ for (const marker of ['conversation-card-title-row','conversation-current-badge'
 for (const marker of ['.conversation-history-head { grid-template-columns:1fr','.conversation-history-search { width:100%','.conversation-card {','.conversation-card-preview {','.conversation-actions-popover {']) {
   assert.ok(css.includes(marker), `Histórico sem CSS responsivo: ${marker}`);
 }
-assert.ok(html.includes('id="popularTitle">Mais perguntadas hoje'), 'Mais perguntadas deve exibir o título inicial');
-assert.ok(app.includes("'Mais perguntadas da semana'") && app.includes("'Mais perguntadas hoje'"), 'título de Mais perguntadas deve alternar Hoje/Semana');
+assert.ok(html.includes('id="conversationHistoryDrawer"') && html.includes('id="historyDrawerButton"'), 'Histórico de conversas deve estar acessível no drawer do cabeçalho');
+assert.equal(html.includes('id="favoritesPanel"'), false, 'Meus favoritos não deve duplicar na Home do Assistente');
+assert.equal(html.includes('id="popularPanel"'), false, 'Mais perguntadas não deve poluir a Home do Assistente');
+assert.equal(html.includes('class="welcome-examples"'), false, 'Experimente não deve poluir a Home do Assistente');
+assert.ok(css.includes('.offline-banner[hidden]') && css.includes('.continue-conversation-card[hidden]'), 'Banner offline e card Continuar conversa devem respeitar o atributo hidden');
+assert.ok(app.includes('function resolveConnectionState(') && app.includes('function savedConversations('), 'Estado online/offline e conversas salvas devem ter fonte única de verdade');
 assert.equal(app.includes('class="saved-item conversation-history-row"'), false, 'Conversas não devem herdar o layout genérico de saved-item');
 
 for (const marker of ['/api/assistant/tccs', 'advisor', 'author', 'year', 'BSI/VC confirmado', 'Conferir curso']) {

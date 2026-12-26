@@ -401,7 +401,7 @@
 
     function pushAir(xOffset, forceLow) {
       const spec = FLYING_OBSTACLES[Math.floor(Math.random() * FLYING_OBSTACLES.length)];
-      const altitude = forceLow || Math.random() < 0.74 ? GROUND_Y - 30 : GROUND_Y - 56;
+      const altitude = forceLow || Math.random() < 0.74 ? GROUND_Y - 22 : GROUND_Y - 56;
       const speedMult = score >= GRADUATION_SCORE ? (1.03 + Math.random() * 0.08) : 1;
       obstacles.push({
         kind: 'air',

@@ -136,13 +136,25 @@
   let academicMetaDate = "";
   function loadAcademicOfferings() {
     if (!academicCachePromise) {
-      academicCachePromise = fetch("apps/assistente/offline-academic.json", { cache: "default" })
-        .then(res => (res.ok ? res.json() : null))
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort("timeout"), 8000) : 0;
+      academicCachePromise = fetch("apps/assistente/offline-academic.json", {
+        cache: "default",
+        signal: controller ? controller.signal : undefined,
+      })
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
         .then(json => {
           if (json?.updatedAt) academicMetaDate = String(json.updatedAt);
           return Array.isArray(json?.offerings) ? json.offerings : [];
         })
-        .catch(() => []);
+        .catch(() => {
+          academicCachePromise = null;
+          return [];
+        })
+        .finally(() => { if (timer) clearTimeout(timer); });
     }
     return academicCachePromise;
   }
@@ -840,9 +852,9 @@
 
       const mf = round2(((mp * 2) + pf) / 3);
       if (mf >= finalMinMf) {
-        setFinalResult("positive", `<div class="official-result"><strong>Aprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp);
+        setFinalResult("positive", `<div class="official-result"><strong>Aprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`);
       } else {
-        setFinalResult("negative", `<div class="official-result"><strong>Reprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span><span class="calc-detail">Precisava tirar ${formatGrade(neededPf)} na PF.</span>${rule}</div>`, mp);
+        setFinalResult("negative", `<div class="official-result"><strong>Reprovado após a final</strong>${base}<span class="calc-detail">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span><span class="calc-detail">Precisava tirar ${formatGrade(neededPf)} na PF.</span>${rule}</div>`);
       }
     }
 

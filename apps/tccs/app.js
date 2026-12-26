@@ -12,7 +12,13 @@
   function setState(state,label){status.dataset.state=state;status.textContent=label;section.setAttribute('aria-busy',state==='loading'?'true':'false');button.disabled=state==='loading';}
   function clearResults(){results.replaceChildren();empty.hidden=true;errorBox.hidden=true;}
   function create(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
-  function link(href,label,className=''){const a=create('a',className,label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
+  function safeHttpUrl(raw){
+    const clean=String(raw||'').trim();
+    if(!clean)return '';
+    try{const u=new URL(clean);return(u.protocol==='http:'||u.protocol==='https:')?u.href:'';}
+    catch{return '';}
+  }
+  function link(href,label,className=''){const safe=safeHttpUrl(href);if(!safe)return null;const a=create('a',className,label);a.href=safe;a.target='_blank';a.rel='noopener noreferrer';return a;}
   function normalized(value=''){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/gu,'').toLowerCase().replace(/[^a-z0-9]+/gu,' ').trim();}
   function safeTitle(value=''){const clean=String(value||'').replace(/\s+/gu,' ').trim();return clean.length>=4&&!genericTitles.has(normalized(clean))?clean:'';}
   function truncate(value='',max=420){const clean=String(value||'').replace(/\s+/gu,' ').trim();return clean.length>max?`${clean.slice(0,max-1).trimEnd()}…`:clean;}
@@ -49,8 +55,10 @@
     const verification=create('p','verification-note',item.bsiConfirmed?'O registro oficial explicita BSI e Vitória da Conquista.':'O registro apareceu na coleção/busca do campus, mas não traz evidência suficiente para o HUB afirmar automaticamente que é BSI.');
 
     const actions=create('div','actions');
-    if(item.recordUrl)actions.append(link(item.recordUrl,'Ver registro oficial'));
-    if(item.pdfUrl)actions.append(link(item.pdfUrl,'Abrir PDF','primary-link'));
+    const recLink=item.recordUrl?link(item.recordUrl,'Ver registro oficial'):null;
+    const pdfLink=item.pdfUrl?link(item.pdfUrl,'Abrir PDF','primary-link'):null;
+    if(recLink)actions.append(recLink);
+    if(pdfLink)actions.append(pdfLink);
     if(item.citation){const copy=create('button','secondary-action','Copiar referência');copy.type='button';copy.addEventListener('click',()=>copyText(item.citation,copy));actions.append(copy);}
 
     article.dataset.resultIndex=String(index+1);
@@ -76,10 +84,11 @@
     const timer=setTimeout(()=>controller.abort(),15000);
     try{
       const response=await fetch(apiUrl(`/api/assistant/tccs?${p.toString()}`),{cache:'no-store',signal:controller.signal});
-      const payload=await response.json().catch(()=>({}));if(current!==generation)return;
-      if(!response.ok||payload.ok===false)throw new Error(payload.error||`HTTP ${response.status}`);
-      officialSearch.href=payload.searchUrl||payload.collectionUrl||officialSearch.href;
-      const items=Array.isArray(payload.results)?payload.results:[];
+      const payload=await response.json().catch(()=>null);if(current!==generation)return;
+      if(!response.ok||!payload||typeof payload!=='object'||Array.isArray(payload)||payload.ok===false||!Array.isArray(payload.results))throw new Error((payload&&typeof payload.error==='string'&&payload.error)||`HTTP ${response.status}`);
+      const safeOfficial=safeHttpUrl(payload.searchUrl)||safeHttpUrl(payload.collectionUrl);
+      if(safeOfficial)officialSearch.href=safeOfficial;
+      const items=payload.results;
       items.forEach((item,index)=>results.append(card(item,index)));
       empty.hidden=items.length!==0;
       const fixedTitles=items.filter(item=>safeTitle(item.title)).length;

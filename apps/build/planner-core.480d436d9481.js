@@ -420,11 +420,15 @@
   }
 
   function computeCAP({ cre, nd, rpf, ns }) {
-    const c = Number(cre);
-    const d = Number(nd);
-    const r = Number(rpf);
-    const s = Number(ns);
-    if (![c, d, r, s].every(Number.isFinite) || c < 0 || d < 0 || r < 0 || s < 0) {
+    const parseNum = v => {
+      if (v === '' || v === null || v === undefined) return NaN;
+      return Number(String(v).trim().replace(',', '.'));
+    };
+    const c = parseNum(cre);
+    const d = parseNum(nd);
+    const r = (rpf === '' || rpf === null || rpf === undefined) ? 0 : parseNum(rpf);
+    const s = parseNum(ns);
+    if (![c, d, r, s].every(Number.isFinite) || c < 0 || c > 10 || d < 0 || r < 0 || s < 0) {
       return null;
     }
     const positive = c * d;

@@ -294,6 +294,7 @@
 
   window.HUB_HOME_DIRECTORY = Object.freeze({
     ready: true,
+    sortedSearchDocumentResults,
     toggledDirectorySort,
     syncDirectorySortHeaders,
     renderSearchDirectory,

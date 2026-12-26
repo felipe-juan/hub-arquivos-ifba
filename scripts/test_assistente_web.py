@@ -123,10 +123,14 @@ assert 'document-card-actions' in app_js and '.document-card-actions' in css
 assert 'component.pdfUrl || matchingSource?.pdfUrl' in app_js
 
 # v1.6.0 — UX integrada: streaming, edição/regeneração, fontes, cards, contexto e offline.
-for identifier in ("offlineBanner", "promptGrid"):
+for identifier in ("offlineBanner", "promptGrid", "historyDrawerButton", "conversationHistoryDrawer"):
     assert f'id="{identifier}"' in html, identifier
-for label in ("Calendário", "Salas e horários", "Documentos", "Barema", "Notas e final", "Auxílios"):
+starter_buttons = re.findall(r'<button\b[^>]*\bdata-prompt="[^"]+"', html)
+assert 4 <= len(starter_buttons) <= 6, f"Home deve ter entre 4 e 6 atalhos consolidados (encontrado: {len(starter_buttons)})"
+for label in ("Horários e salas", "Calendário e matrícula", "Protocolos e estágio", "Notas, faltas e Barema", "Matriz, optativas e TCC", "SUAP, acessos e auxílios"):
     assert label in html, label
+for removed_home_block in ('id="favoritesPanel"', 'id="popularPanel"', 'class="welcome-examples"'):
+    assert removed_home_block not in html, f"Bloco de ruído deve permanecer fora da Home do Assistente: {removed_home_block}"
 for marker in (
     "application/x-ndjson", "requestStream(", "reply-delta", "stream-caret",
     "data-edit-message", "data-regenerate-message", "data-feedback-reason",
@@ -551,8 +555,8 @@ for marker in (
     '.conversation-card-actions { display:grid; grid-template-columns:minmax(0,1fr) 36px',
 ):
     assert marker in css, marker
-assert 'id="popularTitle">Mais perguntadas hoje' in html
-assert "'Mais perguntadas da semana'" in app_js and "'Mais perguntadas hoje'" in app_js
+assert 'id="conversationHistoryDrawer"' in html
+assert 'id="historyDrawerButton"' in html
 assert 'class="saved-item conversation-history-row"' not in app_js
 
 print(f"Assistente web v{APP_VERSION} / HUB v{HUB_VERSION} instalado: OK")
@@ -582,11 +586,12 @@ for marker in (
     assert marker in app_js, marker
 for marker in (
     'id="homeViewButton"',
+    'id="historyDrawerButton"',
     'id="newConversationButton"',
     'id="continueConversationCard"',
     'id="conversationHistoryPanel"',
     'id="conversationHistoryList"',
-    'data-prompt="auxílio"',
+    'data-prompt="Quero consultar salas e horários 2027.1"',
 ):
     assert marker in html, marker
 assert "$('welcome').hidden = !home" in app_js
@@ -594,13 +599,14 @@ assert "container.hidden = home" in app_js
 assert "Limpar conversa" in app_js and "confirmAssistantAction" in app_js
 assert "await clearSavedState()" not in app_js[app_js.index('async function resetCurrent()'):app_js.index('function messageById', app_js.index('async function resetCurrent()'))]
 assert '.continue-conversation-card' in css and '.assistant-local-nav' in css
+assert '.offline-banner[hidden]' in css and '.continue-conversation-card[hidden]' in css
+assert 'function resolveConnectionState(' in app_js
 
 # v1.9.1 — Mais perguntadas não aparenta reset em falha transitória/redeploy.
 assert "POPULAR_CACHE_KEY = 'hubAssistantPopularCacheV1'" in app_js
 assert 'savePopularCache(state.popularCache)' in app_js
 assert 'if (!response.ok) throw new Error' in app_js
 assert 'state.popularStale = Boolean(state.popularQuestions.length)' in app_js
-assert 'Atualizações não apagam o histórico.' in html
 
 
 # v2.0.0 — contexto visível, streaming incremental, histórico, offline acadêmico e modal próprio.

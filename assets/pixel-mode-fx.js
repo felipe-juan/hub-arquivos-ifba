@@ -73,6 +73,7 @@
   }
 
   function mount() {
+    if (!document.documentElement.classList.contains("hub-pixel-mode")) return;
     if (document.body) ensureSfxToggle();
     else document.addEventListener("DOMContentLoaded", ensureSfxToggle, { once: true });
     if (!bound) {

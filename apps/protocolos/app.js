@@ -465,8 +465,20 @@
         const s = document.createElement('script');
         s.src = './generator.js';
         s.defer = true;
-        s.onload = () => resolve(window.HUB_PROTO_GENERATOR);
-        s.onerror = () => reject(new Error('Não foi possível carregar o gerador de requerimentos.'));
+        s.onload = () => {
+          if (window.HUB_PROTO_GENERATOR?.ready) {
+            resolve(window.HUB_PROTO_GENERATOR);
+          } else {
+            s.remove();
+            generatorScriptPromise = null;
+            reject(new Error('O gerador de requerimentos não inicializou corretamente.'));
+          }
+        };
+        s.onerror = () => {
+          s.remove();
+          generatorScriptPromise = null;
+          reject(new Error('Não foi possível carregar o gerador de requerimentos.'));
+        };
         document.head.appendChild(s);
       });
     }

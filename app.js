@@ -862,7 +862,12 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
-  if (!pdfRuntimePromise) pdfRuntimePromise = import("./js/pdf-runtime.js?v=0.5.0");
+  if (!pdfRuntimePromise) {
+    pdfRuntimePromise = import("./js/pdf-runtime.js?v=0.6.0").catch(err => {
+      pdfRuntimePromise = null;
+      throw err;
+    });
+  }
   return pdfRuntimePromise;
 }
 async function renderSinglePdfThumbnail(el) {
@@ -2105,7 +2110,7 @@ function setupSearchResultsView() {
   document.getElementById("searchDirectoryPagination")?.addEventListener("click", event => {
     const button = event.target.closest("[data-search-directory-page]");
     if (!button || button.disabled) return;
-    const total = sortedSearchDocumentResults().length;
+    const total = (window.HUB_HOME_DIRECTORY?.sortedSearchDocumentResults?.() || []).length;
     const pageCount = Math.max(1, Math.ceil(total / state.searchDirectoryRows));
     const action = button.dataset.searchDirectoryPage;
     if (action === "first") state.searchDirectoryPage = 1;
@@ -2252,7 +2257,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=0.5.0");
+    const worker = new Worker("js/search-worker.js?v=0.6.0");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2356,7 +2361,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=0.5.0");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=0.6.0");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -3561,7 +3566,8 @@ document.addEventListener("keydown", event => {
 
   if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
     event.preventDefault();
-    window.HUB_SIDEBAR_SEARCH?.open?.();
+    if (window.HUB_SEARCH?.active) window.HUB_SEARCH.open("");
+    else window.HUB_SIDEBAR_SEARCH?.open?.();
     return;
   }
 
@@ -3901,7 +3907,12 @@ function loadHubScript(src) {
     script.src = src;
     script.defer = true;
     script.onload = resolve;
-    script.onerror = () => { console.warn("Módulo adiado não carregou:", src); resolve(); };
+    script.onerror = () => {
+      console.warn("Módulo adiado não carregou:", src);
+      lazyScriptCache.delete(src);
+      script.remove();
+      resolve();
+    };
     document.head.appendChild(script);
   });
   lazyScriptCache.set(src, promise);
@@ -3929,26 +3940,26 @@ function exposeAppContext() {
 
 function ensureHomeDirectory() {
   exposeAppContext();
-  return loadHubScript("js/home-directory.js?v=0.5.0");
+  return loadHubScript("js/home-directory.js?v=0.6.0");
 }
 
 function ensurePreviewModal() {
   exposeAppContext();
-  return loadHubScript("js/home-preview-modal.js?v=0.5.0");
+  return loadHubScript("js/home-preview-modal.js?v=0.6.0");
 }
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("js/where-data.js?v=0.5.0").then(() => loadHubScript("js/home-tools.js?v=0.5.0"));
+  return loadHubScript("js/where-data.js?v=0.6.0").then(() => loadHubScript("js/home-tools.js?v=0.6.0"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
-    "js/enhancements.js?v=0.5.0",
-    "js/experience.js?v=0.5.0",
-    "js/sidebar-quick-search.js?v=0.5.0",
-    "js/performance-monitor.js?v=0.5.0"
+    "js/enhancements.js?v=0.6.0",
+    "js/experience.js?v=0.6.0",
+    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=0.6.0"]),
+    "js/performance-monitor.js?v=0.6.0"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),
@@ -4011,7 +4022,7 @@ async function boot() {
     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (conn?.saveData || ["slow-2g", "2g"].includes(conn?.effectiveType) || document.visibilityState === "hidden") return;
     ensureDeferredSearchIndex().catch(() => {});
-    backgroundIndexMissingPdfText(3).finally(() => {
+    backgroundIndexMissingPdfText(3).catch(() => {}).finally(() => {
       if (!state.lastQuery) setLoadingStatus("");
       refreshCurrentSearchIfNeeded();
     });

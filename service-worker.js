@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.5.0-7290c8b7";
+const VERSION = "hub-ifba-v0.6.0-e9a83964";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -12,16 +12,16 @@ const CORE = [
   "./offline.html",
   "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css",
-  "assets/build/hub-ui.86fa6ffe56a7.css",
+  "assets/build/hub-ui.a61c4f37a242.css",
   "assets/build/styles.72f5b4eac92e.css",
   "assets/build/data.de558fae8067.js",
-  "assets/build/app.de9786b524b7.js",
+  "assets/build/app.ff61e6c70dbd.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.0945f5a3ff64.js",
+  "assets/build/design-system.75e9edf27132.js",
   "assets/build/where-data.a73613f02048.js",
-  "assets/build/home-tools.5796db1efe3b.js",
+  "assets/build/home-tools.2bac42fc64de.js",
   "assets/build/home-preview-modal.af27ca167808.js",
-  "assets/build/home-directory.8c8b3eb015da.js",
+  "assets/build/home-directory.ad3505d02a8a.js",
   "./js/meu-bsi.js",
   "./js/academic-rules.js",
   "./assets/logo-pixel.png",
@@ -34,6 +34,7 @@ const CORE = [
   "./manifest.webmanifest",
   "./documents/manifest-summary.json",
   "./js/offline-runner.js",
+  "./js/report-modal.js",
   "./apps/catalog.json",
   "./apps/assistente/",
   "./apps/assistente/index.html?v=2.0.51",
@@ -76,12 +77,12 @@ const CORE = [
   "./apps/grade/",
   "./apps/grade/index.html",
   "apps/build/grade-app.631a5f577a9d.css",
-  "apps/build/planner-core.df4542e0340a.js",
-  "apps/build/grade-app.e90b076b226d.js",
+  "apps/build/planner-core.480d436d9481.js",
+  "apps/build/grade-app.d46d36f1ef1b.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
   "apps/build/protocolos-app.39cfcda1f02c.css",
-  "apps/build/protocolos-app.befd64aa89a4.js",
+  "apps/build/protocolos-app.d10d1b1551e3.js",
   "./apps/protocolos/generator.js",
   "./apps/doom/",
   "./apps/doom/index.html",
@@ -93,8 +94,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.86fa6ffe56a7.css", "assets/build/styles.72f5b4eac92e.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.de9786b524b7.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.0945f5a3ff64.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.72f5b4eac92e.css",
+  "assets/build/data.de558fae8067.js", "assets/build/app.ff61e6c70dbd.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.75e9edf27132.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

@@ -89,7 +89,7 @@
       '<button type="button" class="hub-button hub-button--primary hub-button--sm" data-launch-runner>Jogar offline</button>' +
       '<button type="button" class="hub-offline-banner-close" aria-label="Ocultar aviso offline">×</button>' +
       '</div>';
-    bar.querySelector('[data-launch-runner]')?.addEventListener('click', () => launchRunner());
+    bar.querySelector('[data-launch-runner]')?.addEventListener('click', () => { launchRunner().catch(() => {}); });
     bar.querySelector('.hub-offline-banner-close')?.addEventListener('click', () => {
       bannerDismissed = true;
       bar.hidden = true;
@@ -122,6 +122,7 @@
       script.dataset.hubRunner = '1';
       script.onload = () => { script.dataset.loaded = '1'; window.HUB_RUNNER?.open?.(options); resolve(); };
       script.onerror = err => {
+        script.remove();
         showToast('Não foi possível abrir o jogo offline agora.', 'offline', 3400);
         reject(err);
       };

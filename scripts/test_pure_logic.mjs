@@ -96,7 +96,10 @@ assert.ok(unmarkedKeepExplicit.next.has(firstAuto), 'Pré-requisito selecionado 
 // 4. CAP & Média/Final math (canonical rules + IEEE-754 boundaries)
 const cap = planner.computeCAP({ cre: 8.5, nd: 12, rpf: 1, ns: 3 });
 assert.equal(cap.cap, 99);
+assert.equal(planner.computeCAP({ cre: '8,5', nd: 12, rpf: '', ns: 3 }).cap, 102, 'CAP deve aceitar vírgula decimal e RPF vazio como 0');
 assert.equal(planner.computeCAP({ cre: 0, nd: 0, rpf: 0, ns: 0 }).cap, 0);
+assert.equal(planner.computeCAP({ cre: '', nd: 10, rpf: 0, ns: 2 }), null, 'CRE vazio não pode ser tratado silenciosamente como 0');
+assert.equal(planner.computeCAP({ cre: 10.5, nd: 10, rpf: 0, ns: 2 }), null, 'CRE > 10 deve ser rejeitado');
 assert.equal(planner.computeCAP({ cre: -1, nd: 10, rpf: 0, ns: 2 }), null);
 assert.equal(planner.computeGradeSituation([7.5, 7.0]).status, 'approved');
 assert.equal(planner.computeGradeSituation([6.6, 7.1, 7.3]).status, 'approved', 'IEEE-754 7.0 boundary must approve directly');
@@ -258,7 +261,124 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.ok(!/undefined|nan/i.test(cardNoRoom));
 }
 
-// 9. Canonical VERSION SSOT synchronization
+// 9. Assistant online/offline single source of truth & conversation persistence sync
+{
+  const appPath = path.join(ROOT, 'apps/assistente/app.js');
+  const src = fs.readFileSync(appPath, 'utf8');
+  const marker = 'bootstrap().catch(error => {';
+  const idx = src.lastIndexOf(marker);
+  assert.ok(idx > 0, 'bootstrap hook marker missing in apps/assistente/app.js');
+  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_UNIT__ = { state, resolveConnectionState, setConnection, savedConversations, mergeConversationLists, renderHomeConversationPanels, loadSavedState, saveState };\n})();\n`;
+
+  const elems = new Map();
+  const makeEl = (id, extra = {}) => {
+    const el = {
+      id, hidden: false, textContent: '', innerHTML: '', value: '',
+      dataset: {}, childNodes: [], attrs: {},
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+      append(node) { this.childNodes.push(node); },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      classList: { toggle() {}, add() {}, remove() {} },
+      ...extra,
+    };
+    elems.set(id, el);
+    return el;
+  };
+  const connEl = makeEl('connectionState', { childNodes: [{ nodeType: 3, textContent: ' Verificando conexão' }] });
+  const bannerEl = makeEl('offlineBanner', { hidden: true });
+  const continueEl = makeEl('continueConversationCard', { hidden: true });
+  const continueTextEl = makeEl('continueConversationText');
+  const badgeEl = makeEl('historyCountBadge', { hidden: true });
+  const triggerEl = makeEl('historyDrawerButton');
+  const panelEl = makeEl('conversationHistoryPanel');
+  const listEl = makeEl('conversationHistoryList');
+
+  const lsMap = new Map();
+  const sandbox = {
+    console, Date, Intl, Math, Map, Set, RegExp, JSON, Number, String, Boolean, Array, Object, Promise, Error, URL, URLSearchParams,
+    setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {}, requestAnimationFrame: () => {},
+    crypto: { randomUUID: () => '11111111-1111-4111-8111-111111111111' },
+    Node: { TEXT_NODE: 3 },
+    navigator: { onLine: true },
+    localStorage: {
+      getItem: k => (lsMap.has(k) ? lsMap.get(k) : null),
+      setItem: (k, v) => lsMap.set(k, String(v)),
+      removeItem: k => lsMap.delete(k),
+    },
+    document: {
+      getElementById: id => elems.get(id) || null,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      addEventListener: () => {},
+      createTextNode: t => ({ nodeType: 3, textContent: String(t) }),
+      documentElement: { style: { setProperty: () => {} }, clientHeight: 800, dataset: {} },
+      body: { classList: { toggle: () => {} } },
+      hidden: false,
+    },
+    location: { search: '', pathname: '/hub-arquivos-ifba/apps/assistente/', hash: '', href: 'https://felipe-juan.github.io/hub-arquivos-ifba/apps/assistente/' },
+    history: { replaceState: () => {} },
+    matchMedia: () => ({ matches: false }),
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.window.addEventListener = () => {};
+  sandbox.window.HUB_ASSISTANT_CONFIG = { apiBaseUrl: 'https://hub-assistente-ifba.felipejuan.workers.dev' };
+
+  vm.runInNewContext(instrumented, sandbox, { filename: appPath });
+  const u = sandbox.__ASSISTANT_UNIT__;
+
+  // 9a. Online/offline single source of truth: never contradict each other
+  u.setConnection('online', 'Conectado');
+  assert.equal(connEl.dataset.state, 'online');
+  assert.equal(bannerEl.hidden, true, 'Banner offline deve ficar oculto quando online');
+  assert.equal(bannerEl.innerHTML, '', 'Banner offline oculto não deve reter texto stale');
+
+  sandbox.navigator.onLine = false;
+  u.setConnection('online', 'Conectado');
+  assert.equal(connEl.dataset.state, 'offline', 'Offline do navegador deve sobrepor tentativa de setConnection online');
+  assert.equal(bannerEl.hidden, false, 'Banner offline deve aparecer quando navegador está offline');
+
+  sandbox.navigator.onLine = true;
+  u.setConnection('degraded', 'Assistente indisponível');
+  assert.equal(connEl.dataset.state, 'degraded');
+  assert.equal(bannerEl.hidden, false);
+  assert.ok(bannerEl.innerHTML.includes('indisponível'));
+
+  // 9b. Conversation persistence sync: empty state hides Continue card & badge; non-empty syncs everywhere
+  u.state.conversations = [{ id: 'c-empty', sessionId: 's0', title: 'Nova conversa', createdAt: 100, updatedAt: 100, messages: [] }];
+  u.state.currentId = 'c-empty';
+  u.renderHomeConversationPanels();
+  assert.equal(continueEl.hidden, true, 'Continuar conversa deve ficar oculto sem mensagens salvas');
+  assert.equal(badgeEl.hidden, true, 'Badge de histórico deve ficar oculto com 0 conversas');
+
+  const convA = {
+    id: 'c-1', sessionId: 's1', title: 'Horários 2027.1', createdAt: 200, updatedAt: 500,
+    messages: [{ id: 'm1', role: 'user', text: 'Quais aulas hoje?', createdAt: 500 }],
+  };
+  u.state.conversations = [
+    { id: 'c-empty', sessionId: 's0', title: 'Nova conversa', createdAt: 600, updatedAt: 600, messages: [] },
+    convA,
+  ];
+  u.state.currentId = 'c-empty';
+  u.renderHomeConversationPanels();
+  assert.equal(continueEl.hidden, false, 'Continuar conversa deve apontar para a conversa salva mais recente mesmo se rascunho atual estiver vazio');
+  assert.equal(continueEl.dataset.continueConversation, 'c-1');
+  assert.equal(badgeEl.hidden, false);
+  assert.equal(badgeEl.textContent, '1');
+  assert.ok(listEl.innerHTML.includes('Horários 2027.1'), 'Histórico deve listar a mesma conversa exibida em Continuar conversa');
+
+  // Newer updatedAt wins on merge (so truncated/edited conversation is not resurrected by stale larger copy)
+  const merged = u.mergeConversationLists(
+    [{ id: 'c-1', updatedAt: 900, messages: [{ id: 'm1', role: 'user', text: 'editada' }] }],
+    [{ id: 'c-1', updatedAt: 500, messages: [{ id: 'm1', role: 'user', text: 'antiga' }, { id: 'm2', role: 'assistant', text: 'velha' }] }]
+  );
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].messages.length, 1, 'Cópia mais recente deve vencer na mesclagem de conversas');
+}
+
+// 10. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
   assert.match(canonicalVer, /^\d+\.\d+\.\d+$/);
