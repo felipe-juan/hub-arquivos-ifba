@@ -83,7 +83,7 @@
           <a href="${escapeHtml(rootHref('index.html#acervo'))}" title="Acervo"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('folder', 17)}</span><span class="sidebar-label">Acervo</span></a>
           <div class="sidebar-menu-group" data-sidebar-group="apps"><div class="sidebar-menu-row"><a id="appsSectionLink" class="sidebar-menu-link" href="${escapeHtml(rootHref('index.html#apps'))}" title="Apps"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('grid', 17)}</span><span class="sidebar-label">Apps</span></a><button id="appsMenuToggle" class="sidebar-submenu-toggle" type="button" aria-expanded="true" aria-controls="appsMenu" aria-label="Mostrar ou ocultar apps"><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button></div><div id="appsMenu" class="sidebar-submenu sidebar-apps-list" aria-label="Aplicativos"></div></div>
           <div class="sidebar-menu-group sidebar-links-group" data-sidebar-group="links"><div class="sidebar-menu-row"><a id="linksSectionLink" class="sidebar-menu-link" href="${escapeHtml(rootHref('index.html#links'))}" title="Links"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('link', 17)}</span><span class="sidebar-label">Links</span></a><button id="linksMenuToggle" class="sidebar-submenu-toggle" type="button" aria-expanded="false" aria-controls="sidebarLinksList" aria-label="Mostrar ou ocultar links"><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button></div><div id="sidebarLinksList" class="sidebar-submenu sidebar-links-list" aria-label="Links externos"></div></div>
-          <div class="sidebar-menu-group" data-sidebar-group="favorites"><button id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="true" aria-controls="sidebarFavoritesList" title="Favoritos"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('star', 17)}</span><span class="sidebar-label">Favoritos</span><span id="sidebarFavoritesCount" class="sidebar-count" aria-label="0 favoritos">0</span><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button><div id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite"></div></div>
+          <div class="sidebar-menu-group" data-sidebar-group="favorites"><button id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="false" aria-controls="sidebarFavoritesList" title="Favoritos"><span class="nav-icon" data-nav-icon aria-hidden="true">${hubSvg('star', 17)}</span><span class="sidebar-label">Favoritos</span><span id="sidebarFavoritesCount" class="sidebar-count" aria-label="0 favoritos">0</span><span class="sidebar-menu-chevron" aria-hidden="true">${hubSvg('chevDown', 14)}</span></button><div id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite" hidden></div></div>
         </nav>
         <div class="sidebar-bottom"><div class="sidebar-utility-actions"><a id="reportIssueButton" class="reset-preferences" href="${escapeHtml(issueReportHref({ title: document.title, context: currentAppId() || 'hub' }))}" target="_blank" rel="noopener noreferrer" aria-label="Avisar atualização ou erro" title="Avisar atualização / erro"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('flag', 15)}</span><span class="preference-label">Avisar erro</span></a><button id="resetPreferencesButton" class="reset-preferences" type="button" aria-label="Redefinir ajustes e dados locais" title="Escolher o que redefinir neste navegador (tema, sidebar, favoritos ou apps)"><span class="reset-preferences-icon" aria-hidden="true">${hubSvg('reset', 15)}</span><span class="preference-label">Redefinir</span></button></div><div class="theme-panel"><span class="theme-label">Tema</span><div class="theme-switch" role="group" aria-label="Tema do site"><button type="button" data-theme-choice="auto" aria-label="Tema automático" title="Tema automático">${hubSvg('contrast', 15)}</button><button type="button" data-theme-choice="dark" aria-label="Modo escuro" title="Modo escuro">${hubSvg('moon', 15)}</button><button type="button" data-theme-choice="light" aria-label="Modo claro" title="Modo claro">${hubSvg('sun', 15)}</button></div></div><div id="sidebarExternalLinks" class="sidebar-external-links" aria-label="Sistemas institucionais"></div></div>
         <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" aria-orientation="vertical" aria-label="Redimensionar menu lateral" tabindex="0"></div>
@@ -190,6 +190,14 @@
     if (!box) return;
     const items = readFavorites();
     if (count) { count.textContent = String(items.length); count.setAttribute('aria-label', `${items.length} favoritos`); }
+    if (!items.length) {
+      const toggle = document.getElementById('favoritesMenuToggle');
+      if (toggle && toggle.getAttribute('aria-expanded') === 'true' && read(PREF.favorites, '0') !== '1') {
+        box.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.closest('.sidebar-menu-group')?.classList.remove('is-open');
+      }
+    }
     box.innerHTML = items.length ? items.slice(0, 30).map(item => {
       const fallbackAssistant = item.kind === 'answer' && item.messageId ? `apps/assistente/?favorite=${encodeURIComponent(item.messageId)}` : '';
       const href = rootHref(item.url || fallbackAssistant);
@@ -257,7 +265,9 @@
     document.body.classList.toggle('sidebar-collapsed', read(PREF.collapsed, '0') === '1');
     setGroup('appsMenuToggle', 'appsMenu', PREF.apps, true);
     setGroup('linksMenuToggle', 'sidebarLinksList', PREF.links, false);
-    setGroup('favoritesMenuToggle', 'sidebarFavoritesList', PREF.favorites, readFavorites().length > 0);
+    const hasFavorites = readFavorites().length > 0;
+    if (!hasFavorites) write(PREF.favorites, '0');
+    setGroup('favoritesMenuToggle', 'sidebarFavoritesList', PREF.favorites, hasFavorites);
     applyTheme();
 
     const setCollapsed = value => { document.body.classList.toggle('sidebar-collapsed', value); write(PREF.collapsed, value ? '1' : '0'); };

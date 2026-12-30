@@ -3,11 +3,43 @@
  */
 
 .proto-shell {
-  width: min(1240px, calc(100% - 2rem));
+  width: min(1320px, calc(100% - 20px));
   margin: 0 auto;
-  padding: 16px 0 28px;
+  padding: 10px 0 24px;
   display: grid;
-  gap: 14px;
+  gap: 10px;
+}
+
+.proto-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+}
+
+.proto-topbar-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ifba-ink);
+}
+
+.proto-topbar-title svg {
+  color: var(--ifba-primary);
+  flex: none;
+}
+
+.proto-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .proto-workspace {
@@ -323,12 +355,12 @@ button.acp-disc--apta:focus-visible {
 
 .proto-situations {
   display: grid;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 11px 13px;
 }
 .proto-situations-head h2 {
-  margin: 2px 0 0;
-  font-size: 1.02rem;
+  margin: 0;
+  font-size: 0.94rem;
   color: var(--ifba-ink);
 }
 .proto-situation-grid {
@@ -440,6 +472,7 @@ button.acp-disc--apta:focus-visible {
   .proto-workspace {
     display: block;
   }
+  body.proto-printing-req .proto-topbar,
   body.proto-printing-req .hub-page-header,
   body.proto-printing-req .proto-workspace { display: none; }
   body.proto-printing-req .proto-print-sheet {
@@ -458,12 +491,16 @@ button.acp-disc--apta:focus-visible {
 
 @media (max-width: 768px) {
   .proto-shell {
-    width: min(100% - 1.2rem, 1240px);
-    padding-top: 12px;
+    width: min(100% - 14px, 1320px);
+    padding-top: 8px;
   }
+  .proto-topbar { padding: 8px 10px; }
+  .proto-topbar-actions { width: 100%; }
+  .proto-topbar-actions .hub-button { flex: 1 1 auto; min-height: 40px; }
   .proto-situation-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .proto-actions-row .hub-button { min-height: 40px; }
   .proto-form-grid,
   .acp-controls {
     grid-template-columns: 1fr;

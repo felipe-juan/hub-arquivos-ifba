@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "0.8.0";
+  const HUB_VERSION = "0.9.0";
   const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;

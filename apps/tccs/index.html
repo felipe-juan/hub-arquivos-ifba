@@ -41,7 +41,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.8.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -75,20 +75,18 @@
 </head>
 <body>
   <main class="tcc-app">
-    <header class="hero">
-      <div class="hero-icon" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/></svg></div>
-      <div>
-        <span class="eyebrow">IFBA Vitória da Conquista · Fonte oficial RI-IFBA</span>
-        <h1>TCCs de BSI</h1>
-        <p>Pesquise monografias e trabalhos de conclusão de curso de Sistemas de Informação no Repositório Institucional do IFBA por tema, aluno, orientador ou ano.</p>
-      </div>
-    </header>
-
-    <section class="search-panel" aria-labelledby="searchTitle">
-      <div class="panel-head">
-        <div><h2 id="searchTitle">Buscar TCCs</h2><p>A consulta é feita pelo backend do HUB diretamente no RI-IFBA.</p></div>
-        <span class="status" id="status" data-state="idle">Pronto</span>
-      </div>
+    <section class="search-panel" aria-labelledby="tccPageTitle">
+      <header class="tcc-topbar">
+        <h1 id="tccPageTitle">
+          <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/></svg>
+          <span>TCCs de BSI</span>
+        </h1>
+        <div class="tcc-topbar-right">
+          <span class="status" id="status" data-state="idle">Pronto</span>
+          <a id="officialSearch" class="tcc-util-link" href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">RI-IFBA ↗</a>
+          <a class="tcc-util-link" href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum ↗</a>
+        </div>
+      </header>
       <form id="searchForm" class="filters">
         <label class="wide"><span>Tema ou palavra-chave</span><input id="query" name="q" type="search" autocomplete="off" placeholder="ex.: inteligência artificial, redes, acessibilidade"></label>
         <label><span>Orientador</span><input id="advisor" name="advisor" type="search" autocomplete="off" placeholder="ex.: Pablo Matos"></label>
@@ -97,7 +95,7 @@
         <div class="form-actions"><button type="submit" id="searchButton">Pesquisar</button><button type="button" class="secondary" id="clearButton">Limpar</button></div>
       </form>
       <div class="search-tips" aria-label="Exemplos de busca">
-        <span>Experimente:</span>
+        <span>Exemplos:</span>
         <button type="button" data-example-q="inteligência artificial">inteligência artificial</button>
         <button type="button" data-example-q="acessibilidade">acessibilidade</button>
         <button type="button" data-example-advisor="Pablo Freire Matos">orientados por Pablo</button>
@@ -106,25 +104,24 @@
 
     <section class="results-section" aria-live="polite" aria-busy="false" id="resultsSection">
       <div class="results-head">
-        <div><h2>Resultados</h2><p id="summary">Faça uma busca ou veja os resultados mais recentes.</p></div>
-        <div class="official-links"><a id="officialSearch" href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Abrir RI-IFBA ↗</a><a href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum ↗</a></div>
+        <div><h2>Resultados</h2><p id="summary">Busque acima ou explore os registros mais recentes do RI-IFBA.</p></div>
       </div>
-      <div id="notice" class="notice"><strong>Como ler os resultados:</strong> o RI-IFBA reúne cursos diferentes. O HUB só marca <em>BSI/VC confirmado</em> quando o registro oficial traz evidência explícita de Sistemas de Informação e Vitória da Conquista. Os demais itens são candidatos e devem ser conferidos no registro ou PDF.</div>
+      <div id="notice" class="notice"><strong>Verificação:</strong> o selo <em>BSI/VC confirmado</em> aparece apenas quando o registro no RI-IFBA comprova curso e campus; demais itens são candidatos.</div>
       <div id="results" class="result-grid"></div>
       <div id="empty" class="empty" hidden><strong>Nenhum resultado encontrado.</strong><span>Tente menos palavras, outro filtro ou abra a busca oficial do RI-IFBA.</span></div>
       <div id="error" class="error" hidden><strong>Não foi possível consultar o RI-IFBA agora.</strong><span>Você ainda pode usar os links oficiais abaixo.</span><div><a href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Coleção de TCCs — Vitória da Conquista</a><a href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum IFBA</a></div></div>
     </section>
 
-    <footer class="source-note">Fonte: Repositório Institucional do IFBA. O <a href="../../">HUB SI (IFBA Vitória da Conquista)</a> organiza a consulta, mas o registro oficial e o PDF continuam sendo a referência final.</footer>
+    <footer class="source-note">Fonte: Repositório Institucional do IFBA (RI-IFBA) · confirme sempre no registro oficial ou PDF.</footer>
   </main>
 
   <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-  <script defer src="../../assets/build/design-system.7fd9c563226a.js"></script>
+  <script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
   <script defer src="../assistente/config.js?v=2.0.51"></script>
   <script defer src="app.js?v=2.0.51"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
-  <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="../../sidebar/sidebar.js?v=7cb356e9"></script>
   <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
   <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>
 </body>

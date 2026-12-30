@@ -722,6 +722,36 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.equal(simSb.computeTotals().used, 2, 'Removing an item must immediately update active category count');
 }
 
+// 12c. Release 2 "Less is More" regressions across Grade, Protocolos, Calendário, TCCs, Home & Sidebar
+{
+  const gradeHtml = fs.readFileSync(path.join(ROOT, 'apps/grade/index.html'), 'utf8');
+  assert.ok(gradeHtml.includes('class="hub-card grade-topbar"'), 'Grade must use consolidated .grade-topbar');
+  assert.ok(!gradeHtml.includes('← HUB'), 'Grade must not duplicate a ← HUB link');
+  assert.ok(gradeHtml.includes('id="exportIcsBtn" class="hub-button hub-button--primary'), 'Grade #exportIcsBtn must remain the primary workspace CTA');
+  assert.ok(gradeHtml.includes('id="gradeRule60Strip"'), 'Grade must keep live 60% rule pill');
+
+  const protoHtml = fs.readFileSync(path.join(ROOT, 'apps/protocolos/index.html'), 'utf8');
+  assert.ok(protoHtml.includes('class="hub-card proto-topbar"'), 'Protocolos must use compact .proto-topbar');
+  assert.ok(!protoHtml.includes('← HUB'), 'Protocolos must not duplicate a ← HUB link');
+  const protoTopbarSlice = protoHtml.slice(protoHtml.indexOf('proto-topbar'), protoHtml.indexOf('</header>'));
+  assert.ok(!protoTopbarSlice.includes('hub-button--primary'), 'Protocolos topbar utilities must stay neutral/ghost (One Primary Green CTA rule)');
+
+  const calHtml = fs.readFileSync(path.join(ROOT, 'apps/calendario/index.html'), 'utf8');
+  assert.ok(!calHtml.includes('<header class="topbar">'), 'Calendário must remove redundant hidden .topbar');
+  assert.ok(!calHtml.includes('← HUB'), 'Calendário must not duplicate a ← HUB link');
+  assert.ok(!calHtml.includes('class="year-summary-head"'), 'Calendário #yearView must not repeat title/filler above year grid');
+
+  const tccHtml = fs.readFileSync(path.join(ROOT, 'apps/tccs/index.html'), 'utf8');
+  const tccCss = fs.readFileSync(path.join(ROOT, 'apps/tccs/app.css'), 'utf8');
+  assert.ok(!tccHtml.includes('<header class="hero">'), 'TCCs must remove tall .hero banner');
+  assert.ok(tccHtml.includes('class="tcc-topbar"'), 'TCCs must use compact .tcc-topbar inside .search-panel');
+  assert.ok(!tccCss.includes('.actions .primary-link {\n  font-weight: 700;\n  background: var(--accent-fill)'), 'TCC card PDF links must not compete with #searchButton green CTA');
+
+  const sbJs = fs.readFileSync(path.join(ROOT, 'sidebar/sidebar.js'), 'utf8');
+  assert.ok(sbJs.includes('id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="false"'), 'Sidebar Favoritos must start collapsed when empty');
+  assert.ok(sbJs.includes('id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite" hidden'), 'Sidebar empty Favoritos panel must start hidden');
+}
+
 // 13. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();

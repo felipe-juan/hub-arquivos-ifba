@@ -727,7 +727,7 @@ body.assistant-compact-height .composer-area { min-height: 58px; padding-top: .4
 .popular-period-toggle { justify-self: end; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-2); }
 .popular-period-toggle button { min-width: 68px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: .3rem .68rem; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: .72rem; font-weight: 780; line-height: 1; box-shadow: none; }
 .popular-period-toggle button:hover { transform: none; color: var(--text); }
-.popular-period-toggle button.active { background: var(--ifba-primary-fill); color: var(--ifba-primary-ink); }
+.popular-period-toggle button.active { background: var(--ifba-surface); color: var(--ifba-ink); border: 1px solid var(--ifba-border-strong); }
 #popularList { gap: .48rem; }
 .popular-item {
   min-width: 0;

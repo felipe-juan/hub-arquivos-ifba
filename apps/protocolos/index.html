@@ -40,7 +40,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.8.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/protocolos-app.6a7fd0791ca3.css" />
+  <link rel="stylesheet" href="../build/protocolos-app.41e80ae4b4b6.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
@@ -77,24 +77,19 @@
   <div id="hubSidebarMount"></div>
 
   <main id="mainContent" class="proto-shell" tabindex="-1">
-    <header class="hub-page-header">
-      <div class="hub-page-header-copy">
-        <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista · Bacharelado em Sistemas de Informação</span>
-        <h1>
-          <svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg>
-          Montador de Protocolos &amp; Requerimentos
-        </h1>
-        <p>Selecione o tipo de solicitação para conferir o prazo no Calendário 2027, verificar os documentos exigidos em PDF e preparar o texto formal para protocolar no formulário oficial da CORES/SEI.</p>
-      </div>
-      <div class="hub-page-header-actions">
-        <a class="hub-button hub-button--primary hub-button--sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Abrir Protocolo Oficial ↗</a>
-        <a class="hub-button hub-button--ghost hub-button--sm" href="https://sei.ifba.edu.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0" target="_blank" rel="noopener noreferrer">Consultar Processo SEI ↗</a>
+    <header class="hub-card proto-topbar">
+      <h1 class="proto-topbar-title">
+        <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg>
+        <span>Protocolos &amp; Requerimentos</span>
+      </h1>
+      <div class="proto-topbar-actions">
+        <a class="hub-button hub-button--ghost hub-button--sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Protocolo Oficial ↗</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="https://sei.ifba.edu.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0" target="_blank" rel="noopener noreferrer">Consultar SEI ↗</a>
       </div>
     </header>
 
     <section class="proto-situations hub-card" aria-labelledby="protoSituationsTitle">
       <div class="proto-situations-head">
-        <span class="hub-inst-kicker">Atalho direto · sem jargão administrativo</span>
         <h2 id="protoSituationsTitle">O que aconteceu? Escolha sua situação</h2>
       </div>
       <div id="protoSituationGrid" class="proto-situation-grid" role="group" aria-label="Situações reais do estudante"></div>
@@ -124,8 +119,8 @@
               <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><path d="M14 5h5v5M10 14 19 5m0 9v5H5V5h5"/></svg>
             </span>
             <div>
-              <strong>Página apenas de consulta e preparação (não envia ao IFBA):</strong>
-              <span>Tudo o que você consultar ou preencher aqui permanece exclusivamente no seu navegador — nada é enviado, salvo ou sincronizado com o Protocolo Oficial (Google Forms), CORES ou SUAP. Para abrir o processo de fato, anexe os PDFs e envie o requerimento diretamente no <a href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Formulário Oficial de Protocolo ↗</a>.</span>
+              <strong>Preparação local (não envia ao IFBA):</strong>
+              <span>Seus dados ficam só no navegador. Para protocolar, anexe os PDFs no <a href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Formulário Oficial da CORES/SEI ↗</a>.</span>
             </div>
           </div>
 
@@ -154,7 +149,7 @@
             <div class="proto-checklist-bar">
               <div>
                 <h3 id="checklistTitle">Checklist de anexos obrigatórios</h3>
-                <p class="proto-doc-helper">Marque cada documento à medida que separar os PDFs — tudo fica salvo apenas no seu navegador.</p>
+                <p class="proto-doc-helper">Salvo automaticamente no seu navegador.</p>
               </div>
               <span id="protoChecklistProgress" class="hub-badge">0/0 prontos</span>
             </div>
@@ -165,8 +160,8 @@
         <section class="hub-card proto-detail-card" aria-labelledby="generatorTitle">
           <div class="proto-detail-head">
             <div>
-              <h2 id="generatorTitle">Gerador de Requerimento Pré-preenchido</h2>
-              <p>Puxa automaticamente seus dados do <strong>Meu BSI</strong> (nome, matrícula, turno e disciplinas em curso) sob demanda para copiar ou imprimir em PDF.</p>
+              <h2 id="generatorTitle">Requerimento pré-preenchido</h2>
+              <p>Puxa dados do <strong>Meu BSI</strong> localmente para copiar ou salvar em PDF.</p>
             </div>
             <button type="button" id="openProtoGeneratorBtn" class="hub-button hub-button--primary hub-button--sm">Preparar requerimento</button>
           </div>
@@ -219,7 +214,6 @@
     <div class="hub-source-bar">
       <span>Base normativa: NAES/IFBA (Res. CONSUP 2024), Calendário Acadêmico 2027 (SEI 23281.008223/2026-59), Res. CONSEPE 153/2024 (ACP · SEI 4432283), IN PROEN 003/2025 e Regulamento de Estágio BSI 2023.</span>
       <div class="hub-source-bar-links">
-        <a class="hub-source-chip" href="../../">← HUB SI</a>
         <a class="hub-source-chip" href="../calendario/">Calendário 2027</a>
         <a class="hub-source-chip" href="../grade/">Montador de Grade</a>
         <a class="hub-source-chip" href="../fluxogramas/">Fluxogramas</a>
@@ -237,11 +231,11 @@
   <div id="protoToast" class="proto-toast" role="status" aria-live="polite" hidden></div>
 
   <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-  <script defer src="../../assets/build/design-system.7fd9c563226a.js"></script>
+  <script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
   <script defer src="../build/protocolos-app.fcf041afeac1.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
-  <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="../../sidebar/sidebar.js?v=7cb356e9"></script>
   <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
   <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>
 </body>

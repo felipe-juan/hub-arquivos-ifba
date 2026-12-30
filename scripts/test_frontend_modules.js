@@ -132,7 +132,7 @@ for (const marker of ['/api/assistant/tccs', 'advisor', 'author', 'year', 'BSI/V
 assert.ok(tccHtml.includes('../assistente/config.js'), 'TCCs deve reutilizar config canônica do Assistente');
 assert.equal(/fetch\s*\(\s*['"]https:\/\/repositorio\.ifba\.edu\.br/u.test(tccApp), false, 'browser não pode depender de CORS do RI-IFBA');
 assert.ok(registry.apps.some(item => item.id === 'app-tccs-bsi' && item.url === 'apps/tccs/' && item.emoji === '📜'), 'app TCCs ausente ou sem emoji próprio no registry');
-assert.ok(tccHtml.includes('class="hero-icon"') && tccHtml.includes('<svg') && tccHtml.includes('Pergamum ↗'), 'app TCCs deve ter identidade própria com ícone SVG e fallback oficial visível');
+assert.ok(tccHtml.includes('class="tcc-topbar"') && tccHtml.includes('<svg') && tccHtml.includes('Pergamum ↗'), 'app TCCs deve ter identidade própria com ícone SVG e fallback oficial visível');
 for (const marker of ['safeTitle', 'genericTitles', 'Ver resumo', 'Copiar referência', 'subjects', 'abstract']) assert.ok(tccApp.includes(marker), `app TCCs sem melhoria de robustez: ${marker}`);
 assert.ok(app.includes("component.type === 'tcc-results'") && app.includes('tcc-component-item'), 'Assistente precisa renderizar resultados de TCC como componente estruturado');
 assert.ok(serviceWorker.includes('./apps/tccs/') && serviceWorker.includes('tccs'), 'TCCs ausente do offline/service worker');

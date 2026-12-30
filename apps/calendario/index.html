@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.8.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,15 +69,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/calendario-app.29624ec4a508.css" />
+  <link rel="stylesheet" href="../build/calendario-app.46156e9f1ff0.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="../../index.html#apps" aria-label="Voltar para o HUB SI"><span class="brand-mark" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="brand-text"><span class="brand-title">Calendário Acadêmico 2027</span><small>IFBA · Vitória da Conquista · BSI</small></span></a><div class="top-actions"><a class="ghost-btn" href="../../index.html#apps">← HUB</a></div></header>
   <main class="app">
     <header class="panel calendar-page-header">
       <div class="calendar-page-heading">
-        <span class="calendar-page-kicker">IFBA · Campus Vitória da Conquista · SEI 23281.008223/2026-59</span>
+        <svg class="hub-icon hub-icon--md calendar-title-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
         <h1>Calendário Acadêmico 2027</h1>
       </div>
       <div class="calendar-page-actions">
@@ -91,8 +90,8 @@
     </section>
     <section class="workspace"><section class="content" id="events">
       <div class="panel calendar-query-card">
-        <div class="field compact-track-field"><label for="mobileTrackSelect">Tipo de curso</label><select id="mobileTrackSelect"><option value="grad">Graduação</option><option value="sub">Subsequente</option><option value="int">Integrado</option></select></div>
-        <div class="toolbar-search" role="search" aria-label="Buscar no calendário"><span aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="searchInput" placeholder="Buscar data ou evento..." autocomplete="off" /><button id="searchClear" type="button" aria-label="Limpar busca">×</button></div>
+        <div class="field compact-track-field"><label class="sr-only" for="mobileTrackSelect">Tipo de curso</label><select id="mobileTrackSelect" aria-label="Tipo de curso"><option value="grad">Graduação</option><option value="sub">Subsequente</option><option value="int">Integrado</option></select></div>
+        <div class="toolbar-search" role="search" aria-label="Buscar no calendário"><span aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="searchInput" placeholder="Buscar data ou evento..." aria-label="Buscar data ou evento" autocomplete="off" /><button id="searchClear" type="button" aria-label="Limpar busca">×</button></div>
         <div class="view-switch" role="tablist" aria-label="Modo de visualização"><button class="view-btn" data-view="timeline" type="button">Linha do tempo</button><button class="view-btn" data-view="calendar" type="button">Mês</button><button class="view-btn active" data-view="year" type="button">Ano</button><button class="view-btn" data-view="cards" type="button">Cards</button><button class="view-btn" data-view="document" type="button">Documento</button></div>
       </div>
       <section class="search-results-panel" id="searchResultsPanel" aria-live="polite"><div class="search-results-head"><div><span class="search-kicker"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Busca ativa</span><h3 id="searchResultsPanelTitle">Resultados de busca</h3><p id="searchResultsPanelHelp">Digite uma palavra para localizar datas acadêmicas.</p></div><div class="search-results-actions"><div class="search-order-switch" role="group" aria-label="Ordem dos resultados"><button class="search-order-btn active" data-search-order="upcoming" type="button">Próximos primeiro</button><button class="search-order-btn" data-search-order="year" type="button">Ano inteiro</button></div><button class="search-action-btn primary" id="searchShowCalendar" type="button">Ver no calendário</button><button class="search-action-btn" id="searchPanelClear" type="button">Limpar busca</button></div></div><div class="search-chip-row" id="searchChipRow"></div><div class="search-results-list" id="searchResultsList"></div></section>
@@ -100,12 +99,12 @@
       <section class="section" id="timelineView"><div class="timeline" id="timelineGrid"></div></section>
       <section class="section" id="calendarView"><div class="calendar-wrap"><div class="calendar-head"><h3 id="calendarTitle">Mês</h3><div class="month-nav"><button id="prevMonthBtn" aria-label="Mês anterior" type="button">←</button><button id="todayMonthBtn" type="button">Hoje</button><button id="nextMonthBtn" aria-label="Próximo mês" type="button">→</button></div></div><div class="calendar-grid" id="calendarGrid"></div></div></section>
       <section class="section active" id="yearView">
-        <div class="panel year-summary-card"><div class="year-summary-head"><h3><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Calendário Acadêmico 2027</h3><span class="year-hint">Visualização convencional com todos os meses</span></div><div class="stats stats-bottom" id="statsGrid"></div></div>
+        <div class="panel year-summary-card year-summary-compact"><div class="stats stats-bottom" id="statsGrid"></div></div>
         <div class="calendar-wrap year-wrap"><div class="year-calendar-grid" id="yearCalendarGrid"></div></div>
       </section>
       <section id="documentView" class="section document-view">
         <div class="panel calendar-document-card">
-          <div class="calendar-document-head"><div><span class="eyebrow">Documento oficial</span><h3>Calendário Acadêmico IFBA VCA 2027</h3><p>Aprovação pelo Conselho de Campus — Ata 5299965 (Processo SEI 23281.008223/2026-59).</p></div><div class="calendar-document-actions"><a class="primary-btn" href="../../document-viewer.html?file=apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf&amp;title=Calend%C3%A1rio%20Acad%C3%AAmico%202027">Visualizar no HUB</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" target="_blank" rel="noopener">Abrir PDF</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" download>Baixar PDF</a></div></div>
+          <div class="calendar-document-head"><div><h3>Documento oficial · Calendário 2027</h3><p>Ata 5299965 · Processo SEI 23281.008223/2026-59.</p></div><div class="calendar-document-actions"><a class="ghost-btn" href="../../document-viewer.html?file=apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf&amp;title=Calend%C3%A1rio%20Acad%C3%AAmico%202027">Visualizar no HUB</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" target="_blank" rel="noopener">Abrir PDF</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" download>Baixar PDF</a></div></div>
           <div class="calendar-pdf-frame" id="calendarPdfFrame"><div class="calendar-pdf-placeholder" id="calendarPdfPlaceholder">Carregando documento oficial…</div><div id="calendarPdfHost" class="calendar-pdf-host" hidden></div></div>
         </div>
       </section>
@@ -1232,10 +1231,10 @@ try {
 
 </script>
 <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-<script defer src="../../assets/build/design-system.7fd9c563226a.js"></script>
+<script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
-  <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="../../sidebar/sidebar.js?v=7cb356e9"></script>
   <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
   <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>
 </body>

@@ -559,6 +559,7 @@ def main() -> int:
             ["css/hub-tokens.css", "css/hub-ui.css", "apps/grade/app.css"],
             [
                 {"label": "Faixa onboarding (.grade-onboarding)", "chain": [make_el("section", ["hub-card"]), make_el("div", ["grade-onboarding"])], "min_ratio": 4.5},
+                {"label": "Pill Regra 60% (.grade-rule60-pill)", "chain": [make_el("header", ["hub-card", "grade-topbar"]), make_el("a", ["grade-rule60-pill"])], "min_ratio": 7.0},
                 {"label": "Botão Adicionar (.offering-add-btn)", "chain": [make_el("article", ["offering-item"]), make_el("button", ["hub-button", "hub-button--sm", "offering-add-btn"])], "min_ratio": 4.5},
                 {"label": "Botão Na grade (.offering-added-btn)", "chain": [make_el("article", ["offering-item", "is-selected"]), make_el("button", ["hub-button", "hub-button--sm", "offering-added-btn"])], "min_ratio": 4.5},
                 {"label": "Bloco Grade Semanal título (.slot-card strong)", "chain": [make_el("td", ["slot-cell"]), make_el("div", ["slot-card"], attrs={"data-slot-tone": "blue"}), make_el("strong")], "min_ratio": 7.0},
@@ -637,6 +638,8 @@ def main() -> int:
                 {"label": "Botão buscar (.form-actions button)", "chain": [make_el("div", ["form-actions"]), make_el("button")], "min_ratio": 4.5},
                 {"label": "Botão limpar (.form-actions .secondary)", "chain": [make_el("div", ["form-actions"]), make_el("button", ["secondary"])], "min_ratio": 4.5},
                 {"label": "Badge confirmado (.badge.confirmed)", "chain": [make_el("article", ["tcc-card"]), make_el("span", ["badge", "confirmed"])], "min_ratio": 4.5},
+                {"label": "Link útil topbar (.tcc-util-link)", "chain": [make_el("header", ["tcc-topbar"]), make_el("a", ["tcc-util-link"])], "min_ratio": 7.0},
+                {"label": "Link abrir PDF (.actions .primary-link)", "chain": [make_el("article", ["tcc-card"]), make_el("div", ["actions"]), make_el("a", ["primary-link"])], "min_ratio": 4.5},
             ],
         ),
     ]

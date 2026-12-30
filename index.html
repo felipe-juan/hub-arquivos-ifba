@@ -62,7 +62,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.8.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
@@ -334,9 +334,7 @@
         <span id="tabela-final" class="legacy-anchor" aria-hidden="true"></span>
         <div class="section-heading inline">
           <div>
-            <p class="eyebrow">App</p>
             <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg> Média, Final, Faltas &amp; CAP</h2>
-            <p class="section-description">Calcule sua situação na disciplina, consulte a tabela da prova final ou simule o limite de faltas (75%) e o CAP de matrícula.</p>
           </div>
           <div class="hub-segmented" role="tablist" aria-label="Modo da calculadora acadêmica">
             <button type="button" role="tab" id="calcTabMedia" class="active" aria-selected="true" aria-controls="calcPanelMedia" data-calc-tab="media">Média e Final</button>
@@ -346,23 +344,23 @@
         <div id="calcPanelMedia" class="media-final-grid" role="tabpanel" aria-labelledby="calcTabMedia">
           <article class="tool-card final-grade-card">
             <h3>Cálculo de média final</h3>
-            <p>Informe quantas notas parciais existirem no diário. A média parcial é a média simples dessas notas.</p>
+            <p>Média simples das notas parciais (MP ≥ 7 aprova; 2,5 ≤ MP &lt; 7 vai à final).</p>
             <div id="partialGrades" class="grade-list" aria-label="Notas parciais"></div>
             <div class="button-row">
               <button class="secondary-button" id="addGradeButton" type="button">+ Adicionar nota</button>
               <button class="secondary-button ghost-button" id="clearGradesButton" type="button">Limpar</button>
             </div>
-            <label class="pf-label">Nota da prova final, se já tiver
+            <label class="pf-label">Nota da prova final (opcional)
               <input type="number" id="pfFinal" min="0" max="10" step="0.01" inputmode="decimal" placeholder="Ex.: 6,0" />
             </label>
             <button id="finalGradeButton" class="final-grade-submit" type="button">Calcular situação</button>
             <div class="result-box result-neutral" id="finalGradeResult">Resultado: —</div>
-            <p class="calc-note">Regra usada: MP ≥ 7 aprova por média; 2,5 ≤ MP &lt; 7 exige prova final; MP &lt; 2,5 reprova sem final. Na final: MF = (MP×2 + PF)/3 e a PF necessária é 15 − (MP×2).</p>
+            <p class="calc-note">Final: MF = (MP×2 + PF)/3 · PF necessária = 15 − 2×MP.</p>
           </article>
 
           <article class="tool-card final-table-card">
             <h3>Tabela da prova final</h3>
-            <p>Consulte a média parcial e veja diretamente quanto precisa tirar na prova final, sem digitar notas.</p>
+            <p>Nota mínima na final para fechar com MF ≥ 5,0 (<strong>15 − 2 × MP</strong>).</p>
             <div class="final-table-legend" aria-label="Faixas da média parcial">
               <span><i style="--dot:#10a95b"></i>6,9 a 6,0</span>
               <span><i style="--dot:#16b8e8"></i>5,9 a 5,0</span>
@@ -373,14 +371,13 @@
             <div class="final-table-shell" role="region" aria-label="Tabela rápida de nota necessária na prova final" tabindex="0">
               <div class="final-table-wrap" id="finalExamTable"></div>
             </div>
-            <p class="calc-note">A tabela considera aprovação após a final com média final mínima 5,0. Regra usada: <strong>PF mínima = 15 − 2 × MP</strong>.</p>
           </article>
         </div>
         <div id="calcPanelFaltas" class="faltas-cap-grid" role="tabpanel" aria-labelledby="calcTabFaltas" hidden>
           <article class="tool-card final-grade-card">
-            <h3>Calculadora de Faltas (75% de frequência)</h3>
-            <p>A NAES exige presença mínima de 75% (limite de 25% de faltas sobre as horas-aula de 50 min).</p>
-            <label>Carga horária da disciplina
+            <h3>Limite de faltas (75%)</h3>
+            <p>Teto NAES de 25% sobre horas-aula de 50 min (1 noite cheia = 4 aulas).</p>
+            <label>Carga horária
               <select id="absenceChSelect">
                 <option value="60">60h (72 aulas · padrão BSI)</option>
                 <option value="30">30h (36 aulas · TCC I/II)</option>
@@ -389,15 +386,14 @@
                 <option value="90">90h (108 aulas · ACEX I/II)</option>
               </select>
             </label>
-            <label>Aulas já faltadas (horas-aula de 50 min)
+            <label>Aulas já faltadas (50 min)
               <input type="number" id="absenceUsedInput" min="0" max="200" step="1" inputmode="numeric" value="0" />
             </label>
             <div class="result-box result-neutral" id="absenceCalcResult" aria-live="polite">Informe as faltas acumuladas para ver sua margem.</div>
-            <p class="calc-note">No noturno de BSI, cada noite completa de 4 créditos equivale a <strong>4 horas-aula</strong> (ex.: em 60h/72 aulas, o teto de 18 faltas corresponde a 4 noites completas + 2 aulas).</p>
           </article>
           <article class="tool-card final-grade-card">
-            <h3>Calculadora de CAP — Prioridade de Matrícula (Art. 120)</h3>
-            <p>Critério oficial de prioridade em turmas com disputa de vagas: <strong>CAP = CRE × ND − RPF × NS</strong>.</p>
+            <h3>CAP — Prioridade de Matrícula</h3>
+            <p>Art. 120 NAES: <strong>CAP = CRE × ND − RPF × NS</strong>.</p>
             <div class="grade-form-grid">
               <label>CRE (0 a 10)
                 <input type="number" id="homeCapCre" min="0" max="10" step="0.01" inputmode="decimal" placeholder="Ex.: 7,8" />
@@ -413,13 +409,12 @@
               </label>
             </div>
             <div class="result-box result-neutral" id="homeCapResult" aria-live="polite">Preencha CRE, ND, RPF e NS para calcular seu CAP.</div>
-            <p class="calc-note">Dica: use o <a href="apps/grade/">Montador de Grade BSI</a> para montar toda a sua semana 2027.1 sem choques.</p>
           </article>
           <article class="tool-card attendance-tracker-card" id="attendanceTrackerCard">
             <div class="attendance-tracker-head">
               <div>
-                <h3>Minhas faltas por disciplina (75%)</h3>
-                <p>Veja quantos encontros ainda pode faltar com segurança. <strong>+1 falta hoje</strong> desconta o bloco completo do dia (4h ou 2h).</p>
+                <h3>Minhas faltas por disciplina</h3>
+                <p><strong>+1 falta hoje</strong> desconta o encontro completo (4h ou 2h) e mostra sua margem.</p>
               </div>
               <button type="button" class="secondary-button" id="attendanceImportBtn">Importar da minha grade</button>
             </div>
@@ -456,7 +451,6 @@
       <div class="where-panel" id="onde-resolvo">
         <div class="section-heading inline where-section-heading">
           <div>
-            <p class="eyebrow">App</p>
             <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/></svg> Onde resolvo isso?</h2>
           </div>
           <button id="whereSectionToggle" class="secondary-button where-section-toggle" type="button" aria-expanded="true" aria-controls="whereSectionContent">Ocultar</button>
@@ -465,10 +459,8 @@
         <article class="tool-card where-tool-card">
           <div class="where-head">
             <div>
-              <h3>Escolha o problema e vá direto ao lugar certo</h3>
-              <p>Para dúvidas comuns, o hub indica setor, link, contato, documento provável e um checklist rápido.</p>
+              <h3>Escolha a situação para ver setor, link e checklist</h3>
             </div>
-            <span class="emoji-thumb where-big" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/></svg></span>
           </div>
           <div id="whereOptions" class="where-options" aria-label="Problemas comuns"></div>
           <div id="whereMoreControl" class="compact-more-control"></div>
@@ -485,7 +477,6 @@
         <div>
           <p class="eyebrow">Acesso rápido</p>
           <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 1 0 7.07 7.07L13 19.07"/></svg> Links</h2>
-          <p class="section-description">Links externos e ferramentas do HUB na ordem escolhida por você.</p>
         </div>
         <div class="links-controls">
           <div class="view-toggle" role="group" aria-label="Visualização dos links">
@@ -533,7 +524,7 @@
 
   <footer class="footer hub-inst-footer">
     <span><strong>IFBA · Campus Vitória da Conquista</strong> · Bacharelado em Sistemas de Informação</span>
-    <span>HUB SI · v0.8.0 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
+    <span>HUB SI · v0.9.0 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
     <nav class="hub-footer-nav" aria-label="Ferramentas do HUB SI">
       <a href="apps/assistente/">Assistente BSI</a>
       <a href="apps/grade/">Montador de Grade 2027.1</a>
@@ -548,11 +539,11 @@
 
   <script defer src="assets/build/data.05673fbcbb62.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
-  <script defer src="assets/build/design-system.7fd9c563226a.js"></script>
-  <script defer src="assets/build/app.604fef339b14.js"></script>
+  <script defer src="assets/build/design-system.f17cc6c923ba.js"></script>
+  <script defer src="assets/build/app.e3113a3244fb.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="sidebar/hub-user-state.js?v=bb3a31a8"></script>
-  <script defer src="sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="sidebar/sidebar.js?v=7cb356e9"></script>
   <script defer src="sidebar/hub-search.js?v=90b19934"></script>
   <script defer src="sidebar/hub-network.js?v=a47a5475"></script>
 </body>
