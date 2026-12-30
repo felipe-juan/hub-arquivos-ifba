@@ -610,6 +610,118 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.equal(coordMail?.openMode, 'same-tab', 'mailto: link must use same-tab');
 }
 
+// 12b. Release 1 "Less is More" regressions: Fluxogramas (#rumo-a-colacao modal + 10-sem anti-clipping) & Barema (2-col + instant stepper)
+{
+  const fluxHtml = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/index.html'), 'utf8');
+  const fluxCss = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/app.css'), 'utf8');
+
+  // Fluxogramas workspace-first & no-duplication invariants
+  assert.ok(!fluxHtml.includes('Voltar ao HUB'), 'Fluxogramas must not duplicate a Voltar ao HUB button');
+  assert.ok(!fluxHtml.includes('id="fluxProgressPanel"'), 'Fluxogramas must remove stacked #fluxProgressPanel above the board');
+  assert.ok(!fluxHtml.includes('id="matrixSummary"'), 'Fluxogramas must remove stacked #matrixSummary above the board');
+  assert.ok(fluxHtml.includes('id="fluxProgressPill"'), 'Fluxogramas must provide compact clickable #fluxProgressPill');
+  assert.ok(fluxHtml.includes('id="meuBsiPopover"'), 'Fluxogramas must house power tools inside #meuBsiPopover');
+  assert.ok(fluxHtml.includes('id="colacaoDialog"') && fluxHtml.includes('id="rumo-a-colacao"'), 'Rumo à Colação must live inside #colacaoDialog for on-demand & deep-link access');
+
+  // Execute openColacaoModal() in VM to verify #rumo-a-colacao switches non-BSI -> bsi2024 and calls showModal()
+  const openColacaoMatch = fluxHtml.match(/function openColacaoModal\(\)\{[\s\S]*?\n\}/);
+  assert.ok(openColacaoMatch, 'openColacaoModal() must exist in apps/fluxogramas/index.html');
+  let modalOpened = false;
+  let renderedAll = false;
+  const colacaoSb = {
+    state: { course: 'mecanica', version: 'mec2022', semester: 3 },
+    selectedDisc: { id: 'x' },
+    isBsiMatrix: () => colacaoSb.state.version === 'bsi2024' || colacaoSb.state.version === 'bsi2017',
+    safeSavePrefs: () => {},
+    renderAll: () => { renderedAll = true; },
+    renderColacaoPanel: () => {},
+    loadDone: () => new Set(),
+    closeMeuBsiPopover: () => {},
+    $: sel => sel === '#colacaoDialog' ? { open: false, showModal: () => { modalOpened = true; } } : null,
+  };
+  vm.createContext(colacaoSb);
+  vm.runInContext(`${openColacaoMatch[0]}; openColacaoModal();`, colacaoSb);
+  assert.equal(colacaoSb.state.course, 'bsi', 'openColacaoModal() must switch non-BSI course to bsi');
+  assert.equal(colacaoSb.state.version, 'bsi2024', 'openColacaoModal() must switch non-BSI matrix to bsi2024');
+  assert.equal(renderedAll, true, 'openColacaoModal() must re-render when switching matrix');
+  assert.equal(modalOpened, true, 'openColacaoModal() must open #colacaoDialog via showModal()');
+
+  // 10-semester Fluxograma anti-clipping CSS + markup checks
+  assert.ok(fluxHtml.includes("board.dataset.wide=semCount>=9?'true':'false'"), 'Fluxogramas must flag 9+ semester boards with data-wide="true"');
+  assert.ok(fluxCss.includes('.board[data-wide="true"]') && fluxCss.includes('minmax(134px, 1fr)'), '10-semester board must enforce readable minmax(134px, 1fr) columns');
+  assert.ok(fluxCss.includes('.disc-hours') && fluxCss.includes('flex-shrink: 0') && fluxCss.includes('white-space: nowrap'), 'Card hours must never clip or wrap');
+  assert.ok(fluxCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'), 'Mobile <= 680px must preserve 2-column grid for all matrices');
+
+  // Barema workspace-first, single CTA, no duplication & instant stepper verification
+  const baremaHtml = fs.readFileSync(path.join(ROOT, 'apps/barema/index.html'), 'utf8');
+  const baremaCss = fs.readFileSync(path.join(ROOT, 'apps/barema/app.css'), 'utf8');
+  assert.ok(!baremaHtml.includes('← HUB'), 'Barema must not render a redundant ← HUB button');
+  assert.ok(!baremaHtml.includes('class="summary"'), 'Barema must remove the 4 top KPI summary tiles');
+  assert.ok(!baremaHtml.includes('id="caacReadiness"'), 'Barema must remove the full-width top CAAC banner');
+  assert.equal((baremaHtml.match(/Baixar XLSX/g) || []).length, 1, 'Barema must have only ONE Baixar XLSX button');
+  assert.equal((baremaHtml.match(/class="btn primary\b/g) || []).length, 1, 'Barema must reserve primary green for a single primary CTA');
+  assert.ok(baremaHtml.includes('id="buildBaremaPdfBtn" class="btn primary'), 'Montar PDF dos comprovantes must be the single primary green CTA');
+  assert.ok(baremaHtml.includes('data-step-inc=') && baremaHtml.includes('data-step-dec='), 'Barema cards must use instant inline steppers');
+  assert.ok(baremaCss.includes('.barema-workspace') && baremaCss.includes('.caac-sidebar'), 'Barema must use 2-column workspace with sticky CAAC sidebar');
+
+  // Simulate Barema instant stepper + totals + canonical PDF sort against real BAREMA_DATA
+  const baremaDataSrc = fs.readFileSync(path.join(ROOT, 'apps/barema/data/barema-data.js'), 'utf8');
+  const bSb = { window: {} };
+  vm.createContext(bSb);
+  vm.runInContext(baremaDataSrc, bSb);
+  const v2024 = bSb.window.BAREMA_DATA.versions.find(v => v.key === '2024');
+  assert.ok(v2024 && v2024.activities.length >= 20, 'BAREMA_DATA 2024 must be loaded');
+
+  // Extract pure logic functions from apps/barema/index.html
+  const catOrderLine = baremaHtml.match(/const categoryOrder = \[[^\n]+;/)?.[0];
+  const sanitizeLine = baremaHtml.match(/function sanitizeQty\([^\n]+/)?.[0];
+  const cmpLine = baremaHtml.match(/function compareBaremaEntries\([^\n]+/)?.[0];
+  const selEntriesLine = baremaHtml.match(/function selectedEntries\([^\n]+/)?.[0];
+  const totalsLine = baremaHtml.match(/function computeTotals\([^\n]+/)?.[0];
+  assert.ok(catOrderLine && sanitizeLine && cmpLine && selEntriesLine && totalsLine, 'Barema core functions must be present');
+
+  const simSb = {
+    state: { version: '2024', selections: { '2024': {} } },
+    attachedFiles: new Map(),
+    currentVersion: () => v2024,
+    isPlainObj: v => Boolean(v) && typeof v === 'object' && !Array.isArray(v),
+    allSelections: () => simSb.state.selections['2024'],
+    saveState: () => {},
+    syncCardDom: () => {},
+    renderSummary: () => {},
+    renderSelected: () => {},
+  };
+  vm.createContext(simSb);
+  const setQtyMatch = baremaHtml.match(/function setActivityQty\([\s\S]*?\n    \}/);
+  assert.ok(setQtyMatch, 'setActivityQty must exist in apps/barema/index.html');
+  vm.runInContext([catOrderLine, sanitizeLine, cmpLine, selEntriesLine, totalsLine, setQtyMatch[0]].join('\n'), simSb);
+
+  const extItem = v2024.activities.find(a => a.category === 'Atividades de extensão');
+  const ensItem = v2024.activities.find(a => a.category === 'Atividades de ensino');
+  const pesqItem = v2024.activities.find(a => a.category === 'Atividades de pesquisa');
+  assert.ok(extItem && ensItem && pesqItem, 'Expected Ensino, Pesquisa and Extensão activities in 2024 barema');
+
+  // Add out of canonical order (Extensão -> Pesquisa -> Ensino) via instant stepper helper
+  simSb.setActivityQty(extItem.id, 1);
+  simSb.setActivityQty(pesqItem.id, 1);
+  simSb.setActivityQty(ensItem.id, 999); // must clamp to maxUnits
+  const clamped = simSb.state.selections['2024'][ensItem.id];
+  assert.equal(clamped, Number(ensItem.maxUnits), 'Instant stepper must clamp qty to item.maxUnits');
+  const entries = simSb.selectedEntries();
+  assert.deepEqual(
+    Array.from(entries, e => e.item.category),
+    ['Atividades de ensino', 'Atividades de pesquisa', 'Atividades de extensão'],
+    'Instant stepper entries must stay sorted in strict canonical CAAC PDF order'
+  );
+  const totals = simSb.computeTotals();
+  assert.equal(totals.used, 3, 'Totals must immediately reflect 3 active categories');
+  assert.ok(totals.total > 0, 'Totals must immediately sum accepted hours');
+  // Decrementing back to 0 removes item cleanly
+  simSb.setActivityQty(pesqItem.id, 0);
+  assert.equal(simSb.state.selections['2024'][pesqItem.id], undefined, 'Setting qty to 0 must remove selection');
+  assert.equal(simSb.computeTotals().used, 2, 'Removing an item must immediately update active category count');
+}
+
 // 13. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();

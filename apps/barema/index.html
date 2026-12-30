@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.8.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -63,80 +63,154 @@
     })();
   </script>
   <!-- /HUB_PARTIAL:HEAD_ICONS_THEME -->
-  
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/barema-app.80c6c7522053.css" />
+  <link rel="stylesheet" href="../build/barema-app.57335395ef92.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
   <main class="page">
-    <header class="hub-page-header">
-      <div class="hub-page-header-copy">
-        <span class="hub-inst-kicker">IFBA · Campus Vitória da Conquista · Bacharelado em Sistemas de Informação</span>
-        <h1>
-          <svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.8 8 21l4-2 4 2-1.5-7.2"/></svg>
-          Barema de Atividades Complementares
+    <header class="panel barema-topbar" aria-label="Controles do barema">
+      <div class="barema-topbar-main">
+        <h1 class="barema-title">
+          <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.8 8 21l4-2 4 2-1.5-7.2"/></svg>
+          <span>Barema (ACC)</span>
         </h1>
-        <p>Simule seus certificados conforme o regulamento do curso (110h no PPC 2024; 200h nas matrizes 2010–2017) e valide os requisitos de envio à CAAC.</p>
+        <select id="versionSelect" class="barema-ctrl barema-ctrl--version" aria-label="Versão do barema"></select>
+        <div class="view-toggle barema-ctrl--mode" role="group" aria-label="Modo de visualização">
+          <button id="modeInteractiveBtn" class="active" type="button">Interativo</button>
+          <button id="modeSheetBtn" type="button">Planilha</button>
+        </div>
+        <div class="searchbox barema-ctrl--search">
+          <span class="icon" aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+          <input id="searchInput" type="search" placeholder="Buscar atividade..." aria-label="Buscar atividade complementar" autocomplete="off" />
+          <button id="clearSearch" class="clear" type="button" aria-label="Limpar busca" title="Limpar busca">×</button>
+        </div>
       </div>
-      <div class="hub-page-header-actions">
-        <a class="hub-button hub-button--ghost hub-button--sm" href="http://certificados.conquista.ifba.edu.br/" target="_blank" rel="noopener noreferrer">Certificados de Eventos ↗</a>
-        <a id="openOriginal" class="hub-button hub-button--primary hub-button--sm" href="#" download>Baixar XLSX</a>
+      <div class="barema-topbar-actions">
+        <a id="xlsxLink" class="btn" href="#" download>Baixar XLSX</a>
+        <a class="btn" href="http://certificados.conquista.ifba.edu.br/" target="_blank" rel="noopener noreferrer">Certificados ↗</a>
+        <button id="copyLink" class="btn" type="button">Copiar link</button>
       </div>
     </header>
-    <section class="toolbar" aria-label="Controles do barema">
-      <div class="field"><label for="versionSelect">Versão do barema</label><select id="versionSelect"></select></div>
-      <div class="field"><label for="modeSelect">Modo</label><select id="modeSelect"><option value="interativo">Interativo</option><option value="planilha">Planilha</option></select></div>
-      <div class="field"><label for="searchInput">Busca</label><div class="searchbox"><span class="icon"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="searchInput" type="search" placeholder="Curso, monitoria, doação, estágio..." autocomplete="off" /><button id="clearSearch" class="clear" type="button" aria-label="Limpar busca" title="Limpar busca">×</button></div></div>
-      <div class="field barema-toolbar-actions"><label>Ações</label><div class="compact-actions"><a class="btn" href="../../index.html#apps">← HUB</a><a id="xlsxLink" class="btn primary" href="#" download>Baixar XLSX</a><button id="copyLink" class="btn green" type="button">Copiar link</button></div></div>
-    </section>
-    <section class="summary" aria-label="Resumo do barema"><div class="summary-tile"><strong id="totalAccepted" class="tabular-nums">0h</strong><span>horas aceitas no simulador</span></div><div class="summary-tile"><strong id="hoursRemaining" class="tabular-nums">110h</strong><span id="hoursRemainingLabel">faltam para o mínimo de 110h</span></div><div class="summary-tile"><strong id="usedCategories" class="tabular-nums">0/3</strong><span>categorias com horas aceitas</span></div><div class="summary-tile"><strong id="possibleHours" class="tabular-nums">0h</strong><span>máximo possível nesta versão</span></div></section>
-    <section id="caacReadiness" class="hub-card hub-card--compact caac-readiness" aria-label="Prontidão para envio à CAAC">
-      <div class="caac-readiness-head">
-        <div>
-          <strong>Validador de Prontidão CAAC</strong>
-          <small id="caacSubtitle">Conferência automática para envio a caac.bsi.vdc@ifba.edu.br (PDF único na ordem do barema).</small>
+
+    <section id="interactiveView" class="barema-workspace">
+      <section class="barema-main" aria-label="Lista de atividades do barema">
+        <nav id="categoryList" class="category-pills" aria-label="Filtrar por categoria"></nav>
+        <div class="barema-results-meta">
+          <div class="barema-results-copy">
+            <h2 id="resultsTitle">Todas as atividades</h2>
+            <span class="small muted" id="resultsSubtitle"></span>
+          </div>
+          <button id="resetFilter" class="btn barema-reset-btn" type="button">Todas</button>
         </div>
-        <div class="caac-actions">
-          <button type="button" id="buildBaremaPdfBtn" class="hub-button hub-button--primary hub-button--sm">Montar PDF dos comprovantes</button>
-          <button type="button" id="copyCaacSummary" class="hub-button hub-button--ghost hub-button--sm">Copiar resumo</button>
-          <a id="emailCaacDraft" class="hub-button hub-button--ghost hub-button--sm" href="mailto:caac.bsi.vdc@ifba.edu.br">Preparar e-mail CAAC</a>
+        <div id="activityCards" class="cards"></div>
+      </section>
+
+      <aside class="panel caac-sidebar" aria-label="Meu Resumo CAAC">
+        <div class="caac-sidebar-head">
+          <h2>Meu Resumo CAAC</h2>
+          <span id="versionBadge" class="pill tabular-nums">PPC 2024</span>
+        </div>
+        <div class="caac-sidebar-body">
+          <div class="caac-headline">
+            <div class="caac-headline-hours">
+              <strong id="totalAccepted" class="tabular-nums">0h</strong>
+              <span class="muted tabular-nums">/ <span id="requiredHours">110h</span></span>
+            </div>
+            <span id="usedCategories" class="caac-cat-pill tabular-nums">0/3 categorias</span>
+          </div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mainProgressWrap"><i id="mainProgress"></i></div>
+
+          <ul id="caacGates" class="caac-checklist" aria-label="Requisitos de envio à CAAC"></ul>
+          <p class="caac-rule-note">ACEX I–IV não contam como ACC (Art. 11 §2º).</p>
+
+          <div class="caac-selected-section">
+            <div class="caac-section-label">
+              <span>Itens selecionados</span>
+              <span id="selectedCountLabel" class="muted tabular-nums">0</span>
+            </div>
+            <div id="selectedList" class="selected-list"></div>
+          </div>
+
+          <details class="cat-limits-details" id="catLimitsDetails">
+            <summary>
+              <span>Limites por categoria</span>
+              <span id="catLimitsMeta" class="small muted tabular-nums">0/7 com horas</span>
+            </summary>
+            <div id="catProgress" class="cat-progress"></div>
+          </details>
+
+          <div id="baremaPdfStatus" class="barema-pdf-status" role="status" aria-live="polite" hidden></div>
+
+          <div class="caac-footer">
+            <button type="button" id="buildBaremaPdfBtn" class="btn primary caac-primary-cta">Montar PDF dos comprovantes</button>
+            <div class="caac-secondary-actions">
+              <a id="emailCaacDraft" class="btn" href="mailto:caac.bsi.vdc@ifba.edu.br">E-mail CAAC</a>
+              <button type="button" id="copyCaacSummary" class="btn">Copiar resumo</button>
+              <button type="button" id="clearSelection" class="btn">Limpar</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="sheetView" class="panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Visualização da planilha</h2>
+          <p class="small muted" id="sheetSubtitle"></p>
+        </div>
+        <span class="small muted tabular-nums" id="tableCount"></span>
+      </div>
+      <div class="panel-body">
+        <div class="sheet-wrap">
+          <table id="sheetTable">
+            <thead>
+              <tr><th>Categoria</th><th>Nº</th><th>Atividade</th><th>Variação</th><th>Unidade</th><th>Horas/un.</th><th>Máx. un.</th><th>Máx. horas</th><th>Linha</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
-      <div id="caacGates" class="caac-gates"></div>
-      <div id="baremaPdfStatus" class="barema-pdf-status" role="status" aria-live="polite" hidden></div>
     </section>
-    <section id="interactiveView" class="app-grid">
-      <aside class="panel"><div class="panel-head"><h2>Categorias</h2><span class="small muted" id="categoryHint">toque para filtrar</span></div><div class="panel-body"><div id="categoryList" class="categories"></div><div class="view-note small" id="baremaNote" style="margin-top:.85rem">O barema exige <strong>110h</strong> (PPC 2024) ou <strong>200h</strong> (2010–2017) em pelo menos <strong>3 categorias</strong>. Atividades de ACEX I–IV não contam como ACC (Art. 11 §2º).</div></div></aside>
-      <section class="panel"><div class="panel-head results-head"><div><h2 id="resultsTitle">Atividades</h2><p class="small muted" id="resultsSubtitle" style="margin:.2rem 0 0"></p></div><button id="resetFilter" class="btn" type="button">Todas</button></div><div class="panel-body"><div id="activityCards" class="cards"></div></div></section>
-      <aside class="panel selected"><div class="panel-head"><div><h2>Simulador</h2><p class="small muted" style="margin:.2rem 0 0">adicione quantidades por certificado</p></div><button id="clearSelection" class="btn" type="button">Limpar</button></div><div class="panel-body"><div class="progress"><i id="mainProgress"></i></div><div id="warnings"></div><div id="selectedList" class="selected-list" style="margin-top:.85rem"></div><div id="catProgress" class="cat-progress"></div></div></aside>
-    </section>
-    <section id="sheetView" class="panel" style="display:none"><div class="panel-head"><div><h2>Visualização da planilha</h2><p class="small muted" id="sheetSubtitle" style="margin:.2rem 0 0"></p></div></div><div class="panel-body"><div class="table-actions"><span class="small muted" id="tableCount"></span><a id="downloadSheet" class="btn primary" href="#" download>Baixar XLSX original</a></div><div class="sheet-wrap"><table id="sheetTable"><thead><tr><th>Categoria</th><th>Nº</th><th>Atividade</th><th>Variação</th><th>Unidade</th><th>Horas/unidade</th><th>Máx. unidades</th><th>Máx. horas</th><th>Linha</th></tr></thead><tbody></tbody></table></div></div></section>
-    <p id="copyFeedback" class="copy-feedback"></p>
+
+    <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
     <div class="hub-source-bar">
       <span>Fonte: Barema oficial de Atividades Complementares (PPC 2024 · 110h e Matrizes 2010–2017 · 200h) e Regulamento CAAC.</span>
       <div class="hub-source-bar-links">
-        <a class="hub-source-chip" href="http://certificados.conquista.ifba.edu.br/" target="_blank" rel="noopener noreferrer">Certificados IFBA VCA ↗</a>
         <a class="hub-source-chip" href="../fluxogramas/">Conferir 60% no Fluxograma</a>
         <a class="hub-source-chip" href="https://wa.me/5577981357782?text=Ol%C3%A1!%20Encontrei%20um%20problema%20no%20Barema%20do%20HUB%20Arquivos%20IFBA%3A%20" target="_blank" rel="noopener noreferrer">Reportar divergência</a>
       </div>
     </div>
     <p class="footer">IFBA · Campus Vitória da Conquista · Barema de Atividades Complementares · sempre confirme a regra oficial na planilha/documento original.</p>
   </main>
+
   <script src="../../assets/build/storage.788158b25090.js"></script>
   <script src="../../js/academic-rules.js?v=951e02f3"></script>
   <script src="../../js/meu-bsi.js?v=48b95943"></script>
   <script src="../build/barema-data.3e08590f218f.js"></script>
   <script>
     const BAREMA_DATA = window.BAREMA_DATA;
+    const ALL_CAT = "__all__";
     const STORAGE = {version:"hubBarema:lastVersion",mode:"hubBarema:lastMode",category:"hubBarema:lastCategory",query:"hubBarema:lastQuery",selections:"hubBarema:selections:v3"};
-    const state = {version:"2024",mode:"interativo",category:"Atividades de ensino",query:"",selections:{}};
+    const state = {version:"2024",mode:"interativo",category:ALL_CAT,query:"",selections:{}};
     const $ = id => document.getElementById(id);
     const categoryOrder = ["Atividades de ensino", "Atividades de pesquisa", "Atividades de extensão", "Atividades profissionais", "Atividades de empreendedorismo e inovação", "Atividades sociais, esportivas e culturais", "Atividades políticas"];
+    const CATEGORY_PILL_LABELS = {
+      [ALL_CAT]: "Todas",
+      "Atividades de ensino": "Ensino",
+      "Atividades de pesquisa": "Pesquisa",
+      "Atividades de extensão": "Extensão",
+      "Atividades profissionais": "Profissional",
+      "Atividades de empreendedorismo e inovação": "Empreendedorismo",
+      "Atividades sociais, esportivas e culturais": "Sociais",
+      "Atividades políticas": "Políticas"
+    };
     const groupBy = (arr, fn) => arr.reduce((acc, item) => ((acc[fn(item)] ??= []).push(item), acc), {});
     function normalize(text){return String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
     function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]))}
@@ -147,10 +221,21 @@
     function safeSet(key,value){try{localStorage.setItem(key,value)}catch{}}
     function isPlainObj(v){return Boolean(v)&&typeof v==="object"&&!Array.isArray(v)}
     function sanitizeQty(raw,maxUnits){const n=Number(raw);if(!Number.isFinite(n))return 0;const floored=Math.max(0,Math.floor(n));const cap=Number(maxUnits);return cap>0?Math.min(floored,cap):floored}
-    function loadState(){state.version=safeGet(STORAGE.version,state.version); state.mode=safeGet(STORAGE.mode,state.mode); state.category=safeGet(STORAGE.category,state.category); state.query=safeGet(STORAGE.query,""); routeFromHash(); if(!BAREMA_DATA.versions.some(v=>v.key===state.version))state.version=BAREMA_DATA.versions[0].key; if(state.mode!=="interativo"&&state.mode!=="planilha")state.mode="interativo"; try{const parsed=JSON.parse(safeGet(STORAGE.selections,"{}"));state.selections=isPlainObj(parsed)?parsed:{}}catch{state.selections={}}; if(!isPlainObj(state.selections[state.version]))state.selections[state.version]={}}
+    function loadState(){state.version=safeGet(STORAGE.version,state.version); state.mode=safeGet(STORAGE.mode,state.mode); state.category=safeGet(STORAGE.category,ALL_CAT); state.query=safeGet(STORAGE.query,""); routeFromHash(); if(!BAREMA_DATA.versions.some(v=>v.key===state.version))state.version=BAREMA_DATA.versions[0].key; if(state.mode!=="interativo"&&state.mode!=="planilha")state.mode="interativo"; if(state.category!==ALL_CAT&&!categoryOrder.includes(state.category))state.category=ALL_CAT; try{const parsed=JSON.parse(safeGet(STORAGE.selections,"{}"));state.selections=isPlainObj(parsed)?parsed:{}}catch{state.selections={}}; if(!isPlainObj(state.selections[state.version]))state.selections[state.version]={}}
     function saveState(){safeSet(STORAGE.version,state.version);safeSet(STORAGE.mode,state.mode);safeSet(STORAGE.category,state.category);safeSet(STORAGE.query,state.query);safeSet(STORAGE.selections,JSON.stringify(state.selections));setHash()}
     function xlsxHref(version=currentVersion()){return `docs/${version.file}`}
-    function renderControls(){const version=currentVersion();$("versionSelect").innerHTML=BAREMA_DATA.versions.map(v=>`<option value="${v.key}">${v.label}</option>`).join("");$("versionSelect").value=state.version;$("modeSelect").value=state.mode;$("searchInput").value=state.query;$("xlsxLink").href=xlsxHref();if($("openOriginal"))$("openOriginal").href=xlsxHref();$("downloadSheet").href=xlsxHref();$("sheetSubtitle").textContent=version.description}
+    function renderControls(){
+      const version=currentVersion();
+      $("versionSelect").innerHTML=BAREMA_DATA.versions.map(v=>`<option value="${v.key}">${v.label}</option>`).join("");
+      $("versionSelect").value=state.version;
+      $("modeInteractiveBtn").classList.toggle("active",state.mode==="interativo");
+      $("modeSheetBtn").classList.toggle("active",state.mode==="planilha");
+      $("searchInput").value=state.query;
+      $("xlsxLink").href=xlsxHref();
+      $("sheetSubtitle").textContent=version.description;
+      const vb=$("versionBadge");
+      if(vb)vb.textContent=version.key==="2024"?"PPC 2024":"2010–2017";
+    }
     function categoryCap(category){return currentVersion().caps[category]||0}
     function allSelections(){if(!isPlainObj(state.selections))state.selections={};if(!isPlainObj(state.selections[state.version]))state.selections[state.version]={};return state.selections[state.version]}
     function compareBaremaEntries(a,b){const ca=categoryOrder.indexOf(a.item.category);const cb=categoryOrder.indexOf(b.item.category);const catA=ca>=0?ca:999;const catB=cb>=0?cb:999;if(catA!==catB)return catA-catB;const rowA=Number(a.item.sourceRow)||0;const rowB=Number(b.item.sourceRow)||0;if(rowA!==rowB)return rowA-rowB;const numA=Number(a.item.number)||0;const numB=Number(b.item.number)||0;return numA-numB||String(a.item.id||"").localeCompare(String(b.item.id||""))}
@@ -159,13 +244,175 @@
     function computeTotals(){const version=currentVersion();const byCatRaw={};categoryOrder.forEach(cat=>byCatRaw[cat]=0);for(const entry of selectedEntries())byCatRaw[entry.item.category]=(byCatRaw[entry.item.category]||0)+entry.raw;const byCatAccepted={};let total=0,used=0;for(const cat of categoryOrder){const accepted=Math.min(byCatRaw[cat]||0,version.caps[cat]||0);byCatAccepted[cat]=accepted;total+=accepted;if(accepted>0)used++}return{byCatRaw,byCatAccepted,total,used}}
     function formatHours(n){return `${Math.round(Number(n)||0)}h`}
     function highlight(text){const q=state.query.trim();if(!q)return escapeHtml(text);const raw=String(text||"");const idx=normalize(raw).indexOf(normalize(q));if(idx<0)return escapeHtml(raw);return `${escapeHtml(raw.slice(0,idx))}<mark>${escapeHtml(raw.slice(idx,idx+q.length))}</mark>${escapeHtml(raw.slice(idx+q.length))}`}
-    function filteredActivities(){const version=currentVersion();const q=normalize(state.query);let items=version.activities;if(q){const terms=q.split(/\s+/).filter(Boolean);items=items.filter(item=>terms.every(term=>normalize(`${item.title} ${item.variant} ${item.unit} ${item.category}`).includes(term)))}else{items=items.filter(item=>item.category===state.category)}return items}
-    function renderCategories(){const version=currentVersion();const counts=groupBy(version.activities,a=>a.category);$("categoryList").innerHTML=categoryOrder.map(cat=>{const sample=(counts[cat]||[])[0];const icon=sample?.icon||"•";const total=(counts[cat]||[]).length;return `<button class="category-button ${state.category===cat?"active":""}" type="button" data-category="${escapeHtml(cat)}"><span class="emoji">${icon}</span><span><strong>${escapeHtml(cat)}</strong><span>${total} itens · limite <b class="cap">${formatHours(categoryCap(cat))}</b></span></span><span>›</span></button>`}).join("");document.querySelectorAll(".category-button").forEach(btn=>btn.addEventListener("click",()=>{state.category=btn.dataset.category;state.query="";saveState();renderAll()}))}
-    function renderCards(){const items=filteredActivities();const q=state.query.trim();$("resultsTitle").textContent=q?`Resultados para “${q}”`:state.category;$("resultsSubtitle").textContent=q?`${items.length} atividade(s) encontrada(s) nesta versão`:`${items.length} opção(ões) nesta categoria`;$("resetFilter").style.display=q||state.category!==categoryOrder[0]?"inline-flex":"none";if(!items.length){$("activityCards").innerHTML=`<div class="empty">Nenhuma atividade encontrada. Tente outro termo ou selecione uma categoria.</div>`;return}$("activityCards").innerHTML=items.map(item=>{const selectedQty=allSelections()[item.id]||"";return `<article class="activity-card"><div class="activity-top"><span class="badge">${item.icon} ${escapeHtml(item.categoryShort)}</span><span class="pill">linha ${item.sourceRow}</span></div><h3>${highlight(item.title)}</h3>${item.variant?`<div class="variant">${highlight(item.variant)}</div>`:""}<div class="meta"><span class="pill">${escapeHtml(item.unit)}</span><span class="pill">${formatHours(item.hoursPerUnit)} por unidade</span><span class="pill">máx. ${escapeHtml(item.maxUnits)} unidade(s)</span><span class="pill">até ${formatHours(item.maxHours)}</span></div><div class="addrow"><input class="qty" type="number" min="0" step="1" max="${escapeHtml(item.maxUnits)}" value="${escapeHtml(selectedQty)}" placeholder="Qtd." data-qty="${item.id}"><button class="btn primary" type="button" data-add="${item.id}">Adicionar / atualizar</button></div></article>`}).join("");document.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.add;const input=document.querySelector(`[data-qty="${CSS.escape(id)}"]`);const item=currentVersion().activities.find(a=>a.id===id);const qty=sanitizeQty(input?.value,item?.maxUnits);if(input)input.value=qty?String(qty):"";const sels=allSelections();if(qty>0)sels[id]=qty;else delete sels[id];saveState();renderSummary();renderSelected()}))}
-    function renderSummary(){const version=currentVersion();const totals=computeTotals();const totalPossible=Object.values(version.caps).reduce((sum,n)=>sum+Number(n||0),0);$("totalAccepted").textContent=formatHours(totals.total);$("hoursRemaining").textContent=formatHours(Math.max(0,version.totalRequired-totals.total));if($("hoursRemainingLabel"))$("hoursRemainingLabel").textContent=`faltam para o mínimo de ${formatHours(version.totalRequired)}`;$("usedCategories").textContent=`${totals.used}/${version.minCategories}`;$("possibleHours").textContent=formatHours(totalPossible);$("mainProgress").style.width=`${Math.min(100,totals.total/version.totalRequired*100)}%`;const warnings=[];if(totals.total>=version.totalRequired&&totals.used>=version.minCategories)warnings.push(`<div class="warning ok">Requisitos principais do simulador atingidos: mínimo de horas e categorias.</div>`);else{if(totals.total<version.totalRequired)warnings.push(`<div class="warning">Faltam ${formatHours(version.totalRequired-totals.total)} para o mínimo de ${formatHours(version.totalRequired)}.</div>`);if(totals.used<version.minCategories)warnings.push(`<div class="warning">Faltam horas em ${version.minCategories-totals.used} categoria(s) diferente(s).</div>`)}$("warnings").innerHTML=warnings.join("");$("catProgress").innerHTML=categoryOrder.map(cat=>{const raw=totals.byCatRaw[cat]||0;const accepted=totals.byCatAccepted[cat]||0;const cap=version.caps[cat]||0;const pct=cap?Math.min(100,accepted/cap*100):0;return `<div class="cat-line"><span>${escapeHtml(cat)}</span><strong>${formatHours(accepted)} / ${formatHours(cap)}</strong><div class="progress"><i style="width:${pct}%"></i></div>${raw>accepted?`<span class="small" style="grid-column:1/-1;color:var(--amber)">Há ${formatHours(raw-accepted)} acima do limite desta categoria.</span>`:""}</div>`}).join("");window.HUB_MEU_BSI?.saveBaremaSummary?.(version.key==="2024"?"2024":"2017",{hours:totals.total,rawHours:Object.values(totals.byCatRaw).reduce((a,b)=>a+b,0),categories:totals.used,required:version.totalRequired,minCategories:version.minCategories});renderCaacReadiness(version,totals)}
+    function filteredActivities(){
+      const version=currentVersion();
+      const q=normalize(state.query);
+      let items=version.activities;
+      if(q){
+        const terms=q.split(/\s+/).filter(Boolean);
+        items=items.filter(item=>terms.every(term=>normalize(`${item.title} ${item.variant} ${item.unit} ${item.category}`).includes(term)));
+      }else if(state.category!==ALL_CAT){
+        items=items.filter(item=>item.category===state.category);
+      }
+      return items;
+    }
+    function renderCategories(){
+      const keys=[ALL_CAT,...categoryOrder];
+      const activeKey=state.query.trim()?ALL_CAT:state.category;
+      $("categoryList").innerHTML=keys.map(cat=>{
+        const label=CATEGORY_PILL_LABELS[cat]||cat;
+        const active=activeKey===cat;
+        return `<button class="cat-pill${active?" active":""}" type="button" data-category="${escapeHtml(cat)}" aria-pressed="${active?"true":"false"}">${escapeHtml(label)}</button>`;
+      }).join("");
+      document.querySelectorAll(".cat-pill").forEach(btn=>btn.addEventListener("click",()=>{
+        state.category=btn.dataset.category;
+        state.query="";
+        saveState();
+        renderAll();
+      }));
+    }
+    function syncCardDom(id, qty, item){
+      const card=document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
+      if(!card||!item)return;
+      card.classList.toggle("is-selected",qty>0);
+      const input=card.querySelector(`[data-qty="${CSS.escape(id)}"]`);
+      if(input&&String(input.value)!==String(qty))input.value=String(qty);
+      const dec=card.querySelector(`[data-step-dec="${CSS.escape(id)}"]`);
+      const inc=card.querySelector(`[data-step-inc="${CSS.escape(id)}"]`);
+      if(dec)dec.disabled=qty<=0;
+      if(inc)inc.disabled=Number(item.maxUnits)>0&&qty>=Number(item.maxUnits);
+      const sub=card.querySelector(".card-subtotal");
+      if(sub){
+        if(qty>0){sub.hidden=false;sub.textContent=`+${formatHours(qty*Number(item.hoursPerUnit||0))}`;}
+        else{sub.hidden=true;sub.textContent="";}
+      }
+    }
+    function setActivityQty(id, nextQty, opts={}){
+      const item=currentVersion().activities.find(a=>a.id===id);
+      if(!item)return 0;
+      const qty=sanitizeQty(nextQty,item.maxUnits);
+      const sels=allSelections();
+      if(qty>0)sels[id]=qty;
+      else{attachedFiles.delete(id);delete sels[id];}
+      saveState();
+      syncCardDom(id,qty,item);
+      renderSummary();
+      if(!opts.skipSelectedRender)renderSelected();
+      return qty;
+    }
+    window.HUB_BAREMA_SET_QTY = setActivityQty;
+    function formatCompactMeta(item){
+      const hpu=formatHours(item.hoursPerUnit);
+      const maxU=Number(item.maxUnits)||0;
+      const maxH=formatHours(item.maxHours);
+      const unitPart=item.unit&&item.unit.length<=24?` · ${item.unit}`:"";
+      return `${hpu}/un · máx. ${maxU} (até ${maxH})${unitPart}`;
+    }
+    function renderCards(){
+      const items=filteredActivities();
+      const q=state.query.trim();
+      const isAll=!q&&state.category===ALL_CAT;
+      $("resultsTitle").textContent=q?`Resultados para “${q}”`:(isAll?"Todas as atividades":state.category);
+      $("resultsSubtitle").textContent=q
+        ? `${items.length} atividade(s) encontrada(s)`
+        : (isAll ? `${items.length} opções no barema` : `${items.length} opção(ões) · limite ${formatHours(categoryCap(state.category))}`);
+      $("resetFilter").hidden=isAll&&!q;
+      if(!items.length){
+        $("activityCards").innerHTML=`<div class="empty">Nenhuma atividade encontrada. Tente outro termo ou selecione outra categoria.</div>`;
+        return;
+      }
+      const sels=allSelections();
+      $("activityCards").innerHTML=items.map(item=>{
+        const qty=sanitizeQty(sels[item.id]||0,item.maxUnits);
+        const subtotal=qty*Number(item.hoursPerUnit||0);
+        const maxU=Number(item.maxUnits)||0;
+        return `<article class="activity-card${qty>0?" is-selected":""}" data-card-id="${escapeHtml(item.id)}">
+          <div class="activity-top">
+            <span class="badge">${escapeHtml(item.categoryShort)}</span>
+            <span class="pill card-row-ref">linha ${escapeHtml(item.sourceRow)}</span>
+          </div>
+          <h3>${highlight(item.title)}</h3>
+          ${item.variant?`<div class="variant">${highlight(item.variant)}</div>`:""}
+          <div class="activity-footer">
+            <div class="activity-meta-wrap">
+              <span class="activity-meta-line">${escapeHtml(formatCompactMeta(item))}</span>
+              <span class="card-subtotal tabular-nums"${qty>0?"":" hidden"}>${qty>0?`+${formatHours(subtotal)}`:""}</span>
+            </div>
+            <div class="qty-stepper" role="group" aria-label="Quantidade de ${escapeHtml(item.title)}">
+              <button class="stepper-btn" type="button" data-step-dec="${escapeHtml(item.id)}"${qty<=0?" disabled":""} aria-label="Diminuir ${escapeHtml(item.title)}">−</button>
+              <input class="stepper-val tabular-nums" type="number" min="0" step="1" max="${escapeHtml(maxU)}" value="${qty}" data-qty="${escapeHtml(item.id)}" aria-label="Quantidade" />
+              <button class="stepper-btn" type="button" data-step-inc="${escapeHtml(item.id)}"${maxU>0&&qty>=maxU?" disabled":""} aria-label="Aumentar ${escapeHtml(item.title)}">+</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+      document.querySelectorAll("[data-step-dec]").forEach(btn=>btn.addEventListener("click",()=>{
+        const id=btn.dataset.stepDec;
+        const cur=Number(allSelections()[id]||0);
+        setActivityQty(id,cur-1);
+      }));
+      document.querySelectorAll("[data-step-inc]").forEach(btn=>btn.addEventListener("click",()=>{
+        const id=btn.dataset.stepInc;
+        const cur=Number(allSelections()[id]||0);
+        setActivityQty(id,cur+1);
+      }));
+      document.querySelectorAll("[data-qty]").forEach(input=>input.addEventListener("change",()=>{
+        setActivityQty(input.dataset.qty,input.value);
+      }));
+    }
+    function renderSummary(){
+      const version=currentVersion();
+      const totals=computeTotals();
+      $("totalAccepted").textContent=formatHours(totals.total);
+      $("requiredHours").textContent=formatHours(version.totalRequired);
+      $("usedCategories").textContent=`${totals.used}/${version.minCategories} categorias`;
+      const pct=Math.min(100,version.totalRequired?totals.total/version.totalRequired*100:0);
+      $("mainProgress").style.width=`${pct}%`;
+      const progWrap=$("mainProgressWrap");
+      if(progWrap)progWrap.setAttribute("aria-valuenow",String(Math.round(pct)));
+      const catMeta=$("catLimitsMeta");
+      if(catMeta)catMeta.textContent=`${totals.used}/${categoryOrder.length} ativas`;
+      $("catProgress").innerHTML=categoryOrder.map(cat=>{
+        const raw=totals.byCatRaw[cat]||0;
+        const accepted=totals.byCatAccepted[cat]||0;
+        const cap=version.caps[cat]||0;
+        const cpct=cap?Math.min(100,accepted/cap*100):0;
+        const shortName=CATEGORY_PILL_LABELS[cat]||cat;
+        return `<div class="cat-line"><span>${escapeHtml(shortName)}</span><strong class="tabular-nums">${formatHours(accepted)} / ${formatHours(cap)}</strong><div class="progress"><i style="width:${cpct}%"></i></div>${raw>accepted?`<span class="small cat-excess">Há ${formatHours(raw-accepted)} acima do limite desta categoria.</span>`:""}</div>`;
+      }).join("");
+      window.HUB_MEU_BSI?.saveBaremaSummary?.(version.key==="2024"?"2024":"2017",{hours:totals.total,rawHours:Object.values(totals.byCatRaw).reduce((a,b)=>a+b,0),categories:totals.used,required:version.totalRequired,minCategories:version.minCategories});
+      renderCaacReadiness(version,totals);
+    }
     function readFluxProgressPct(versionKey){try{const meta=JSON.parse(safeGet("hubBsiProgressMetaV1","{}"));const mKey=versionKey==="2024"?"bsi2024":"bsi2017";const entry=meta[mKey];if(entry&&typeof entry.pct60==="number")return entry}catch{}return null}
     function buildCaacSummaryText(version,totals){const entries=selectedEntries();const lines=[`Solicitação de Validação de Atividades Complementares — ${version.label}`,"",`Total contabilizado no simulador: ${formatHours(totals.total)} / ${formatHours(version.totalRequired)} (${totals.used}/${version.minCategories} categorias)`,"","Resumo por categoria:"];for(const cat of categoryOrder){const acc=totals.byCatAccepted[cat]||0;if(acc>0)lines.push(`- ${cat}: ${formatHours(acc)} (limite ${formatHours(version.caps[cat]||0)})`)}if(entries.length){lines.push("","Itens lançados:");entries.forEach(({item,qty,raw})=>lines.push(`- [${item.categoryShort}] ${item.title}${item.variant?` (${item.variant})`:""} — qtd. ${qty} (${formatHours(raw)})`))}lines.push("","Anexo: documentação comprobatória em PDF único na ordem do barema.");return lines.join("\n")}
-    function renderCaacReadiness(version,totals){const box=$("caacGates");if(!box)return;const hoursOk=totals.total>=version.totalRequired;const catsOk=totals.used>=version.minCategories;const prog=readFluxProgressPct(version.key);const pctLabel=prog?`${prog.pct60.toFixed(1).replace(".",",")}% (${prog.hours60}h/${prog.base60}h)`:null;const gate60Ok=prog?prog.pct60>=60:null;const gates=[`<span class="hub-badge ${hoursOk?"hub-badge--primary":"hub-badge--warn"}">${hoursOk?"OK":"Pendente"} · Horas: ${formatHours(totals.total)}/${formatHours(version.totalRequired)}</span>`,`<span class="hub-badge ${catsOk?"hub-badge--primary":"hub-badge--warn"}">${catsOk?"OK":"Pendente"} · Categorias: ${totals.used}/${version.minCategories}</span>`,gate60Ok===null?`<a class="hub-badge hub-badge--info" href="../fluxogramas/">60% do curso: marcar no Fluxograma →</a>`:`<span class="hub-badge ${gate60Ok?"hub-badge--primary":"hub-badge--warn"}">${gate60Ok?"OK":"Pendente"} · 60% do curso: ${pctLabel}</span>`,`<span class="hub-badge">Regra: ACEX I–IV não contam como ACC (Art. 11 §2º)</span>`];box.innerHTML=gates.join("");const body=buildCaacSummaryText(version,totals);const mail=$("emailCaacDraft");if(mail){const subj=`Validação de Atividades Complementares (ACC) — ${version.label}`;mail.href=`mailto:caac.bsi.vdc@ifba.edu.br?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`}}
+    function renderCaacReadiness(version,totals){
+      const box=$("caacGates");
+      if(!box)return;
+      const hoursOk=totals.total>=version.totalRequired;
+      const catsOk=totals.used>=version.minCategories;
+      const prog=readFluxProgressPct(version.key);
+      const pctLabel=prog?`${prog.pct60.toFixed(1).replace(".",",")}%`:null;
+      const gate60Ok=prog?prog.pct60>=60:null;
+      const row=(ok,label,detail,isFluxLink=false)=>{
+        const tone=ok===true?"is-ok":(ok===false?"is-pending":"is-info");
+        const mark=ok===true?"✓":"·";
+        const val=isFluxLink?`<a class="caac-check-link" href="../fluxogramas/">${detail}</a>`:`<span class="caac-check-val tabular-nums">${detail}</span>`;
+        return `<li class="caac-check-row ${tone}"><span class="caac-check-mark" aria-hidden="true">${mark}</span><span class="caac-check-label">${label}</span>${val}</li>`;
+      };
+      box.innerHTML=[
+        row(hoursOk,"Horas",`${formatHours(totals.total)} / ${formatHours(version.totalRequired)}`),
+        row(catsOk,"Categorias",`${totals.used}/${version.minCategories}`),
+        gate60Ok===null
+          ? row(null,"60% do curso","Conferir no Fluxograma →",true)
+          : row(gate60Ok,"60% do curso",`${pctLabel}${gate60Ok?" · Liberado":""}`)
+      ].join("");
+      const body=buildCaacSummaryText(version,totals);
+      const mail=$("emailCaacDraft");
+      if(mail){
+        const subj=`Validação de Atividades Complementares (ACC) — ${version.label}`;
+        mail.href=`mailto:caac.bsi.vdc@ifba.edu.br?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      }
+    }
     const attachedFiles = new Map();
     function setPdfStatus(msg, tone = "info") {
       const box = $("baremaPdfStatus");
@@ -219,11 +466,11 @@
     }
     async function buildBaremaCertificatePdf() {
       const entries = selectedEntries();
-      if (!entries.length) { setPdfStatus("Adicione atividades no Simulador antes de montar o pacote PDF.", "warn"); return; }
+      if (!entries.length) { setPdfStatus("Selecione atividades nos cards antes de montar o pacote PDF.", "warn"); return; }
       const missing = entries.filter(({item}) => !(attachedFiles.get(item.id)?.length));
       const totalFiles = entries.reduce((sum, {item}) => sum + (attachedFiles.get(item.id)?.length || 0), 0);
       if (!totalFiles) {
-        setPdfStatus(`Nenhum comprovante anexado ainda. Anexe os PDFs ou imagens nos ${entries.length} item(ns) listados no Simulador.`, "warn");
+        setPdfStatus(`Nenhum comprovante anexado ainda. Anexe os PDFs ou imagens nos ${entries.length} item(ns) selecionados.`, "warn");
         return;
       }
       const btn = $("buildBaremaPdfBtn");
@@ -296,21 +543,79 @@
         if (btn) btn.disabled = false;
       }
     }
-    function renderSelected(){const entries=selectedEntries();if(!entries.length){$("selectedList").innerHTML=`<div class="empty">Adicione atividades pelos cards. O cálculo aplica o limite máximo de cada atividade e depois o limite da categoria.</div>`;return}$("selectedList").innerHTML=entries.map(({item,qty,raw},idx)=>{const files=attachedFiles.get(item.id)||[];const fileNames=files.map(f=>escapeHtml(f.name)).join(", ");return `<div class="selected-item"><div class="selected-item-top"><div><strong>#${idx+1} · ${escapeHtml(item.title)}</strong>${item.variant?`<div class="small muted">${escapeHtml(item.variant)}</div>`:""}</div><button class="remove" type="button" data-remove="${item.id}" aria-label="Remover atividade" title="Remover">×</button></div><div class="selected-controls"><input class="qty" type="number" min="0" step="1" max="${escapeHtml(item.maxUnits)}" value="${escapeHtml(qty)}" data-selected-qty="${item.id}"><span class="small muted">${formatHours(item.hoursPerUnit)} × qtd. = <strong style="color:var(--ink)">${formatHours(raw)}</strong></span><span class="pill">${escapeHtml(item.categoryShort)}</span></div><div class="barema-attach-row"><label class="barema-attach-btn"><input type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple data-attach-item="${escapeHtml(item.id)}" hidden /><span>${files.length?`+ Trocar/anexar (${files.length})`:`Anexar comprovante (PDF/img)`}</span></label>${files.length?`<span class="barema-file-list" title="${fileNames}">${fileNames}</span><button type="button" class="barema-clear-file" data-clear-attach="${escapeHtml(item.id)}" aria-label="Remover anexos" title="Remover anexos">×</button>`:`<span class="barema-file-missing">Sem arquivo</span>`}</div></div>`}).join("");document.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{attachedFiles.delete(btn.dataset.remove);delete state.selections[state.version][btn.dataset.remove];saveState();renderAll()}));document.querySelectorAll("[data-selected-qty]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.selectedQty;const item=currentVersion().activities.find(a=>a.id===id);const qty=sanitizeQty(input.value,item?.maxUnits);input.value=qty?String(qty):"";const sels=allSelections();if(qty>0)sels[id]=qty;else{attachedFiles.delete(id);delete sels[id]}saveState();renderAll()}));document.querySelectorAll("[data-attach-item]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.attachItem;const list=[...(input.files||[])];if(list.length)attachedFiles.set(id,list);setPdfStatus("");renderSelected()}));document.querySelectorAll("[data-clear-attach]").forEach(btn=>btn.addEventListener("click",()=>{attachedFiles.delete(btn.dataset.clearAttach);setPdfStatus("");renderSelected()}))}
-    function renderSheet(){const version=currentVersion();const q=normalize(state.query);let rows=version.table;if(q){const terms=q.split(/\s+/).filter(Boolean);rows=rows.filter(row=>terms.every(term=>normalize(`${row.category} ${row.title} ${row.variant} ${row.unit}`).includes(term)))}$("tableCount").textContent=`${rows.length} linha(s) exibida(s) · ${version.label}`;const tbody=$("sheetTable").querySelector("tbody");let lastCat="";tbody.innerHTML=rows.map(row=>{const section=row.category!==lastCat?`<tr class="section-row"><td colspan="9">${escapeHtml(row.category)} · limite ${formatHours(categoryCap(row.category))}</td></tr>`:"";lastCat=row.category;return section+`<tr><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.number)}</td><td>${highlight(row.title)}</td><td>${highlight(row.variant||"—")}</td><td>${escapeHtml(row.unit||"—")}</td><td>${formatHours(row.hoursPerUnit)}</td><td>${escapeHtml(row.maxUnits)}</td><td>${formatHours(row.maxHours)}</td><td>${escapeHtml(row.sourceRow)}</td></tr>`}).join("")}
-    function renderMode(){const interactive=state.mode==="interativo";$("interactiveView").style.display=interactive?"":"none";$("sheetView").style.display=interactive?"none":""}
+    function renderSelected(){
+      const entries=selectedEntries();
+      const countEl=$("selectedCountLabel");
+      if(countEl)countEl.textContent=String(entries.length);
+      if(!entries.length){
+        $("selectedList").innerHTML=`<p class="selected-empty-hint">Use <strong>+</strong> nos cards ao lado para somar suas horas.</p>`;
+        return;
+      }
+      $("selectedList").innerHTML=entries.map(({item,qty,raw},idx)=>{
+        const files=attachedFiles.get(item.id)||[];
+        const fileNames=files.map(f=>escapeHtml(f.name)).join(", ");
+        const maxU=Number(item.maxUnits)||0;
+        return `<div class="selected-item">
+          <div class="selected-item-top">
+            <div class="selected-item-copy">
+              <strong>#${idx+1} · ${escapeHtml(item.title)}</strong>
+              ${item.variant?`<div class="small muted">${escapeHtml(item.variant)}</div>`:""}
+            </div>
+            <button class="remove" type="button" data-remove="${escapeHtml(item.id)}" aria-label="Remover atividade" title="Remover">×</button>
+          </div>
+          <div class="selected-controls">
+            <div class="qty-stepper qty-stepper--sm">
+              <button class="stepper-btn" type="button" data-sel-dec="${escapeHtml(item.id)}" aria-label="Diminuir">−</button>
+              <span class="stepper-readout tabular-nums">${qty}</span>
+              <button class="stepper-btn" type="button" data-sel-inc="${escapeHtml(item.id)}"${maxU>0&&qty>=maxU?" disabled":""} aria-label="Aumentar">+</button>
+            </div>
+            <span class="small muted tabular-nums">${formatHours(item.hoursPerUnit)} × ${qty} = <strong class="selected-raw-hours">${formatHours(raw)}</strong></span>
+            <span class="pill">${escapeHtml(item.categoryShort)}</span>
+          </div>
+          <div class="barema-attach-row">
+            <label class="barema-attach-btn"><input type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple data-attach-item="${escapeHtml(item.id)}" hidden /><span>${files.length?`+ Trocar (${files.length})`:`Anexar PDF/img`}</span></label>
+            ${files.length?`<span class="barema-file-list" title="${fileNames}">${fileNames}</span><button type="button" class="barema-clear-file" data-clear-attach="${escapeHtml(item.id)}" aria-label="Remover anexos" title="Remover anexos">×</button>`:`<span class="barema-file-missing">Sem anexo</span>`}
+          </div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{setActivityQty(btn.dataset.remove,0)}));
+      document.querySelectorAll("[data-sel-dec]").forEach(btn=>btn.addEventListener("click",()=>{
+        const id=btn.dataset.selDec;
+        setActivityQty(id,Number(allSelections()[id]||0)-1);
+      }));
+      document.querySelectorAll("[data-sel-inc]").forEach(btn=>btn.addEventListener("click",()=>{
+        const id=btn.dataset.selInc;
+        setActivityQty(id,Number(allSelections()[id]||0)+1);
+      }));
+      document.querySelectorAll("[data-attach-item]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.attachItem;const list=[...(input.files||[])];if(list.length)attachedFiles.set(id,list);setPdfStatus("");renderSelected()}));
+      document.querySelectorAll("[data-clear-attach]").forEach(btn=>btn.addEventListener("click",()=>{attachedFiles.delete(btn.dataset.clearAttach);setPdfStatus("");renderSelected()}));
+    }
+    function renderSheet(){const version=currentVersion();const q=normalize(state.query);let rows=version.table;if(q){const terms=q.split(/\s+/).filter(Boolean);rows=rows.filter(row=>terms.every(term=>normalize(`${row.category} ${row.title} ${row.variant} ${row.unit}`).includes(term)))}$("tableCount").textContent=`${rows.length} linha(s) · ${version.label}`;const tbody=$("sheetTable").querySelector("tbody");let lastCat="";tbody.innerHTML=rows.map(row=>{const section=row.category!==lastCat?`<tr class="section-row"><td colspan="9">${escapeHtml(row.category)} · limite ${formatHours(categoryCap(row.category))}</td></tr>`:"";lastCat=row.category;return section+`<tr><td>${escapeHtml(row.category)}</td><td>${escapeHtml(row.number)}</td><td>${highlight(row.title)}</td><td>${highlight(row.variant||"—")}</td><td>${escapeHtml(row.unit||"—")}</td><td class="tabular-nums">${formatHours(row.hoursPerUnit)}</td><td class="tabular-nums">${escapeHtml(row.maxUnits)}</td><td class="tabular-nums">${formatHours(row.maxHours)}</td><td class="tabular-nums">${escapeHtml(row.sourceRow)}</td></tr>`}).join("")}
+    function renderMode(){const interactive=state.mode==="interativo";$("interactiveView").hidden=!interactive;$("sheetView").hidden=interactive}
     function renderAll(){renderControls();renderMode();renderCategories();renderCards();renderSummary();renderSelected();renderSheet()}
-    function bindEvents(){$("versionSelect").addEventListener("change",e=>{state.version=e.target.value;if(!state.selections[state.version])state.selections[state.version]={};saveState();renderAll()});$("modeSelect").addEventListener("change",e=>{state.mode=e.target.value;saveState();renderAll()});$("searchInput").addEventListener("input",e=>{state.query=e.target.value;saveState();renderAll()});$("clearSearch").addEventListener("click",()=>{state.query="";saveState();renderAll();$("searchInput").focus()});$("resetFilter").addEventListener("click",()=>{state.query="";state.category=categoryOrder[0];saveState();renderAll()});$("clearSelection").addEventListener("click",()=>{attachedFiles.clear();state.selections[state.version]={};setPdfStatus("");saveState();renderAll()});$("buildBaremaPdfBtn")?.addEventListener("click",buildBaremaCertificatePdf);$("copyLink").addEventListener("click",async()=>{setHash();const url=location.href;try{await navigator.clipboard.writeText(url);$("copyFeedback").textContent="Link direto copiado."}catch{$("copyFeedback").textContent=url}setTimeout(()=>$("copyFeedback").textContent="",2800)});$("copyCaacSummary")?.addEventListener("click",async()=>{const text=buildCaacSummaryText(currentVersion(),computeTotals());try{await navigator.clipboard.writeText(text);$("copyFeedback").textContent="Resumo para a CAAC copiado."}catch{$("copyFeedback").textContent="Não foi possível copiar automaticamente."}setTimeout(()=>$("copyFeedback").textContent="",2800)});window.addEventListener("hashchange",()=>{routeFromHash();saveState();renderAll()})}
+    function bindEvents(){
+      $("versionSelect").addEventListener("change",e=>{state.version=e.target.value;if(!state.selections[state.version])state.selections[state.version]={};saveState();renderAll()});
+      $("modeInteractiveBtn").addEventListener("click",()=>{if(state.mode==="interativo")return;state.mode="interativo";saveState();renderControls();renderMode()});
+      $("modeSheetBtn").addEventListener("click",()=>{if(state.mode==="planilha")return;state.mode="planilha";saveState();renderControls();renderMode();renderSheet()});
+      $("searchInput").addEventListener("input",e=>{state.query=e.target.value;saveState();renderCategories();renderCards();renderSheet()});
+      $("clearSearch").addEventListener("click",()=>{state.query="";saveState();renderAll();$("searchInput").focus()});
+      $("resetFilter").addEventListener("click",()=>{state.query="";state.category=ALL_CAT;saveState();renderAll()});
+      $("clearSelection").addEventListener("click",()=>{attachedFiles.clear();state.selections[state.version]={};setPdfStatus("");saveState();renderAll()});
+      $("buildBaremaPdfBtn")?.addEventListener("click",buildBaremaCertificatePdf);
+      $("copyLink").addEventListener("click",async()=>{setHash();const url=location.href;try{await navigator.clipboard.writeText(url);$("copyFeedback").textContent="Link direto copiado."}catch{$("copyFeedback").textContent=url}setTimeout(()=>$("copyFeedback").textContent="",2800)});
+      $("copyCaacSummary")?.addEventListener("click",async()=>{const text=buildCaacSummaryText(currentVersion(),computeTotals());try{await navigator.clipboard.writeText(text);$("copyFeedback").textContent="Resumo para a CAAC copiado."}catch{$("copyFeedback").textContent="Não foi possível copiar automaticamente."}setTimeout(()=>$("copyFeedback").textContent="",2800)});
+      window.addEventListener("hashchange",()=>{routeFromHash();saveState();renderAll()});
+    }
     loadState();bindEvents();renderAll();
-  
+
     function syncSharedTheme(){let mode="auto";try{mode=localStorage.getItem("hubThemeMode")||"auto";}catch{}const resolved=mode==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode;}
     syncSharedTheme();
     matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{let mode="auto";try{mode=localStorage.getItem("hubThemeMode")||"auto"}catch{}if(mode==="auto")syncSharedTheme();});
-    window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();});
-</script>
-<script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-<script defer src="../../assets/build/design-system.c5a231ee142d.js"></script>
-<script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
+    window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();if(e.key==="hubBsiProgressMetaV1")renderSummary();});
+  </script>
+  <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
+  <script defer src="../../assets/build/design-system.7fd9c563226a.js"></script>
+  <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
   <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>

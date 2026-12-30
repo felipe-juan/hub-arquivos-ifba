@@ -108,6 +108,8 @@ html.hub-pixel-mode .recent-strip,
 html.hub-pixel-mode .panel,
 html.hub-pixel-mode .offering-item,
 html.hub-pixel-mode .disc-card,
+html.hub-pixel-mode .activity-card,
+html.hub-pixel-mode .flux-popover,
 html.hub-pixel-mode .tcc-card,
 html.hub-pixel-mode .modal-card,
 html.hub-pixel-mode .welcome-panel,
@@ -142,6 +144,10 @@ html.hub-pixel-mode .hub-button,
 html.hub-pixel-mode .small-action,
 html.hub-pixel-mode .secondary-button,
 html.hub-pixel-mode .hub-source-chip,
+html.hub-pixel-mode .cat-pill,
+html.hub-pixel-mode .flux-progress-pill,
+html.hub-pixel-mode .flux-menu-trigger,
+html.hub-pixel-mode .qty-stepper,
 html.hub-pixel-mode .hub-badge,
 html.hub-pixel-mode .badge,
 html.hub-pixel-mode .doc-format,
@@ -217,6 +223,10 @@ html.hub-pixel-mode:not(.sidebar-icons-only-preload) body:not(.sidebar-icons-onl
   color: var(--ifba-primary);
   font-size: 0.72em;
   line-height: 1;
+}
+
+html.hub-pixel-mode .board[data-wide="true"] {
+  grid-template-columns: repeat(var(--sem-cols, 10), minmax(146px, 1fr));
 }
 
 html.hub-pixel-mode .resource-card:hover,

@@ -39,7 +39,7 @@
 </script>
 <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.8.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,28 +69,79 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.1a2c175d198a.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.d5c3b4359289.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
 <div class="app">
-<header class="topbar">
-  <a class="brand" href="../../index.html#apps"><span class="brand-mark" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M18 8.5v7M6 8.5V15a3 3 0 0 0 3 3h6.5"/></svg></span><span><h1>Fluxogramas Curriculares</h1><p>HUB SI · IFBA Vitória da Conquista</p></span></a>
-  <div class="top-actions"><a class="btn" href="../../index.html#apps"><span aria-hidden="true">←</span><span class="label">Voltar ao HUB</span></a></div>
-</header>
 <section class="layout flux-full">
   <main class="content">
-    <div class="panel flux-controls compact-selectors flux-unified-card">
-      <div class="flux-card-heading">
-        <div class="flux-card-label"><span><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M18 8.5v7M6 8.5V15a3 3 0 0 0 3 3h6.5"/></svg> Fluxogramas Curriculares · Seleção, busca e visualização da matriz</span></div>
+    <h1 class="sr-only">Fluxogramas Curriculares — IFBA Vitória da Conquista</h1>
+    <header class="panel flux-topbar" aria-label="Controles do fluxograma">
+      <div class="flux-topbar-controls">
+        <select id="courseSelect" class="flux-ctrl flux-ctrl--course" aria-label="Curso"></select>
+        <select id="versionSelect" class="flux-ctrl flux-ctrl--version" aria-label="Matriz ou versão"></select>
+        <select id="kindFilter" class="flux-ctrl flux-ctrl--kind" aria-label="Filtrar por tipo de disciplina">
+          <option value="all">Todos os tipos</option>
+          <option value="regular">Regulares</option>
+          <option value="optativa">Optativas</option>
+          <option value="extensao">Extensão / ACEX</option>
+          <option value="tcc">TCC / Estágio / ACC</option>
+        </select>
+        <div class="inline-search flux-ctrl--search">
+          <span aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+          <input id="fluxSearchInput" type="search" placeholder="Disciplina..." aria-label="Buscar disciplina" autocomplete="off" />
+          <button id="fluxSearchClear" type="button" aria-label="Limpar busca">×</button>
+        </div>
+        <div class="view-toggle flux-ctrl--view" role="group" aria-label="Modo de visualização">
+          <button id="interactiveBtn" class="active" type="button">Interativo</button>
+          <button id="documentBtn" type="button">Documento</button>
+        </div>
       </div>
-      <div class="field"><label for="courseSelect">Curso</label><select id="courseSelect"></select></div>
-      <div class="field"><label for="versionSelect">Matriz / versão</label><select id="versionSelect"></select></div>
-      <div class="field"><label for="kindFilter">Tipo</label><select id="kindFilter"><option value="all">Todos</option><option value="regular">Disciplinas regulares</option><option value="optativa">Optativas</option><option value="extensao">Extensão / ACEX</option><option value="tcc">TCC / Estágio / ACC</option></select></div>
-      <div class="field flux-search-field"><label for="fluxSearchInput">Buscar</label><div class="inline-search"><span aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="fluxSearchInput" placeholder="Disciplina..." autocomplete="off" /><button id="fluxSearchClear" type="button" aria-label="Limpar busca">×</button></div></div>
-      <div class="field view-field"><div class="field-title">Modo</div><div class="view-toggle"><button id="interactiveBtn" class="active" type="button">Interativo</button><button id="documentBtn" type="button">Documento</button></div></div>
-      <div class="matrix-summary compact-matrix-summary" id="matrixSummary"></div>
-    </div>
+      <div class="flux-topbar-right">
+        <div id="fluxBsiTools" class="flux-bsi-tools">
+          <button type="button" id="fluxProgressPill" class="flux-progress-pill" aria-label="Abrir progresso curricular e Rumo à Colação">
+            <span class="flux-pill-text tabular-nums" id="fluxProgressPillText">0/51 · 0%</span>
+            <span class="flux-pill-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fluxProgressBarWrap"><i id="fluxProgressBar"></i></span>
+          </button>
+          <div class="flux-menu-wrap">
+            <button type="button" id="meuBsiMenuBtn" class="flux-menu-trigger" aria-expanded="false" aria-haspopup="menu" aria-controls="meuBsiPopover">
+              <span>Meu BSI</span>
+              <span class="flux-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="meuBsiPopover" class="flux-popover" role="menu" hidden>
+              <div class="flux-pop-head">
+                <strong id="fluxPopoverTitle">Progresso BSI</strong>
+                <small id="fluxPopoverMeta">Regra 60%: 0%</small>
+              </div>
+              <button type="button" id="openColacaoBtn" class="flux-pop-item" role="menuitem">
+                <span>Rumo à Colação &amp; 60%</span>
+                <span class="flux-pop-badge tabular-nums" id="fluxPop60Badge">0%</span>
+              </button>
+              <button type="button" id="filterAvailableBtn" class="flux-pop-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
+                <span>Disponíveis agora</span>
+                <span class="flux-pop-badge tabular-nums" id="fluxPopAvailBadge">0</span>
+              </button>
+              <button type="button" id="openSuapImportBtn" class="flux-pop-item" role="menuitem">
+                <span>Importar SUAP</span>
+              </button>
+              <button type="button" id="openMeuBsiSyncBtn" class="flux-pop-item" role="menuitem">
+                <span>Backup / QR</span>
+              </button>
+              <button type="button" id="copyMatrixLink" class="flux-pop-item" role="menuitem">
+                <span>Copiar link da matriz</span>
+              </button>
+              <div class="flux-pop-sep" role="separator"></div>
+              <a class="hub-button hub-button--primary hub-button--sm flux-pop-cta" href="../grade/" role="menuitem">Montar Grade 2027.1</a>
+              <button type="button" id="clearProgressBtn" class="flux-pop-item flux-pop-item--danger" role="menuitem">
+                <span>Limpar concluídas</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="copyMatrixLinkAlt" class="btn flux-copy-alt" hidden>Copiar link</button>
+      </div>
+    </header>
     <div id="meuBsiRestoreBanner" class="meubsi-restore-banner" role="region" aria-label="Backup Meu BSI detectado" hidden>
       <div class="meubsi-restore-copy">
         <strong id="meuBsiRestoreTitle">Backup Meu BSI detectado neste link</strong>
@@ -102,39 +153,28 @@
       </div>
     </div>
     <div class="semester-pills mobile-semester-nav" id="semesterPills" aria-label="Seleção rápida do semestre"></div>
-    <section id="fluxProgressPanel" class="flux-progress-card" aria-label="Progresso curricular e regra dos 60%">
-      <div class="flux-progress-head">
-        <div>
-          <strong id="fluxProgressTitle">Progresso Curricular · 0 concluídas</strong>
-          <small id="fluxProgressSub">Marque o quadradinho em cada disciplina concluída para sincronizar com o Montador de Grade e o Barema CAAC.</small>
-        </div>
-        <div class="flux-progress-actions">
-          <button type="button" id="filterAvailableBtn" class="hub-button hub-button--ghost hub-button--sm" aria-pressed="false">Disponíveis agora</button>
-          <button type="button" id="openSuapImportBtn" class="hub-button hub-button--ghost hub-button--sm">Importar SUAP</button>
-          <button type="button" id="openMeuBsiSyncBtn" class="hub-button hub-button--ghost hub-button--sm">Backup / QR</button>
-          <a class="hub-button hub-button--primary hub-button--sm" href="../grade/">Montar Grade 2027.1</a>
-          <button type="button" id="clearProgressBtn" class="hub-button hub-button--ghost hub-button--sm">Limpar concluídas</button>
-        </div>
-      </div>
-      <div class="flux-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fluxProgressBarWrap"><i id="fluxProgressBar"></i></div>
-      <div class="flux-progress-badges" id="fluxProgressBadges"></div>
-    </section>
 
-    <section id="rumo-a-colacao" class="colacao-panel" aria-label="Checklist Rumo à Colação" hidden>
-      <div class="colacao-head">
-        <div>
-          <span class="colacao-kicker">Meu BSI · Progresso consolidado</span>
-          <h3 id="colacaoTitle">Rumo à Colação — 0h / 3.200h (0%)</h3>
-          <p id="colacaoSummary">Marque disciplinas concluídas ou importe seu histórico SUAP para ver exatamente o que falta para colar grau.</p>
-        </div>
-        <div class="colacao-actions">
+    <dialog id="colacaoDialog" class="meubsi-dialog meubsi-dialog--wide" aria-labelledby="colacaoTitle">
+      <section id="rumo-a-colacao" class="meubsi-modal-card colacao-panel" aria-label="Checklist Rumo à Colação">
+        <header class="meubsi-modal-head">
+          <div>
+            <span class="colacao-kicker">Meu BSI · Progresso consolidado</span>
+            <h2 id="colacaoTitle">Rumo à Colação — 0h / 3.200h (0%)</h2>
+            <p id="colacaoSummary" class="meubsi-hint">Marque disciplinas concluídas ou importe seu histórico SUAP para ver exatamente o que falta para colar grau.</p>
+          </div>
+          <button type="button" class="meubsi-close" data-close-dialog="colacaoDialog" aria-label="Fechar">×</button>
+        </header>
+        <div class="colacao-badges" id="fluxProgressBadges"></div>
+        <div class="colacao-grid" id="colacaoGrid"></div>
+        <div class="colacao-remaining" id="colacaoRemaining"></div>
+        <div class="meubsi-modal-actions colacao-footer">
+          <a class="hub-button hub-button--primary hub-button--sm" href="../grade/">Montar Grade 2027.1</a>
           <a class="hub-button hub-button--ghost hub-button--sm" href="../barema/">Barema (ACC)</a>
-          <a class="hub-button hub-button--ghost hub-button--sm" href="../grade/">Montador de Grade</a>
+          <button type="button" id="colacaoSuapBtn" class="hub-button hub-button--ghost hub-button--sm">Importar SUAP</button>
+          <button type="button" id="colacaoSyncBtn" class="hub-button hub-button--ghost hub-button--sm">Backup / QR</button>
         </div>
-      </div>
-      <div class="colacao-grid" id="colacaoGrid"></div>
-      <div class="colacao-remaining" id="colacaoRemaining"></div>
-    </section>
+      </section>
+    </dialog>
 
     <dialog id="suapImportDialog" class="meubsi-dialog" aria-labelledby="suapImportTitle">
       <div class="meubsi-modal-card">
@@ -189,7 +229,8 @@
       </div>
     </dialog>
     <section id="interactiveView">
-      <div class="board-wrap"><div class="board" id="board"></div></div><div class="panel matrix-legend" id="matrixLegend"></div>
+      <div id="boardScrollCue" class="board-scroll-cue" hidden>Arraste lateralmente para ver todos os semestres →</div>
+      <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div><div class="panel matrix-legend" id="matrixLegend"></div>
       <details id="fluxEquivPanel" class="flux-equiv-details">
         <summary>Quadro de Equivalência BSI (Matrizes 2010 ↔ 2017 e transição para PPC 2024)</summary>
         <div class="flux-equiv-body">
@@ -829,30 +870,47 @@ const BSI_EQUIV_ROWS=[
   ['Estágio Supervisionado (330h, obrig.)','Estágio Supervisionado (375h)','Optativo/não obrig. (ACEX I–IV = 330h)','330h'],
   ['Atividades Complementares (200h)','Atividades Complementares (200h)','Atividades Complementares (110h)','110h/200h']
 ];
+function isBsiMatrix(ver=state.version){return ver==='bsi2024'||ver==='bsi2017'}
+function closeMeuBsiPopover(restoreFocus=false){
+  const pop=$('#meuBsiPopover');
+  const btn=$('#meuBsiMenuBtn');
+  if(!pop||pop.hidden)return;
+  pop.hidden=true;
+  if(btn){btn.setAttribute('aria-expanded','false');if(restoreFocus)btn.focus();}
+}
+function openColacaoModal(){
+  if(!isBsiMatrix()){
+    state.course='bsi';
+    state.version='bsi2024';
+    state.semester=0;
+    selectedDisc=null;
+    safeSavePrefs();
+    renderAll();
+  }else{
+    renderColacaoPanel(loadDone());
+  }
+  closeMeuBsiPopover();
+  const dlg=$('#colacaoDialog');
+  if(!dlg)return;
+  if(typeof dlg.showModal==='function'){if(!dlg.open)dlg.showModal();}
+  else dlg.setAttribute('open','');
+}
+window.HUB_FLUX_OPEN_COLACAO=openColacaoModal;
+
 function renderProgressPanel(){
   const done=loadDone();
+  const isBsi=isBsiMatrix();
   syncSharedProgress(done);
-  const m=computeProgressMetrics(done);
-  const title=$('#fluxProgressTitle');
-  const bar=$('#fluxProgressBar');
-  const wrap=$('#fluxProgressBarWrap');
-  const badges=$('#fluxProgressBadges');
-  if(!title||!bar||!badges)return;
-  title.textContent=`Progresso Curricular · ${m.doneCount}/${m.totalCount} concluídas (${formatNum(m.doneCh)}h / ${formatNum(m.totalCh)}h · ${m.pctTotal.toFixed(1).replace('.',',')}%)`;
-  bar.style.width=`${m.pctTotal.toFixed(1)}%`;
-  if(wrap)wrap.setAttribute('aria-valuenow',String(Math.round(m.pctTotal)));
-  const isBsi=state.version==='bsi2024'||state.version==='bsi2017';
-  const ok60=m.pct60>=60;
-  const rem60=Math.max(0,m.needed60-m.hours60);
-  const chips=[];
-  if(isBsi){
-    chips.push(`<span class="hub-badge ${ok60?'hub-badge--primary':'hub-badge--warn'}">Regra 60% (Estágio/CAAC): ${m.pct60.toFixed(1).replace('.',',')}% · ${ok60?'Liberado':`faltam ${formatNum(rem60)}h`} (${formatNum(m.hours60)}h/${formatNum(m.base60)}h)</span>`);
+  const bsiTools=$('#fluxBsiTools');
+  const altCopy=$('#copyMatrixLinkAlt');
+  if(bsiTools)bsiTools.hidden=!isBsi;
+  if(altCopy)altCopy.hidden=isBsi;
+  if(!isBsi){
+    if(filterOnlyAvailable)filterOnlyAvailable=false;
+    closeMeuBsiPopover();
+    const dlg=$('#colacaoDialog');
+    if(dlg&&dlg.open)dlg.close?.();
   }
-  if(m.optTotal>0)chips.push(`<span class="hub-badge">Optativas: ${m.optDone}/${m.optTotal}</span>`);
-  if(m.acexTotal>0)chips.push(`<span class="hub-badge">ACEX: ${m.acexDone}/${m.acexTotal}</span>`);
-  const availCount=flatDiscs().filter(({d,id})=>!done.has(id)&&prereqSatisfied(d)).length;
-  chips.push(`<span class="hub-badge hub-badge--info">Disponíveis p/ cursar: ${availCount}</span>`);
-  badges.innerHTML=chips.join('');
   const eqPanel=$('#fluxEquivPanel');
   const eqBody=$('#fluxEquivBody');
   if(eqPanel){
@@ -861,19 +919,53 @@ function renderProgressPanel(){
       eqBody.innerHTML=BSI_EQUIV_ROWS.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td class="tabular-nums">${r[3]}</td></tr>`).join('');
     }
   }
+  if(!isBsi)return;
+  const m=computeProgressMetrics(done);
+  const pillText=$('#fluxProgressPillText');
+  const bar=$('#fluxProgressBar');
+  const wrap=$('#fluxProgressBarWrap');
+  const badges=$('#fluxProgressBadges');
+  const pctRound=Math.round(m.pctTotal);
+  if(pillText)pillText.textContent=`${m.doneCount}/${m.totalCount} · ${pctRound}%`;
+  if(bar)bar.style.width=`${m.pctTotal.toFixed(1)}%`;
+  if(wrap)wrap.setAttribute('aria-valuenow',String(pctRound));
+  const ok60=m.pct60>=60;
+  const rem60=Math.max(0,m.needed60-m.hours60);
+  const availCount=flatDiscs().filter(({d,id})=>!done.has(id)&&prereqSatisfied(d)).length;
+  const popTitle=$('#fluxPopoverTitle');
+  const popMeta=$('#fluxPopoverMeta');
+  const pop60=$('#fluxPop60Badge');
+  const popAvail=$('#fluxPopAvailBadge');
+  if(popTitle)popTitle.textContent=`${currentData().title} · ${m.doneCount}/${m.totalCount}`;
+  if(popMeta)popMeta.textContent=ok60?`Regra 60% liberada (${m.pct60.toFixed(1).replace('.',',')}%)`:`Regra 60%: faltam ${formatNum(rem60)}h (${m.pct60.toFixed(1).replace('.',',')}%)`;
+  if(pop60){pop60.textContent=`${Math.round(m.pct60)}%`;pop60.classList.toggle('is-ok',ok60);}
+  if(popAvail)popAvail.textContent=String(availCount);
+  const availBtn=$('#filterAvailableBtn');
+  if(availBtn){
+    availBtn.setAttribute('aria-pressed',String(filterOnlyAvailable));
+    availBtn.setAttribute('aria-checked',String(filterOnlyAvailable));
+    availBtn.classList.toggle('is-active',filterOnlyAvailable);
+  }
+  const menuBtn=$('#meuBsiMenuBtn');
+  if(menuBtn)menuBtn.classList.toggle('has-filter',filterOnlyAvailable);
+  if(badges){
+    const chips=[
+      `<span class="hub-badge ${ok60?'hub-badge--primary':'hub-badge--warn'}">Regra 60% (Estágio/CAAC): ${m.pct60.toFixed(1).replace('.',',')}% · ${ok60?'Liberado':`faltam ${formatNum(rem60)}h`} (${formatNum(m.hours60)}h/${formatNum(m.base60)}h)</span>`
+    ];
+    if(m.optTotal>0)chips.push(`<span class="hub-badge">Optativas: ${m.optDone}/${m.optTotal}</span>`);
+    if(m.acexTotal>0)chips.push(`<span class="hub-badge">ACEX: ${m.acexDone}/${m.acexTotal}</span>`);
+    chips.push(`<span class="hub-badge hub-badge--info">Disponíveis p/ cursar: ${availCount}</span>`);
+    badges.innerHTML=chips.join('');
+  }
   renderColacaoPanel(done);
 }
 
 function renderColacaoPanel(doneSet){
-  const panel=$('#rumo-a-colacao');
   const grid=$('#colacaoGrid');
   const title=$('#colacaoTitle');
   const summary=$('#colacaoSummary');
   const remBox=$('#colacaoRemaining');
-  if(!panel||!grid)return;
-  const isBsi=state.version==='bsi2024'||state.version==='bsi2017';
-  panel.hidden=!isBsi;
-  if(!isBsi||!window.HUB_MEU_BSI)return;
+  if(!grid||!isBsiMatrix()||!window.HUB_MEU_BSI)return;
   const c=window.HUB_MEU_BSI.computeColacaoProgress(DATA,state.version,doneSet);
   const profile=window.HUB_MEU_BSI.readProfile();
   title.textContent=`Rumo à Colação (${c.is2024?'PPC 2024':'PPC 2017'}) · ${formatNum(c.total.done)}h / ${formatNum(c.total.target)}h (${c.total.pct.toFixed(1).replace('.',',')}%)`;
@@ -1085,15 +1177,7 @@ function recordRecentMatrix(data){
   }catch(_){}
 }
 function renderMatrixSummary(){
-  const box=$('#matrixSummary'); if(!box) return;
-  const data=currentData(); const total=matrixTotals();
-  recordRecentMatrix(data);
-  const fallbackHours=data.semesters.flat().reduce((a,b)=>a+(Number(b.h)||0),0);
-  const hours=total.hours||fallbackHours;
-  const credits=total.credits||Math.round(hours/15);
-  const officialCount=currentDocs().length;
-  const note=`${data.note || ""}${officialCount?` · ${officialCount} documento(s) oficial(is) vinculado(s).`:""}`;
-  box.innerHTML=`<div class="summary-identity"><div class="summary-kicker">Matriz selecionada</div><strong>${data.course} · ${data.title}</strong><p>${note}</p></div><div class="summary-grid"><div class="summary-metric"><b>${formatNum(hours)}h</b><span>Carga horária total</span></div><div class="summary-metric"><b>${formatNum(credits)}</b><span>Créditos totais</span></div></div><div class="summary-extra">${total.extra?`<span>${total.extra}</span>`:""}<button class="share-matrix" id="copyMatrixLink" type="button">Copiar link direto desta matriz</button></div>`; const copy=$('#copyMatrixLink'); if(copy) copy.onclick=copyDirectLink;
+  recordRecentMatrix(currentData());
 }
 function matrixTypeCodes(){
   const seen=new Set(); const out=[];
@@ -1106,25 +1190,44 @@ function matrixTypeCodes(){
 function legendChip(code){const meta=typeMeta(code);return `<span class="legend-chip" style="${typeVars(code)}"><span class="swatch"></span><code>${code}</code><span>${meta.label}</span></span>`}
 function renderMatrixLegend(){
   const box=$('#matrixLegend'); if(!box) return;
-  const data=currentData(); const codes=matrixTypeCodes();
-  box.innerHTML=`<div class="legend-head"><div><h4>Legenda da matriz</h4><p>Cores dos códigos usadas nesta visualização. A faixa lateral de cada disciplina usa a mesma cor do badge.</p></div><p>${data.title}</p></div><div class="legend-block"><b>Relações ao selecionar uma disciplina</b><div class="legend-row"><span class="legend-chip relation-selected"><span class="swatch"></span><code>Foco</code><span>disciplina selecionada</span></span><span class="legend-chip relation-prereq"><span class="swatch"></span><code>Pré</code><span>pré-requisito</span></span><span class="legend-chip relation-after"><span class="swatch"></span><code>Depois</code><span>disciplinas liberadas</span></span></div></div><div class="legend-block"><b>Códigos / núcleos / eixos</b><div class="legend-row">${codes.map(legendChip).join('')}</div></div>`;
+  const data=currentData(); const codes=matrixTypeCodes(); const total=matrixTotals();
+  const fallbackHours=data.semesters.flat().reduce((a,b)=>a+(Number(b.h)||0),0);
+  const hours=total.hours||fallbackHours;
+  const credits=total.credits||Math.round(hours/15);
+  const officialCount=currentDocs().length;
+  const metaLine=`${data.course} · ${data.title} · ${formatNum(hours)}h · ${formatNum(credits)} créditos${officialCount?` · ${officialCount} doc(s)`:''}${total.extra?` · ${total.extra}`:''}`;
+  box.innerHTML=`<div class="legend-head"><div><h4>Legenda da matriz</h4><p>${metaLine}</p></div></div><div class="legend-block"><b>Relações ao selecionar uma disciplina</b><div class="legend-row"><span class="legend-chip relation-selected"><span class="swatch"></span><code>Foco</code><span>disciplina selecionada</span></span><span class="legend-chip relation-prereq"><span class="swatch"></span><code>Pré</code><span>pré-requisito</span></span><span class="legend-chip relation-after"><span class="swatch"></span><code>Depois</code><span>disciplinas liberadas</span></span></div></div><div class="legend-block"><b>Códigos / núcleos / eixos</b><div class="legend-row">${codes.map(legendChip).join('')}</div></div>`;
+}
+function updateBoardScrollCue(){
+  const cue=$('#boardScrollCue');
+  const wrap=$('#boardWrap');
+  const board=$('#board');
+  if(!cue||!wrap||!board)return;
+  const isOverflowing=board.dataset.wide==='true'&&wrap.scrollWidth>wrap.clientWidth+6;
+  cue.hidden=!isOverflowing;
 }
 function renderToolbar(){const data=currentData();$('#interactiveBtn').classList.toggle('active',state.view==='interactive');$('#documentBtn').classList.toggle('active',state.view==='document');$('#interactiveView').classList.toggle('hide',state.view!=='interactive');$('#documentView').classList.toggle('hide',state.view!=='document')}
 function renderBoard(){
   const data=currentData();
   const doneSet=loadDone();
+  const semCount=data.semesters.length;
   let cols=data.semesters.map((sem,si)=>{
     const cards=sem.map((d,di)=>[d,di]).filter(([d])=>matches(d)).map(([d,di])=>{
       const id=discId(si,di,d); const opt=kindOf(d)==='optativa';
       const rel=relationFor(id); const tKey=typeKey(d.type); const tVars=typeVars(tKey);
       const done=doneSet.has(id); const avail=!done && prereqSatisfied(d);
       const filterCls=filterOnlyAvailable ? (avail ? 'is-avail-highlight' : 'is-filtered-out') : '';
-      return `<article tabindex="0" role="button" class="disc-card type-${norm(tKey)} ${opt?'opt':''} ${done?'done':''} ${filterCls} ${rel.cls}" style="${tVars}" data-id="${id}" data-si="${si}" data-di="${di}"><div class="disc-head-row"><div class="disc-title">${d.name}</div><button type="button" class="disc-done-btn" data-toggle-done="${id}" aria-pressed="${done?'true':'false'}" aria-label="Marcar ${d.name} como concluída" title="${done?'Desmarcar concluída':'Marcar concluída'}">✓</button></div><div class="disc-meta"><span class="badge ${norm(tKey)}">${tKey}</span><span>${d.h||0}h</span></div>${rel.label}</article>`
+      return `<article tabindex="0" role="button" class="disc-card type-${norm(tKey)} ${opt?'opt':''} ${done?'done':''} ${filterCls} ${rel.cls}" style="${tVars}" data-id="${id}" data-si="${si}" data-di="${di}"><div class="disc-head-row"><div class="disc-title">${d.name}</div><button type="button" class="disc-done-btn" data-toggle-done="${id}" aria-pressed="${done?'true':'false'}" aria-label="Marcar ${d.name} como concluída" title="${done?'Desmarcar concluída':'Marcar concluída'}">✓</button></div><div class="disc-meta"><span class="badge ${norm(tKey)}">${tKey}</span><span class="disc-hours">${d.h||0}h</span></div>${rel.label}</article>`
     }).join('');
     const semAllDone=sem.length>0&&sem.every((d,di)=>doneSet.has(discId(si,di,d)));const officialHours=(matrixTotals().semesterHours||[])[si]; const shownHours=officialHours||sem.reduce((a,b)=>a+(Number(b.h)||0),0);
-    return `<section id="sem-${si}" class="sem-col ${si===state.semester?'mobile-active':''}"><div class="sem-head"><strong>${si+1}º Semestre</strong><span>${shownHours}h</span><button type="button" class="sem-mark-btn${semAllDone?' is-on':''}" data-sem-mark="${si}" aria-pressed="${semAllDone}" aria-label="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre`}" title="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre (com pré-requisitos)`}">✓</button></div><div class="disc-list">${cards||'<div class="empty">Nada neste filtro.</div>'}</div></section>`
+    return `<section id="sem-${si}" class="sem-col ${si===state.semester?'mobile-active':''}"><div class="sem-head"><strong class="sem-head-title" aria-label="${si+1}º semestre">${si+1}º Sem.</strong><span class="sem-head-hours">${shownHours}h</span><button type="button" class="sem-mark-btn${semAllDone?' is-on':''}" data-sem-mark="${si}" aria-pressed="${semAllDone}" aria-label="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre`}" title="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre (com pré-requisitos)`}">✓</button></div><div class="disc-list">${cards||'<div class="empty">Nada neste filtro.</div>'}</div></section>`
   }).join('');
-  const board=$('#board');board.style.setProperty('--sem-cols',String(data.semesters.length));board.innerHTML=cols;
+  const board=$('#board');
+  board.style.setProperty('--sem-cols',String(semCount));
+  board.dataset.wide=semCount>=9?'true':'false';
+  const wrap=$('#boardWrap');
+  if(wrap)wrap.dataset.wide=semCount>=9?'true':'false';
+  board.innerHTML=cols;
   $$('.disc-done-btn').forEach(btn=>{
     btn.addEventListener('click',e=>{
       e.stopPropagation();
@@ -1174,6 +1277,7 @@ function renderBoard(){
   renderPills();
   renderMatrixLegend();
   renderFocusBar();
+  requestAnimationFrame(updateBoardScrollCue);
 }
 function renderDetail(){}
 function recommendedPage(){const hints=DOC_PAGE_HINTS[state.version]||[]; return hints[state.docIndex]||1;}
@@ -1221,8 +1325,35 @@ function renderDocs(){
 }
 function renderAll(){renderCourses();renderVersionSelect();renderMatrixSummary();if(state.query&&state.query.trim())focusSearchResult(false);renderToolbar();renderBoard();renderDetail();if(state.view==='document')renderDocs();else clearPdfPreview();$('#kindFilter').value=state.kind;const s=$('#fluxSearchInput');if(s)s.value=state.query||''}
 $('#fluxSearchInput').addEventListener('input',e=>setFluxQuery(e.target.value,true));$('#fluxSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter')setFluxQuery(e.target.value,true)});$('#fluxSearchClear').onclick=()=>{state.query='';selectedDisc=null;pathMode=false;safeSavePrefs();$('#fluxSearchInput').value='';renderBoard();renderDetail()};$('#kindFilter').onchange=e=>{state.kind=e.target.value;safeSavePrefs();renderBoard()};$('#interactiveBtn').onclick=()=>{state.view='interactive';safeSavePrefs();renderToolbar();renderBoard()};$('#documentBtn').onclick=()=>{state.view='document';clearPdfPreview();safeSavePrefs();renderToolbar();renderDocs();requestAnimationFrame(loadPdfPreview)};
-$('#filterAvailableBtn')?.addEventListener('click',()=>{filterOnlyAvailable=!filterOnlyAvailable;const btn=$('#filterAvailableBtn');btn?.setAttribute('aria-pressed',String(filterOnlyAvailable));btn?.classList.toggle('hub-button--primary',filterOnlyAvailable);btn?.classList.toggle('hub-button--ghost',!filterOnlyAvailable);renderBoard()});
-$('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new Set());renderBoard();toast('Progresso da matriz limpo.')});
+$('#filterAvailableBtn')?.addEventListener('click',()=>{filterOnlyAvailable=!filterOnlyAvailable;renderBoard()});
+$('#clearProgressBtn')?.addEventListener('click',()=>{closeMeuBsiPopover();saveProgress(new Set(),new Set());renderBoard();toast('Progresso da matriz limpo.')});
+$('#copyMatrixLink')?.addEventListener('click',()=>{closeMeuBsiPopover();copyDirectLink()});
+$('#copyMatrixLinkAlt')?.addEventListener('click',copyDirectLink);
+$('#fluxProgressPill')?.addEventListener('click',openColacaoModal);
+$('#openColacaoBtn')?.addEventListener('click',openColacaoModal);
+$('#meuBsiMenuBtn')?.addEventListener('click',e=>{
+  e.stopPropagation();
+  const pop=$('#meuBsiPopover');
+  const btn=$('#meuBsiMenuBtn');
+  if(!pop||!btn)return;
+  const nextHidden=!pop.hidden;
+  pop.hidden=nextHidden;
+  btn.setAttribute('aria-expanded',String(!nextHidden));
+});
+document.addEventListener('click',e=>{
+  const wrap=document.querySelector('.flux-menu-wrap');
+  if(wrap&&!wrap.contains(e.target))closeMeuBsiPopover();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeMeuBsiPopover(true);
+});
+window.addEventListener('resize',updateBoardScrollCue);
+$('#colacaoDialog')?.addEventListener('click',e=>{
+  if(e.target===e.currentTarget)e.currentTarget.close?.();
+});
+$('#colacaoDialog')?.addEventListener('close',()=>{
+  if(/^#?rumo-a-colacao$/i.test(location.hash||''))updateUrlForState();
+});
 
 // Meu BSI: SUAP Transcript Importer (100% client-side) & Backup/QR Sync
 (() => {
@@ -1239,9 +1370,27 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
   const previewBox = $('#suapPreviewBox');
   let lastParsed = null;
 
+  function openSuapModal() {
+    closeMeuBsiPopover();
+    $('#colacaoDialog')?.close?.();
+    lastParsed = null;
+    if (applyBtn) applyBtn.hidden = true;
+    if (parseBtn) { parseBtn.classList.add('hub-button--primary'); parseBtn.classList.remove('hub-button--ghost'); }
+    if (previewBox) previewBox.hidden = true;
+    suapDlg?.showModal?.();
+  }
+  function openSyncModal() {
+    closeMeuBsiPopover();
+    $('#colacaoDialog')?.close?.();
+    const qw = $('#meuBsiQrWrap');
+    if (qw) qw.hidden = true;
+    syncDlg?.showModal?.();
+  }
   $$('[data-close-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.closeDialog)?.close?.()));
-  $('#openSuapImportBtn')?.addEventListener('click', () => { lastParsed = null; if (applyBtn) applyBtn.hidden = true; if (previewBox) previewBox.hidden = true; suapDlg?.showModal?.(); });
-  $('#openMeuBsiSyncBtn')?.addEventListener('click', () => { const qw = $('#meuBsiQrWrap'); if (qw) qw.hidden = true; syncDlg?.showModal?.(); });
+  $('#openSuapImportBtn')?.addEventListener('click', openSuapModal);
+  $('#colacaoSuapBtn')?.addEventListener('click', openSuapModal);
+  $('#openMeuBsiSyncBtn')?.addEventListener('click', openSyncModal);
+  $('#colacaoSyncBtn')?.addEventListener('click', openSyncModal);
 
   function renderSuapPreview(rawText) {
     const targetMatrix = (state.version === 'bsi2017' || state.version === 'bsi2024') ? state.version : 'bsi2024';
@@ -1253,10 +1402,12 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     const unrec = lastParsed.unrecognizedItems || [];
     if (!matched.length && !inProg.length && !unrec.length) {
       applyBtn.hidden = true;
+      if (parseBtn) { parseBtn.classList.add('hub-button--primary'); parseBtn.classList.remove('hub-button--ghost'); }
       previewBox.innerHTML = '<strong>Nenhuma disciplina reconhecida nesta matriz.</strong><p>Verifique se copiou as linhas do histórico SUAP (APR, MATR, DISP) ou troque a matriz (PPC 2024 / 2017).</p>';
       return;
     }
     applyBtn.hidden = false;
+    if (parseBtn) { parseBtn.classList.remove('hub-button--primary'); parseBtn.classList.add('hub-button--ghost'); }
     const creStr = lastParsed.cre != null ? lastParsed.cre.toFixed(2).replace('.', ',') : '—';
     const capStr = lastParsed.cap != null ? lastParsed.cap.toFixed(2).replace('.', ',') : '—';
     const escHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
@@ -1503,11 +1654,11 @@ try {
   if (!/meubsi=|rumo-a-colacao/i.test(location.hash)) updateUrlForState();
   renderAll();
   if (initialColacaoHash) {
-    requestAnimationFrame(() => document.getElementById('rumo-a-colacao')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => openColacaoModal());
   }
   if(state.view==='document') requestAnimationFrame(loadPdfPreview);
   document.documentElement.dataset.fluxReady='true';
-  window.addEventListener('hashchange',()=>{try{if(/^#?rumo-a-colacao$/i.test(location.hash||'')){if(state.version!=='bsi2024'&&state.version!=='bsi2017'){state.course='bsi';state.version='bsi2024';renderAll();}document.getElementById('rumo-a-colacao')?.scrollIntoView({behavior:'smooth',block:'start'});return;}const parsed=parseUrlState(); if(parsed.version){state={...state,...parsed}; selectedDisc=null; pathMode=false; renderAll();}}catch(_){}});
+  window.addEventListener('hashchange',()=>{try{if(/^#?rumo-a-colacao$/i.test(location.hash||'')){openColacaoModal();return;}const parsed=parseUrlState(); if(parsed.version){state={...state,...parsed}; selectedDisc=null; pathMode=false; renderAll();}}catch(_){}});
 } catch(error) {
   console.error('Falha ao iniciar Fluxogramas:', error);
   const main=document.querySelector('main.content');
@@ -1525,7 +1676,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-<script defer src="../../assets/build/design-system.c5a231ee142d.js"></script>
+<script defer src="../../assets/build/design-system.7fd9c563226a.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>

@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.7.0-93cc3dd3";
+const VERSION = "hub-ifba-v0.8.0-2dd6f7fd";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -15,9 +15,9 @@ const CORE = [
   "assets/build/hub-ui.a61c4f37a242.css",
   "assets/build/styles.42c0c2d77f40.css",
   "assets/build/data.05673fbcbb62.js",
-  "assets/build/app.7cb32b6c70dc.js",
+  "assets/build/app.604fef339b14.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.c5a231ee142d.js",
+  "assets/build/design-system.7fd9c563226a.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -75,12 +75,12 @@ const CORE = [
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.1a2c175d198a.css",
+  "apps/build/fluxogramas-app.d5c3b4359289.css",
   "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-app.80c6c7522053.css",
+  "apps/build/barema-app.57335395ef92.css",
   "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
@@ -104,7 +104,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.42c0c2d77f40.css",
-  "assets/build/data.05673fbcbb62.js", "assets/build/app.7cb32b6c70dc.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.c5a231ee142d.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/data.05673fbcbb62.js", "assets/build/app.604fef339b14.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.7fd9c563226a.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
