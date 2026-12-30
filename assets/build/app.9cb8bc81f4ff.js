@@ -4009,7 +4009,7 @@ function loadDeferredFeatureScripts() {
     "assets/build/enhancements.261630d6d4cf.js",
     "assets/build/experience.3a7ea893cdae.js",
     ...(window.HUB_SEARCH?.active ? [] : ["assets/build/sidebar-quick-search.47faaa52db67.js"]),
-    "assets/build/performance-monitor.93e1efca8276.js"
+    "assets/build/performance-monitor.98a7360636f0.js"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

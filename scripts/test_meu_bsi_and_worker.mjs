@@ -157,10 +157,14 @@ const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
   assert.equal(full24.tcc.tcc1Done && full24.tcc.tcc2Done, true);
   assert.equal(full24.readyToGraduate, true);
 
-  // PPC 2017 adaptation (200h ACC, Estágio required)
+  // PPC 2017 adaptation (200h ACC, Estágio required, official PPC 2017 120h TCC / 2820h non-Estágio / 3350h total / 1692h 60%)
   const empty17 = meuBsi.computeColacaoProgress(fluxData, 'bsi2017', new Set(), { hours: 0, categories: 0 });
   assert.equal(empty17.acc.target, 200);
   assert.equal(empty17.estagio.required, true);
+  assert.equal(empty17.components.target, 2820);
+  assert.equal(empty17.tcc.target, 120);
+  assert.equal(empty17.rule60.target, 1692);
+  assert.equal(empty17.total.target, 3350);
 }
 
 // 5. Phase 7 Worker D1 Feedback Radar & Reports endpoint tests
@@ -353,9 +357,78 @@ if (fs.existsSync(workerPath)) {
   const feAcad = fs.readFileSync(path.join(ROOT, 'apps/assistente/offline-academic.json'), 'utf8');
   const wkAcad = fs.readFileSync(path.join(path.dirname(workerPath), 'data/offline-academic.json'), 'utf8');
   assert.equal(wkAcad, feAcad, 'Worker src/data/offline-academic.json must stay in exact parity with frontend');
+  const feData = fs.readFileSync(path.join(ROOT, 'apps/assistente/offline-data.json'), 'utf8');
+  const wkData = fs.readFileSync(path.join(path.dirname(workerPath), 'data/offline-data.json'), 'utf8');
+  assert.equal(wkData, feData, 'Worker src/data/offline-data.json must stay in exact parity with frontend');
   const feMan = fs.readFileSync(path.join(ROOT, 'documents/manifest-summary.json'), 'utf8');
   const wkMan = fs.readFileSync(path.join(path.dirname(workerPath), 'data/manifest-summary.json'), 'utf8');
   assert.equal(wkMan, feMan, 'Worker src/data/manifest-summary.json must stay in exact parity with frontend');
+
+  // B9: Anonymous mode (telemetryMode === 'anonymous') MUST NOT write to query_logs or feedback_radar
+  const beforeAnonCount = inserts.length;
+  const anonWaits = [];
+  const anonRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.70' },
+    body: JSON.stringify({ message: 'zzzzzxxyyzz anonimo sem log', telemetryMode: 'anonymous' }),
+  }), env, { waitUntil(p) { anonWaits.push(p); } });
+  assert.equal(anonRes.status, 200);
+  await Promise.all(anonWaits);
+  assert.equal(inserts.length, beforeAnonCount, 'Anonymous mode must NOT insert into query_logs or feedback_radar');
+
+  // B9: Feedback deduplication by message_id + sessionId persistence + value validation
+  const badFbVal = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/feedback', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.71' },
+    body: JSON.stringify({ value: 'invalid-val', messageId: 'msg-bad-val' }),
+  }), env);
+  assert.equal(badFbVal.status, 400, 'Invalid feedback value must return 400');
+
+  const dedupWaits = [];
+  const dedupRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/feedback', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.71' },
+    body: JSON.stringify({ sessionId: 'sess-dedup-1', messageId: 'msg-dedup-1', value: 'not-helpful', reasonCode: 'outdated', comment: 'Desatualizada', query: 'sala de SO' }),
+  }), env, { waitUntil(p) { dedupWaits.push(p); } });
+  assert.equal(dedupRes.status, 200);
+  await Promise.all(dedupWaits);
+  assert.ok(
+    inserts.some(i => i.sql.includes('DELETE FROM feedback_logs WHERE message_id = ?') && i.args[0] === 'msg-dedup-1'),
+    'Feedback endpoint must deduplicate feedback_logs by message_id'
+  );
+  assert.ok(
+    inserts.some(i => i.sql.includes('INSERT INTO feedback_logs') && i.args[0] === 'sess-dedup-1' && i.args[1] === 'msg-dedup-1'),
+    'Feedback insert must persist sessionId and messageId'
+  );
+
+  // B1/B9: localhost:8003 CORS allowed + untrusted origin rejected on /api/assistant/message + message rate limit
+  const cors8003 = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/reports', {
+    method: 'OPTIONS',
+    headers: { origin: 'http://localhost:8003' },
+  }), env);
+  assert.equal(cors8003.status, 204);
+  assert.equal(cors8003.headers.get('access-control-allow-origin'), 'http://localhost:8003', 'localhost:8003 must be allowed in CORS');
+
+  const evilMsg = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://evil.example', 'cf-connecting-ip': '10.0.0.72' },
+    body: JSON.stringify({ message: 'calendario 2027' }),
+  }), env);
+  assert.equal(evilMsg.status, 403, 'Untrusted origin must be rejected on /api/assistant/message');
+
+  // B1: query_logs persists route and data_version
+  const ctxWaits = [];
+  const ctxMsgRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/message', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.73' },
+    body: JSON.stringify({ message: 'calendario 2027', route: '/hub-arquivos-ifba/apps/assistente/', data_version: '0.6.2' }),
+  }), env, { waitUntil(p) { ctxWaits.push(p); } });
+  assert.equal(ctxMsgRes.status, 200);
+  await Promise.all(ctxWaits);
+  assert.ok(
+    inserts.some(i => i.sql.includes('INSERT INTO query_logs') && i.sql.includes('route') && i.sql.includes('data_version') && i.args[8] === '/hub-arquivos-ifba/apps/assistente/' && i.args[9] === '0.6.2'),
+    'query_logs insert must persist route and data_version'
+  );
 
   // Rate limit check (> 12 writes/min from same IP -> 429)
   let got429 = false;

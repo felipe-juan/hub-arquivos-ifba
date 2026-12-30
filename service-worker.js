@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.6.1-e0f1ee74";
+const VERSION = "hub-ifba-v0.6.2-bdeeecce";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -15,9 +15,9 @@ const CORE = [
   "assets/build/hub-ui.a61c4f37a242.css",
   "assets/build/styles.42c0c2d77f40.css",
   "assets/build/data.de558fae8067.js",
-  "assets/build/app.8179f0a72c1f.js",
+  "assets/build/app.9cb8bc81f4ff.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.c752811b6cdc.js",
+  "assets/build/design-system.696921cd13c4.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.016dadc4237c.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -61,13 +61,13 @@ const CORE = [
   "assets/build/document-viewer.343ae12a4c2c.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendario-app.9a6134856e64.css",
-  "apps/build/calendar-data.c7af92f6d208.js",
+  "apps/build/calendario-app.d7823e9d464b.css",
+  "apps/build/calendar-data.8f90397a73e9.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.cab877d2f9ee.css",
-  "apps/build/fluxogramas-data.a37b87063d78.js",
+  "apps/build/fluxogramas-app.8f1628608d35.css",
+  "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
@@ -77,7 +77,7 @@ const CORE = [
   "./apps/grade/",
   "./apps/grade/index.html",
   "apps/build/grade-app.631a5f577a9d.css",
-  "apps/build/planner-core.480d436d9481.js",
+  "apps/build/planner-core.01c9303f05ff.js",
   "apps/build/grade-app.d46d36f1ef1b.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
@@ -95,7 +95,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.42c0c2d77f40.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.8179f0a72c1f.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.c752811b6cdc.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/data.de558fae8067.js", "assets/build/app.9cb8bc81f4ff.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.696921cd13c4.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

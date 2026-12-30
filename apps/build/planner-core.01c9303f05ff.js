@@ -306,13 +306,29 @@
     return { clashes, clashedCodes };
   }
 
-  function computeAbsenceBudget(hours, credits) {
+  function inferLessonsPerMeeting(offering, credits) {
+    if (offering && typeof offering === 'object') {
+      const slotsStr = String(offering.timeSlots || '');
+      const slotCount = (slotsStr.match(/\(\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\)/g) || []).length;
+      const days = Array.isArray(offering.days) && offering.days.length
+        ? offering.days
+        : (offering.day ? [offering.day] : []);
+      if (days.length >= 2 && slotCount <= 4) return 2;
+      if (slotCount > 0 && slotCount <= 2) return 2;
+      if (slotCount >= 3) return 4;
+    }
+    return (Number(credits) || 4) >= 4 ? 4 : 2;
+  }
+
+  function computeAbsenceBudget(hours, credits, offering = null) {
     const ch = Number(hours) || ((Number(credits) || 4) * 15);
     const ratio = Number(ATTENDANCE.lessonsPerClockHour) || 1.2;
     const maxPct = (Number(ATTENDANCE.maxAbsencePct) || 25) / 100;
     const totalLessons = Math.round(ch * ratio);
     const maxAbsenceLessons = Math.floor(totalLessons * maxPct);
-    const lessonsPerMeeting = (Number(credits) || 4) >= 4 ? 4 : 2;
+    const lessonsPerMeeting = typeof offering === 'number' && offering > 0
+      ? offering
+      : inferLessonsPerMeeting(offering, credits);
     const maxAbsenceMeetings = Math.floor(maxAbsenceLessons / lessonsPerMeeting);
     return {
       ch,
@@ -361,7 +377,7 @@
         offerCode: o.offerCode,
         discipline: o.discipline,
         credits,
-        ...computeAbsenceBudget(ch, credits),
+        ...computeAbsenceBudget(ch, credits, o),
       });
     }
 

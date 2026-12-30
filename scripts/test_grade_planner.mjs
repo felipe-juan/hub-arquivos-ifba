@@ -78,9 +78,28 @@ assert.equal(evalDup.clashes.length, 0, 'PE T3 (segunda) e PE T4 (quinta) são d
 const b60 = core.computeAbsenceBudget(60, 4);
 assert.equal(b60.totalLessons, 72);
 assert.equal(b60.maxAbsenceLessons, 18);
+assert.equal(b60.lessonsPerMeeting, 4);
+assert.equal(b60.maxAbsenceMeetings, 4);
 const b30 = core.computeAbsenceBudget(30, 2);
 assert.equal(b30.totalLessons, 36);
 assert.equal(b30.maxAbsenceLessons, 9);
+assert.equal(b30.lessonsPerMeeting, 2);
+assert.equal(b30.maxAbsenceMeetings, 4);
+
+// B13: ACEX I–IV (multi-day 2h blocks) must compute 13 meetings for 90h and 11 meetings for 75h
+const acex3 = offerings.find(o => o.code === 'EXT39');
+assert.ok(acex3, 'ACEX III (EXT39) precisa existir em 2027.1');
+const evalAcex = core.evaluateSchedule([acex1, acex3], { prereqMap: prereq2024, completedSet: new Set() });
+const budAcex1 = evalAcex.absenceBudgets.find(b => b.offerCode === acex1.offerCode);
+const budAcex3 = evalAcex.absenceBudgets.find(b => b.offerCode === acex3.offerCode);
+assert.equal(budAcex1.ch, 90);
+assert.equal(budAcex1.maxAbsenceLessons, 27);
+assert.equal(budAcex1.lessonsPerMeeting, 2);
+assert.equal(budAcex1.maxAbsenceMeetings, 13, 'ACEX I (90h em blocos de 2h) deve permitir 13 encontros');
+assert.equal(budAcex3.ch, 75);
+assert.equal(budAcex3.maxAbsenceLessons, 22);
+assert.equal(budAcex3.lessonsPerMeeting, 2);
+assert.equal(budAcex3.maxAbsenceMeetings, 11, 'ACEX III (75h em blocos de 2h) deve permitir 11 encontros');
 
 // 7. CAP calculation (Art. 120: CRE * ND - RPF * NS)
 const cap = core.computeCAP({ cre: 8.5, nd: 12, rpf: 1, ns: 3 });

@@ -695,7 +695,7 @@
 
     // Official canonical targets from data/academic-rules.json (PPC 2024: 3090h components incl. 330h ACEX + 110h ACC = 3200h)
     const matRule = RULES && RULES.matrices && RULES.matrices[is2024 ? 'bsi2024' : 'bsi2017'];
-    const componentsTarget = (matRule && matRule.componentsHours) || (is2024 ? 3090 : (compTotal || 2790));
+    const componentsTarget = (matRule && matRule.componentsHours) || (is2024 ? 3090 : (compTotal || 2820));
     const acexTarget = matRule ? Number(matRule.acexHours || 0) : (is2024 ? 330 : 0);
     const accTarget = (matRule && matRule.accHours) || (is2024 ? 110 : 200);
     const minCats = (matRule && matRule.accMinCategories) || 3;

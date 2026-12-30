@@ -39,7 +39,7 @@
 </script>
 <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.1-cfaaa414" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.cab877d2f9ee.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.8f1628608d35.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body>
@@ -200,14 +200,14 @@
 </section>
 </div><div class="toast" id="toast"></div>
 <script src="../../assets/build/storage.788158b25090.js"></script>
-<script src="../../js/academic-rules.js?v=5d508087"></script>
-<script src="../../js/meu-bsi.js?v=cbe018fa"></script>
-<script src="../build/fluxogramas-data.a37b87063d78.js"></script>
-<script src="../build/planner-core.480d436d9481.js"></script>
+<script src="../../js/academic-rules.js?v=951e02f3"></script>
+<script src="../../js/meu-bsi.js?v=f182da96"></script>
+<script src="../build/fluxogramas-data.b3d19d40588d.js"></script>
+<script src="../build/planner-core.01c9303f05ff.js"></script>
 <script>
 const FLUXOGRAMA_DATA = window.FLUXOGRAMA_DATA;
 if (!FLUXOGRAMA_DATA || !Array.isArray(FLUXOGRAMA_DATA.COURSES) || !FLUXOGRAMA_DATA.DATA) {
-  document.body.insertAdjacentHTML("afterbegin", '<div class="flux-load-error" role="alert"><strong>Não foi possível carregar os dados dos fluxogramas.</strong><span>Atualize com Ctrl + Shift + R e confirme se <code>../build/fluxogramas-data.a37b87063d78.js</code> está disponível.</span></div>');
+  document.body.insertAdjacentHTML("afterbegin", '<div class="flux-load-error" role="alert"><strong>Não foi possível carregar os dados dos fluxogramas.</strong><span>Atualize com Ctrl + Shift + R e confirme se <code>../build/fluxogramas-data.b3d19d40588d.js</code> está disponível.</span></div>');
   throw new Error("FLUXOGRAMA_DATA indisponível ou inválido");
 }
 const { COURSES, DOCS, DOC_PAGE_HINTS, DATA, MATRIX_TOTALS } = FLUXOGRAMA_DATA;
@@ -699,7 +699,9 @@ function updateUrlForState(){
   catch(_){ location.hash=next; }
 }
 function parseUrlState(){
-  const raw=decodeURIComponent((location.hash||'').replace(/^#/, '').trim());
+  const rawHash=(location.hash||'').replace(/^#/, '').trim();
+  let raw='';
+  try { raw=decodeURIComponent(rawHash); } catch { raw=rawHash; }
   if(!raw) return {};
   const parts=raw.split(/[\/]/).map(x=>slugifyUrlPart(x)).filter(Boolean);
   if(!parts.length) return {};
@@ -1112,7 +1114,7 @@ function renderBoard(){
     const semAllDone=sem.length>0&&sem.every((d,di)=>doneSet.has(discId(si,di,d)));const officialHours=(matrixTotals().semesterHours||[])[si]; const shownHours=officialHours||sem.reduce((a,b)=>a+(Number(b.h)||0),0);
     return `<section id="sem-${si}" class="sem-col ${si===state.semester?'mobile-active':''}"><div class="sem-head"><strong>${si+1}º Semestre</strong><span>${shownHours}h</span><button type="button" class="sem-mark-btn${semAllDone?' is-on':''}" data-sem-mark="${si}" aria-pressed="${semAllDone}" aria-label="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre`}" title="${semAllDone?`Desmarcar o ${si+1}º semestre`:`Marcar até o ${si+1}º semestre (com pré-requisitos)`}">✓</button></div><div class="disc-list">${cards||'<div class="empty">Nada neste filtro.</div>'}</div></section>`
   }).join('');
-  const board=$('#board');board.style.gridTemplateColumns=`repeat(${data.semesters.length}, minmax(0, 1fr))`;board.innerHTML=cols;
+  const board=$('#board');board.style.setProperty('--sem-cols',String(data.semesters.length));board.innerHTML=cols;
   $$('.disc-done-btn').forEach(btn=>{
     btn.addEventListener('click',e=>{
       e.stopPropagation();
@@ -1462,7 +1464,7 @@ try {
   renderAll();
   if(state.view==='document') requestAnimationFrame(loadPdfPreview);
   document.documentElement.dataset.fluxReady='true';
-  window.addEventListener('hashchange',()=>{const parsed=parseUrlState(); if(parsed.version){state={...state,...parsed}; selectedDisc=null; pathMode=false; renderAll();}});
+  window.addEventListener('hashchange',()=>{try{const parsed=parseUrlState(); if(parsed.version){state={...state,...parsed}; selectedDisc=null; pathMode=false; renderAll();}}catch(_){}});
 } catch(error) {
   console.error('Falha ao iniciar Fluxogramas:', error);
   const main=document.querySelector('main.content');
@@ -1480,7 +1482,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.c752811b6cdc.js"></script>
+<script defer src="../../assets/build/design-system.696921cd13c4.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

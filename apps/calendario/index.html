@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.1-cfaaa414" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,12 +69,21 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/calendario-app.9a6134856e64.css" />
+  <link rel="stylesheet" href="../build/calendario-app.d7823e9d464b.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="../../index.html#apps" aria-label="Voltar para o HUB SI"><span class="brand-mark" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="brand-text"><h1>Calendário Acadêmico 2027</h1><small>IFBA · Vitória da Conquista · BSI</small></span></a><div class="top-actions"><a class="ghost-btn" href="../../index.html#apps">← HUB</a><button class="primary-btn" id="downloadIcsBtn" type="button">Exportar .ics</button></div></header>
+  <header class="topbar"><a class="brand" href="../../index.html#apps" aria-label="Voltar para o HUB SI"><span class="brand-mark" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="brand-text"><span class="brand-title">Calendário Acadêmico 2027</span><small>IFBA · Vitória da Conquista · BSI</small></span></a><div class="top-actions"><a class="ghost-btn" href="../../index.html#apps">← HUB</a></div></header>
   <main class="app">
+    <header class="panel calendar-page-header">
+      <div class="calendar-page-heading">
+        <span class="calendar-page-kicker">IFBA · Campus Vitória da Conquista · SEI 23281.008223/2026-59</span>
+        <h1>Calendário Acadêmico 2027</h1>
+      </div>
+      <div class="calendar-page-actions">
+        <button class="primary-btn" id="downloadIcsBtn" type="button">Exportar .ics</button>
+      </div>
+    </header>
     <section class="panel calendar-overview-card" aria-live="polite">
       <div class="calendar-overview-status"><div class="today-head"><div><div class="today-date" id="todayDate">Hoje</div><h3 id="currentPeriodTitle">Carregando período...</h3></div><div class="status-chip" id="statusChip">Agora</div></div></div>
       <div class="progress-wrap"><div class="progress-mode-switch" aria-label="Tipo de progresso"><button class="progress-mode-btn active" data-progress-mode="semester" type="button">Semestre</button><button class="progress-mode-btn" data-progress-mode="year" type="button">Ano letivo</button></div><div class="progress-row"><span id="progressLabel">Progresso do semestre</span><strong id="progressValue">0%</strong></div><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div></div>
@@ -105,12 +114,12 @@
     </section></section>
   </main>
 <div class="event-sheet" id="eventSheet" aria-hidden="true"><div class="event-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="eventSheetTitle"><button class="event-sheet-close" id="eventSheetClose" type="button" aria-label="Fechar">×</button><div class="event-sheet-kicker" id="eventSheetKicker">Data acadêmica</div><h3 id="eventSheetTitle">Evento</h3><p id="eventSheetDesc"></p><div class="event-sheet-meta" id="eventSheetMeta"></div><div class="event-sheet-actions"><button class="primary" id="eventSheetCalendar" type="button">Ver no calendário</button><button id="eventSheetClose2" type="button">Fechar</button></div></div></div>
-<script src="../build/calendar-data.c7af92f6d208.js"></script>
+<script src="../build/calendar-data.8f90397a73e9.js"></script>
 <script>
 
 const CALENDAR_DATA = window.CALENDAR_DATA;
 if (!CALENDAR_DATA || !Array.isArray(CALENDAR_DATA.EVENTS)) {
-  document.body.insertAdjacentHTML("afterbegin", '<div class="calendar-load-error" role="alert"><strong>Não foi possível carregar os dados do calendário.</strong><span>Atualize a página com Ctrl + Shift + R. Se o erro continuar, confirme se <code>../build/calendar-data.c7af92f6d208.js</code> está disponível.</span></div>');
+  document.body.insertAdjacentHTML("afterbegin", '<div class="calendar-load-error" role="alert"><strong>Não foi possível carregar os dados do calendário.</strong><span>Atualize a página com Ctrl + Shift + R. Se o erro continuar, confirme se <code>../build/calendar-data.8f90397a73e9.js</code> está disponível.</span></div>');
   throw new Error("CALENDAR_DATA indisponível ou inválido");
 }
 const { CATEGORIES, TRACKS, EVENTS, DAY_STATUS, DAY_STATUS_META, STATS } = CALENDAR_DATA;
@@ -1152,7 +1161,7 @@ try {
 
 </script>
 <script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.c752811b6cdc.js"></script>
+<script defer src="../../assets/build/design-system.696921cd13c4.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
   <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>

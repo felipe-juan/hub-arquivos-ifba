@@ -152,7 +152,10 @@
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data || typeof data !== "object" || data.ok !== true) {
-          throw new Error((data && typeof data.error === "string" && data.error) || `HTTP ${res.status}`);
+          const httpErr = new Error((data && typeof data.error === "string" && data.error) || `HTTP ${res.status}`);
+          httpErr.isHttpError = true;
+          httpErr.status = res.status;
+          throw httpErr;
         }
         status.dataset.tone = "ok";
         status.textContent = "Aviso registrado! Obrigado por ajudar a manter o HUB atualizado.";
@@ -163,11 +166,16 @@
       } catch (err) {
         status.dataset.tone = "err";
         const isTimeout = err?.name === "AbortError" || err === "timeout";
-        status.textContent = err?.message === "Muitas tentativas. Aguarde um minuto."
-          ? err.message
-          : (isTimeout
-            ? "O servidor demorou para responder. Tente novamente ou use o WhatsApp ao lado."
-            : "Sem conexão no momento. Tente novamente ou use o link do WhatsApp ao lado.");
+        if (err?.isHttpError) {
+          const baseMsg = err.message && !/^HTTP \d+$/.test(err.message) ? err.message : `Erro no servidor (HTTP ${err.status || 500}).`;
+          status.textContent = err.status === 429
+            ? baseMsg
+            : `${baseMsg} Tente novamente em instantes ou use o WhatsApp ao lado.`;
+        } else if (isTimeout) {
+          status.textContent = "O servidor demorou para responder. Tente novamente ou use o WhatsApp ao lado.";
+        } else {
+          status.textContent = "Sem conexão no momento. Tente novamente ou use o link do WhatsApp ao lado.";
+        }
       } finally {
         if (timer) clearTimeout(timer);
         submitBtn.disabled = false;
@@ -189,7 +197,7 @@
     if (status) { status.textContent = ""; status.dataset.tone = ""; }
     if (itemInput) {
       const label = extra?.itemLabel || extra?.title || document.title || "";
-      if (!itemInput.value && label) {
+      if (label) {
         itemInput.value = String(label).replace(/\s*[—·-]\s*IFBA.*$/i, "").trim().slice(0, 80);
       }
     }

@@ -510,7 +510,60 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.equal(appRecentPanel.hidden, false);
 }
 
-// 11. Canonical VERSION SSOT synchronization
+// 11. Batch 1 regressions: B2 (--sem-cols), B3 (Calendário h1 + downloadIcsBtn outside .topbar), B8 (#100% hash), B9 (feedback dedup in app.js), B13 (BSI 2017 & 2027-07-02 sub)
+{
+  // B13: BSI 2017 canonical SSOT hours (official PPC 2017: 120h TCC, 2820h non-Estágio, 3350h total, 1692h 60%)
+  assert.equal(rules.matrices.bsi2017.totalHours, 3350, 'PPC 2017 totalHours must be 3350');
+  assert.equal(rules.matrices.bsi2017.componentsHours, 2820, 'PPC 2017 componentsHours (without Estágio) must be 2820');
+  assert.equal(rules.matrices.bsi2017.tccHours, 120, 'PPC 2017 tccHours must be 120 (60h + 60h)');
+  assert.equal(rules.matrices.bsi2017.rule60Hours, 1692, 'PPC 2017 rule60Hours must be 1692');
+
+  // B13: Calendário DAY_STATUS.sub["2027-07-02"] must be "feriado" (Independência da Bahia)
+  const calDataSrc = fs.readFileSync(path.join(ROOT, 'apps/calendario/data/calendar-data.js'), 'utf8');
+  const calSb = { window: {} };
+  vm.createContext(calSb);
+  vm.runInContext(calDataSrc, calSb);
+  assert.equal(calSb.window.CALENDAR_DATA.DAY_STATUS.sub['2027-07-02'], 'feriado', '2027-07-02 must be feriado in Subsequente');
+  assert.equal(calSb.window.CALENDAR_DATA.DAY_STATUS.grad['2027-07-02'], 'feriado');
+  assert.equal(calSb.window.CALENDAR_DATA.DAY_STATUS.int['2027-07-02'], 'feriado');
+
+  // B2 & B8: Fluxogramas uses CSS var --sem-cols (never inline gridTemplateColumns) and survives malformed #100% hash
+  const fluxHtml = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/index.html'), 'utf8');
+  const fluxCss = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/app.css'), 'utf8');
+  assert.ok(!fluxHtml.includes('board.style.gridTemplateColumns'), 'Fluxogramas must not set inline board.style.gridTemplateColumns');
+  assert.ok(fluxHtml.includes("--sem-cols"), 'Fluxogramas must pass column count via --sem-cols custom property');
+  assert.ok(fluxCss.includes('var(--sem-cols'), 'Fluxogramas CSS must read var(--sem-cols) on desktop .board');
+  const parseFnMatch = fluxHtml.match(/function parseUrlState\(\)\{[\s\S]*?\n\}/);
+  assert.ok(parseFnMatch, 'parseUrlState() must exist in apps/fluxogramas/index.html');
+  const hashSb = {
+    location: { hash: '#100%' },
+    VERSION_SLUGS: { bsi2024: 'matriz-2024' },
+    DATA: {},
+    slugifyUrlPart: s => String(s || '').toLowerCase(),
+    courseForVersion: () => null,
+    courseSlug: s => s,
+  };
+  vm.createContext(hashSb);
+  vm.runInContext(`${parseFnMatch[0]}; globalThis.__res = parseUrlState();`, hashSb);
+  assert.deepEqual({ ...hashSb.__res }, {}, 'parseUrlState() must not throw URIError on malformed #100% hash');
+
+  // B3: Calendário visible <h1> and #downloadIcsBtn must live inside <main class="app">, outside hidden <header class="topbar">
+  const calHtml = fs.readFileSync(path.join(ROOT, 'apps/calendario/index.html'), 'utf8');
+  const mainSlice = calHtml.slice(calHtml.indexOf('<main class="app">'));
+  assert.ok(mainSlice.includes('<h1>Calendário Acadêmico 2027</h1>'), 'Calendário visible <h1> must be inside <main class="app">');
+  assert.ok(mainSlice.includes('id="downloadIcsBtn"'), 'Calendário #downloadIcsBtn must be inside <main class="app">');
+  assert.equal((calHtml.match(/id="downloadIcsBtn"/g) || []).length, 1, 'Calendário must have exactly one #downloadIcsBtn');
+  assert.equal((calHtml.match(/<h1\b/g) || []).length, 1, 'Calendário must have exactly one <h1>');
+
+  // B9: Assistente toggleNegativeFeedbackMenu must not auto-POST duplicate feedback on open, and postFeedbackPayload must include sessionId
+  const assAppSrc = fs.readFileSync(path.join(ROOT, 'apps/assistente/app.js'), 'utf8');
+  const toggleFnMatch = assAppSrc.match(/function toggleNegativeFeedbackMenu\(messageId\)\s*\{[\s\S]*?\n  \}/);
+  assert.ok(toggleFnMatch && !toggleFnMatch[0].includes('postFeedbackPayload'), 'toggleNegativeFeedbackMenu must not auto-POST duplicate downvote on open');
+  const postFbMatch = assAppSrc.match(/async function postFeedbackPayload\([\s\S]*?\n  \}/);
+  assert.ok(postFbMatch && postFbMatch[0].includes('sessionId:'), 'postFeedbackPayload must include sessionId');
+}
+
+// 12. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
   assert.match(canonicalVer, /^\d+\.\d+\.\d+$/);

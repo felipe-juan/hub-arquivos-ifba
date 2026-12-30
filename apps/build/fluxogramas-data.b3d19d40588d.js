@@ -141,7 +141,7 @@ const DATA={
 
 const MATRIX_TOTALS={
   bsi2024:{hours:3200,componentHours:3090,credits:206,extra:'3.090h em componentes + 110h complementares.',semesterHours:[360,360,360,450,450,435,405,270]},
-  bsi2017:{hours:3150,credits:210,extra:'3150h em componentes, incluindo estágio supervisionado de 330h e 200h de atividades complementares previstas no PPC.',semesterHours:[360,360,360,360,360,360,690,300]},
+  bsi2017:{hours:3350,componentHours:3150,credits:210,extra:'3.150h em componentes (2.820h disciplinas incl. 120h TCC + 330h Estágio) + 200h de atividades complementares.',semesterHours:[360,360,360,360,360,360,690,300]},
   mec2022:{hours:4125,credits:275,extra:'Total calculado pelos componentes do fluxograma julho/2022.',semesterHours:[420,420,420,420,480,480,420,480,240,345]},
   ele2023:{hours:3945,componentHours:3540,credits:263,extra:'3.540h sem ACEX; 3.945h com ACEX.',semesterHours:[390,435,405,435,420,450,450,315,300,345]},
   eleOld:{hours:3870,credits:258,extra:'Carga horária mínima do curso no fluxograma antigo.',semesterHours:[360,435,450,405,390,420,420,315,375,300]},

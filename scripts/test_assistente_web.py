@@ -93,7 +93,7 @@ assert 'loadOfflineCatalog()' in app_js and 'offlineAnswer(text,' in app_js
 assert 'renderComponents(message)' in app_js and 'renderKnowledge(message)' in app_js
 assert "toolbarIcon('up')" in app_js and "toolbarIcon('down')" in app_js
 assert 'data-feedback="helpful"' in app_js and 'data-feedback="not-helpful"' in app_js
-assert "postFeedbackPayload(message, 'not-helpful')" in app_js, "thumbs down precisa ser enviado imediatamente"
+assert "postFeedbackPayload(message, 'not-helpful'," in app_js and "sessionId: currentConversation().sessionId" in app_js, "thumbs down deve enviar feedback único deduplicado com sessionId"
 assert 'streamIdleTimeoutMs' in config_js and 'requestStartTimeoutMs' in config_js
 assert 'touchMessageRequest(active.id)' in app_js and 'onActivity?.()' in app_js
 assert 'data-continue-interrupted' not in app_js and 'Continuar resposta' not in app_js

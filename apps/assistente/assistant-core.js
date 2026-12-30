@@ -9,12 +9,14 @@
   const OFFLINE_STOP = new Set([
     'a', 'o', 'as', 'os', 'e', 'em', 'de', 'da', 'do', 'das', 'dos',
     'na', 'no', 'nas', 'nos', 'ao', 'aos', 'um', 'uma', 'para', 'por',
-    'com', 'que', 'se', 'quero', 'manda', 'abre', 'mostra', 'qual', 'como', 'onde',
+    'com', 'sem', 'mais', 'menos', 'ate', 'dia', 'pode', 'antes', 'nome', 'link',
+    'que', 'se', 'quero', 'manda', 'abre', 'mostra', 'qual', 'quais', 'como', 'onde',
   ]);
   const OFFLINE_PREFIX = new Set(['pre', 'pos', 'co', 'sub', 'semi', 'anti', 'auto', 'inter', 'vice', 'e']);
 
   function normalizeQuery(value = '') {
     return String(value ?? '')
+      .replace(/\[assar\b/gi, 'passar')
       .replace(/(\d+)\s*[ª]/g, '$1a')
       .replace(/(\d+)\s*[º°]/g, '$1o')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

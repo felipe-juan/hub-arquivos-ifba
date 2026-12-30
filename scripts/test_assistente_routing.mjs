@@ -1595,9 +1595,85 @@ async function run() {
     assert.equal(p1.context?.kind, 'pending-prereq', `[${engineName}] prereq clarification context`);
     const p2 = await exec('Banco de Dados II', { context: p1.context, nowMs: FIXED_NOW });
     assert.ok(p2.text.includes('Banco de Dados II') && p2.text.includes('Fluxograma'), `[${engineName}] prereq follow-up BD II`);
+
+    // U1: Multi-optativa ("optativa c e d") + follow-up "o nome?" must explain Colegiado definition (never Uso de Nome Social)
+    const o1 = await exec('qual serao as disciplinas ofertadas optativa c e d no semestre 2027.1', { nowMs: FIXED_NOW });
+    assert.equal(o1.intent, 'schedule', `[${engineName}] optativa c e d intent`);
+    assert.ok(o1.text.includes('Optativa C') && o1.text.includes('Optativa D'), `[${engineName}] optativa c e d includes both C and D`);
+    const o2 = await exec('o nome?', { context: o1.context, nowMs: FIXED_NOW });
+    assert.equal(o2.cardId, 'optativas-nomes-colegiado', `[${engineName}] optativa follow-up "o nome?" cardId`);
+    assert.ok(!/nome\s+social/i.test(o2.text), `[${engineName}] optativa follow-up must never hit Uso de Nome Social`);
   }
 
   await verifyMultiTurn('frontend', async (q, opts) => runFrontend(q, opts));
+
+  // U1 & U2: Real D1 log regressions + Worker/Frontend parity helper
+  async function verifyRealD1Regressions(engineName, exec) {
+    // 1. Notas antes da final (#2)
+    const n1 = await exec('até que dia o professor pode passar as notas antes da final?');
+    assert.equal(n1.cardId, 'calendar-provas-finais', `[${engineName}] notas antes da final cardId`);
+    assert.ok(n1.text.includes('14/07/2027') && n1.text.includes('15/12/2027'), `[${engineName}] notas antes da final dates`);
+
+    // 2. Redes I vs Redes II (#149-#151)
+    const r1 = await exec('disciplina redes');
+    assert.equal(r1.intent, 'schedule', `[${engineName}] disciplina redes intent`);
+    assert.ok(r1.text.includes('Redes de Computadores') && r1.text.includes('SISV78'), `[${engineName}] disciplina redes -> Redes I`);
+    for (const q of ['disciplina redes ii', 'disciplina redes 2']) {
+      const r2 = await exec(q);
+      assert.equal(r2.intent, 'schedule', `[${engineName}] ${q} intent`);
+      assert.ok(r2.text.includes('Projeto e Administração de Redes') && r2.text.includes('SISV65'), `[${engineName}] ${q} -> PAR SISV65`);
+    }
+
+    // 3. Sem internet (#43)
+    const off = await exec('sem internet');
+    assert.equal(off.cardId, 'conectividade-offline-wifi', `[${engineName}] sem internet cardId`);
+    assert.ok(off.text.includes('eduroam') && /offline/i.test(off.text), `[${engineName}] sem internet explains eduroam + offline`);
+
+    // 4. Subjective difficulty guardrail (#147-#148)
+    for (const q of ['Professores mais difíceis', 'Matérias mais difíceis']) {
+      const dif = await exec(q);
+      assert.equal(dif.cardId, 'orientacao-dificuldade', `[${engineName}] ${q} guardrail`);
+      assert.ok(!/apps\/assistente/i.test(JSON.stringify(dif.sources || [])), `[${engineName}] must not self-recommend assistente`);
+    }
+
+    // 5. Aproveitamento opening + closing dates (#156)
+    const apr = await exec('Quando será o próximo período de aproveitamento de disciplinas?');
+    assert.equal(apr.cardId, 'aproveitamento-conhecimentos-previos', `[${engineName}] aproveitamento cardId`);
+    assert.ok(apr.text.includes('01/03/2027') && apr.text.includes('31/03/2027') && apr.text.includes('09/08/2027') && apr.text.includes('08/09/2027'), `[${engineName}] aproveitamento full windows`);
+
+    // 6. Typos (#14, #49) & campus slang
+    assert.equal((await exec('qual link protoclo')).cardId, 'protocolo-setores', `[${engineName}] protoclo typo`);
+    assert.equal((await exec('como [assar em calculo')).cardId, 'calculo-humor', `[${engineName}] [assar typo`);
+    assert.equal((await exec('wi-fi')).cardId, 'email-institucional-beneficios', `[${engineName}] wi-fi`);
+    assert.equal((await exec('bandejao')).cardId, 'rotina-onibus-campus', `[${engineName}] bandejao`);
+    assert.equal((await exec('busu')).cardId, 'rotina-onibus-campus', `[${engineName}] busu`);
+
+    // 7. Standalone professor first names
+    for (const [q, expected] of [['allan', 'Allan de Sousa Soares'], ['bruno', 'Bruno Silvério Costa'], ['alexandre', 'Alexandro dos Santos Silva'], ['andrique', 'Andrique Figueirêdo Amorim']]) {
+      const pr = await exec(q);
+      assert.equal(pr.intent, 'professor', `[${engineName}] bare professor "${q}"`);
+      assert.ok(pr.text.includes(expected), `[${engineName}] bare professor "${q}" -> ${expected}`);
+    }
+
+    // 8. All 8 disambiguation cards parity
+    for (const [ambig, expectedCard] of [
+      ['horas', 'horas-disambiguation'],
+      ['fluxograma', 'fluxograma-disambiguation'],
+      ['bolsa', 'bolsa-disambiguation'],
+      ['carteirinha', 'carteirinha-disambiguation'],
+      ['trancamento', 'trancamento-disambiguation'],
+      ['biblioteca', 'biblioteca-disambiguation'],
+      ['nota', 'prova-disambiguation'],
+      ['dp', 'prova-disambiguation'],
+      ['cola', 'cola-disambiguation'],
+    ]) {
+      const r = await exec(ambig);
+      assert.equal(r.cardId, expectedCard, `[${engineName}] Ambiguous "${ambig}" should return ${expectedCard}, got ${r.cardId}`);
+      assert.ok(Array.isArray(r.options) && r.options.length >= 2, `[${engineName}] Ambiguous "${ambig}" must return >= 2 chips`);
+    }
+  }
+
+  await verifyRealD1Regressions('frontend', async q => runFrontend(q));
 
   // Phase 2 trigger hardening: ordinals, student slang/typos, false-positive guardrails, and disambiguation chips
   {
@@ -1685,6 +1761,7 @@ async function run() {
     }
 
     await verifyMultiTurn('worker', callWorker);
+    await verifyRealD1Regressions('worker', callWorker);
 
     // Verify catalog search deduplicates identical PDFs and does not emit duplicate bullets
     const catRes = await callWorker('resolucao eleicao colegiado');
