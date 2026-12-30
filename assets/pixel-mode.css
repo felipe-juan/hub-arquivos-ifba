@@ -205,12 +205,12 @@ html.hub-pixel-mode .hub-progress-fill {
   );
 }
 
-/* RPG selection cursor (▶) & focus brackets */
-html.hub-pixel-mode .sidebar-nav a:hover::before,
-html.hub-pixel-mode .sidebar-nav a.active::before,
-html.hub-pixel-mode .sidebar-nav a:focus-visible::before,
-html.hub-pixel-mode .sidebar-sub a:hover::before,
-html.hub-pixel-mode .sidebar-sub a.active::before {
+/* RPG selection cursor (▶) & focus brackets (skipped in compact icon-only rail) */
+html.hub-pixel-mode:not(.sidebar-icons-only-preload) body:not(.sidebar-icons-only) .sidebar-nav a:hover::before,
+html.hub-pixel-mode:not(.sidebar-icons-only-preload) body:not(.sidebar-icons-only) .sidebar-nav a.active::before,
+html.hub-pixel-mode:not(.sidebar-icons-only-preload) body:not(.sidebar-icons-only) .sidebar-nav a:focus-visible::before,
+html.hub-pixel-mode:not(.sidebar-icons-only-preload) body:not(.sidebar-icons-only) .sidebar-sub a:hover::before,
+html.hub-pixel-mode:not(.sidebar-icons-only-preload) body:not(.sidebar-icons-only) .sidebar-sub a.active::before {
   content: "▶";
   display: inline-block;
   margin-right: 4px;

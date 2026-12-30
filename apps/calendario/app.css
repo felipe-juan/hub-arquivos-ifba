@@ -250,6 +250,20 @@ html[data-theme="light"] .search-order-btn.active,html[data-theme="light"] .sear
 .calendar-pdf-placeholder[hidden], .calendar-pdf-host[hidden] { display: none; }
 .document-view.active { scroll-margin-top: 12px; }
 .calendar-pdf-frame { margin-top: .15rem; }
+.calendar-pdf-mobile-fallback {
+  display: grid;
+  gap: .65rem;
+  padding: 1.15rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--ifba-surface-2);
+  color: var(--muted);
+  text-align: center;
+  justify-items: center;
+}
+.calendar-pdf-mobile-fallback strong { color: var(--ink); font-size: .96rem; }
+.calendar-pdf-mobile-fallback p { margin: 0; max-width: 48ch; font-size: .84rem; line-height: 1.45; }
+.calendar-pdf-mobile-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: .2rem; }
 
 /* Espaçamento uniforme entre todos os painéis e visualizações. */
 .app { display: grid; gap: .82rem; }

@@ -6,7 +6,22 @@
   const LEGACY_FAVORITES = ['hubFavoritesV1', 'hubAssistantFavoritesV1'];
   const ASSISTANT_DB = 'hubAssistantHistoryV1';
   const ASSISTANT_LOCAL_KEYS = ['hubAssistantStateV1', 'hubAssistantStateV1:draft', 'hubAssistantSettingsV1', 'hubAssistantPopularCacheV1'];
-  const INTERFACE_KEYS = ['hubSidebarCollapsed','hubSidebarWidth','hubSidebarAppsOpen','hubSidebarFavoritesOpen','hubSidebarLinksOpen','hubThemeMode','hubPopularPeriodV1'];
+  const INTERFACE_KEYS = [
+    'hubSidebarCollapsed','hubSidebarWidth','hubSidebarAppsOpen','hubSidebarFavoritesOpen','hubSidebarLinksOpen',
+    'hubThemeMode','hubPopularPeriodV1','hubPixelModeV1','hubPixelSfxV1',
+    'hubArchiveView','hubDesktopColumns','hubDirectoryColumnWidths','hubFiltersOpen',
+    'hubLinksViewDesktop','hubLinksViewMobile','hubLinksColumnsCards','hubLinksColumnsQuick','hubLinksCustomOrderV1',
+    'hubWhereExpanded','hubWhereSectionOpen',
+    'hubSearchColumns','hubSearchDirectoryColumnWidths','hubSearchDirectoryPage','hubSearchDirectoryRows',
+    'hubSearchDirectorySort','hubSearchFilters','hubSearchNavigationV1','hubSearchResultsView',
+    'hubSavedSearchesV1','hubRecentSearchesV1','hubSidebarPendingSavedSearchV1',
+    'hubPerfMode','hubPerformanceReportsV1'
+  ];
+  const APP_KEY_PREFIXES = [
+    'barema','hubBarema:','hubCalendario','hubFluxogramas','hubDoom','fluxapp:','flux_done_v1_',
+    'hubApp:','hubPdf','hub-pdf-','hubDocument','hubRecent','hubBsi','hubMeuBsi','hubFRunner','hubProtocolos'
+  ];
+  let favoritesMigrated = false;
 
   const _mem = new Map();
   function readJson(key, fallback) {
@@ -48,18 +63,36 @@
     return result.sort((a,b) => b.createdAt - a.createdAt).slice(0, 100);
   }
   function migrateFavorites() {
+    if (favoritesMigrated) return getFavorites();
+    favoritesMigrated = true;
     const existing = readJson(FAVORITES_KEY, null);
+    let hadLegacy = false;
     const merged = Array.isArray(existing) ? [...existing] : [];
     for (const key of LEGACY_FAVORITES) {
-      const legacy = readJson(key, []);
-      if (Array.isArray(legacy)) merged.push(...legacy);
+      let rawLegacy = null;
+      try { rawLegacy = localStorage.getItem(key); } catch {}
+      if (rawLegacy !== null) {
+        hadLegacy = true;
+        const legacy = readJson(key, []);
+        if (Array.isArray(legacy)) merged.push(...legacy);
+      }
     }
     const normalized = dedupe(merged);
-    writeJson(FAVORITES_KEY, normalized);
-    for (const key of LEGACY_FAVORITES) { try { localStorage.removeItem(key); } catch {} }
+    if (hadLegacy) {
+      writeJson(FAVORITES_KEY, normalized);
+      for (const key of LEGACY_FAVORITES) { try { localStorage.removeItem(key); } catch {} }
+    } else if (Array.isArray(existing)) {
+      const prevStr = JSON.stringify(existing);
+      const nextStr = JSON.stringify(normalized);
+      if (prevStr !== nextStr) writeJson(FAVORITES_KEY, normalized);
+    }
     return normalized;
   }
-  function getFavorites() { return migrateFavorites(); }
+  function getFavorites() {
+    if (!favoritesMigrated) return migrateFavorites();
+    const existing = readJson(FAVORITES_KEY, []);
+    return Array.isArray(existing) ? dedupe(existing) : [];
+  }
   function setFavorites(items = []) {
     const normalized = dedupe(items);
     writeJson(FAVORITES_KEY, normalized);
@@ -103,13 +136,13 @@
       await deleteDatabase(ASSISTANT_DB);
     }
     if (all || selection.apps) {
-      removeByPrefix(['barema','hubBarema:','hubCalendario','hubFluxogramas','hubDoom','fluxapp:','hubApp:','hubPdf','hubDocument','hubRecent']);
+      removeByPrefix(APP_KEY_PREFIXES);
       await deleteDatabasesByPrefix(['hub','barema','flux'], all || selection.assistant ? [] : [ASSISTANT_DB]);
     }
     if (all) {
       // "Tudo" é um reset realmente global do HUB: remove qualquer chave hub*
       // restante, além dos dados dos apps conhecidos. IndexedDB já foi tratado acima.
-      removeByPrefix(['hub','barema','fluxapp:']);
+      removeByPrefix(['hub','barema','fluxapp:','flux_done_v1_']);
     }
     window.dispatchEvent(new CustomEvent('hub:state-reset', { detail:{ ...selection, all } }));
   }

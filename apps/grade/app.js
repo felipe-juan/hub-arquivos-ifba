@@ -129,23 +129,46 @@
     for (const sem of state.matrixSemesters) {
       for (const course of sem.courses) idToNorm.set(course.id, course.normName);
     }
+    let hasCanonical = false;
     try {
-      const shared = JSON.parse(localStorage.getItem(STORAGE_COMPLETED_KEY) || '{}');
-      const list = Array.isArray(shared) ? shared : (shared[state.matrix] || shared.all || []);
-      list.forEach(item => combined.add(CORE.normalizeCourseName(item)));
-    } catch (_) {}
-    try {
-      const fluxIds = JSON.parse(localStorage.getItem(FLUXAPP_PREFIX + state.matrix) || '[]');
-      if (Array.isArray(fluxIds)) {
-        fluxIds.forEach(id => {
-          const norm = idToNorm.get(id);
-          if (norm) combined.add(norm);
-        });
+      const rawFlux = localStorage.getItem(FLUXAPP_PREFIX + state.matrix);
+      if (rawFlux !== null) {
+        hasCanonical = true;
+        const fluxIds = JSON.parse(rawFlux || '[]');
+        if (Array.isArray(fluxIds)) {
+          fluxIds.forEach(id => {
+            const norm = idToNorm.get(id);
+            if (norm) combined.add(norm);
+          });
+        }
       }
     } catch (_) {}
+    if (!hasCanonical) {
+      try {
+        const shared = JSON.parse(localStorage.getItem(STORAGE_COMPLETED_KEY) || '{}');
+        const list = Array.isArray(shared) ? shared : shared[state.matrix];
+        if (Array.isArray(list)) {
+          hasCanonical = true;
+          list.forEach(item => combined.add(CORE.normalizeCourseName(item)));
+        }
+      } catch (_) {}
+    }
     try {
-      const legacy = JSON.parse(localStorage.getItem(LEGACY_FLUX_PREFIX + state.matrix) || '[]');
-      if (Array.isArray(legacy)) legacy.forEach(item => combined.add(CORE.normalizeCourseName(item)));
+      const legacyKey = LEGACY_FLUX_PREFIX + state.matrix;
+      const rawLegacy = localStorage.getItem(legacyKey);
+      if (rawLegacy !== null) {
+        if (!hasCanonical) {
+          const legacy = JSON.parse(rawLegacy || '[]');
+          if (Array.isArray(legacy) && legacy.length) {
+            legacy.forEach(item => combined.add(CORE.normalizeCourseName(item)));
+            state.completed = combined;
+            persistCompletedCourses();
+            return;
+          }
+        }
+        // Always retire legacy key once canonical storage exists so unchecked courses never resurrect
+        localStorage.removeItem(legacyKey);
+      }
     } catch (_) {}
     state.completed = combined;
   }
@@ -176,8 +199,9 @@
       localStorage.setItem(FLUXAPP_PREFIX + state.matrix, JSON.stringify(fluxIds));
     } catch (_) {}
     try {
-      localStorage.setItem(LEGACY_FLUX_PREFIX + state.matrix, JSON.stringify(displayNames));
+      localStorage.removeItem(LEGACY_FLUX_PREFIX + state.matrix);
     } catch (_) {}
+    window.HUB_MEU_BSI?.syncProgressMeta?.(window.FLUXOGRAMA_DATA?.DATA || null, state.matrix, fluxIds);
   }
 
   function saveMode() {
@@ -846,12 +870,12 @@
       const hash = window.HUB_MEU_BSI?.encodeScheduleHash?.(state.matrix, [...state.selectedCodes], state.offerings);
       if (!hash) return;
       const shareUrl = `${location.origin}${location.pathname}${hash}`;
-      try { history.replaceState(null, '', hash); } catch (_) {}
       try {
         await navigator.clipboard.writeText(shareUrl);
         showToast('Link da grade copiado! Envie para colegas ou abra em outro dispositivo.');
       } catch (_) {
-        showToast('Link gerado na barra de endereço.');
+        try { window.prompt('Copie o link da sua grade:', shareUrl); } catch (_) {}
+        showToast('Link pronto para copiar.');
       }
     });
 
@@ -932,20 +956,23 @@
 
     els.exportIcsBtn.addEventListener('click', () => {
       const selected = selectedOfferings();
-      if (!selected.length) { showToast('Adicione disciplinas antes de exportar .ics.'); return; }
-      const ics = CORE.generateScheduleICS(selected, {
+      const generator = CORE.generateUnifiedSemesterICS || CORE.generateScheduleICS;
+      const ics = generator(selected, {
         period: state.period,
         semesterStart: state.semesterStart,
         semesterEnd: state.semesterEnd,
+        calendar2027: state.calendar2027 || null,
       });
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `grade-bsi-${state.period.replace(/[^0-9a-z]/gi, '-')}.ics`;
+      a.download = `meu-semestre-bsi-${state.period.replace(/[^0-9a-z]/gi, '-')}.ics`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Arquivo .ics gerado com as aulas da semana.');
+      showToast(selected.length
+        ? `Semestre ${state.period} (.ics) exportado com suas aulas + prazos e lembretes de 48h!`
+        : `Prazos oficiais ${state.period} exportados (.ics). Adicione disciplinas para incluir suas aulas.`);
     });
 
     els.printBtn.addEventListener('click', () => window.print());
@@ -990,6 +1017,7 @@
         els.prelimText.textContent = academic.scheduleNotice;
       }
       const cal = academic.calendar2027?.semesters?.['2027.1'];
+      state.calendar2027 = academic.calendar2027 || null;
       const toIso = raw => {
         const m = String(raw || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
         return m ? `${m[3]}-${m[2]}-${m[1]}` : '';

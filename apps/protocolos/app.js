@@ -3,6 +3,7 @@
 
   const ACADEMIC_JSON_URL = '../assistente/offline-academic.json';
   const PROTOCOL_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1';
+  const CHECKED_DOCS_KEY = 'hubProtocolosCheckedDocsV1';
 
   // Homologado pelo Colegiado de BSI em 24/09/2025 (Despacho SEI 4432283 · Res. CONSEPE 153/2024)
   const ACP_LIST = Object.freeze({
@@ -368,6 +369,29 @@
   };
 
   let toastTimer = 0;
+  let academicReadyPromise = Promise.resolve();
+
+  function loadCheckedDocs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CHECKED_DOCS_KEY) || '{}');
+      if (!raw || typeof raw !== 'object') return;
+      for (const [id, list] of Object.entries(raw)) {
+        if (Array.isArray(list)) {
+          state.checkedDocs[id] = new Set(list.map(Number).filter(n => Number.isInteger(n) && n >= 0));
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveCheckedDocs() {
+    try {
+      const out = {};
+      for (const [id, set] of Object.entries(state.checkedDocs)) {
+        if (set && set.size) out[id] = [...set].sort((a, b) => a - b);
+      }
+      localStorage.setItem(CHECKED_DOCS_KEY, JSON.stringify(out));
+    } catch (_) {}
+  }
 
   function showToast(msg) {
     if (!els.toast) return;
@@ -428,11 +452,15 @@
       els.acpList.innerHTML = '<div class="hub-empty-state"><strong>Nenhuma disciplina encontrada</strong><span>Verifique a grafia ou troque entre PPC 2024 e PPC 2017.</span></div>';
       return;
     }
-    els.acpList.innerHTML = filtered.map(([name, apta]) => `
-      <div class="acp-disc">
-        <strong>${escapeHtml(name)}</strong>
-        <span class="hub-badge ${apta ? 'hub-badge--primary' : 'hub-badge--danger'}">${apta ? 'APTA (SIM)' : 'INAPTA (NÃO)'}</span>
-      </div>`).join('');
+    els.acpList.innerHTML = filtered.map(([name, apta]) => apta
+      ? `<button type="button" class="acp-disc acp-disc--apta" data-acp-select="${escapeHtml(name)}" title="Clique para preencher o requerimento de ACP com esta disciplina">
+          <strong>${escapeHtml(name)}</strong>
+          <span class="hub-badge hub-badge--primary">APTA (SIM) · Usar →</span>
+        </button>`
+      : `<div class="acp-disc">
+          <strong>${escapeHtml(name)}</strong>
+          <span class="hub-badge hub-badge--danger">INAPTA (NÃO)</span>
+        </div>`).join('');
   }
 
   function updateChecklistProgress(p) {
@@ -485,10 +513,13 @@
     return generatorScriptPromise;
   }
 
-  async function ensureGeneratorOpen() {
+  async function ensureGeneratorOpen(prefill = null) {
     if (!els.generatorBody) return;
     try {
-      const mod = await loadGeneratorModule();
+      const [mod] = await Promise.all([
+        loadGeneratorModule(),
+        academicReadyPromise.catch(() => {}),
+      ]);
       els.generatorBody.hidden = false;
       if (els.openGeneratorBtn) els.openGeneratorBtn.hidden = true;
       if (mod?.mount) {
@@ -501,6 +532,12 @@
           escapeHtml,
           PROTOCOL_FORM_URL,
         });
+      }
+      if (prefill?.discipline && els.reqDiscipline) {
+        els.reqDiscipline.value = prefill.discipline;
+        state.generatorMounted?.updatePreview?.();
+        els.generatorBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (prefill.focusReason && els.reqReason) els.reqReason.focus();
       }
     } catch (err) {
       showToast(err.message || 'Erro ao abrir gerador.');
@@ -560,8 +597,18 @@
       if (!state.checkedDocs[p.id]) state.checkedDocs[p.id] = new Set();
       if (input.checked) state.checkedDocs[p.id].add(idx);
       else state.checkedDocs[p.id].delete(idx);
+      saveCheckedDocs();
       input.closest('.proto-doc-item')?.classList.toggle('is-checked', input.checked);
       updateChecklistProgress(p);
+    });
+
+    els.acpList?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-acp-select]');
+      if (!btn) return;
+      const discipline = btn.dataset.acpSelect || '';
+      if (!discipline) return;
+      ensureGeneratorOpen({ discipline, focusReason: true });
+      showToast(`Disciplina "${discipline}" preenchida no requerimento de ACP.`);
     });
 
     els.openGeneratorBtn?.addEventListener('click', () => ensureGeneratorOpen());
@@ -590,21 +637,26 @@
   }
 
   async function init() {
+    loadCheckedDocs();
     const initialHash = location.hash.replace(/^#/, '').trim();
     if (PROTOCOLS.some(p => p.id === initialHash)) state.activeId = initialHash;
     bindEvents();
     renderNav();
     renderDetail();
 
-    try {
-      const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache' });
-      if (res.ok) {
-        const academic = await res.json();
-        state.academic = academic;
-        state.calendar = academic.calendar2027?.semesters || null;
-        renderDetail();
-      }
-    } catch (_) {}
+    academicReadyPromise = (async () => {
+      try {
+        const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache' });
+        if (res.ok) {
+          const academic = await res.json();
+          state.academic = academic;
+          state.calendar = academic.calendar2027?.semesters || null;
+          renderDetail();
+          state.generatorMounted?.refreshActiveCourses?.();
+        }
+      } catch (_) {}
+    })();
+    await academicReadyPromise;
   }
 
   init();

@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,8 +69,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/calendario-app.d7823e9d464b.css" />
-  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
+  <link rel="stylesheet" href="../build/calendario-app.29624ec4a508.css" />
+  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
   <header class="topbar"><a class="brand" href="../../index.html#apps" aria-label="Voltar para o HUB SI"><span class="brand-mark" aria-hidden="true"><svg class="hub-icon hub-icon--lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span class="brand-text"><span class="brand-title">Calendário Acadêmico 2027</span><small>IFBA · Vitória da Conquista · BSI</small></span></a><div class="top-actions"><a class="ghost-btn" href="../../index.html#apps">← HUB</a></div></header>
@@ -105,7 +105,7 @@
       </section>
       <section id="documentView" class="section document-view">
         <div class="panel calendar-document-card">
-          <div class="calendar-document-head"><div><span class="eyebrow">Documento oficial</span><h3>Calendário Acadêmico IFBA VCA 2027</h3><p>Aprovação pelo Conselho de Campus — Ata 5299965 (Processo SEI 23281.008223/2026-59).</p></div><div class="calendar-document-actions"><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" target="_blank" rel="noopener">Abrir PDF</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" download>Baixar PDF</a></div></div>
+          <div class="calendar-document-head"><div><span class="eyebrow">Documento oficial</span><h3>Calendário Acadêmico IFBA VCA 2027</h3><p>Aprovação pelo Conselho de Campus — Ata 5299965 (Processo SEI 23281.008223/2026-59).</p></div><div class="calendar-document-actions"><a class="primary-btn" href="../../document-viewer.html?file=apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf&amp;title=Calend%C3%A1rio%20Acad%C3%AAmico%202027">Visualizar no HUB</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" target="_blank" rel="noopener">Abrir PDF</a><a class="ghost-btn" href="docs/calendario-academico-ifba-vca-2027.pdf" download>Baixar PDF</a></div></div>
           <div class="calendar-pdf-frame" id="calendarPdfFrame"><div class="calendar-pdf-placeholder" id="calendarPdfPlaceholder">Carregando documento oficial…</div><div id="calendarPdfHost" class="calendar-pdf-host" hidden></div></div>
         </div>
       </section>
@@ -510,6 +510,8 @@ function escapeHtml(value){
 let yearPopoverEl = null;
 let yearLongPressTimer = null;
 let yearActiveCell = null;
+let yearPopoverPinnedByTouch = false;
+let yearPopoverDismissBound = false;
 
 function ensureYearPopover(){
   if(yearPopoverEl) return yearPopoverEl;
@@ -517,6 +519,18 @@ function ensureYearPopover(){
   yearPopoverEl.className = "year-popover";
   yearPopoverEl.setAttribute("role", "tooltip");
   document.body.appendChild(yearPopoverEl);
+  if(!yearPopoverDismissBound){
+    yearPopoverDismissBound = true;
+    document.addEventListener("pointerdown", e => {
+      if(!yearActiveCell) return;
+      if(yearActiveCell.contains(e.target) || yearPopoverEl?.contains(e.target)) return;
+      hideYearPopover();
+    }, true);
+    document.addEventListener("keydown", e => {
+      if(e.key === "Escape" && yearActiveCell) hideYearPopover();
+    });
+    window.addEventListener("scroll", () => { if(yearActiveCell) hideYearPopover(); }, { passive: true });
+  }
   return yearPopoverEl;
 }
 
@@ -559,6 +573,7 @@ function showYearPopover(cell, date, events, status){
 
 function hideYearPopover(){
   clearTimeout(yearLongPressTimer);
+  yearPopoverPinnedByTouch = false;
   if(yearActiveCell){
     yearActiveCell.classList.remove("event-popover-active");
     yearActiveCell = null;
@@ -578,18 +593,27 @@ function bindYearDayPopover(cell, date, events, status){
   if(!events.length && !status) return;
   cell.tabIndex = 0;
   cell.setAttribute("aria-label", describeYearDay(date, events, status));
-  cell.addEventListener("mouseenter", () => showYearPopover(cell, date, events, status));
-  cell.addEventListener("mouseleave", hideYearPopover);
-  cell.addEventListener("focus", () => showYearPopover(cell, date, events, status));
-  cell.addEventListener("blur", hideYearPopover);
-  cell.addEventListener("pointerdown", () => {
-    clearTimeout(yearLongPressTimer);
-    yearLongPressTimer = setTimeout(() => showYearPopover(cell, date, events, status), 420);
+  cell.addEventListener("pointerenter", e => {
+    if(e.pointerType === "touch") return;
+    yearPopoverPinnedByTouch = false;
+    showYearPopover(cell, date, events, status);
   });
-  cell.addEventListener("pointerup", hideYearPopover);
-  cell.addEventListener("pointercancel", hideYearPopover);
-  cell.addEventListener("pointerleave", () => {
-    clearTimeout(yearLongPressTimer);
+  cell.addEventListener("pointerleave", e => {
+    if(e.pointerType === "touch" || yearPopoverPinnedByTouch) return;
+    hideYearPopover();
+  });
+  cell.addEventListener("focus", () => showYearPopover(cell, date, events, status));
+  cell.addEventListener("blur", () => {
+    if(!yearPopoverPinnedByTouch) hideYearPopover();
+  });
+  cell.addEventListener("click", e => {
+    if(yearActiveCell === cell && yearPopoverEl?.classList.contains("show")){
+      hideYearPopover();
+    } else {
+      yearPopoverPinnedByTouch = true;
+      showYearPopover(cell, date, events, status);
+    }
+    e.stopPropagation();
   });
 }
 
@@ -919,25 +943,65 @@ function jumpFirstSearchResult(){
   if(ev) focusCalendarEvent(ev.id);
 }
 
+function buildCalendarPdfFallbackCard(viewerHref, rawPdfHref, headingText, bodyText){
+  const card = document.createElement("div");
+  card.className = "calendar-pdf-mobile-fallback";
+  const strong = document.createElement("strong");
+  strong.textContent = headingText;
+  card.append(strong);
+  if(bodyText){
+    const p = document.createElement("p");
+    p.textContent = bodyText;
+    card.append(p);
+  }
+  const actions = document.createElement("div");
+  actions.className = "calendar-pdf-mobile-actions";
+  const viewBtn = document.createElement("a");
+  viewBtn.className = "primary-btn";
+  viewBtn.href = viewerHref;
+  viewBtn.textContent = "Abrir no Visualizador do HUB";
+  const dlBtn = document.createElement("a");
+  dlBtn.className = "ghost-btn";
+  dlBtn.href = rawPdfHref;
+  dlBtn.setAttribute("download", "");
+  dlBtn.textContent = "Baixar PDF oficial";
+  actions.append(viewBtn, dlBtn);
+  card.append(actions);
+  return card;
+}
+
 function ensureCalendarPdfLoaded(){
   const host = document.getElementById("calendarPdfHost");
   const placeholder = document.getElementById("calendarPdfPlaceholder");
   if(!host) return;
   if(host.dataset.loaded !== "true"){
-    const src = new URL("docs/calendario-academico-ifba-vca-2027.pdf#page=1&zoom=page-width&toolbar=1&navpanes=0", document.baseURI).href;
-    const object = document.createElement("object");
-    object.type = "application/pdf";
-    object.data = src;
-    object.className = "calendar-pdf-object";
-    object.setAttribute("aria-label", "Calendário Acadêmico IFBA Vitória da Conquista 2027");
-    const frame = document.createElement("iframe");
-    frame.src = src;
-    frame.className = "calendar-pdf-fallback";
-    frame.title = "Calendário Acadêmico IFBA Vitória da Conquista 2027";
-    frame.loading = "eager";
-    object.append(frame);
-    host.replaceChildren(object);
-    host.dataset.loaded = "true";
+    const viewerHref = new URL("../../document-viewer.html?file=apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf&title=Calend%C3%A1rio%20Acad%C3%AAmico%202027", document.baseURI).href;
+    const rawPdfHref = new URL("docs/calendario-academico-ifba-vca-2027.pdf", document.baseURI).href;
+    const isMobileLike = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    if(isMobileLike){
+      host.replaceChildren(buildCalendarPdfFallbackCard(
+        viewerHref,
+        rawPdfHref,
+        "Visualização otimizada para celular",
+        "Navegadores móveis não exibem PDFs embutidos com confiabilidade. Abra o Calendário 2027 no Visualizador integrado do HUB (funciona offline) ou baixe o arquivo oficial."
+      ));
+      host.dataset.loaded = "true";
+    } else {
+      const src = new URL("docs/calendario-academico-ifba-vca-2027.pdf#page=1&zoom=page-width&toolbar=1&navpanes=0", document.baseURI).href;
+      const object = document.createElement("object");
+      object.type = "application/pdf";
+      object.data = src;
+      object.className = "calendar-pdf-object";
+      object.setAttribute("aria-label", "Calendário Acadêmico IFBA Vitória da Conquista 2027");
+      object.append(buildCalendarPdfFallbackCard(
+        viewerHref,
+        rawPdfHref,
+        "Seu navegador não exibiu o PDF embutido.",
+        ""
+      ));
+      host.replaceChildren(object);
+      host.dataset.loaded = "true";
+    }
   }
   host.hidden = false;
   if(placeholder){ placeholder.hidden = true; placeholder.style.display = "none"; }
@@ -1107,9 +1171,16 @@ function bindEvents(){
     safeSavePrefs();
     renderAll();
   });
-  document.getElementById("todayMonthBtn").addEventListener("click", () => {
+  const todayMonthBtn = document.getElementById("todayMonthBtn");
+  if(getToday().getFullYear() < 2027){
+    todayMonthBtn.textContent = "Início 2027.1";
+    todayMonthBtn.title = "Ir para o início do semestre 2027.1 (março/2027)";
+  }
+  todayMonthBtn.addEventListener("click", () => {
     const t = getToday();
-    state.calendarDate = new Date(t.getFullYear(), t.getMonth(), 1);
+    state.calendarDate = t.getFullYear() < 2027
+      ? new Date(2027, 2, 1)
+      : (t.getFullYear() > 2027 ? new Date(2027, 11, 1) : new Date(t.getFullYear(), t.getMonth(), 1));
     safeSavePrefs();
     renderAll();
   });
@@ -1160,12 +1231,12 @@ try {
 }
 
 </script>
-<script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.696921cd13c4.js"></script>
+<script defer src="../../assets/build/data.05673fbcbb62.js"></script>
+<script defer src="../../assets/build/design-system.c5a231ee142d.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
-  <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
-  <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>
-  <script defer src="../../sidebar/hub-search.js?v=19d7d343"></script>
-  <script defer src="../../sidebar/hub-network.js?v=9d981aa1"></script>
+  <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
+  <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
+  <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>
 </body>
 </html>

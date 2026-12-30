@@ -190,16 +190,18 @@
     selectedChip = "";
     const dlg = buildDialog();
     const itemInput = dlg.querySelector("#hubReportItem");
+    const descInput = dlg.querySelector("#hubReportDesc");
     const status = dlg.querySelector("#hubReportStatus");
     const ctxLine = dlg.querySelector("#hubReportCtxLine");
     const wa = dlg.querySelector("#hubReportWaFallback");
     dlg.querySelectorAll("[data-reason-chip]").forEach(b => { b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); });
     if (status) { status.textContent = ""; status.dataset.tone = ""; }
+    if (descInput) descInput.value = "";
     if (itemInput) {
       const label = extra?.itemLabel || extra?.title || document.title || "";
-      if (label) {
-        itemInput.value = String(label).replace(/\s*[—·-]\s*IFBA.*$/i, "").trim().slice(0, 80);
-      }
+      itemInput.value = label
+        ? String(label).replace(/\s*[—·-]\s*IFBA.*$/i, "").trim().slice(0, 80)
+        : "";
     }
     if (ctxLine) {
       const dv = currentDataVersion();

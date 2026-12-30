@@ -62,7 +62,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="assets/build/hub-ui.a61c4f37a242.css" />
   <link rel="stylesheet" href="assets/build/styles.42c0c2d77f40.css" />
-  <link rel="stylesheet" href="sidebar/sidebar.css?v=dca6db81" />
+  <link rel="stylesheet" href="sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body class="hub-home-page">
   <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
@@ -113,10 +113,10 @@
         </div>
       </div>
       <div class="hub-source-bar-links">
-        <a class="hub-source-chip" href="apps/assistente/" target="_blank" rel="noopener noreferrer" title="Assistente do HUB">Assistente</a>
-        <a class="hub-source-chip" href="apps/grade/" target="_blank" rel="noopener noreferrer">Montador de Grade</a>
-        <a class="hub-source-chip" href="apps/protocolos/" target="_blank" rel="noopener noreferrer">Protocolos</a>
-        <a class="hub-source-chip" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário 2027</a>
+        <a class="hub-source-chip" href="apps/assistente/" title="Assistente do HUB">Assistente</a>
+        <a class="hub-source-chip" href="apps/grade/">Montador de Grade</a>
+        <a class="hub-source-chip" href="apps/protocolos/">Protocolos</a>
+        <a class="hub-source-chip" href="apps/calendario/">Calendário 2027</a>
         <a class="hub-source-chip" href="https://ifbaedubr-my.sharepoint.com/:x:/g/personal/rodrigobonfim_ifba_edu_br/cQrc5EAKSjEqTohwO5S8ToSiEgUD14pGiVmOs8YInZq8QwJQdQ?rtime=zEjXM4Bc30g" target="_blank" rel="noopener noreferrer">Horários 2027.1 ↗</a>
       </div>
     </div>
@@ -413,7 +413,7 @@
               </label>
             </div>
             <div class="result-box result-neutral" id="homeCapResult" aria-live="polite">Preencha CRE, ND, RPF e NS para calcular seu CAP.</div>
-            <p class="calc-note">Dica: use o <a href="apps/grade/" target="_blank" rel="noopener noreferrer">Montador de Grade BSI</a> para montar toda a sua semana 2027.1 sem choques.</p>
+            <p class="calc-note">Dica: use o <a href="apps/grade/">Montador de Grade BSI</a> para montar toda a sua semana 2027.1 sem choques.</p>
           </article>
           <article class="tool-card attendance-tracker-card" id="attendanceTrackerCard">
             <div class="attendance-tracker-head">
@@ -523,15 +523,6 @@
     </form>
   </dialog>
 
-  <dialog id="commandPaletteDialog" class="command-palette-dialog" aria-labelledby="commandPaletteTitle">
-    <div class="command-palette-card">
-      <header><div><p class="eyebrow">Acesso rápido</p><h2 id="commandPaletteTitle">Paleta de comandos</h2></div><button type="button" class="command-palette-close" aria-label="Fechar">×</button></header>
-      <label class="command-palette-search"><span aria-hidden="true">⌕</span><input id="commandPaletteInput" type="search" autocomplete="off" placeholder="Buscar documento, app, link ou ação..." /></label>
-      <div id="commandPaletteResults" class="command-palette-results" role="listbox" aria-live="polite"></div>
-      <footer><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> fechar</span></footer>
-    </div>
-  </dialog>
-
   <div id="previewModal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
     <div class="modal-backdrop" data-close-modal></div>
     <article class="modal-card paperless-modal">
@@ -542,7 +533,7 @@
 
   <footer class="footer hub-inst-footer">
     <span><strong>IFBA · Campus Vitória da Conquista</strong> · Bacharelado em Sistemas de Informação</span>
-    <span>HUB SI · v0.6.2 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
+    <span>HUB SI · v0.7.0 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
     <nav class="hub-footer-nav" aria-label="Ferramentas do HUB SI">
       <a href="apps/assistente/">Assistente BSI</a>
       <a href="apps/grade/">Montador de Grade 2027.1</a>
@@ -555,14 +546,14 @@
     </nav>
   </footer>
 
-  <script defer src="assets/build/data.de558fae8067.js"></script>
+  <script defer src="assets/build/data.05673fbcbb62.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
-  <script defer src="assets/build/design-system.696921cd13c4.js"></script>
-  <script defer src="assets/build/app.9cb8bc81f4ff.js"></script>
+  <script defer src="assets/build/design-system.c5a231ee142d.js"></script>
+  <script defer src="assets/build/app.7cb32b6c70dc.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
-  <script defer src="sidebar/hub-user-state.js?v=9cdfced9"></script>
-  <script defer src="sidebar/sidebar.js?v=a5c5f4f9"></script>
-  <script defer src="sidebar/hub-search.js?v=19d7d343"></script>
-  <script defer src="sidebar/hub-network.js?v=9d981aa1"></script>
+  <script defer src="sidebar/hub-user-state.js?v=bb3a31a8"></script>
+  <script defer src="sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="sidebar/hub-search.js?v=90b19934"></script>
+  <script defer src="sidebar/hub-network.js?v=a47a5475"></script>
 </body>
 </html>

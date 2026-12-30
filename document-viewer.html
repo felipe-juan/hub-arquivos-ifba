@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://felipe-juan.github.io/hub-arquivos-ifba/document-viewer.html" />
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
@@ -36,11 +36,10 @@
   <!-- /HUB_PARTIAL:HEAD_ICONS_THEME -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="assets/build/document-viewer.343ae12a4c2c.css" />
+  <link rel="stylesheet" href="assets/build/document-viewer.1c8d127a04f1.css" />
   <style>.viewer{height:100vh;height:100dvh;min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.viewer.continuous-mode .stage{display:block;overflow:auto;touch-action:pan-y pinch-zoom;scroll-behavior:smooth}</style>
 </head>
 <body>
@@ -55,7 +54,7 @@
         <label><span class="sr-only">Página</span><input id="pageNumber" class="page-input" type="number" min="1" value="1" inputmode="numeric" aria-label="Número da página" /></label>
         <span id="pageCount" class="page-count" aria-live="polite">/ —</span>
         <button id="nextPage" type="button" aria-label="Próxima página">→</button>
-        <button id="zoomOut" class="zoom-secondary" type="button" aria-label="Diminuir zoom">−</button>
+        <button id="zoomOut" type="button" aria-label="Diminuir zoom">−</button>
         <button id="zoomReset" class="zoom-secondary" type="button" aria-label="Zoom 100%" title="Restaurar zoom para 100%">100%</button>
         <button id="fitPage" type="button" aria-label="Ajustar à largura">↔</button>
         <button id="viewMode" class="view-mode-toggle" type="button" aria-pressed="false" aria-label="Exibir todas as páginas em uma coluna"><span class="mode-label">Contínuo</span><span aria-hidden="true">☷</span></button>
@@ -77,7 +76,7 @@
     <div id="matchNote" class="match-note" hidden></div>
     <div id="gestureHelp" class="gesture-help" aria-hidden="true">Deslize para mudar de página · toque duas vezes para ampliar</div>
   </main>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" referrerpolicy="no-referrer"></script>
+  <script src="assets/vendor/pdfjs/pdf.min.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1087,6 +1086,8 @@
           entry.canvas.height = 0;
           entry.highlightLayer.replaceChildren();
           entry.textLayer.replaceChildren();
+          entry.shell.querySelector(".continuous-page-error")?.remove();
+          delete entry.shell.dataset.renderError;
           entry.skeleton.hidden = false;
           entry.shell.style.aspectRatio = "1 / 1.414";
         }
@@ -1160,9 +1161,38 @@
         }
       }
 
+      function showContinuousPageError(entry, error) {
+        entry.shell.querySelector(".continuous-page-error")?.remove();
+        entry.skeleton.hidden = true;
+        entry.canvas.hidden = true;
+        entry.shell.dataset.renderError = "true";
+        const box = document.createElement("div");
+        box.className = "continuous-page-error";
+        box.setAttribute("role", "alert");
+        const heading = document.createElement("strong");
+        heading.textContent = `Não foi possível exibir a página ${entry.number}.`;
+        const detail = document.createElement("span");
+        detail.textContent = String(error?.message || "Falha ao renderizar esta página.");
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "continuous-page-retry";
+        retryBtn.textContent = "Tentar novamente";
+        retryBtn.addEventListener("click", () => {
+          delete entry.shell.dataset.renderError;
+          box.remove();
+          entry.renderedKey = "";
+          entry.skeleton.hidden = false;
+          scheduleContinuousPage(entry.number, true);
+        });
+        box.append(heading, detail, retryBtn);
+        entry.shell.append(box);
+      }
+
       async function renderContinuousPage(entry) {
         if (!pdf || viewMode !== "continuous") return;
         entry.queued = false;
+        entry.shell.querySelector(".continuous-page-error")?.remove();
+        delete entry.shell.dataset.renderError;
         const generation = continuousGeneration;
         entry.generation = generation;
         try {
@@ -1230,8 +1260,7 @@
           markContinuousRendered(entry.number);
         } catch (error) {
           if (error?.name !== "RenderingCancelledException" && viewMode === "continuous") {
-            entry.skeleton.hidden = true;
-            entry.shell.dataset.renderError = "true";
+            showContinuousPageError(entry, error);
             console.warn(`Não foi possível renderizar a página ${entry.number}:`, error);
           }
         }
@@ -1438,7 +1467,7 @@
         if (!ctx) return showError("O navegador não disponibilizou o contexto gráfico necessário para exibir o PDF.");
         if (!window.pdfjsLib) return showError("O componente de leitura de PDF não carregou.");
         try {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("assets/vendor/pdfjs/pdf.worker.min.js", location.href).href;
           pdfLoadingTask = pdfjsLib.getDocument(file);
           pdf = await pdfLoadingTask.promise;
           page = clamp(page, 1, pdf.numPages);
@@ -1462,24 +1491,31 @@
       document.getElementById("fitPage").addEventListener("click", fitWidth);
       viewModeButton.addEventListener("click", () => setViewMode(viewMode === "continuous" ? "page" : "continuous"));
 
-      pageInput.addEventListener("change", () => {
-        const target = Number(pageInput.value) || 1;
+      let suppressNextPageChange = false;
+      function goToInputPage() {
+        const total = pdf?.numPages || 1;
+        const target = clamp(Math.round(Number(pageInput.value) || 1), 1, total);
+        pageInput.value = String(target);
+        if (target === page) return;
         firstHighlightScroll = true;
         if (viewMode === "continuous") scrollToContinuousPage(target);
         else { page = target; render(); }
+      }
+      pageInput.addEventListener("change", () => {
+        if (suppressNextPageChange) { suppressNextPageChange = false; return; }
+        goToInputPage();
       });
       pageInput.addEventListener("keydown", event => {
         if (event.key !== "Enter") return;
         event.preventDefault();
-        const target = Number(pageInput.value) || 1;
-        firstHighlightScroll = true;
-        if (viewMode === "continuous") scrollToContinuousPage(target);
-        else { page = target; render(); }
+        suppressNextPageChange = true;
+        goToInputPage();
         pageInput.blur();
+        window.setTimeout(() => { suppressNextPageChange = false; }, 0);
       });
 
       document.addEventListener("keydown", event => {
-        if (event.target.matches("input,textarea,select")) return;
+        if (event.target?.closest?.("input,textarea,select,[contenteditable]")) return;
         if (event.key === "ArrowLeft") changePage(-1);
         if (event.key === "ArrowRight") changePage(1);
         if (event.key === "+") zoomBy(.18);
@@ -1489,7 +1525,8 @@
 
       // HUB_PDF_INTERACTION_V3
       document.addEventListener("keydown", event => {
-        if (event.target?.matches?.("input,textarea,select")) return;
+        if (event.target?.closest?.("input,textarea,select,[contenteditable]")) return;
+        const isInteractiveTarget = Boolean(event.target?.closest?.("button,a[href],[role='button'],summary"));
         const viewportStep = Math.max(180, stage.clientHeight * .88);
         if (event.key === "Home") {
           event.preventDefault();
@@ -1504,13 +1541,13 @@
           else { page = last; render(); }
           return;
         }
-        if (event.key === "PageDown" || (event.key === " " && !event.shiftKey)) {
+        if (event.key === "PageDown" || (event.key === " " && !event.shiftKey && !isInteractiveTarget)) {
           event.preventDefault();
           if (viewMode === "continuous") stage.scrollBy({ top: viewportStep, behavior: "smooth" });
           else changePage(1);
           return;
         }
-        if (event.key === "PageUp" || (event.key === " " && event.shiftKey)) {
+        if (event.key === "PageUp" || (event.key === " " && event.shiftKey && !isInteractiveTarget)) {
           event.preventDefault();
           if (viewMode === "continuous") stage.scrollBy({ top: -viewportStep, behavior: "smooth" });
           else changePage(-1);

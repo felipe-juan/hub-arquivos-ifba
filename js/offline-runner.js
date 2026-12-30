@@ -239,7 +239,7 @@
           : '<button type="button" class="hub-button hub-button--ghost hub-button--sm" data-runner-close>Fechar (Esc)</button>') +
       '</div>' +
       '<div class="hub-runner-canvas-wrap">' +
-        `<canvas class="hub-runner-canvas" width="${LOGICAL_W}" height="${LOGICAL_H}" aria-label="Jogo F-Runner do HUB IFBA"></canvas>` +
+        `<canvas class="hub-runner-canvas" tabindex="0" width="${LOGICAL_W}" height="${LOGICAL_H}" aria-label="Jogo F-Runner do HUB IFBA"></canvas>` +
       '</div>' +
       '<div class="hub-runner-touch">' +
         '<button type="button" data-touch-duck>↓ Abaixar</button>' +
@@ -811,11 +811,37 @@
       rafId = requestAnimationFrame(step);
     }
 
+    const getModalFocusable = () => {
+      if (typeof wrap.querySelectorAll !== 'function') return [];
+      return [...wrap.querySelectorAll('button:not([disabled]), canvas[tabindex], a[href], [tabindex]:not([tabindex="-1"])')];
+    };
+
     const onKeyDown = event => {
       if (event.key === 'Escape' && !inline) {
         event.preventDefault();
         onClose?.();
         return;
+      }
+      if (event.key === 'Tab' && !inline) {
+        const focusable = getModalFocusable();
+        if (focusable.length) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus?.();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus?.();
+          }
+        }
+        return;
+      }
+      if (event.target?.closest?.('input, textarea, select, [contenteditable]')) return;
+      if (inline) {
+        const activeInWrap = Boolean(wrap.contains?.(document.activeElement) || wrap.contains?.(event.target));
+        if (status !== 'running' && !activeInWrap) return;
+        if (!activeInWrap && event.target?.closest?.('button, a[href], summary, [role="button"]')) return;
       }
       if (event.code === 'Space' || event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W') {
         event.preventDefault();

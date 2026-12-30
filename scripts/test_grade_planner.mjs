@@ -105,11 +105,27 @@ assert.equal(budAcex3.maxAbsenceMeetings, 11, 'ACEX III (75h em blocos de 2h) de
 const cap = core.computeCAP({ cre: 8.5, nd: 12, rpf: 1, ns: 3 });
 assert.equal(cap.cap, 99);
 
-// 8. Export text & RFC 5545 .ics
-const ics = core.generateScheduleICS([acex1, lp2], { period: '2027.1', semesterStart: '2027-02-15', semesterEnd: '2027-07-07' });
+// 8. Export text, RFC 5545 .ics (DTSTAMP, VTIMEZONE, UTC Z UNTIL) & F4 Unified Semester 2027.1 .ics (48h VALARM)
+const ics = core.generateScheduleICS([acex1, lp2], { period: '2027.1', semesterStart: '2027-02-15', semesterEnd: '2027-07-07', dtstamp: '20270201T120000Z' });
 assert.ok(ics.includes('BEGIN:VCALENDAR') && ics.includes('END:VCALENDAR'));
-assert.ok(ics.includes('RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20270707T235959'));
+assert.ok(ics.includes('BEGIN:VTIMEZONE') && ics.includes('TZID:America/Bahia') && ics.includes('END:VTIMEZONE'), 'ICS must include VTIMEZONE for America/Bahia');
+assert.ok(ics.includes('DTSTAMP:20270201T120000Z'), 'Every VEVENT must carry RFC 5545 DTSTAMP');
+assert.ok(ics.includes('RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20270708T025959Z'), 'UNTIL must be UTC Z format for RFC 5545 compliance');
 assert.ok(ics.includes('TZID=America/Bahia'));
+
+const unifiedIcs = core.generateUnifiedSemesterICS([acex1, lp2], {
+  period: '2027.1',
+  semesterStart: '2027-03-01',
+  semesterEnd: '2027-07-14',
+  calendar2027: academic.calendar2027,
+  dtstamp: '20270201T120000Z',
+});
+assert.ok(unifiedIcs.includes('BEGIN:VTIMEZONE') && unifiedIcs.includes('DTSTAMP:20270201T120000Z'));
+assert.ok(unifiedIcs.includes('RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20270715T025959Z'), 'Unified ICS must include weekly classes until 2027-07-14 Bahia EOD');
+assert.ok(unifiedIcs.includes('Renovação de Matrícula 2027.1'), 'Unified ICS must include enrollment renewal deadline');
+assert.ok(unifiedIcs.includes('DTSTART;VALUE=DATE:20270331'), 'Unified ICS must include 25% withdrawal / ACP deadline');
+assert.ok(unifiedIcs.includes('DTSTART;VALUE=DATE:20270715'), 'Unified ICS must include 2027.1 final exams period');
+assert.ok(unifiedIcs.includes('BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-P2D'), 'Unified ICS deadlines must include 48h VALARM reminders');
 
 const txt = core.formatScheduleText([acex1], '2027.1');
 assert.ok(txt.includes('QUARTA') && txt.includes('QUINTA') && txt.includes('EXT25'));

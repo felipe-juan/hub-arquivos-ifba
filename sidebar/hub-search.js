@@ -32,6 +32,8 @@
   let overlayInput = null;
   let resultsRoot = null;
   let currentQuery = '';
+  let activeResultIndex = -1;
+  let previousFocus = null;
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -364,6 +366,8 @@
     const q = String(query || '').trim();
     currentQuery = q;
     if (!q) {
+      activeResultIndex = -1;
+      overlayInput?.removeAttribute?.('aria-activedescendant');
       resultsRoot.innerHTML = `<div class="hub-search-empty hub-search-intro"><strong>Encontre qualquer coisa no HUB</strong><p>Digite o nome de um documento, app, professor, disciplina ou serviço.</p><span>Exemplos: cálculo, PPC, calendário, trancamento, Allan.</span></div>`;
       return;
     }
@@ -386,13 +390,74 @@
       : '';
     if (easter && !sections.length) {
       resultsRoot.innerHTML = `${easterMarkup}`;
+      syncActiveResult(0);
       return;
     }
     if (!sections.length) {
       resultsRoot.innerHTML = `<div class="hub-search-empty"><strong>Não encontrei “${escapeHtml(q)}”.</strong>${suggestion ? `<button type="button" data-search-suggestion="${escapeHtml(suggestion)}">Você quis dizer <b>“${escapeHtml(suggestion)}”</b>?</button>` : '<p>Tente uma palavra mais curta, o nome da disciplina ou o tipo do documento.</p>'}</div>${ask}`;
+      syncActiveResult(0);
       return;
     }
     resultsRoot.innerHTML = `${easterMarkup}${suggestionMarkup}<div class="hub-search-groups">${sections.join('')}</div>${ask}`;
+    syncActiveResult(0);
+  }
+
+  function getSelectableResults() {
+    if (!resultsRoot || typeof resultsRoot.querySelectorAll !== 'function') return [];
+    return [...resultsRoot.querySelectorAll('.hub-search-result')];
+  }
+
+  function syncActiveResult(nextIndex, { scroll = false } = {}) {
+    const items = getSelectableResults();
+    if (!items.length) {
+      activeResultIndex = -1;
+      overlayInput?.removeAttribute?.('aria-activedescendant');
+      return null;
+    }
+    const clamped = ((nextIndex % items.length) + items.length) % items.length;
+    activeResultIndex = clamped;
+    items.forEach((el, idx) => {
+      if (!el.id) el.id = `hub-search-option-${idx}`;
+      const selected = idx === clamped;
+      el.classList?.toggle?.('is-active', selected);
+      el.setAttribute?.('aria-selected', selected ? 'true' : 'false');
+    });
+    const active = items[clamped];
+    if (active?.id) overlayInput?.setAttribute?.('aria-activedescendant', active.id);
+    if (scroll && typeof active?.scrollIntoView === 'function') {
+      try { active.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+    }
+    return active;
+  }
+
+  function activateResult(el) {
+    if (!el) return false;
+    const easterId = el.dataset?.easterTrigger || el.getAttribute?.('data-easter-trigger') || '';
+    if (easterId) {
+      currentQuery = '';
+      if (overlayInput) overlayInput.value = '';
+      close({ restoreFocus: false });
+      window.HUB_EASTER_EGGS?.launch?.(easterId);
+      return true;
+    }
+    if (typeof el.click === 'function') {
+      el.click();
+      close({ restoreFocus: false });
+      return true;
+    }
+    if (el.href) {
+      close({ restoreFocus: false });
+      location.assign(el.href);
+      return true;
+    }
+    return false;
+  }
+
+  function getFocusableInPanel() {
+    const panel = overlay?.querySelector?.('.hub-search-panel');
+    if (!panel || typeof panel.querySelectorAll !== 'function') return [];
+    return [...panel.querySelectorAll('input:not([disabled]), button:not([disabled]):not([hidden]), a[href], [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.hidden && el.offsetParent !== null);
   }
 
   function ensureOverlay() {
@@ -402,23 +467,58 @@
     overlay.className = 'hub-global-search';
     overlay.hidden = true;
     overlay.innerHTML = `<div class="hub-search-backdrop" data-search-close></div><section class="hub-search-panel" role="dialog" aria-modal="true" aria-label="Busca no HUB">
-      <header class="hub-search-header"><span aria-hidden="true">${iconSvg('search', 16)}</span><input id="hubGlobalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar documentos, apps, professores, disciplinas e links" aria-label="Buscar no HUB"><button type="button" data-search-close aria-label="Fechar busca">×</button></header>
+      <header class="hub-search-header"><span aria-hidden="true">${iconSvg('search', 16)}</span><input id="hubGlobalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar documentos, apps, professores, disciplinas e links" aria-label="Buscar no HUB" aria-controls="hubGlobalSearchResults"><button type="button" data-search-close aria-label="Fechar busca">×</button></header>
       <div id="hubGlobalSearchResults" class="hub-search-results" aria-live="polite"></div>
-      <footer><span>Busca local e tolerante a erros</span><kbd>Esc</kbd><span>fecha</span></footer>
+      <footer><span>↑↓ navegar · Enter abrir ·</span><kbd>Esc</kbd><span>fecha</span></footer>
     </section>`;
     document.body.append(overlay);
     overlayInput = overlay.querySelector('#hubGlobalSearchInput');
     resultsRoot = overlay.querySelector('#hubGlobalSearchResults');
     overlayInput.addEventListener('input', () => render(overlayInput.value));
     overlayInput.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') {
+        const items = getSelectableResults();
+        if (!items.length) return;
+        event.preventDefault();
+        syncActiveResult(activeResultIndex < 0 ? 0 : activeResultIndex + 1, { scroll: true });
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        const items = getSelectableResults();
+        if (!items.length) return;
+        event.preventDefault();
+        syncActiveResult(activeResultIndex <= 0 ? items.length - 1 : activeResultIndex - 1, { scroll: true });
+        return;
+      }
       if (event.key !== 'Enter') return;
+      const items = getSelectableResults();
+      const active = activeResultIndex >= 0 && activeResultIndex < items.length ? items[activeResultIndex] : items[0];
+      if (active) {
+        event.preventDefault();
+        activateResult(active);
+        return;
+      }
       const easter = window.HUB_EASTER_EGGS?.match?.(overlayInput.value);
       if (easter) {
         event.preventDefault();
         currentQuery = '';
         overlayInput.value = '';
-        close();
+        close({ restoreFocus: false });
         window.HUB_EASTER_EGGS.launch(easter.id);
+      }
+    });
+    overlay.addEventListener('keydown', event => {
+      if (event.key !== 'Tab' || overlay.hidden) return;
+      const focusable = getFocusableInPanel();
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     });
     overlay.addEventListener('click', event => {
@@ -427,7 +527,7 @@
         const id = easterBtn.dataset.easterTrigger || '';
         currentQuery = '';
         overlayInput.value = '';
-        close();
+        close({ restoreFocus: false });
         window.HUB_EASTER_EGGS?.launch?.(id);
         return;
       }
@@ -438,28 +538,44 @@
         overlayInput.focus();
         return;
       }
+      const resultLink = event.target.closest('a.hub-search-result');
+      if (resultLink) {
+        close({ restoreFocus: false });
+        return;
+      }
       if (event.target.closest('[data-search-close]')) close();
     });
     return overlay;
   }
 
   async function open(initial = '') {
+    const wasHidden = !overlay || overlay.hidden;
+    if (wasHidden) {
+      const current = document.activeElement;
+      if (current && current !== document.body && current !== overlayInput) previousFocus = current;
+    }
     ensureOverlay();
     overlay.hidden = false;
     document.body.classList.add('hub-search-open');
     overlayInput.value = String(initial || '').trim();
+    activeResultIndex = -1;
     resultsRoot.innerHTML = '<div class="hub-search-loading">Carregando busca local…</div>';
     await loadIndex();
     render(overlayInput.value);
     requestAnimationFrame(() => { overlayInput.focus({ preventScroll: true }); overlayInput.setSelectionRange(overlayInput.value.length, overlayInput.value.length); });
   }
 
-  function close() {
+  function close({ restoreFocus = true } = {}) {
     if (!overlay) return;
     overlay.hidden = true;
     document.body.classList.remove('hub-search-open');
     const sidebarInput = document.getElementById('sidebarSearchInput');
     if (sidebarInput) sidebarInput.value = currentQuery;
+    const target = previousFocus;
+    previousFocus = null;
+    if (restoreFocus && target && target.isConnected && typeof target.focus === 'function') {
+      try { target.focus({ preventScroll: true }); } catch (_) {}
+    }
   }
 
   function bindSidebar() {
@@ -470,11 +586,18 @@
     form.dataset.hubSearchBound = '1';
     const trigger = event => { event?.preventDefault?.(); event?.stopImmediatePropagation?.(); open(input.value); };
     form.addEventListener('submit', trigger, true);
-    input.addEventListener('focus', trigger, { once: false });
     input.addEventListener('pointerdown', event => { if (document.activeElement !== input) { event.preventDefault(); trigger(event); } }, true);
-    // Também cobre ativação sintética/acessível (element.click(), leitores de tela e labels).
-    // Evita reabrir quando pointerdown/focus já exibiram o overlay.
+    // Também cobre ativação sintética/acessível (element.click(), leitores de tela e labels),
+    // além de digitação ou seta para baixo sem sequestrar foco via Tab.
     input.addEventListener('click', event => { if (!overlay || overlay.hidden) trigger(event); }, true);
+    input.addEventListener('input', () => {
+      if (input.value.trim() && (!overlay || overlay.hidden)) open(input.value);
+    });
+    input.addEventListener('keydown', event => {
+      if ((event.key === 'ArrowDown' || event.key === 'Enter') && (!overlay || overlay.hidden)) {
+        trigger(event);
+      }
+    });
     button?.addEventListener('click', trigger, true);
   }
 

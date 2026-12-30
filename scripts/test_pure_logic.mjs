@@ -563,7 +563,54 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.ok(postFbMatch && postFbMatch[0].includes('sessionId:'), 'postFeedbackPayload must include sessionId');
 }
 
-// 12. Canonical VERSION SSOT synchronization
+// 12. Batch 2 regressions: Barema canonical PDF ordering (B11), Catalog metadata Regulamento/date, U3 registry/recents
+{
+  // B11: Barema canonical PDF sorting by categoryOrder -> sourceRow -> number
+  const baremaHtml = fs.readFileSync(path.join(ROOT, 'apps/barema/index.html'), 'utf8');
+  const sortMatch = baremaHtml.match(/function compareBaremaEntries\([^\n]+/);
+  assert.ok(sortMatch, 'compareBaremaEntries must exist in apps/barema/index.html');
+  const baremaSb = {
+    categoryOrder: ['Atividades de Ensino', 'Atividades de Pesquisa', 'Atividades de Extensão'],
+  };
+  vm.createContext(baremaSb);
+  vm.runInContext(`${sortMatch[0]}; globalThis.__cmp = compareBaremaEntries;`, baremaSb);
+  const unsorted = [
+    { item: { id: 'c1', category: 'Atividades de Extensão', sourceRow: 22, number: 9, title: 'C' } },
+    { item: { id: 'a2', category: 'Atividades de Ensino', sourceRow: 12, number: 4, title: 'A2' } },
+    { item: { id: 'a1', category: 'Atividades de Ensino', sourceRow: 5, number: 2, title: 'A1' } },
+    { item: { id: 'b1', category: 'Atividades de Pesquisa', sourceRow: 14, number: 5, title: 'B' } },
+  ];
+  const sortedTitles = unsorted.slice().sort(baremaSb.__cmp).map(e => e.item.title);
+  assert.deepEqual(sortedTitles, ['A1', 'A2', 'B', 'C'], 'Barema PDF entries must sort strictly by canonical categoryOrder & sourceRow');
+
+  // Catalog metadata: all 7 docs in 03_regulamentos_do_curso/ must have documentType === "Regulamento" + canonical date coverage
+  const manSummary = JSON.parse(fs.readFileSync(path.join(ROOT, 'documents/manifest-summary.json'), 'utf8'));
+  const regDocs = (manSummary.documents || []).filter(d => String(d.pdfUrl || '').includes('03_regulamentos_do_curso/'));
+  assert.equal(regDocs.length, 7, 'Must have 7 documents in 03_regulamentos_do_curso/');
+  for (const d of regDocs) {
+    assert.equal(d.documentType, 'Regulamento', `${d.pdfUrl} must be classified as Regulamento (got ${d.documentType})`);
+    assert.equal(d.kind, 'Regulamento', `${d.pdfUrl} kind must be Regulamento`);
+    assert.match(String(d.date || ''), /^\d{4}-\d{2}-\d{2}$/, `${d.pdfUrl} must have canonical ISO date`);
+  }
+  const datedCount = (manSummary.documents || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || ''))).length;
+  assert.ok(datedCount >= 50, `Expected >= 50/55 documents with canonical date, got ${datedCount}`);
+
+  // U3: registry dedup, same-tab internal apps, mailto without target="_blank", and recent PDF viewer routing
+  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'sidebar/hub-registry.json'), 'utf8'));
+  const linkIds = new Set((reg.links || []).map(l => l.id));
+  for (const dup of ['link-calendario-app', 'link-calculadora-media-app', 'link-barema-app']) {
+    assert.equal(linkIds.has(dup), false, `Duplicated app link ${dup} must be removed from hub-registry.json`);
+  }
+  for (const app of reg.apps || []) {
+    if (app.kind === 'internal') {
+      assert.equal(app.openMode, 'same-tab', `Internal app ${app.id} must open in same-tab`);
+    }
+  }
+  const coordMail = (reg.links || []).find(l => l.id === 'link-email-coordenacao');
+  assert.equal(coordMail?.openMode, 'same-tab', 'mailto: link must use same-tab');
+}
+
+// 13. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
   assert.match(canonicalVer, /^\d+\.\d+\.\d+$/);

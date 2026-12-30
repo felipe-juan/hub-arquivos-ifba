@@ -1292,9 +1292,14 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
 }
 
 .hub-search-result:hover,
-.hub-search-result:focus-visible {
+.hub-search-result:focus-visible,
+.hub-search-result.is-active {
   background: var(--ifba-surface-2);
   outline: none;
+}
+
+.hub-search-result.is-active {
+  box-shadow: inset 3px 0 0 var(--ifba-primary);
 }
 
 .hub-search-result-icon {

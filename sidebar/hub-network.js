@@ -206,8 +206,7 @@
       event.preventDefault();
       caches.match(checkUrl, { ignoreSearch: true }).then(match => {
         if (match) {
-          if (anchor.target === '_blank') window.open(targetUrl.href, '_blank', 'noopener');
-          else location.href = targetUrl.href;
+          location.href = targetUrl.href;
         } else {
           showToast('Documento ainda não salvo offline. Abra-o uma vez com internet para leitura sem conexão.', 'offline', 4800);
         }

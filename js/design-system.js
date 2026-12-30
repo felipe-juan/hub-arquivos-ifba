@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "0.6.2";
+  const HUB_VERSION = "0.7.0";
   const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;
@@ -106,9 +106,9 @@
     roleLabel: (i = {}) => isExt(i) ? "Link externo" : "Ferramenta do HUB",
     targetAttrs: (i = {}, h = "") => {
       const r = String(h || i?.url || i?.href || i?.sourceUrl || "").trim();
-      if (!r || r.startsWith("#")) return "";
+      if (!r || r.startsWith("#") || /^(?:mailto:|tel:)/i.test(r)) return "";
       const nt = i?.openMode === "new-tab" || i?.target === "_blank" || i?.newTab === true;
-      return (/^(?:mailto:|tel:)/i.test(r) && !nt) ? "" : (nt || isExt(i) || /^https?:\/\//i.test(r)) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return (nt || isExt(i) || /^https?:\/\//i.test(r)) ? ' target="_blank" rel="noopener noreferrer"' : "";
     },
     label: (i = {}, o = {}) => String((o?.compact ? i?.shortLabel : "") || i?.label || i?.title || i?.shortLabel || i?.name || "").trim(),
     badge: (i = {}, f = "") => String(i?.badge || i?.category || f || "").trim(),
@@ -304,6 +304,7 @@
     el.dataset.pixelLogoBound = "1";
     let clicks = 0, lastAt = 0, pulseTimer = 0, navTimer = 0;
     el.addEventListener("click", e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (typeof e.button === "number" && e.button !== 0)) return;
       const link = el.closest("a[href]"), now = Date.now();
       clicks = now - lastAt <= 1400 ? clicks + 1 : 1;
       lastAt = now;

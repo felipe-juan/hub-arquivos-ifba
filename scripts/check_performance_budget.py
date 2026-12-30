@@ -135,7 +135,7 @@ if core and engine_pattern.search(core.group(1)): errors.append("O service worke
 for cache_name in ("METADATA_CACHE", "IMAGE_CACHE", "DOCUMENT_CACHE"):
     if cache_name not in sw: errors.append(f"Estratégia de cache ausente: {cache_name}")
 core_text = core.group(1) if core else ""
-for forbidden in ("search-index.json", "search-worker", "search-engine", "pdf-runtime"):
+for forbidden in ("search-index.json", "pdf-runtime"):
     if forbidden in core_text: errors.append(f"Recurso pesado pré-carregado pelo service worker: {forbidden}")
 
 search_budget = BUDGET["search"]

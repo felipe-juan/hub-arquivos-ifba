@@ -10,6 +10,10 @@
 
   const GRADE_DRAFT_KEY = "hubBsiGradeDraftV1";
   const ATTENDANCE_STORAGE_KEY = "hubBsiAttendanceV1";
+  const MEU_BSI_PROFILE_KEY = "hubMeuBsiProfileV1";
+  const MEU_BSI_COMPLETED_KEY = "hubBsiCompletedV1";
+  let refreshAttendanceTracker = null;
+  let prefillHomeCapFromMeuBsi = null;
   const DAY_INDEX_KEYS = ["domingo", "segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado"];
   const DAY_LABELS = {
     "domingo": "Domingo",
@@ -422,8 +426,8 @@
             ${syncHtml}
           </div>
           <div class="hoje-ifba-links">
-            <a class="hoje-ifba-link" href="apps/grade/" target="_blank" rel="noopener noreferrer">Grade ↗</a>
-            <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário ↗</a>
+            <a class="hoje-ifba-link" href="apps/grade/">Grade</a>
+            <a class="hoje-ifba-link" href="apps/calendario/">Calendário</a>
           </div>
         </div>
         <div class="hoje-ifba-body">
@@ -442,8 +446,8 @@
         <div class="hoje-ifba-body">
           ${(deadlineHtml || criticalHtml) ? `<div class="hoje-meta-row hoje-meta-row--compact">${deadlineHtml}${criticalHtml}</div>` : ""}
           <div class="hoje-ifba-links hoje-ifba-actions">
-            <a class="hoje-ifba-link hoje-ifba-link--primary" href="apps/grade/" target="_blank" rel="noopener noreferrer">Montar grade ↗</a>
-            <a class="hoje-ifba-link" href="apps/calendario/" target="_blank" rel="noopener noreferrer">Calendário ↗</a>
+            <a class="hoje-ifba-link hoje-ifba-link--primary" href="apps/grade/">Montar grade</a>
+            <a class="hoje-ifba-link" href="apps/calendario/">Calendário</a>
           </div>
         </div>
       `;
@@ -592,6 +596,11 @@
         ? `${added} disciplina${added === 1 ? "" : "s"} importada${added === 1 ? "" : "s"} da sua grade salva.`
         : "Todas as disciplinas da sua grade já estão na lista.");
     });
+
+    refreshAttendanceTracker = () => {
+      entries = readAttendanceEntries();
+      render();
+    };
 
     render();
   }
@@ -892,8 +901,7 @@
     const calcTabs = document.querySelectorAll("[data-calc-tab]");
     const panelMedia = document.getElementById("calcPanelMedia");
     const panelFaltas = document.getElementById("calcPanelFaltas");
-    calcTabs.forEach(tab => tab.addEventListener("click", () => {
-      const mode = tab.dataset.calcTab;
+    const activateCalcTab = mode => {
       calcTabs.forEach(b => {
         const active = b.dataset.calcTab === mode;
         b.classList.toggle("active", active);
@@ -901,7 +909,14 @@
       });
       if (panelMedia) panelMedia.hidden = mode !== "media";
       if (panelFaltas) panelFaltas.hidden = mode !== "faltas";
-    }));
+    };
+    calcTabs.forEach(tab => tab.addEventListener("click", () => activateCalcTab(tab.dataset.calcTab)));
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get("tab") === "faltas" || location.hash === "#attendanceTrackerCard") {
+        activateCalcTab("faltas");
+      }
+    } catch (_) {}
 
     const chSel = document.getElementById("absenceChSelect");
     const absIn = document.getElementById("absenceUsedInput");
@@ -925,6 +940,36 @@
 
     const capIds = ["homeCapCre", "homeCapNd", "homeCapRpf", "homeCapNs"];
     const capOut = document.getElementById("homeCapResult");
+
+    function readMeuBsiCapDefaults() {
+      let profile = null;
+      if (window.HUB_STORAGE) {
+        profile = window.HUB_STORAGE.getVersioned(MEU_BSI_PROFILE_KEY, 1, null);
+      } else {
+        try {
+          const raw = JSON.parse(localStorage.getItem(MEU_BSI_PROFILE_KEY) || "null");
+          profile = raw && typeof raw === "object" && "data" in raw ? raw.data : raw;
+        } catch (_) {}
+      }
+      let completedCount = 0;
+      try {
+        const compRaw = window.HUB_STORAGE
+          ? window.HUB_STORAGE.getJson(MEU_BSI_COMPLETED_KEY, null)
+          : JSON.parse(localStorage.getItem(MEU_BSI_COMPLETED_KEY) || "null");
+        const comp = compRaw && typeof compRaw === "object" && "data" in compRaw ? compRaw.data : compRaw;
+        const mat = profile?.matrix === "bsi2017" ? "bsi2017" : "bsi2024";
+        if (Array.isArray(comp?.[mat])) completedCount = comp[mat].length;
+        else if (Array.isArray(comp?.bsi2024)) completedCount = comp.bsi2024.length;
+        else if (Array.isArray(comp?.bsi2017)) completedCount = comp.bsi2017.length;
+      } catch (_) {}
+      return {
+        cre: profile?.cre != null && Number.isFinite(Number(profile.cre)) ? Number(profile.cre) : null,
+        nd: completedCount > 0 ? completedCount : (profile?.nd != null && Number.isFinite(Number(profile.nd)) ? Number(profile.nd) : null),
+        rpf: profile?.rpf != null && Number.isFinite(Number(profile.rpf)) ? Number(profile.rpf) : null,
+        ns: profile?.ns != null && Number.isFinite(Number(profile.ns)) ? Number(profile.ns) : null,
+      };
+    }
+
     function updateHomeCap() {
       if (!capOut) return;
       const vals = capIds.map(id => parseNumber(document.getElementById(id)?.value));
@@ -933,12 +978,53 @@
         capOut.textContent = "Preencha CRE, ND, RPF e NS para calcular seu CAP.";
         return;
       }
-      const rpf = vals[2] || 0;
-      const cap = (vals[0] * vals[1]) - (rpf * vals[3]);
+      const cre = vals[0];
+      const nd = vals[1];
+      const rpf = vals[2] === null ? 0 : vals[2];
+      const ns = vals[3];
+      if (cre < 0 || cre > 10) {
+        capOut.className = "result-box result-negative";
+        capOut.textContent = "O CRE deve estar entre 0 e 10.";
+        return;
+      }
+      if (nd < 0 || rpf < 0 || ns < 0) {
+        capOut.className = "result-box result-negative";
+        capOut.textContent = "ND, RPF e NS não podem ser negativos.";
+        return;
+      }
+      const cap = (cre * nd) - (rpf * ns);
       capOut.className = "result-box result-positive";
-      capOut.innerHTML = `CAP estimado: <strong>${formatGrade(cap)}</strong> (${formatGrade(vals[0] * vals[1])} − ${formatGrade(rpf * vals[3])}).`;
+      capOut.innerHTML = `CAP estimado: <strong>${formatGrade(cap)}</strong> (${formatGrade(cre * nd)} − ${formatGrade(rpf * ns)}).`;
     }
-    capIds.forEach(id => document.getElementById(id)?.addEventListener("input", updateHomeCap));
+
+    prefillHomeCapFromMeuBsi = () => {
+      const defaults = readMeuBsiCapDefaults();
+      const map = [
+        ["homeCapCre", defaults.cre],
+        ["homeCapNd", defaults.nd],
+        ["homeCapRpf", defaults.rpf],
+        ["homeCapNs", defaults.ns],
+      ];
+      let filled = false;
+      for (const [id, val] of map) {
+        const input = document.getElementById(id);
+        if (!input || val === null || input.dataset.userEdited === "1") continue;
+        if (!input.value || (id === "homeCapRpf" && input.value === "0" && val > 0)) {
+          input.value = String(val);
+          filled = true;
+        }
+      }
+      if (filled) updateHomeCap();
+    };
+
+    capIds.forEach(id => {
+      const input = document.getElementById(id);
+      input?.addEventListener("input", () => {
+        input.dataset.userEdited = "1";
+        updateHomeCap();
+      });
+    });
+    prefillHomeCapFromMeuBsi();
     setupAttendanceTracker(lessonsRatio, maxAbsencePct);
   }
 
@@ -950,6 +1036,22 @@
     setupCalculators();
     setupWhereResolve();
     buildFinalExamTable();
+
+    window.addEventListener?.("storage", event => {
+      const key = String(event.key || "");
+      if (key === GRADE_DRAFT_KEY || key === ATTENDANCE_STORAGE_KEY || key === MEU_BSI_PROFILE_KEY || key === MEU_BSI_COMPLETED_KEY || key.startsWith("fluxapp:")) {
+        refreshAttendanceTracker?.();
+        prefillHomeCapFromMeuBsi?.();
+        setupHojeNoIfba();
+      }
+    });
+    document.addEventListener?.("visibilitychange", () => {
+      if (!document.hidden) {
+        refreshAttendanceTracker?.();
+        prefillHomeCapFromMeuBsi?.();
+        setupHojeNoIfba();
+      }
+    });
   }
 
   window.HUB_HOME_TOOLS = Object.freeze({ ready: true, init, renderWhereResolve, buildHojeScheduleDays, renderHojeClassCard, cleanProfessorName, extractTurmaTag, cleanRoomText });

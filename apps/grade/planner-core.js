@@ -511,20 +511,59 @@
     return `${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
   }
 
-  function generateScheduleICS(selectedOfferings, options = {}) {
-    const period = options.period || '2027.1';
-    const semesterStart = options.semesterStart || '2027-02-15';
-    const semesterEnd = (options.semesterEnd || '2027-07-07').replace(/-/g, '') + 'T235959';
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//HUB Academico BSI IFBA VCA//Montador de Grade//PT-BR',
-      'CALSCALE:GREGORIAN',
-      'X-WR-CALNAME:' + icsEscape(`Grade BSI ${period} — IFBA VCA`),
-      'X-WR-TIMEZONE:America/Bahia',
-    ];
+  function formatUtcStamp(date = new Date()) {
+    const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+  }
 
-    for (const o of selectedOfferings) {
+  function bahiaEndOfDayUtc(isoDate) {
+    // America/Bahia is fixed UTC-03:00 (no DST): local 23:59:59 == next UTC day 02:59:59Z
+    const [y, m, d] = String(isoDate || '2027-07-14').split('-').map(Number);
+    const dt = new Date(Date.UTC(y || 2027, (m || 7) - 1, (d || 14) + 1, 2, 59, 59));
+    return formatUtcStamp(dt);
+  }
+
+  function nextIsoDateBasic(isoDate) {
+    const [y, m, d] = String(isoDate || '2027-03-01').split('-').map(Number);
+    const dt = new Date(Date.UTC(y || 2027, (m || 3) - 1, (d || 1) + 1));
+    return `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${String(dt.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function isoDateBasic(isoDate) {
+    return String(isoDate || '').replace(/-/g, '');
+  }
+
+  function bahiaVTimezoneLines() {
+    return [
+      'BEGIN:VTIMEZONE',
+      'TZID:America/Bahia',
+      'X-LIC-LOCATION:America/Bahia',
+      'BEGIN:STANDARD',
+      'TZOFFSETFROM:-0300',
+      'TZOFFSETTO:-0300',
+      'TZNAME:-03',
+      'DTSTART:19700101T000000',
+      'END:STANDARD',
+      'END:VTIMEZONE',
+    ];
+  }
+
+  function parseBrDatesToRange(raw, fallbackStart, fallbackEnd = null) {
+    const str = String(raw || '');
+    const explicitYears = [...str.matchAll(/\/\s*(\d{4})\b/g)].map(m => m[1]);
+    const fallbackYear = explicitYears[explicitYears.length - 1] || String(fallbackStart || '2027-01-01').slice(0, 4);
+    const hits = [...str.matchAll(/\b(\d{2})\/(\d{2})(?:\/(\d{4}))?\b/g)]
+      .map(m => `${m[3] || fallbackYear}-${m[2]}-${m[1]}`);
+    if (hits.length >= 2) return { start: hits[0], end: hits[hits.length - 1] };
+    if (hits.length === 1) return { start: hits[0], end: hits[0] };
+    return { start: fallbackStart, end: fallbackEnd || fallbackStart };
+  }
+
+  function buildClassEventLines(selectedOfferings, { semesterStart, semesterEnd, dtstamp }) {
+    const untilUtc = bahiaEndOfDayUtc(semesterEnd);
+    const lines = [];
+    for (const o of selectedOfferings || []) {
       const slots = parseOfferingSlots(o);
       // Merge same-day slots into one evening/afternoon meeting per weekday
       const byDay = new Map();
@@ -542,15 +581,117 @@
         lines.push(
           'BEGIN:VEVENT',
           `UID:${uid}`,
+          `DTSTAMP:${dtstamp}`,
           `DTSTART;TZID=America/Bahia:${startDate}T${formatIcsTime(s.startMin)}`,
           `DTEND;TZID=America/Bahia:${startDate}T${formatIcsTime(s.endMin)}`,
-          `RRULE:FREQ=WEEKLY;BYDAY=${s.dayIcs};UNTIL=${semesterEnd}`,
+          `RRULE:FREQ=WEEKLY;BYDAY=${s.dayIcs};UNTIL=${untilUtc}`,
           `SUMMARY:${icsEscape(`${o.discipline} (${o.code})`)}`,
           `DESCRIPTION:${icsEscape(`Professor(a): ${o.professor || 'A definir'} | Semestre: ${o.semester || ''} | Turma: ${o.offerCode || ''}`)}`,
           `LOCATION:${icsEscape(o.room || 'IFBA Campus Vitória da Conquista')}`,
           'END:VEVENT'
         );
       }
+    }
+    return lines;
+  }
+
+  function buildSemesterDeadlines(period = '2027.1', calendar2027 = null) {
+    const sem = calendar2027?.semesters?.[period] || {};
+    if (period === '2027.2') {
+      const renov = parseBrDatesToRange(sem.renovacaoMatricula, '2027-07-26', '2027-07-29');
+      const reaj = parseBrDatesToRange(sem.reajustesMatricula, '2027-08-02', '2027-08-03');
+      const ini = parseBrDatesToRange(sem.inicio, '2027-08-09');
+      const guarda = parseBrDatesToRange(sem.limiteGuardaReligiosa, '2027-08-16');
+      const tranc = parseBrDatesToRange(sem.limiteTrancamento25, '2027-09-08');
+      const term = parseBrDatesToRange(sem.termino, '2027-12-15');
+      const finais = parseBrDatesToRange(sem.provasFinais, '2027-12-16', '2027-12-22');
+      const res = parseBrDatesToRange(sem.resultadosFinais, '2027-12-23');
+      return [
+        { id: 'renovacao-2027-2', ...renov, summary: 'IFBA BSI · Renovação de Matrícula 2027.2 (SUAP)', desc: 'Período oficial de renovação de matrícula online no SUAP.' },
+        { id: 'reajuste-2027-2', ...reaj, summary: 'IFBA BSI · Reajuste de Matrícula 2027.2', desc: 'Inclusão/exclusão de componentes no SUAP.' },
+        { id: 'inicio-2027-2', ...ini, summary: 'IFBA BSI · Início das Aulas 2027.2', desc: 'Primeiro dia letivo do semestre 2027.2.' },
+        { id: 'guarda-2027-2', ...guarda, summary: 'IFBA BSI · Prazo Guarda Religiosa 2027.2', desc: 'Prazo limite para protocolar pedido de guarda religiosa (IN PROEN 003/2025).' },
+        { id: 'trancamento-acp-2027-2', ...tranc, summary: 'IFBA BSI · Limite Trancamento (25%) e ACP 2027.2', desc: 'Último dia para trancamento (parcial/total) e inscrição em ACP.' },
+        { id: 'termino-2027-2', ...term, summary: 'IFBA BSI · Término das Aulas e Resultados Parciais 2027.2', desc: 'Encerramento das aulas regulares e divulgação das médias parciais antes da final.' },
+        { id: 'provas-finais-2027-2', ...finais, summary: 'IFBA BSI · Período de Provas Finais 2027.2', desc: 'Aplicação das avaliações finais (NAES/IFBA).' },
+        { id: 'resultados-finais-2027-2', ...res, summary: 'IFBA BSI · Divulgação de Resultados Finais 2027.2', desc: 'Prazo para publicação das notas finais (revisão em até 2 dias úteis).' },
+      ];
+    }
+    const renov = parseBrDatesToRange(sem.renovacaoMatricula, '2027-02-15', '2027-02-18');
+    const reaj = parseBrDatesToRange(sem.reajustesMatricula, '2027-02-22', '2027-02-23');
+    const ini = parseBrDatesToRange(sem.inicio, '2027-03-01');
+    const guarda = parseBrDatesToRange(sem.limiteGuardaReligiosa, '2027-03-08');
+    const tranc = parseBrDatesToRange(sem.limiteTrancamento25, '2027-03-31');
+    const term = parseBrDatesToRange(sem.termino, '2027-07-14');
+    const finais = parseBrDatesToRange(sem.provasFinais, '2027-07-15', '2027-07-21');
+    const res = parseBrDatesToRange(sem.resultadosFinais, '2027-07-22');
+    return [
+      { id: 'renovacao-2027-1', ...renov, summary: 'IFBA BSI · Renovação de Matrícula 2027.1 (SUAP)', desc: 'Período oficial de renovação de matrícula online no SUAP.' },
+      { id: 'reajuste-2027-1', ...reaj, summary: 'IFBA BSI · Reajuste de Matrícula 2027.1', desc: 'Inclusão/exclusão de componentes no SUAP (22/02 e 23/02/2027).' },
+      { id: 'inicio-2027-1', ...ini, summary: 'IFBA BSI · Início das Aulas 2027.1', desc: 'Primeiro dia letivo do semestre 2027.1 no IFBA Campus Vitória da Conquista.' },
+      { id: 'guarda-2027-1', ...guarda, summary: 'IFBA BSI · Prazo Guarda Religiosa 2027.1', desc: 'Prazo limite para protocolar pedido de guarda religiosa (IN PROEN 003/2025).' },
+      { id: 'trancamento-acp-2027-1', ...tranc, summary: 'IFBA BSI · Limite Trancamento (25%) e ACP 2027.1', desc: 'Último dia para trancamento parcial/total (25%) e aproveitamento/ACP.' },
+      { id: 'termino-2027-1', ...term, summary: 'IFBA BSI · Término das Aulas e Resultados Parciais 2027.1', desc: 'Encerramento das aulas regulares e divulgação das notas parciais antes da final.' },
+      { id: 'provas-finais-2027-1', ...finais, summary: 'IFBA BSI · Período de Provas Finais 2027.1', desc: 'Aplicação das provas finais do semestre 2027.1 (NAES/IFBA).' },
+      { id: 'resultados-finais-2027-1', ...res, summary: 'IFBA BSI · Divulgação de Resultados Finais 2027.1', desc: 'Publicação oficial dos resultados finais (revisão em até 2 dias úteis).' },
+    ];
+  }
+
+  function generateScheduleICS(selectedOfferings, options = {}) {
+    const period = options.period || '2027.1';
+    const semesterStart = options.semesterStart || '2027-03-01';
+    const semesterEnd = options.semesterEnd || '2027-07-14';
+    const dtstamp = options.dtstamp || formatUtcStamp(new Date());
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//HUB Academico BSI IFBA VCA//Montador de Grade//PT-BR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + icsEscape(`Grade BSI ${period} — IFBA VCA`),
+      'X-WR-TIMEZONE:America/Bahia',
+      ...bahiaVTimezoneLines(),
+      ...buildClassEventLines(selectedOfferings, { semesterStart, semesterEnd, dtstamp }),
+      'END:VCALENDAR',
+    ];
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function generateUnifiedSemesterICS(selectedOfferings, options = {}) {
+    const period = options.period || '2027.1';
+    const semesterStart = options.semesterStart || '2027-03-01';
+    const semesterEnd = options.semesterEnd || '2027-07-14';
+    const dtstamp = options.dtstamp || formatUtcStamp(new Date());
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//HUB Academico BSI IFBA VCA//Meu Semestre//PT-BR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + icsEscape(`Meu Semestre BSI ${period} — IFBA VCA`),
+      'X-WR-TIMEZONE:America/Bahia',
+      ...bahiaVTimezoneLines(),
+      ...buildClassEventLines(selectedOfferings, { semesterStart, semesterEnd, dtstamp }),
+    ];
+
+    const deadlines = buildSemesterDeadlines(period, options.calendar2027 || null);
+    for (const dl of deadlines) {
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${dl.id}@hub-bsi-ifba`,
+        `DTSTAMP:${dtstamp}`,
+        `DTSTART;VALUE=DATE:${isoDateBasic(dl.start)}`,
+        `DTEND;VALUE=DATE:${nextIsoDateBasic(dl.end || dl.start)}`,
+        `SUMMARY:${icsEscape(dl.summary)}`,
+        `DESCRIPTION:${icsEscape(`${dl.desc} Fonte: Calendário Acadêmico 2027 — IFBA Campus Vitória da Conquista.`)}`,
+        'LOCATION:IFBA Campus Vitória da Conquista',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'TRIGGER:-P2D',
+        `DESCRIPTION:${icsEscape(`Lembrete (48h): ${dl.summary}`)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      );
     }
 
     lines.push('END:VCALENDAR');
@@ -751,5 +892,6 @@
     formatTime,
     formatScheduleText,
     generateScheduleICS,
+    generateUnifiedSemesterICS,
   });
 });

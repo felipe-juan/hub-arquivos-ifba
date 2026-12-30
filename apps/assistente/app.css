@@ -323,12 +323,25 @@ body.assistant-keyboard-open .composer-area {
 }
 
 @media (max-width: 420px) {
+  .assistant-header { gap: .4rem; padding-inline: .45rem; }
   .assistant-header-avatar { display: none; }
+  .assistant-header-actions { gap: .25rem; flex-shrink: 0; }
+  .assistant-icon-button { width: 34px; height: 34px; min-height: 34px; }
+  .header-copy strong { font-size: .88rem; }
   .welcome h1 { font-size: 1.75rem; }
   .welcome > p { font-size: .86rem; }
   .assistant-avatar { width: 30px; height: 30px; }
   .message-row { grid-template-columns: 30px minmax(0, 1fr); }
   .composer { border-radius: var(--radius-md); }
+}
+
+@media (max-width: 360px) {
+  .assistant-header { gap: .32rem; padding-inline: .4rem; }
+  .assistant-header-actions { gap: .2rem; }
+  .assistant-icon-button { width: 31px; height: 31px; min-height: 31px; }
+  .assistant-icon-button svg { width: 16px; height: 16px; }
+  .header-copy strong { font-size: .82rem; }
+  .connection-state { font-size: .62rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -568,8 +581,9 @@ body.assistant-compact-height .composer-area { min-height: 58px; padding-top: .4
   .welcome-examples { justify-content: flex-start; gap: .36rem; }
   .welcome-examples button { min-height: 36px; padding: .34rem .62rem; font-size: .74rem; }
   .feedback-reasons { padding: .64rem; }
-  .feedback-popover-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-  .feedback-whatsapp-btn { width: 100%; }
+  .feedback-popover-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  .feedback-cancel-btn, .feedback-radar-btn { width: 100%; min-height: 36px; text-align: center; }
+  .feedback-whatsapp-btn { grid-column: 1 / -1; width: 100%; }
   .visual-card { grid-template-columns: 34px minmax(0, 1fr); }
   .visual-card-icon { width: 34px; height: 34px; }
   .source-list { display: grid; }
@@ -1043,18 +1057,18 @@ body.sidebar-icons-only .assistant-local-nav button { width: 38px; height: 38px;
 
 .feedback-radar-btn {
   padding: 6px 11px;
-  border: 1px solid var(--ifba-primary, #2ea066);
-  border-radius: var(--radius-xs, 4px);
-  background: var(--ifba-primary-soft, rgba(46, 160, 102, 0.14));
-  color: var(--ifba-primary, #2ea066);
+  border: 1px solid var(--ifba-primary);
+  border-radius: var(--radius-xs);
+  background: var(--ifba-primary-soft);
+  color: var(--ifba-primary);
   font: inherit;
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
 }
 .feedback-radar-btn:hover:not(:disabled) {
-  background: var(--ifba-primary-fill, #1b7a4a);
-  color: var(--ifba-primary-ink, #ffffff);
+  background: var(--ifba-primary-fill);
+  color: var(--ifba-primary-ink);
 }
 .feedback-radar-btn:disabled {
   opacity: 0.45;

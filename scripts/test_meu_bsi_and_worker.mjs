@@ -48,6 +48,18 @@ const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
   // Malformed hash safety (never throws)
   assert.equal(meuBsi.decodeScheduleHash('#g=!!!invalid@@@', academic.offerings), null);
   assert.equal(meuBsi.decodeScheduleHash('#other=123', academic.offerings), null);
+
+  // B14: Fallback offerCodes whose base64url contains '-' (e.g. '>>>') must round-trip cleanly without '-' delimiter collision
+  const customCodes = [academic.offerings[0].offerCode, 'CUSTOM>>>T1-2027.1', 'OPT>>>99-2027.1'];
+  assert.ok(Buffer.from('CUSTOM>>>T1-2027.1').toString('base64url').includes('-'), 'Test code base64url must contain hyphen to exercise delimiter collision fix');
+  const customHash = meuBsi.encodeScheduleHash('bsi2024', customCodes, academic.offerings);
+  const extendedOfferings = [
+    ...academic.offerings,
+    { offerCode: 'CUSTOM>>>T1-2027.1' },
+    { offerCode: 'OPT>>>99-2027.1' },
+  ];
+  const customDecoded = meuBsi.decodeScheduleHash(customHash, extendedOfferings);
+  assert.deepEqual(customDecoded.selectedCodes, customCodes, 'Custom hyphenated/base64url-hyphen offerCodes must round-trip cleanly without delimiter collision');
 }
 
 // 1b. Real-meeting attendance margin math (2h & 4h blocks, 25% boundary, traffic-light states)
@@ -101,6 +113,82 @@ const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/qr-mini.js'), 'utf8'), qrSandbox);
   const qr = qrSandbox.globalThis.HUB_QR_MINI.encodeQr(`https://felipe-juan.github.io/hub-arquivos-ifba/apps/fluxogramas/#meubsi=${token}`);
   assert.ok(qr.size >= 21 && qr.grid.length === qr.size, 'QR encoder must output valid square matrix');
+
+  // B14: Compact v2 #meubsi= payload with 35 courses + 6 turmas must stay strictly < 458 B (QR cap) & reject NaN
+  const mockStore = new Map();
+  const prevLs = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: k => (mockStore.has(k) ? mockStore.get(k) : null),
+    setItem: (k, v) => mockStore.set(k, String(v)),
+    removeItem: k => mockStore.delete(k),
+  };
+  try {
+    const all24Ids = [];
+    fluxData.bsi2024.semesters.forEach((sem, si) => {
+      sem.forEach((d, di) => {
+        const slug = String(d.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+        all24Ids.push(`bsi2024:s${si}:d${di}:${slug}`);
+      });
+    });
+    const done35 = all24Ids.slice(0, 35);
+    const turmas6 = academic.offerings.slice(0, 6).map(o => o.offerCode);
+    mockStore.set('fluxapp:bsi2024', JSON.stringify(done35));
+    mockStore.set('hubBsiGradeDraftV1', JSON.stringify({ matrix: 'bsi2024', selectedCodes: turmas6 }));
+    mockStore.set('hubBsiBaremaSummaryV1', JSON.stringify({ bsi2024: { hours: 90, categories: 3 } }));
+    mockStore.set('hubMeuBsiProfileV1', JSON.stringify({ v: 1, data: { cre: 8.65, rpf: 0, ns: 6 } }));
+
+    const compactSnap = meuBsi.exportSnapshot('bsi2024', fluxData, academic.offerings);
+    assert.equal(compactSnap.v, 2, 'Compact snapshot must use v2 format');
+    assert.ok(typeof compactSnap.d === 'string' && compactSnap.d.startsWith('~'), 'v2 courses must encode as bitmask');
+    assert.ok(typeof compactSnap.g === 'string' && compactSnap.g.startsWith('~'), 'v2 schedule must encode as base36 indices');
+    assert.equal(meuBsi.countSnapshotCourses(compactSnap), 35, 'countSnapshotCourses must decode bitmask popcount');
+
+    const compactToken = meuBsi.encodeState(compactSnap);
+    const fullUrl = `https://felipe-juan.github.io/hub-arquivos-ifba/apps/fluxogramas/#meubsi=${compactToken}`;
+    const utf8Bytes = Buffer.byteLength(fullUrl, 'utf8');
+    assert.ok(utf8Bytes < 458, `Compact #meubsi= URL with 35 courses + 6 turmas must fit QR cap (<458 B), got ${utf8Bytes} B`);
+    const bigQr = qrSandbox.globalThis.HUB_QR_MINI.encodeQr(fullUrl);
+    assert.ok(bigQr.size >= 21 && bigQr.grid.length === bigQr.size, '35-course + 6-turma URL must encode cleanly into QR');
+
+    // Apply compact snapshot + verify round-trip restoration and NaN/out-of-range rejection
+    mockStore.clear();
+    const decodedCompact = meuBsi.decodeState(`#meubsi=${compactToken}`);
+    const applied = meuBsi.applySnapshot(decodedCompact, fluxData, academic.offerings);
+    assert.equal(applied.completedCount, 35, 'applySnapshot must restore all 35 completed courses');
+    assert.equal(applied.scheduleCount, 6, 'applySnapshot must restore all 6 schedule turmas');
+    const metaAfter = JSON.parse(mockStore.get('hubBsiProgressMetaV1') || 'null');
+    assert.ok(metaAfter && metaAfter.bsi2024 && metaAfter.bsi2024.hours60 > 0, 'B11: applySnapshot must sync hubBsiProgressMetaV1');
+
+    // Poisoned NaN / out-of-range snapshot values must be rejected safely
+    mockStore.clear();
+    meuBsi.applySnapshot({ v: 2, m: '24', d: '~1', b: ['NaN', -5], p: [15.5, -2, 'abc'] }, fluxData, academic.offerings);
+    assert.equal(mockStore.has('hubBsiBaremaSummaryV1'), false, 'NaN/negative Barema summary must be rejected');
+    assert.equal(mockStore.has('hubMeuBsiProfileV1'), false, 'Out-of-range/NaN profile values must be rejected');
+
+    // B11: readBaremaSummary must read '2010-2017' key and compute capped quantity math
+    mockStore.clear();
+    mockStore.set('hubBarema:selections:v3', JSON.stringify({
+      '2010-2017': { 'act-1': 5, 'act-2': 3 },
+    }));
+    const mockBaremaData = {
+      versions: [{
+        key: '2010-2017',
+        totalRequired: 200,
+        minCategories: 3,
+        caps: { 'cat-a': 30, 'cat-b': 40 },
+        activities: [
+          { id: 'act-1', category: 'cat-a', hoursPerUnit: 10, maxUnits: 4 },
+          { id: 'act-2', category: 'cat-b', hoursPerUnit: 8, maxUnits: 2 },
+        ],
+      }],
+    };
+    const baremaSum = meuBsi.readBaremaSummary('bsi2017', mockBaremaData);
+    assert.equal(baremaSum.hours, 46, 'readBaremaSummary must apply maxUnits & category cap (min(40,30) + min(16,40) = 46)');
+    assert.equal(baremaSum.categories, 2, 'readBaremaSummary must count active categories for 2010-2017');
+  } finally {
+    if (prevLs === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = prevLs;
+  }
 }
 
 // 3. 100% Client-side SUAP Transcript Parser (concluídas / em curso / não reconhecidas + equivalências, computes CRE & CAP)
@@ -128,6 +216,26 @@ const fluxData = fluxSandbox.window.FLUXOGRAMA_DATA.DATA;
   assert.equal(parsed.ns, 2, 'Should detect 2 semesters (2024.1, 2024.2)');
   assert.equal(parsed.cre, 8.5, 'Weighted CRE of [8.5, 7.5, 9.0, 8.0, 9.5] must equal 8.5');
   assert.equal(parsed.cap, 40.5, 'CAP = 8.5 * 5 - 1 * 2 = 40.5');
+
+  // B5: SUAP transcript with % attendance columns, integer grades (6/7/8), and footer legend containing REPF/RF
+  const suapWithPctAndLegend = `
+    IFBA - Campus Vitória da Conquista - Histórico Escolar
+    2025.1  SISV01  Algoritmos e Programação         60h   100%    8   APR
+    2025.1  MATV01  Matemática Discreta I            60h   95,0%   7   APR
+    2025.1  ADMV01  Administração                    60h   87.5%   6   APR
+    2025.2  SISV02  Linguagem de Programação I       60h   100,0%  10  APROVADO
+    Legenda: APR = Aprovado | REP = Reprovado por Nota | REPF = Reprovado por Falta | RF = Reprovado por Falta
+    Observação: RF e REPF impactam negativamente o índice CAP.
+  `;
+  const parsedB5 = meuBsi.parseSuapTranscript(suapWithPctAndLegend, fluxData, 'bsi2024');
+  assert.equal(parsedB5.matchedCourses.length, 4, 'Must recognize all 4 courses with % attendance and integer grades');
+  const gradesByName = Object.fromEntries(parsedB5.matchedCourses.map(c => [c.name, c.grade]));
+  assert.equal(gradesByName['Algoritmos e Programação'], 8, 'Integer grade 8 must be extracted (not 100%)');
+  assert.equal(gradesByName['Matemática Discreta I'], 7, 'Integer grade 7 must be extracted (not 95,0%)');
+  assert.equal(gradesByName['Administração'], 6, 'Integer grade 6 must be extracted (not 87.5%)');
+  assert.equal(gradesByName['Linguagem de Programação I'], 10, 'Integer grade 10 must be extracted (not 100,0%)');
+  assert.equal(parsedB5.rpf, 0, 'Footer/legend lines mentioning REPF/RF must NOT increment rpfCount');
+  assert.equal(parsedB5.cre, 7.75, 'CRE of [8, 7, 6, 10] must be 7.75');
 }
 
 // 4. Consolidated Graduation Checklist ("Rumo à Colação") without double-counting ACEX

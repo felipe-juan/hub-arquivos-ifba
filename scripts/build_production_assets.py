@@ -33,6 +33,7 @@ HTML_FILES=[
  ROOT/'index.html', ROOT/'document-viewer.html', ROOT/'offline.html',
  ROOT/'apps/calendario/index.html', ROOT/'apps/fluxogramas/index.html',
  ROOT/'apps/barema/index.html', ROOT/'apps/grade/index.html', ROOT/'apps/protocolos/index.html', ROOT/'apps/doom/index.html',
+ ROOT/'apps/assistente/index.html', ROOT/'apps/tccs/index.html',
 ]
 
 def digest(data:bytes)->str:return hashlib.sha256(data).hexdigest()[:12]
@@ -71,11 +72,14 @@ def html_relative(html:Path,built:str)->str:
 
 def replace_ref(text:str,source:str,built:str,html:Path|None=None)->str:
     replacement=html_relative(html,built) if html else built
-    variants={source,f'./{source}',f'{source}?v={VERSION}',f'./{source}?v={VERSION}'}
     if html:
         import os
         rel=Path(os.path.relpath(ROOT/source,html.parent)).as_posix()
-        variants.update({rel,f'{rel}?v={VERSION}'})
+        variants={rel,f'{rel}?v={VERSION}'}
+        if html.parent==ROOT:
+            variants.update({source,f'./{source}',f'{source}?v={VERSION}',f'./{source}?v={VERSION}'})
+    else:
+        variants={source,f'./{source}',f'{source}?v={VERSION}',f'./{source}?v={VERSION}'}
     for value in sorted(variants,key=len,reverse=True):
         pattern=re.compile(r"(?<![A-Za-z0-9_/-])"+re.escape(value)+r"(?=$|[?#\"'\s<>)\],;])")
         text=pattern.sub(replacement,text)
@@ -363,12 +367,17 @@ def inject_html_partials(all_html: list[Path]) -> None:
             html.write_text(updated, encoding="utf-8")
 
 
-STABLE_VERSIONED_ASSETS = ['js/meu-bsi.js', 'js/academic-rules.js', 'js/offline-runner.js', 'apps/assistente/assistant-core.js']
+STABLE_VERSIONED_ASSETS = ['js/meu-bsi.js', 'js/academic-rules.js', 'js/offline-runner.js', 'js/qr-mini.js', 'js/report-modal.js', 'apps/assistente/assistant-core.js']
 
 
 def stamp_local_asset_hashes(text: str, html: Path) -> str:
     import os
-    for rel_asset in STABLE_VERSIONED_ASSETS:
+    dynamic_sidebar = [
+        p.relative_to(ROOT).as_posix()
+        for p in sorted((ROOT / "sidebar").iterdir())
+        if p.is_file() and p.suffix in {".js", ".css"}
+    ]
+    for rel_asset in [*STABLE_VERSIONED_ASSETS, *dynamic_sidebar]:
         asset_path = ROOT / rel_asset
         if not asset_path.is_file():
             continue
@@ -429,7 +438,7 @@ def main():
     sync_canonical_version()
     sync_academic_rules_js()
     sync_hub_registry()
-    all_html = [*HTML_FILES, ROOT / "apps/assistente/index.html", ROOT / "apps/tccs/index.html"]
+    all_html = list(HTML_FILES)
     inject_html_partials(all_html)
     restore_previous()
     shutil.rmtree(ROOT_BUILD,ignore_errors=True);shutil.rmtree(APP_BUILD,ignore_errors=True)
@@ -465,12 +474,6 @@ def main():
             text=replace_ref(text,source,built,html)
         text = stamp_local_asset_hashes(text, html)
         html.write_text(text,encoding='utf-8')
-    for extra_html in (ROOT / "apps/assistente/index.html", ROOT / "apps/tccs/index.html"):
-        if extra_html.is_file():
-            orig = extra_html.read_text(encoding="utf-8")
-            stamped = stamp_local_asset_hashes(orig, extra_html)
-            if stamped != orig:
-                extra_html.write_text(stamped, encoding="utf-8")
 
     # Precache exactly the files loaded by the pages and auto-stamp cache revision hash.
     sw=read_text('service-worker.js')
@@ -479,7 +482,19 @@ def main():
     sw_hasher.update(VERSION.encode('utf-8'))
     for source, built in sorted(files.items()):
         sw_hasher.update(f'{source}={built}\n'.encode('utf-8'))
-    for extra in ('manifest.webmanifest', 'apps/assistente/offline-academic.json', 'js/offline-runner.js'):
+    extra_sw_inputs = [
+        'manifest.webmanifest',
+        'apps/assistente/offline-academic.json',
+        'js/offline-runner.js',
+        'js/meu-bsi.js',
+        'js/academic-rules.js',
+        'js/qr-mini.js',
+        'js/report-modal.js',
+        'assets/pixel-mode.css',
+        'assets/pixel-mode-fx.js',
+        *[p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "sidebar").iterdir()) if p.is_file() and p.suffix in {".js", ".css"}],
+    ]
+    for extra in extra_sw_inputs:
         p = ROOT / extra
         if p.is_file():
             sw_hasher.update(p.read_bytes())

@@ -39,7 +39,7 @@
 </script>
 <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,8 +69,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.8f1628608d35.css" />
-  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.1a2c175d198a.css" />
+  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
 <div class="app">
@@ -90,6 +90,16 @@
       <div class="field flux-search-field"><label for="fluxSearchInput">Buscar</label><div class="inline-search"><span aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="fluxSearchInput" placeholder="Disciplina..." autocomplete="off" /><button id="fluxSearchClear" type="button" aria-label="Limpar busca">×</button></div></div>
       <div class="field view-field"><div class="field-title">Modo</div><div class="view-toggle"><button id="interactiveBtn" class="active" type="button">Interativo</button><button id="documentBtn" type="button">Documento</button></div></div>
       <div class="matrix-summary compact-matrix-summary" id="matrixSummary"></div>
+    </div>
+    <div id="meuBsiRestoreBanner" class="meubsi-restore-banner" role="region" aria-label="Backup Meu BSI detectado" hidden>
+      <div class="meubsi-restore-copy">
+        <strong id="meuBsiRestoreTitle">Backup Meu BSI detectado neste link</strong>
+        <small id="meuBsiRestoreSub">Confirme abaixo para substituir o progresso salvo neste navegador.</small>
+      </div>
+      <div class="meubsi-restore-actions">
+        <button type="button" id="meuBsiRestoreConfirmBtn" class="hub-button hub-button--primary hub-button--sm">Restaurar agora</button>
+        <button type="button" id="meuBsiRestoreDismissBtn" class="hub-button hub-button--ghost hub-button--sm">Ignorar</button>
+      </div>
     </div>
     <div class="semester-pills mobile-semester-nav" id="semesterPills" aria-label="Seleção rápida do semestre"></div>
     <section id="fluxProgressPanel" class="flux-progress-card" aria-label="Progresso curricular e regra dos 60%">
@@ -201,9 +211,9 @@
 </div><div class="toast" id="toast"></div>
 <script src="../../assets/build/storage.788158b25090.js"></script>
 <script src="../../js/academic-rules.js?v=951e02f3"></script>
-<script src="../../js/meu-bsi.js?v=f182da96"></script>
+<script src="../../js/meu-bsi.js?v=48b95943"></script>
 <script src="../build/fluxogramas-data.b3d19d40588d.js"></script>
-<script src="../build/planner-core.01c9303f05ff.js"></script>
+<script src="../build/planner-core.f9fbeda63dcf.js"></script>
 <script>
 const FLUXOGRAMA_DATA = window.FLUXOGRAMA_DATA;
 if (!FLUXOGRAMA_DATA || !Array.isArray(FLUXOGRAMA_DATA.COURSES) || !FLUXOGRAMA_DATA.DATA) {
@@ -1397,15 +1407,28 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     toast(msg, () => { saveProgress(prevDone, prevAuto); renderAll(); });
   });
 
+  let cachedOfferingsPromise = null;
+  function loadOfferingsForSync() {
+    if (!cachedOfferingsPromise) {
+      cachedOfferingsPromise = fetch('../assistente/offline-academic.json', { cache: 'default' })
+        .then(r => r.ok ? r.json() : null)
+        .then(j => Array.isArray(j?.offerings) ? j.offerings : [])
+        .catch(() => []);
+    }
+    return cachedOfferingsPromise;
+  }
+
   $('#copyMeuBsiLinkBtn')?.addEventListener('click', async () => {
-    const snap = api.exportSnapshot(state.version === 'bsi2017' ? 'bsi2017' : 'bsi2024');
+    const offerings = await loadOfferingsForSync();
+    const snap = api.exportSnapshot(state.version === 'bsi2017' ? 'bsi2017' : 'bsi2024', DATA, offerings);
     const url = `${location.origin}${location.pathname}#meubsi=${api.encodeState(snap)}`;
     try { await navigator.clipboard.writeText(url); toast('Link de backup Meu BSI copiado!'); }
     catch { prompt('Copie seu link Meu BSI:', url); }
   });
 
   $('#genMeuBsiQrBtn')?.addEventListener('click', async () => {
-    const snap = api.exportSnapshot(state.version === 'bsi2017' ? 'bsi2017' : 'bsi2024');
+    const offerings = await loadOfferingsForSync();
+    const snap = api.exportSnapshot(state.version === 'bsi2017' ? 'bsi2017' : 'bsi2024', DATA, offerings);
     const url = `${location.origin}${location.pathname}#meubsi=${api.encodeState(snap)}`;
     const qrWrap = $('#meuBsiQrWrap');
     const canvas = $('#meuBsiQrCanvas');
@@ -1418,12 +1441,13 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     }
   });
 
-  function importToken(raw) {
+  async function importToken(raw) {
     const hit = String(raw || '').match(/meubsi=([A-Za-z0-9_-]+)/i);
     const token = hit ? hit[1] : String(raw || '').trim();
     const decoded = api.decodeState(token);
     if (!decoded) { toast('Código ou link Meu BSI inválido.'); return false; }
-    const res = api.applySnapshot(decoded, DATA);
+    const offerings = typeof decoded.g === 'string' && decoded.g.startsWith('~') ? await loadOfferingsForSync() : null;
+    const res = api.applySnapshot(decoded, DATA, offerings);
     if (!res) return false;
     state.course = (courseForVersion(res.matrixId) || COURSES[0]).id;
     state.version = res.matrixId;
@@ -1434,21 +1458,32 @@ $('#clearProgressBtn')?.addEventListener('click',()=>{saveProgress(new Set(),new
     return true;
   }
 
-  $('#applyMeuBsiImportBtn')?.addEventListener('click', () => importToken($('#meuBsiImportInput')?.value || ''));
+  $('#applyMeuBsiImportBtn')?.addEventListener('click', () => { importToken($('#meuBsiImportInput')?.value || ''); });
 
-  // Auto-detect #meubsi=... backup link on load
+  // Auto-detect #meubsi=... backup link on load with persistent banner (never disappears before user acts)
   const initialMeuBsiHash = /meubsi=/i.test(location.hash) ? location.hash : '';
   if (initialMeuBsiHash) {
     const decoded = api.decodeState(initialMeuBsiHash.match(/meubsi=([A-Za-z0-9_-]+)/i)?.[1] || '');
-    if (decoded) {
-      const count = Array.isArray(decoded.d) ? decoded.d.length : 0;
-      toast(`Backup Meu BSI detectado (${count} disciplinas).`, () => {
-        importToken(initialMeuBsiHash);
+    const banner = $('#meuBsiRestoreBanner');
+    if (decoded && banner) {
+      const count = api.countSnapshotCourses ? api.countSnapshotCourses(decoded) : (Array.isArray(decoded.d) ? decoded.d.length : 0);
+      const matrixLabel = decoded.m === '17' ? 'PPC 2017' : 'PPC 2024';
+      const titleEl = $('#meuBsiRestoreTitle');
+      const subEl = $('#meuBsiRestoreSub');
+      if (titleEl) titleEl.textContent = `Backup Meu BSI detectado (${matrixLabel} · ${count} disciplina${count === 1 ? '' : 's'})`;
+      if (subEl) subEl.textContent = 'Clique em "Restaurar agora" para aplicar este backup ou "Ignorar" para manter seus dados atuais.';
+      banner.hidden = false;
+      $('#meuBsiRestoreConfirmBtn')?.addEventListener('click', async () => {
+        const ok = await importToken(initialMeuBsiHash);
+        if (ok) {
+          banner.hidden = true;
+          try { history.replaceState(null, '', location.pathname); } catch {}
+        }
+      }, { once: true });
+      $('#meuBsiRestoreDismissBtn')?.addEventListener('click', () => {
+        banner.hidden = true;
         try { history.replaceState(null, '', location.pathname); } catch {}
-      });
-      // Replace label on the undo button for clarity
-      const btn = document.querySelector('#toast .toast-undo');
-      if (btn) btn.textContent = 'Restaurar agora';
+      }, { once: true });
     }
   }
   window.addEventListener('storage', e => {
@@ -1459,12 +1494,20 @@ function getSharedThemeMode(){try{return localStorage.getItem('hubThemeMode')||'
 function syncSharedTheme(){const mode=getSharedThemeMode();const resolved=mode==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):mode;document.documentElement.dataset.theme=resolved;document.documentElement.dataset.themeMode=mode}
 syncSharedTheme();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(getSharedThemeMode()==='auto')syncSharedTheme()});window.addEventListener('storage',e=>{if(e.key==='hubThemeMode')syncSharedTheme()});
 try {
+  const initialColacaoHash = /^#?rumo-a-colacao$/i.test(location.hash || '');
   loadPrefs();
-  if (!/meubsi=/i.test(location.hash)) updateUrlForState();
+  if (initialColacaoHash && state.version !== 'bsi2024' && state.version !== 'bsi2017') {
+    state.course = 'bsi';
+    state.version = 'bsi2024';
+  }
+  if (!/meubsi=|rumo-a-colacao/i.test(location.hash)) updateUrlForState();
   renderAll();
+  if (initialColacaoHash) {
+    requestAnimationFrame(() => document.getElementById('rumo-a-colacao')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
   if(state.view==='document') requestAnimationFrame(loadPdfPreview);
   document.documentElement.dataset.fluxReady='true';
-  window.addEventListener('hashchange',()=>{try{const parsed=parseUrlState(); if(parsed.version){state={...state,...parsed}; selectedDisc=null; pathMode=false; renderAll();}}catch(_){}});
+  window.addEventListener('hashchange',()=>{try{if(/^#?rumo-a-colacao$/i.test(location.hash||'')){if(state.version!=='bsi2024'&&state.version!=='bsi2017'){state.course='bsi';state.version='bsi2024';renderAll();}document.getElementById('rumo-a-colacao')?.scrollIntoView({behavior:'smooth',block:'start'});return;}const parsed=parseUrlState(); if(parsed.version){state={...state,...parsed}; selectedDisc=null; pathMode=false; renderAll();}}catch(_){}});
 } catch(error) {
   console.error('Falha ao iniciar Fluxogramas:', error);
   const main=document.querySelector('main.content');
@@ -1481,12 +1524,12 @@ try {
   }
 }
 </script>
-<script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.696921cd13c4.js"></script>
+<script defer src="../../assets/build/data.05673fbcbb62.js"></script>
+<script defer src="../../assets/build/design-system.c5a231ee142d.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
-  <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
-  <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>
-  <script defer src="../../sidebar/hub-search.js?v=19d7d343"></script>
-  <script defer src="../../sidebar/hub-network.js?v=9d981aa1"></script>
+  <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
+  <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
+  <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>
 </body>
 </html>

@@ -272,29 +272,39 @@ def category_for(rel_docs: Path) -> str:
     return CATEGORY_LABELS.get(first.lower()) or CATEGORY_LABELS.get(stripped) or CATEGORY_LABELS.get(slug) or re.sub(r"[-_]+", " ", stripped or first).title()
 
 
-def infer_kind(text: str) -> str:
-    hay = normalize_for_match(text)
-    if "projeto pedagogico" in hay or re.search(r"\bppc\b", hay):
-        return "PPC"
-    if "matriz" in hay or "fluxograma" in hay:
-        return "Matriz curricular"
-    if "ementario" in hay or "bibliografia" in hay:
-        return "Ementário"
-    if "regulamento" in hay or "regimento" in hay:
+def _match_kind(hay: str) -> str:
+    if "03 regulamentos do curso" in hay or "regulamentos do curso" in hay:
         return "Regulamento"
     if "resolucao" in hay:
         return "Resolução"
+    if "regulamento" in hay or "regimento" in hay:
+        return "Regulamento"
     if "portaria" in hay:
         return "Portaria"
-    if "lei" in hay or "ldb" in hay:
-        return "Lei"
-    if "diretriz" in hay:
-        return "Diretriz"
     if "barema" in hay:
         return "Barema"
+    if "ementario" in hay or "bibliografia" in hay:
+        return "Ementário"
+    if "matriz" in hay or "fluxograma" in hay or "quadro equivalencia" in hay:
+        return "Matriz curricular"
+    if "diretriz" in hay:
+        return "Diretriz"
+    if re.search(r"\blei\b", hay) or re.search(r"\bldb\b", hay):
+        return "Lei"
     if "formulario" in hay:
         return "Formulário"
+    if "projeto pedagogico" in hay or re.search(r"\bppc\b", hay):
+        return "PPC"
     return "Documento"
+
+
+def infer_kind(text: str, body_text: str = "") -> str:
+    # Classify from structured metadata (title, category, path) first so
+    # documents that merely cite the PPC in their body text are not misclassified.
+    kind = _match_kind(normalize_for_match(text))
+    if kind != "Documento" or not body_text:
+        return kind
+    return _match_kind(normalize_for_match(body_text[:4000]))
 
 
 def infer_correspondent(text: str) -> str:
@@ -576,7 +586,15 @@ def date_from_filename(path: Path) -> str:
 
 
 def target_year_from_filename(path: Path) -> int | None:
-    years = [int(y) for y in re.findall(r"(?:^|[^0-9])(20\d{2}|19\d{2})(?:[^0-9]|$)", path.stem)]
+    stem = path.stem
+    # Mandate ranges at the end of filename (e.g. _2025-2027, _2024-2026) reflect
+    # documents published at the start of the mandate, not the ending year.
+    mandate = re.search(r"(?<!\d)(20\d{2}|19\d{2})-(20\d{2}|19\d{2})(?!\d)$", stem)
+    if mandate:
+        y1, y2 = int(mandate.group(1)), int(mandate.group(2))
+        if y1 < y2 <= y1 + 4:
+            return y1
+    years = [int(y) for y in re.findall(r"(?<!\d)(20\d{2}|19\d{2})(?!\d)", stem)]
     return years[-1] if years else None
 
 
@@ -591,7 +609,7 @@ def is_plausible_doc_date(iso_date: str, target_year: int | None = None, *, from
         return False
     if target_year is not None:
         if from_pdf_meta:
-            return target_year <= year <= target_year + 1
+            return target_year - 1 <= year <= target_year + 1
         return year == target_year
     return True
 
@@ -965,7 +983,7 @@ def build_document(candidate: Candidate, used_ids: set[str]) -> dict:
     pages, extraction_method = extract_pages(path)
     file_meta = document_metadata(path, pages)
     full_text = compact(" ".join(page.text for page in pages))
-    kind = infer_kind(f"{title} {category} {rel} {full_text[:4000]}")
+    kind = infer_kind(f"{title} {category} {rel}", full_text[:4000])
     correspondent = infer_correspondent(f"{title} {category} {rel} {full_text[:5000]}")
     fmt = SUPPORTED.get(path.suffix.lower(), path.suffix.upper().replace(".", ""))
     tags = infer_tags(title, category, kind, rel, full_text)
@@ -1008,6 +1026,7 @@ def build_document(candidate: Candidate, used_ids: set[str]) -> dict:
         "summary": summary,
         "normalized": normalized_fields,
         "pageCount": file_meta.get("pageCount") or "",
+        "date": file_meta.get("createdDate") or "",
         "createdDate": file_meta.get("createdDate") or "",
         "contentLength": len(full_text),
         "indexed": bool(full_text),
@@ -1020,10 +1039,43 @@ def build_document(candidate: Candidate, used_ids: set[str]) -> dict:
 
 
 
+def _has_thumbnail_deps() -> bool:
+    import importlib.util
+    return bool(importlib.util.find_spec("fitz") and importlib.util.find_spec("PIL"))
+
+
+def _existing_pdf_thumbnails(doc_id: str) -> dict:
+    outputs = []
+    first_dimensions = None
+    for width in THUMBNAIL_SIZES:
+        target = THUMBNAIL_DIR / f"{doc_id}-{width}.webp"
+        if target.is_file():
+            outputs.append((target.relative_to(ROOT).as_posix(), width))
+            if width == 320:
+                try:
+                    from PIL import Image
+                    with Image.open(target) as img:
+                        first_dimensions = img.size
+                except Exception:
+                    first_dimensions = (320, 452)
+    if not outputs:
+        return {}
+    preferred = next((p for p, w in outputs if w == 320), outputs[0][0])
+    w, h = first_dimensions or (320, 452)
+    return {
+        "thumbnailUrl": preferred,
+        "thumbnailSrcset": ", ".join(f"{p} {size}w" for p, size in outputs),
+        "thumbnailWidth": w,
+        "thumbnailHeight": h,
+    }
+
+
 def generate_pdf_thumbnails(path: Path, doc_id: str) -> dict:
     """Generate responsive first-page WebP thumbnails when optional libraries exist."""
     if path.suffix.lower() != ".pdf":
         return {}
+    if not _has_thumbnail_deps():
+        return _existing_pdf_thumbnails(doc_id)
     try:
         import fitz
         from PIL import Image
@@ -1056,7 +1108,7 @@ def generate_pdf_thumbnails(path: Path, doc_id: str) -> dict:
         }
     except Exception as exc:
         print(f"Thumbnail skipped for {path.relative_to(ROOT)}: {exc}", file=sys.stderr)
-        return {}
+        return _existing_pdf_thumbnails(doc_id)
 
 def write_csv(path: Path, rows: list[dict], fieldnames: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1072,9 +1124,10 @@ def main() -> None:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     THUMBNAIL_DIR.mkdir(parents=True, exist_ok=True)
     # Rebuild outputs from the current manifest source so removed/renamed PDFs
-    # cannot leave orphaned thumbnails in future releases.
-    for stale in THUMBNAIL_DIR.glob("*.webp"):
-        stale.unlink(missing_ok=True)
+    # cannot leave orphaned thumbnails when thumbnail generators are installed.
+    if _has_thumbnail_deps():
+        for stale in THUMBNAIL_DIR.glob("*.webp"):
+            stale.unlink(missing_ok=True)
 
     candidates, ignored = collect_candidates()
     unique_candidates, duplicates = deduplicate_candidates(candidates)

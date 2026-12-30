@@ -234,6 +234,20 @@
   line-height: 1.25;
 }
 
+button.acp-disc--apta {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+button.acp-disc--apta:hover,
+button.acp-disc--apta:focus-visible {
+  border-color: var(--ifba-primary);
+  background: var(--ifba-primary-soft);
+}
+
 /* Requerimento generator */
 .proto-form-grid {
   display: grid;
@@ -416,19 +430,25 @@
   .skip-link,
   .site-sidebar,
   .mobile-topbar,
-  .hub-page-header,
   .proto-situations,
-  .proto-workspace,
+  .proto-nav-card,
+  .proto-actions-row,
+  .proto-official-notice,
   .hub-source-bar,
   .hub-inst-footer,
   .proto-toast { display: none; }
-  .proto-print-sheet {
+  .proto-workspace {
+    display: block;
+  }
+  body.proto-printing-req .hub-page-header,
+  body.proto-printing-req .proto-workspace { display: none; }
+  body.proto-printing-req .proto-print-sheet {
     display: block;
     color: var(--ifba-ink);
     font-family: var(--font-sans);
     padding: 12px;
   }
-  .proto-print-sheet pre {
+  body.proto-printing-req .proto-print-sheet pre {
     white-space: pre-wrap;
     font-family: var(--font-sans);
     font-size: 0.95rem;

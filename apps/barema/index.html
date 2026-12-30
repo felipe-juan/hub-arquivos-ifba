@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.6.2-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.7.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,8 +69,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/barema-app.2ef64e2659a3.css" />
-  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=dca6db81" />
+  <link rel="stylesheet" href="../build/barema-app.80c6c7522053.css" />
+  <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
   <main class="page">
@@ -129,7 +129,7 @@
   </main>
   <script src="../../assets/build/storage.788158b25090.js"></script>
   <script src="../../js/academic-rules.js?v=951e02f3"></script>
-  <script src="../../js/meu-bsi.js?v=f182da96"></script>
+  <script src="../../js/meu-bsi.js?v=48b95943"></script>
   <script src="../build/barema-data.3e08590f218f.js"></script>
   <script>
     const BAREMA_DATA = window.BAREMA_DATA;
@@ -153,7 +153,9 @@
     function renderControls(){const version=currentVersion();$("versionSelect").innerHTML=BAREMA_DATA.versions.map(v=>`<option value="${v.key}">${v.label}</option>`).join("");$("versionSelect").value=state.version;$("modeSelect").value=state.mode;$("searchInput").value=state.query;$("xlsxLink").href=xlsxHref();if($("openOriginal"))$("openOriginal").href=xlsxHref();$("downloadSheet").href=xlsxHref();$("sheetSubtitle").textContent=version.description}
     function categoryCap(category){return currentVersion().caps[category]||0}
     function allSelections(){if(!isPlainObj(state.selections))state.selections={};if(!isPlainObj(state.selections[state.version]))state.selections[state.version]={};return state.selections[state.version]}
-    function selectedEntries(){const version=currentVersion();return Object.entries(allSelections()).map(([id,qty])=>{const item=version.activities.find(a=>a.id===id);if(!item)return null;const cleanQty=sanitizeQty(qty,item.maxUnits);return cleanQty>0?{item,qty:cleanQty,raw:cleanQty*Number(item.hoursPerUnit||0)}:null}).filter(Boolean)}
+    function compareBaremaEntries(a,b){const ca=categoryOrder.indexOf(a.item.category);const cb=categoryOrder.indexOf(b.item.category);const catA=ca>=0?ca:999;const catB=cb>=0?cb:999;if(catA!==catB)return catA-catB;const rowA=Number(a.item.sourceRow)||0;const rowB=Number(b.item.sourceRow)||0;if(rowA!==rowB)return rowA-rowB;const numA=Number(a.item.number)||0;const numB=Number(b.item.number)||0;return numA-numB||String(a.item.id||"").localeCompare(String(b.item.id||""))}
+    function selectedEntries(){const version=currentVersion();return Object.entries(allSelections()).map(([id,qty])=>{const item=version.activities.find(a=>a.id===id);if(!item)return null;const cleanQty=sanitizeQty(qty,item.maxUnits);return cleanQty>0?{item,qty:cleanQty,raw:cleanQty*Number(item.hoursPerUnit||0)}:null}).filter(Boolean).sort(compareBaremaEntries)}
+    window.HUB_BAREMA_SORT = compareBaremaEntries;
     function computeTotals(){const version=currentVersion();const byCatRaw={};categoryOrder.forEach(cat=>byCatRaw[cat]=0);for(const entry of selectedEntries())byCatRaw[entry.item.category]=(byCatRaw[entry.item.category]||0)+entry.raw;const byCatAccepted={};let total=0,used=0;for(const cat of categoryOrder){const accepted=Math.min(byCatRaw[cat]||0,version.caps[cat]||0);byCatAccepted[cat]=accepted;total+=accepted;if(accepted>0)used++}return{byCatRaw,byCatAccepted,total,used}}
     function formatHours(n){return `${Math.round(Number(n)||0)}h`}
     function highlight(text){const q=state.query.trim();if(!q)return escapeHtml(text);const raw=String(text||"");const idx=normalize(raw).indexOf(normalize(q));if(idx<0)return escapeHtml(raw);return `${escapeHtml(raw.slice(0,idx))}<mark>${escapeHtml(raw.slice(idx,idx+q.length))}</mark>${escapeHtml(raw.slice(idx+q.length))}`}
@@ -239,7 +241,10 @@
             setPdfStatus(`Mesclando comprovante ${processed}/${totalFiles} (item #${idx + 1}: ${item.title.slice(0, 42)})...`, "info");
             try {
               const bytes = new Uint8Array(await file.arrayBuffer());
-              const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+              const isPdfMagic = bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+              const isPngMagic = bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+              const isJpgMagic = bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+              const isPdf = isPdfMagic || file.type === "application/pdf" || /\.pdf$/i.test(file.name);
               if (isPdf) {
                 const srcPdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
                 if (srcPdf.isEncrypted) {
@@ -248,18 +253,27 @@
                 const pages = await merged.copyPages(srcPdf, srcPdf.getPageIndices());
                 pages.forEach(p => merged.addPage(p));
               } else {
-                let embedded;
-                if (/image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name)) embedded = await merged.embedJpg(bytes);
-                else if (/image\/png/i.test(file.type) || /\.png$/i.test(file.name)) embedded = await merged.embedPng(bytes);
-                else embedded = await merged.embedPng(await fileToPngBytes(file));
-                const page = merged.addPage([595.28, 841.89]); // A4 portrait
+                let embedded = null;
+                try {
+                  if (isPngMagic) embedded = await merged.embedPng(bytes);
+                  else if (isJpgMagic) embedded = await merged.embedJpg(bytes);
+                  else if (/image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name)) embedded = await merged.embedJpg(bytes);
+                  else if (/image\/png/i.test(file.type) || /\.png$/i.test(file.name)) embedded = await merged.embedPng(bytes);
+                } catch {}
+                if (!embedded) {
+                  embedded = await merged.embedPng(await fileToPngBytes(file));
+                }
+                const isLandscape = embedded.width > embedded.height;
+                const pageW = isLandscape ? 841.89 : 595.28;
+                const pageH = isLandscape ? 595.28 : 841.89;
+                const page = merged.addPage([pageW, pageH]);
                 const margin = 32;
-                const maxW = 595.28 - margin * 2;
-                const maxH = 841.89 - margin * 2;
+                const maxW = pageW - margin * 2;
+                const maxH = pageH - margin * 2;
                 const scale = Math.min(maxW / embedded.width, maxH / embedded.height, 1);
                 const w = embedded.width * scale;
                 const h = embedded.height * scale;
-                page.drawImage(embedded, { x: (595.28 - w) / 2, y: (841.89 - h) / 2, width: w, height: h });
+                page.drawImage(embedded, { x: (pageW - w) / 2, y: (pageH - h) / 2, width: w, height: h });
               }
             } catch (fileErr) {
               throw new Error(`Falha no arquivo "${file.name}" (item #${idx + 1}): ${fileErr?.message || "arquivo corrompido ou formato não suportado."}`);
@@ -294,12 +308,12 @@
     matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{let mode="auto";try{mode=localStorage.getItem("hubThemeMode")||"auto"}catch{}if(mode==="auto")syncSharedTheme();});
     window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();});
 </script>
-<script defer src="../../assets/build/data.de558fae8067.js"></script>
-<script defer src="../../assets/build/design-system.696921cd13c4.js"></script>
+<script defer src="../../assets/build/data.05673fbcbb62.js"></script>
+<script defer src="../../assets/build/design-system.c5a231ee142d.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
-  <script defer src="../../sidebar/hub-user-state.js?v=9cdfced9"></script>
-  <script defer src="../../sidebar/sidebar.js?v=a5c5f4f9"></script>
-  <script defer src="../../sidebar/hub-search.js?v=19d7d343"></script>
-  <script defer src="../../sidebar/hub-network.js?v=9d981aa1"></script>
+  <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
+  <script defer src="../../sidebar/sidebar.js?v=08a90cc9"></script>
+  <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
+  <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>
 </body>
 </html>

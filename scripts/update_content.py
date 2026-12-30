@@ -52,7 +52,7 @@ def summary(entries: list[dict]) -> dict:
     missing = {
         "title": sum(not str(item.get("title") or "").strip() for item in entries),
         "path": sum(not str(item.get("path") or item.get("fileUrl") or item.get("pdfUrl") or "").strip() for item in entries),
-        "date": sum(not str(item.get("docDate") or item.get("date") or item.get("modifiedDate") or "").strip() for item in entries),
+        "date": sum(not str(item.get("docDate") or item.get("date") or item.get("createdDate") or item.get("modifiedDate") or "").strip() for item in entries),
         "size": sum(not item.get("size") and not item.get("sizeBytes") for item in entries),
         "status": sum(not str(item.get("validityStatus") or item.get("status") or "").strip() for item in entries),
     }

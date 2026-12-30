@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.6.2-bdeeecce";
+const VERSION = "hub-ifba-v0.7.0-93cc3dd3";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -14,16 +14,25 @@ const CORE = [
   "assets/build/hub-tokens.1d8c6d91c93c.css",
   "assets/build/hub-ui.a61c4f37a242.css",
   "assets/build/styles.42c0c2d77f40.css",
-  "assets/build/data.de558fae8067.js",
-  "assets/build/app.9cb8bc81f4ff.js",
+  "assets/build/data.05673fbcbb62.js",
+  "assets/build/app.7cb32b6c70dc.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.696921cd13c4.js",
+  "assets/build/design-system.c5a231ee142d.js",
   "assets/build/where-data.a73613f02048.js",
-  "assets/build/home-tools.016dadc4237c.js",
+  "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
   "assets/build/home-directory.ad3505d02a8a.js",
+  "assets/build/search-engine.ff9bb27945e5.js",
+  "assets/build/search-worker.90e44ba025b1.js",
+  "assets/build/enhancements.261630d6d4cf.js",
+  "assets/build/experience.7d359e3209c2.js",
   "./js/meu-bsi.js",
   "./js/academic-rules.js",
+  "./js/qr-mini.js",
+  "./assets/pixel-mode.css",
+  "./assets/pixel-mode-fx.js",
+  "./assets/vendor/pdfjs/pdf.min.js",
+  "./assets/vendor/pdfjs/pdf.worker.min.js",
   "./assets/logo-pixel.png",
   "./assets/logo-pixel-64.png",
   "./assets/apple-touch-icon.png",
@@ -58,31 +67,31 @@ const CORE = [
   "./sidebar/hub-academic-search.json",
   "./sidebar/hub-registry.json",
   "./sidebar/apps-registry.json",
-  "assets/build/document-viewer.343ae12a4c2c.css",
+  "assets/build/document-viewer.1c8d127a04f1.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendario-app.d7823e9d464b.css",
+  "apps/build/calendario-app.29624ec4a508.css",
   "apps/build/calendar-data.8f90397a73e9.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.8f1628608d35.css",
+  "apps/build/fluxogramas-app.1a2c175d198a.css",
   "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-app.2ef64e2659a3.css",
+  "apps/build/barema-app.80c6c7522053.css",
   "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
   "./apps/grade/index.html",
-  "apps/build/grade-app.631a5f577a9d.css",
-  "apps/build/planner-core.01c9303f05ff.js",
-  "apps/build/grade-app.d46d36f1ef1b.js",
+  "apps/build/grade-app.3895076aa029.css",
+  "apps/build/planner-core.f9fbeda63dcf.js",
+  "apps/build/grade-app.c285429d5ea4.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
-  "apps/build/protocolos-app.39cfcda1f02c.css",
-  "apps/build/protocolos-app.d10d1b1551e3.js",
+  "apps/build/protocolos-app.6a7fd0791ca3.css",
+  "apps/build/protocolos-app.fcf041afeac1.js",
   "./apps/protocolos/generator.js",
   "./apps/doom/",
   "./apps/doom/index.html",
@@ -95,7 +104,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.42c0c2d77f40.css",
-  "assets/build/data.de558fae8067.js", "assets/build/app.9cb8bc81f4ff.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.696921cd13c4.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/data.05673fbcbb62.js", "assets/build/app.7cb32b6c70dc.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.c5a231ee142d.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
@@ -196,10 +205,20 @@ async function cacheFirst(request, cacheName = STATIC_CACHE, maxEntries = 0, eve
 }
 async function staleWhileRevalidate(request, cacheName, maxEntries = 0, event = null) {
   const cache = await caches.open(cacheName);
-  const cached = (await cache.match(request)) || (cacheName !== STATIC_CACHE ? await matchStaticFallback(request) : null);
-  const network = fetchWithTimeout(request, 10000).then(async response => { await put(cacheName, request, response, maxEntries); return response; }).catch(() => null);
-  if (cached && event?.waitUntil) event.waitUntil(network.then(() => undefined));
-  return cached || (await network) || Response.error();
+  const exactCached = await cache.match(request);
+  const network = fetchWithTimeout(request, 10000).then(async response => {
+    await put(cacheName, request, response, maxEntries);
+    return response;
+  }).catch(() => null);
+  if (exactCached) {
+    if (event?.waitUntil) event.waitUntil(network.then(() => undefined));
+    return exactCached;
+  }
+  const fresh = await network;
+  if (fresh) return fresh;
+  const fallback = (await cache.match(request, { ignoreSearch: true }))
+    || (cacheName !== STATIC_CACHE ? await matchStaticFallback(request) : null);
+  return fallback || Response.error();
 }
 async function networkFirst(request, cacheName, fallback = null, maxEntries = 0, event = null, timeoutMs = 0) {
   try {
@@ -242,6 +261,10 @@ function navigationFallback(url) {
   return "./offline.html";
 }
 function isExecutableAsset(url) { return /\.(?:js|mjs|css|wasm|jsdos|data|worker)(?:$|\?)/i.test(url.pathname + url.search); }
+function isImmutableHashedAsset(url) {
+  return /\/(?:assets|apps)\/build\/[^/]+\.[0-9a-f]{12}\.(?:js|mjs|css)$/i.test(url.pathname)
+    || /\/assets\/vendor\/pdfjs\/pdf(?:\.worker)?\.min\.js$/i.test(url.pathname);
+}
 function isMetadata(url) { return /(?:manifest|catalog|metadata|index|content-blueprint|VERSION).*\.(?:json|csv|txt)$/i.test(url.pathname) || /\/documents\/manifest\.(?:json|csv)$/i.test(url.pathname); }
 function isThumbnail(url) { return /\/assets\/document-thumbnails\//i.test(url.pathname); }
 
@@ -263,7 +286,11 @@ self.addEventListener("fetch", event => {
   if (isThumbnail(url)) { event.respondWith(cacheFirst(request, IMAGE_CACHE, 120, event)); return; }
   if (/\.(?:pdf|xlsx?|docx?|pptx?)$/i.test(url.pathname)) { event.respondWith(cacheFirst(request, DOCUMENT_CACHE, 12, event)); return; }
   if (isExecutableAsset(url)) {
-    event.respondWith(cacheFirst(request, STATIC_CACHE, 0, event).catch(() => Response.error()));
+    if (isImmutableHashedAsset(url)) {
+      event.respondWith(cacheFirst(request, STATIC_CACHE, 0, event).catch(() => Response.error()));
+    } else {
+      event.respondWith(staleWhileRevalidate(request, STATIC_CACHE, 0, event).catch(() => Response.error()));
+    }
     return;
   }
   if (/\.(?:png|jpe?g|webp|avif|gif|ico|svg|woff2?|ttf|webmanifest)$/i.test(url.pathname)) { event.respondWith(cacheFirst(request, IMAGE_CACHE, 160, event)); return; }

@@ -1,7 +1,40 @@
 const PDFJS_VERSION = "3.11.174";
 let pdfJsLoadPromise = null;
+let pdfJsResolvedFromCdn = false;
 let observer = null;
 const activeRenders = new WeakMap();
+
+function resolveLocalPdfJs(filename) {
+  const rel = `assets/vendor/pdfjs/${filename}`;
+  if (window.HUB_URLS?.resolve) return window.HUB_URLS.resolve(rel);
+  try {
+    return new URL(rel, document.baseURI).href;
+  } catch (_) {
+    return rel;
+  }
+}
+
+function loadScriptCandidate(src, timeoutMs = 12000) {
+  return new Promise(resolve => {
+    const script = document.createElement("script");
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      if (!value) script.remove();
+      resolve(Boolean(value));
+    };
+    const timer = window.setTimeout(() => finish(false), timeoutMs);
+    script.dataset.hubPdfjs = PDFJS_VERSION;
+    script.src = src;
+    script.referrerPolicy = "no-referrer";
+    script.async = true;
+    script.addEventListener("load", () => finish(Boolean(window.pdfjsLib)), { once: true });
+    script.addEventListener("error", () => finish(false), { once: true });
+    document.head.appendChild(script);
+  });
+}
 
 function cancelElementRender(el) {
   const active = activeRenders.get(el);
@@ -20,41 +53,30 @@ function cancelElementRender(el) {
 async function ensurePdfJs() {
   if (window.pdfjsLib) return true;
   if (pdfJsLoadPromise) return pdfJsLoadPromise;
-  pdfJsLoadPromise = new Promise(resolve => {
-    const existing = document.querySelector(`script[data-hub-pdfjs="${PDFJS_VERSION}"]`);
-    const script = existing || document.createElement("script");
-    let settled = false;
-    const finish = value => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      if (!value) pdfJsLoadPromise = null;
-      resolve(Boolean(value));
-    };
-    const timer = window.setTimeout(() => {
-      console.warn("PDF.js demorou demais para carregar; mantendo o fallback visual.");
-      if (!window.pdfjsLib) script.remove();
-      finish(false);
-    }, 12000);
-    script.dataset.hubPdfjs = PDFJS_VERSION;
-    script.src = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
-    script.referrerPolicy = "no-referrer";
-    script.async = true;
-    script.addEventListener("load", () => finish(Boolean(window.pdfjsLib)), { once: true });
-    script.addEventListener("error", () => {
-      console.warn("PDF.js não carregou; miniaturas permanecerão no fallback visual.");
-      script.remove();
-      finish(false);
-    }, { once: true });
-    if (!existing) document.head.appendChild(script);
-  });
+  pdfJsLoadPromise = (async () => {
+    const localSrc = resolveLocalPdfJs("pdf.min.js");
+    const cdnSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
+    if (await loadScriptCandidate(localSrc, 10000)) {
+      pdfJsResolvedFromCdn = false;
+      return true;
+    }
+    if (await loadScriptCandidate(cdnSrc, 12000)) {
+      pdfJsResolvedFromCdn = true;
+      return true;
+    }
+    console.warn("PDF.js não carregou; miniaturas permanecerão no fallback visual.");
+    pdfJsLoadPromise = null;
+    return false;
+  })();
   return pdfJsLoadPromise;
 }
 
 function setupPdfJs() {
   if (!window.pdfjsLib) return false;
   if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = pdfJsResolvedFromCdn
+      ? `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`
+      : resolveLocalPdfJs("pdf.worker.min.js");
   }
   return true;
 }

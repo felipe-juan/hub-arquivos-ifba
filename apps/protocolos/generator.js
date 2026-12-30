@@ -73,21 +73,40 @@
     if (els.reqEnrollment && !els.reqEnrollment.value && profile.matricula) els.reqEnrollment.value = String(profile.matricula);
     if (els.reqShift && profile.turno) els.reqShift.value = String(profile.turno);
 
-    const activeCourses = activeDisciplinesFromState(getAcademic?.());
-    if (els.activeCoursePills) {
-      if (activeCourses.length) {
-        els.activeCoursePills.hidden = false;
-        els.activeCoursePills.innerHTML =
-          '<span class="proto-courses-kicker">Suas disciplinas em curso (toque para preencher):</span>' +
-          activeCourses.map(name => `<button type="button" class="proto-course-chip" data-fill-disc="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('');
-      } else {
-        els.activeCoursePills.hidden = true;
-        els.activeCoursePills.innerHTML = '';
+    function refreshActiveCourses() {
+      const p = getProtocol();
+      const hideCourseFields = p?.id === 'nome-social';
+      const activeCourses = hideCourseFields ? [] : activeDisciplinesFromState(getAcademic?.());
+      if (els.activeCoursePills) {
+        if (activeCourses.length) {
+          els.activeCoursePills.hidden = false;
+          els.activeCoursePills.innerHTML =
+            '<span class="proto-courses-kicker">Suas disciplinas em curso (toque para preencher):</span>' +
+            activeCourses.map(name => `<button type="button" class="proto-course-chip" data-fill-disc="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('');
+        } else {
+          els.activeCoursePills.hidden = true;
+          els.activeCoursePills.innerHTML = '';
+        }
       }
+    }
+
+    function syncProtocolFields(p) {
+      const isNomeSocial = p?.id === 'nome-social';
+      const discWrap = els.reqDiscipline?.closest('label');
+      const profWrap = els.reqProfessor?.closest('label');
+      if (discWrap) discWrap.hidden = isNomeSocial;
+      if (profWrap) profWrap.hidden = isNomeSocial;
+      if (els.reqReason) {
+        els.reqReason.placeholder = isNomeSocial
+          ? 'Informe o nome social completo a ser registrado no SUAP e diários'
+          : 'Ex.: atestado médico do dia 14/04/2027, choque de estágio, etc.';
+      }
+      refreshActiveCourses();
     }
 
     function updatePreview() {
       const p = getProtocol();
+      syncProtocolFields(p);
       const shiftVal = els.reqShift?.value?.trim() || 'Noturno';
       const fields = {
         name: els.reqName.value.trim() || '[SEU NOME COMPLETO]',
@@ -95,7 +114,7 @@
         shift: shiftVal,
         discipline: els.reqDiscipline.value.trim() || '[NOME E CÓDIGO DA DISCIPLINA]',
         professor: els.reqProfessor.value.trim() || '[NOME DO(A) DOCENTE]',
-        reason: els.reqReason.value.trim() || '[DESCREVA BREVEMENTE O MOTIVO / COMPROVANTE ANEXADO]',
+        reason: els.reqReason.value.trim() || (p?.id === 'nome-social' ? '[NOME SOCIAL DESEJADO]' : '[DESCREVA BREVEMENTE O MOTIVO / COMPROVANTE ANEXADO]'),
         today: todayPtBr(),
       };
       const rawBody = p.bodyFn(fields);
@@ -157,12 +176,16 @@
             `<p class="proto-print-meta">IFBA — Campus Vitória da Conquista · Bacharelado em Sistemas de Informação · ${escapeHtml(p.legal)}</p>` +
             `<pre>${escapeHtml(els.reqPreview.value)}</pre>`;
         }
+        document.body.classList.add('proto-printing-req');
+        const cleanup = () => { document.body.classList.remove('proto-printing-req'); };
+        window.addEventListener('afterprint', cleanup, { once: true });
         window.print();
+        setTimeout(cleanup, 1200);
       });
     }
 
     updatePreview();
-    return { updatePreview };
+    return { updatePreview, refreshActiveCourses };
   }
 
   window.HUB_PROTO_GENERATOR = Object.freeze({ ready: true, mount });

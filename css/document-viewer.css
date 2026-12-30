@@ -382,6 +382,50 @@ button, a, input { font: inherit; }
 }
 
 .continuous-page-skeleton[hidden] { display: none; }
+
+.continuous-page-error {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  background: var(--ifba-surface);
+  color: var(--ifba-muted);
+}
+
+.continuous-page-error strong {
+  color: var(--ifba-ink);
+  font-size: 0.9rem;
+}
+
+.continuous-page-error span {
+  font-size: 0.78rem;
+  max-width: 38ch;
+}
+
+.continuous-page-retry {
+  margin-top: 4px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--ifba-primary-fill);
+  color: var(--ifba-primary-ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.continuous-page-retry:hover {
+  background: var(--ifba-primary-fill-hover);
+}
+
 .viewer.continuous-mode .paper,
 .viewer.continuous-mode > .stage > .page-skeleton,
 .viewer.continuous-mode .gesture-help { display: none; }
@@ -439,15 +483,47 @@ button, a, input { font: inherit; }
   .continuous-stack { gap: 12px; padding-top: 2px; }
 }
 
-@media (max-width: 430px) {
-  .title-copy { display: none; }
-  .title { max-width: none; }
-  .back-link { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
-  .actions { justify-content: space-between; }
-  .actions .download-action { display: none; }
-  .page-input { width: 42px; height: 38px; min-height: 38px; }
-  .page-count { height: 38px; font-size: 0.72rem; }
-  .actions button, .actions a { height: 38px; min-width: 35px; min-height: 38px; padding: 0 5px; }
+@media (max-width: 600px) {
+  :root { --toolbar-h: 92px; }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .title {
+    width: 100%;
+    max-width: 100%;
+    gap: 8px;
+  }
+  .title-copy {
+    display: block;
+    flex: 1 1 auto;
+  }
+  .title strong {
+    max-width: 100%;
+    font-size: 0.78rem;
+  }
+  .back-link { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  .actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+  .actions button, .actions a {
+    height: 36px;
+    min-width: 28px;
+    min-height: 36px;
+    padding: 0 5px;
+    font-size: 0.78rem;
+  }
+  .actions .download-action {
+    display: inline-flex;
+    min-width: 32px;
+  }
+  .page-input { width: 38px; height: 36px; min-height: 36px; font-size: 0.78rem; padding: 0 3px; }
+  .page-count { height: 36px; font-size: 0.72rem; padding: 0 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
