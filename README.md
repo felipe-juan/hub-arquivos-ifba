@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.4** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.5** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.4**:
+Principais entregas acumuladas até a **v1.0.5**:
+
+- **Botões de favorito 1:1 perfeitos e paginação de linhas completas no Acervo (`v1.0.5`):** padronização geométrica estrita `1:1` (`aspect-ratio: 1 / 1`, `padding: 0`, `line-height: 0`) em todos os botões de favorito (`.favorite-toggle`), ícones quadrados de ação (`.doc-action-icon`) e fechamento (`.modal-close`, `.hub-icon-button`) com estrela SVG centralizada matematicamente e recuo equilibrado (`top`/`right` simétricos + raio concêntrico dentro de `.doc-thumb`); paginação consciente do número real de colunas renderizadas (`window.HUB_GRID_PAGINATION` + `ResizeObserver` com `requestAnimationFrame`) no **Acervo**, **Links** e **Apps**, garantindo linhas sempre completas na carga inicial, em `Ver mais`, em `Mostrar menos` e ao alternar colunas (`Automático`, `2`–`6+`), redimensionar a janela ou recolher/expandir a sidebar.
 
 - **Reordenação canônica dos Apps por frequência real de uso (`v1.0.4`):** lista oficial de aplicativos internos reorganizada em `sidebar/hub-registry.json` (e propagada para `sidebar/apps-registry.json`, `sidebar/sidebar.js`, `data.js`, `apps/catalog.json`, rodapé de `index.html` e tabela do `README.md`) na ordem: **Assistente → Média e Final → Calendário 2027 → Fluxogramas → Montador de Grade → Protocolos → Barema (ACC) → TCCs BSI**, preservando integralmente IDs, URLs, ícones, tons e ordens customizadas do usuário no `localStorage`.
 

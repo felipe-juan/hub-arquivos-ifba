@@ -891,6 +891,40 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.ok(footerMatch, 'index.html must contain .hub-footer-nav');
   const footerLabels = [...footerMatch[1].matchAll(/>([^<]+)<\/a>/g)].map(m => m[1].trim());
   assert.deepEqual(footerLabels, ['Assistente', 'Média e Final', 'Calendário 2027', 'Fluxogramas', 'Montador de Grade', 'Protocolos', 'Barema (ACC)', 'TCCs BSI'], 'Footer nav must match canonical usage-frequency order');
+
+  // v1.0.5 Favorite 1:1 square geometry & column-aware full-row pagination
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  assert.ok(stylesCss.includes('aspect-ratio: 1 / 1;') && stylesCss.includes('--fav-inset:'), 'styles.css must enforce 1:1 square favorite buttons with balanced --fav-inset');
+  const storageCode = fs.readFileSync(path.join(ROOT, 'js/storage.js'), 'utf8');
+  const storageCtx = { globalThis: {} };
+  vm.runInNewContext(storageCode, storageCtx);
+  const gp = storageCtx.globalThis.HUB_GRID_PAGINATION;
+  assert.ok(gp, 'js/storage.js must export HUB_GRID_PAGINATION');
+
+  const totalDocs = 55;
+  for (const cols of [1, 2, 3, 4, 5, 6]) {
+    const init = gp.initialCount(totalDocs, cols, 2, 4);
+    assert.equal(init % cols, 0, `initialCount must fill full rows for cols=${cols} (got ${init})`);
+    assert.equal(init, cols === 1 ? 4 : cols * 2, `initialCount expected for cols=${cols}`);
+    const next = gp.nextCount(init, totalDocs, cols, 2, 2, 4);
+    assert.ok(next > init && next <= totalDocs, `nextCount must advance for cols=${cols}`);
+    if (next < totalDocs) assert.equal(next % cols, 0, `nextCount must fill full rows for cols=${cols} (got ${next})`);
+  }
+  // Switching 6 -> 5 -> 4 -> 3 while expanded keeps full rows with zero partial trailing rows
+  let vis = gp.initialCount(totalDocs, 6, 2, 4); // 12
+  assert.equal(vis, 12);
+  vis = gp.snapToFullRows(vis, totalDocs, 5, 2, 4); // 15
+  assert.equal(vis, 15);
+  assert.equal(vis % 5, 0);
+  vis = gp.snapToFullRows(vis, totalDocs, 4, 2, 4); // 16
+  assert.equal(vis, 16);
+  assert.equal(vis % 4, 0);
+  vis = gp.snapToFullRows(vis, totalDocs, 3, 2, 4); // 18
+  assert.equal(vis, 18);
+  assert.equal(vis % 3, 0);
+  // Final-page cap never exceeds totalItems
+  assert.equal(gp.nextCount(50, totalDocs, 6, 2, 2, 4), totalDocs);
+  assert.equal(gp.snapToFullRows(55, totalDocs, 6, 2, 4), totalDocs);
 }
 
 // 13. Canonical VERSION SSOT synchronization

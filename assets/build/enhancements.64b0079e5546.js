@@ -38,7 +38,7 @@
     const saved = readFavorites();
     const ids = new Set(saved.map(item => String(item.id || "")));
     const keys = new Set(saved.map(favoriteKey));
-    const star = window.HUB_ICONS?.svg?.("star", 18) || "";
+    const star = window.HUB_ICONS?.svg?.("star", 16) || "";
     document.querySelectorAll("[data-favorite-toggle]").forEach(button => {
       const snap = snapshotFromButton(button);
       const active = ids.has(String(snap.id || "")) || keys.has(favoriteKey(snap));

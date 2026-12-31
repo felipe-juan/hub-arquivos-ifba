@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "1.0.4";
+  const HUB_VERSION = "1.0.5";
   const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;
@@ -11,7 +11,7 @@
     folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5Z"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 1 0 7.1 7.1L13 19.1"/>',
-    star: '<path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 3 1.1-6.2L2.9 9.6l6.3-.9Z"/>',
+    star: '<path d="M12 3.3l2.75 5.57 6.15.9-4.45 4.34 1.05 6.12L12 17.34l-5.5 2.89 1.05-6.12L3.1 9.77l6.15-.9Z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
     flag: '<path d="M5 21V4h11l-1.5 4.5L16 13H5"/>',
     reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8V3m0 5h5"/>',

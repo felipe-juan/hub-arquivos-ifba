@@ -517,8 +517,10 @@ html[data-theme="light"] :where(select) {
 .hub-icon-button {
   width: var(--ctrl-md);
   height: var(--ctrl-md);
-  min-width: var(--ctrl-md);
-  min-height: var(--ctrl-md);
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -527,6 +529,7 @@ html[data-theme="light"] :where(select) {
   border-radius: var(--radius-sm);
   background: var(--ifba-surface-2);
   color: var(--ifba-ink);
+  line-height: 0;
   cursor: pointer;
 }
 
@@ -958,7 +961,10 @@ select.hub-field {
 .hub-offline-banner-close {
   width: 28px;
   height: 28px;
-  min-width: 28px;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -968,7 +974,7 @@ select.hub-field {
   background: var(--ifba-surface-2);
   color: var(--ifba-muted);
   font-size: 1rem;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
 }
 
@@ -1053,8 +1059,9 @@ select.hub-field {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1065,7 +1072,7 @@ select.hub-field {
   color: var(--ifba-muted);
   font: inherit;
   font-size: 1rem;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
 }
 

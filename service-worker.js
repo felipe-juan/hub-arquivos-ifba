@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v1.0.4-82247fd9";
+const VERSION = "hub-ifba-v1.0.5-5eb4ab72";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -12,19 +12,19 @@ const CORE = [
   "./offline.html",
   "./document-viewer.html",
   "assets/build/hub-tokens.57391459b317.css",
-  "assets/build/hub-ui.41732071c0ca.css",
-  "assets/build/styles.730ddc52a377.css",
+  "assets/build/hub-ui.2576aea6f9a0.css",
+  "assets/build/styles.f1295ce11f4a.css",
   "assets/build/data.2e5b8613fbb8.js",
-  "assets/build/app.3e0077c5f50c.js",
-  "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.2bfca7444fe9.js",
+  "assets/build/app.ddb50d47fa78.js",
+  "assets/build/storage.95c146ad6539.js",
+  "assets/build/design-system.a9de81735278.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
   "assets/build/home-directory.ad3505d02a8a.js",
   "assets/build/search-engine.ff9bb27945e5.js",
   "assets/build/search-worker.90e44ba025b1.js",
-  "assets/build/enhancements.261630d6d4cf.js",
+  "assets/build/enhancements.64b0079e5546.js",
   "assets/build/experience.7d359e3209c2.js",
   "./js/meu-bsi.js",
   "./js/academic-rules.js",
@@ -103,8 +103,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.57391459b317.css", "assets/build/hub-ui.41732071c0ca.css", "assets/build/styles.730ddc52a377.css",
-  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.3e0077c5f50c.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.2bfca7444fe9.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.57391459b317.css", "assets/build/hub-ui.2576aea6f9a0.css", "assets/build/styles.f1295ce11f4a.css",
+  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.ddb50d47fa78.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.a9de81735278.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

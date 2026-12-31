@@ -19,6 +19,8 @@ const state = {
   linksEditMode: false,
   linkDragId: null,
   archiveVisibleCount: null,
+  archiveUserExpanded: false,
+  archiveRenderedCols: 0,
   linksExpanded: false,
   appsExpanded: false,
   whereExpanded: false,
@@ -146,7 +148,45 @@ function syncActiveSearchUi(isActive) {
 }
 
 function favoriteStarSvg() {
-  return window.HUB_ICONS?.svg?.("star", 18) || "";
+  return window.HUB_ICONS?.svg?.("star", 16) || "";
+}
+
+function getGridPaginationHelper() {
+  if (window.HUB_GRID_PAGINATION) return window.HUB_GRID_PAGINATION;
+  return {
+    initialCount(total, cols, initialRows = 2, minSingleCol = 4) {
+      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+      const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+      if (!safeTotal) return 0;
+      const base = safeCols === 1 ? Math.max(minSingleCol, initialRows) : initialRows * safeCols;
+      return Math.min(safeTotal, base);
+    },
+    snapToFullRows(visibleCount, total, cols, initialRows = 2, minSingleCol = 4) {
+      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+      const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+      if (!safeTotal) return 0;
+      if (visibleCount >= safeTotal) return safeTotal;
+      const base = this.initialCount(safeTotal, safeCols, initialRows, minSingleCol);
+      return Math.min(safeTotal, Math.max(base, Math.ceil(Math.max(1, visibleCount) / safeCols) * safeCols));
+    },
+    nextCount(visibleCount, total, cols, stepRows = 2, initialRows = 2, minSingleCol = 4) {
+      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+      const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+      if (!safeTotal) return 0;
+      const current = this.snapToFullRows(visibleCount, safeTotal, safeCols, initialRows, minSingleCol);
+      if (current >= safeTotal) return safeTotal;
+      const step = safeCols === 1 ? Math.max(minSingleCol, stepRows) : stepRows * safeCols;
+      return Math.min(safeTotal, Math.ceil((current + step) / safeCols) * safeCols);
+    },
+    renderedColumns(gridEl, fallbackCols = 1) {
+      const fallback = Math.max(1, Math.floor(Number(fallbackCols) || 1));
+      if (!gridEl || typeof getComputedStyle !== "function") return fallback;
+      const raw = String(getComputedStyle(gridEl).gridTemplateColumns || "").trim();
+      if (!raw || raw === "none" || raw === "auto") return fallback;
+      const tracks = raw.split(/\s+/).filter(Boolean);
+      return tracks.length >= 1 ? tracks.length : fallback;
+    },
+  };
 }
 
 function applyDesktopColumns(value = "auto") {
@@ -165,8 +205,9 @@ function setupDesktopColumnsControl() {
   select.value = state.desktopColumns;
   select.addEventListener("change", () => {
     applyDesktopColumns(select.value);
-    resetArchiveLimit();
+    syncArchiveVisibleCount();
     renderDocuments();
+    requestAnimationFrame(() => syncArchiveRowsAfterLayout());
     prefSet(HUB_PREF_KEYS.desktopColumns, state.desktopColumns);
   });
 }
@@ -176,29 +217,61 @@ function isMobileViewport() {
 }
 
 function getArchiveColumnCount() {
-  if (isMobileViewport()) return 1;
-  const selected = Number(state.desktopColumns);
-  if (Number.isFinite(selected) && selected >= 2) return selected;
   const grid = document.getElementById("documentGrid");
-  const width = grid?.clientWidth || window.innerWidth || 0;
-  return Math.max(2, Math.min(12, Math.floor(width / 260) || 4));
+  const selected = !isMobileViewport() ? Number(state.desktopColumns) : NaN;
+  const fallback = Number.isFinite(selected) && selected >= 2
+    ? selected
+    : (isMobileViewport() ? (window.innerWidth <= 520 ? 2 : Math.max(1, Math.floor((grid?.clientWidth || window.innerWidth || 360) / 165))) : Math.max(2, Math.min(12, Math.floor((grid?.clientWidth || window.innerWidth || 1000) / 217) || 4)));
+  if (grid && !grid.hidden && grid.offsetParent !== null) {
+    return getGridPaginationHelper().renderedColumns(grid, fallback);
+  }
+  return fallback;
 }
 
-function getArchiveBatchSize() {
-  if (isMobileViewport()) return 8;
-  const columns = getArchiveColumnCount();
-  return Math.max(2, Math.min(12, columns));
+function getArchiveInitialCount(total = documents.length, cols = getArchiveColumnCount()) {
+  return getGridPaginationHelper().initialCount(total, cols, 2, 4);
+}
+
+function getArchiveBatchSize(cols = getArchiveColumnCount()) {
+  const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+  return safeCols === 1 ? 4 : safeCols * 2;
+}
+
+function syncArchiveVisibleCount({ reset = false } = {}) {
+  const total = documents.length;
+  const cols = getArchiveColumnCount();
+  state.archiveRenderedCols = cols;
+  if (!total) {
+    state.archiveVisibleCount = 0;
+    return 0;
+  }
+  const helper = getGridPaginationHelper();
+  if (reset || !state.archiveUserExpanded || !Number.isFinite(state.archiveVisibleCount) || state.archiveVisibleCount < 1) {
+    state.archiveVisibleCount = helper.initialCount(total, cols, 2, 4);
+  } else {
+    state.archiveVisibleCount = helper.snapToFullRows(state.archiveVisibleCount, total, cols, 2, 4);
+  }
+  return state.archiveVisibleCount;
 }
 
 function resetArchiveLimit() {
-  state.archiveVisibleCount = getArchiveBatchSize();
+  state.archiveUserExpanded = false;
+  syncArchiveVisibleCount({ reset: true });
 }
 
 function ensureArchiveLimit() {
-  if (!Number.isFinite(state.archiveVisibleCount) || state.archiveVisibleCount < 1) {
-    resetArchiveLimit();
+  return syncArchiveVisibleCount();
+}
+
+let archiveLayoutSyncFrame = 0;
+function syncArchiveRowsAfterLayout() {
+  if (state.archiveView !== "grid" || !documents.length) return;
+  const prevCount = state.archiveVisibleCount;
+  const prevCols = state.archiveRenderedCols;
+  const nextCount = syncArchiveVisibleCount();
+  if (nextCount !== prevCount || state.archiveRenderedCols !== prevCols) {
+    renderDocuments({ skipPostSync: true });
   }
-  return state.archiveVisibleCount;
 }
 
 const statusLabel = {
@@ -902,7 +975,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
   if (!pdfRuntimePromise) {
-    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.0.4").catch(err => {
+    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.0.5").catch(err => {
       pdfRuntimePromise = null;
       throw err;
     });
@@ -2307,7 +2380,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=1.0.4");
+    const worker = new Worker("js/search-worker.js?v=1.0.5");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2411,7 +2484,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.0.4");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.0.5");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -3079,10 +3152,15 @@ function renderArchiveLoadMore(total = documents.length, visible = 0) {
     return;
   }
 
+  const cols = getArchiveColumnCount();
+  const helper = getGridPaginationHelper();
+  const initialCount = helper.initialCount(total, cols, 2, 4);
   const shown = Math.min(visible, total);
   const remaining = Math.max(0, total - shown);
-  const nextBatch = Math.min(getArchiveBatchSize(), remaining);
-  const shouldShow = total > getArchiveBatchSize() || remaining > 0;
+  const nextTarget = helper.nextCount(shown, total, cols, 2, 2, 4);
+  const nextBatch = Math.max(0, nextTarget - shown);
+  const canCollapse = shown > initialCount;
+  const shouldShow = total > initialCount || remaining > 0 || canCollapse;
 
   if (!shouldShow) {
     box.hidden = true;
@@ -3090,14 +3168,16 @@ function renderArchiveLoadMore(total = documents.length, visible = 0) {
     return;
   }
 
+  const moreLabel = nextTarget >= total ? `Ver todos (${remaining})` : `Ver mais ${nextBatch}`;
   box.hidden = false;
   box.innerHTML = `
     <span>Mostrando <strong>${shown}</strong> de <strong>${total}</strong> documentos.</span>
-    ${remaining ? `<button type="button" class="secondary-button" data-archive-more>Ver mais ${nextBatch}</button>` : `<span class="archive-all-visible">Todos os documentos foram exibidos.</span>`}
+    ${remaining ? `<button type="button" class="secondary-button" data-archive-more>${moreLabel}</button>` : `<span class="archive-all-visible">Todos os documentos foram exibidos.</span>`}
+    ${canCollapse ? `<button type="button" class="secondary-button" data-archive-less>Mostrar menos</button>` : ""}
   `;
 }
 
-function renderDocuments() {
+function renderDocuments(options = {}) {
   const grid = document.getElementById("documentGrid");
   if (!grid) return;
   if (!documents.length) {
@@ -3111,6 +3191,10 @@ function renderDocuments() {
   patchResourceCards(grid, visibleDocs);
   renderArchiveLoadMore(documents.length, limit);
   schedulePdfThumbnailRender();
+  if (!options.skipPostSync) {
+    cancelAnimationFrame(archiveLayoutSyncFrame);
+    archiveLayoutSyncFrame = requestAnimationFrame(() => syncArchiveRowsAfterLayout());
+  }
 }
 
 function linksColumnsMaximum() {
@@ -3292,10 +3376,10 @@ function linksExpandedStorageKey() {
   return `hubLinksExpanded:${device}:${view}`;
 }
 
-function collapsedLinksLimit(grid) {
-  if (isMobileViewport()) return state.linksView === "cards" ? 4 : 10;
-  const columns = Math.max(1, (getComputedStyle(grid).gridTemplateColumns || "").split(" ").filter(Boolean).length);
-  return columns * 2;
+function collapsedLinksLimit(grid, total = 0) {
+  const cols = getGridColumnCount(grid, isMobileViewport() ? 2 : 4);
+  const minSingle = state.linksView === "cards" ? 4 : 6;
+  return getGridPaginationHelper().initialCount(total || (grid?.children?.length || 0), cols, 2, minSingle);
 }
 
 function applyLinksLimit() {
@@ -3310,7 +3394,7 @@ function applyLinksLimit() {
     return;
   }
   state.linksExpanded = prefGet(linksExpandedStorageKey(), "0") === "1";
-  const limit = collapsedLinksLimit(grid);
+  const limit = collapsedLinksLimit(grid, items.length);
   const shouldLimit = items.length > limit;
   items.forEach((item, index) => item.classList.toggle("compact-hidden", shouldLimit && !state.linksExpanded && index >= limit));
   if (!shouldLimit) {
@@ -3478,10 +3562,7 @@ function setupLinksViewToggle() {
 
 
 function getGridColumnCount(element, fallback = 3) {
-  if (!element) return fallback;
-  const template = getComputedStyle(element).gridTemplateColumns || "";
-  const count = template.split(" ").filter(Boolean).length;
-  return Math.max(1, count || fallback);
+  return getGridPaginationHelper().renderedColumns(element, fallback);
 }
 
 function applyAppsLimit() {
@@ -3495,7 +3576,8 @@ function applyAppsLimit() {
     return;
   }
   state.appsExpanded = prefGet(HUB_PREF_KEYS.appsExpanded, "0") === "1";
-  const limit = isMobileViewport() ? Math.min(4, items.length) : Math.min(getGridColumnCount(grid, 3), items.length);
+  const cols = getGridColumnCount(grid, isMobileViewport() ? 2 : 5);
+  const limit = getGridPaginationHelper().initialCount(items.length, cols, 1, 4);
   const shouldLimit = items.length > limit;
   items.forEach((item, index) => item.classList.toggle("compact-hidden", shouldLimit && !state.appsExpanded && index >= limit));
   control.hidden = !shouldLimit;
@@ -3745,11 +3827,41 @@ function setupArchiveViews() {
   });
 
   document.getElementById("archiveLoadMore")?.addEventListener("click", event => {
-    const button = event.target.closest("[data-archive-more]");
-    if (!button) return;
-    state.archiveVisibleCount = Math.min(documents.length, ensureArchiveLimit() + getArchiveBatchSize());
-    renderDocuments();
+    const moreBtn = event.target.closest("[data-archive-more]");
+    if (moreBtn) {
+      const cols = getArchiveColumnCount();
+      state.archiveUserExpanded = true;
+      state.archiveVisibleCount = getGridPaginationHelper().nextCount(ensureArchiveLimit(), documents.length, cols, 2, 2, 4);
+      renderDocuments({ skipPostSync: true });
+      return;
+    }
+    const lessBtn = event.target.closest("[data-archive-less]");
+    if (lessBtn) {
+      state.archiveUserExpanded = false;
+      state.archiveVisibleCount = getArchiveInitialCount(documents.length, getArchiveColumnCount());
+      renderDocuments({ skipPostSync: true });
+    }
   });
+
+  if (typeof ResizeObserver === "function") {
+    let gridResizeRaf = 0;
+    const gridObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(gridResizeRaf);
+      gridResizeRaf = requestAnimationFrame(() => {
+        syncArchiveRowsAfterLayout();
+        applyLinksLimit();
+        applyAppsLimit();
+      });
+    });
+    for (const id of ["documentGrid", "linksGrid", "appsGrid"]) {
+      const el = document.getElementById(id);
+      if (el) gridObserver.observe(el);
+    }
+  }
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(archiveLayoutSyncFrame);
+    archiveLayoutSyncFrame = requestAnimationFrame(() => syncArchiveRowsAfterLayout());
+  }, { passive: true });
 
   state.directorySort = prefGet(HUB_PREF_KEYS.directorySort, "name-asc");
   state.directoryRows = Number(prefGet(HUB_PREF_KEYS.directoryRows, "10")) || 10;
@@ -3991,26 +4103,26 @@ function exposeAppContext() {
 
 function ensureHomeDirectory() {
   exposeAppContext();
-  return loadHubScript("js/home-directory.js?v=1.0.4");
+  return loadHubScript("js/home-directory.js?v=1.0.5");
 }
 
 function ensurePreviewModal() {
   exposeAppContext();
-  return loadHubScript("js/home-preview-modal.js?v=1.0.4");
+  return loadHubScript("js/home-preview-modal.js?v=1.0.5");
 }
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("js/where-data.js?v=1.0.4").then(() => loadHubScript("js/home-tools.js?v=1.0.4"));
+  return loadHubScript("js/where-data.js?v=1.0.5").then(() => loadHubScript("js/home-tools.js?v=1.0.5"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
-    "js/enhancements.js?v=1.0.4",
-    "js/experience.js?v=1.0.4",
-    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.0.4"]),
-    "js/performance-monitor.js?v=1.0.4"
+    "js/enhancements.js?v=1.0.5",
+    "js/experience.js?v=1.0.5",
+    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.0.5"]),
+    "js/performance-monitor.js?v=1.0.5"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

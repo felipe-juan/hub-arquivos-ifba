@@ -143,6 +143,50 @@
     fallbackActive = false;
   }
 
+  const gridPagination = Object.freeze({
+    initialCount(total, cols, initialRows = 2, minSingleCol = 4) {
+      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+      const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+      const safeRows = Math.max(1, Math.floor(Number(initialRows) || 1));
+      if (!safeTotal) return 0;
+      const base = safeCols === 1 ? Math.max(minSingleCol, safeRows) : safeRows * safeCols;
+      return Math.min(safeTotal, base);
+    },
+    snapToFullRows(visibleCount, total, cols, initialRows = 2, minSingleCol = 4) {
+      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+      const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+      if (!safeTotal) return 0;
+      const vis = Math.max(0, Math.floor(Number(visibleCount) || 0));
+      if (vis >= safeTotal) return safeTotal;
+      const base = gridPagination.initialCount(safeTotal, safeCols, initialRows, minSingleCol);
+      const snapped = Math.max(base, Math.ceil(Math.max(1, vis) / safeCols) * safeCols);
+      return Math.min(safeTotal, snapped);
+    },
+    nextCount(visibleCount, total, cols, stepRows = 2, initialRows = 2, minSingleCol = 4) {
+      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+      const safeCols = Math.max(1, Math.floor(Number(cols) || 1));
+      const safeStepRows = Math.max(1, Math.floor(Number(stepRows) || 1));
+      if (!safeTotal) return 0;
+      const current = gridPagination.snapToFullRows(visibleCount, safeTotal, safeCols, initialRows, minSingleCol);
+      if (current >= safeTotal) return safeTotal;
+      const step = safeCols === 1 ? Math.max(minSingleCol, safeStepRows) : safeStepRows * safeCols;
+      const next = Math.ceil((current + step) / safeCols) * safeCols;
+      return Math.min(safeTotal, next);
+    },
+    renderedColumns(gridEl, fallbackCols = 1) {
+      const fallback = Math.max(1, Math.floor(Number(fallbackCols) || 1));
+      if (!gridEl || typeof getComputedStyle !== "function") return fallback;
+      const raw = String(getComputedStyle(gridEl).gridTemplateColumns || "").trim();
+      if (!raw || raw === "none" || raw === "auto") return fallback;
+      const tracks = raw.split(/\s+/).filter(Boolean);
+      return tracks.length >= 1 ? tracks.length : fallback;
+    },
+  });
+
+  if (typeof globalThis !== "undefined") {
+    globalThis.HUB_GRID_PAGINATION = gridPagination;
+  }
+
   return Object.freeze({
     get,
     set,
@@ -153,5 +197,6 @@
     setVersioned,
     isFallbackActive,
     clearMemory,
+    gridPagination,
   });
 });
