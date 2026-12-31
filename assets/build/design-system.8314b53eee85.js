@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "1.0.2";
+  const HUB_VERSION = "1.0.3";
   const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;
@@ -378,7 +378,11 @@
   function decorate() {
     document.querySelectorAll(".primary-button").forEach(n => n.classList.add("hub-button", "hub-button--primary"));
     document.querySelectorAll(".secondary-button,.reset-preferences,.campus-portal,.hub-shell-reset,.hub-shell-portal").forEach(n => n.classList.add("hub-button", "hub-button--ghost"));
-    document.querySelectorAll("input[type='search'],input[type='text'],input[type='number'],select,textarea").forEach(n => { if (!n.closest(".sidebar-search-form")) n.classList.add("hub-field"); });
+    const compositeSearchSelector = ".hub-search,.searchbox,.inline-search,.toolbar-search,.main-search,.sidebar-search-form,.hub-search-header,.command-palette-search,.search-box";
+    document.querySelectorAll("input[type='search'],input[type='text'],input[type='number'],select,textarea").forEach(n => {
+      if (n.tagName === "INPUT" && n.closest(compositeSearchSelector)) return;
+      n.classList.add("hub-field");
+    });
     bindAllLogoTriggers();
     document.addEventListener("hub:sidebar-ready", bindAllLogoTriggers);
     try { if (localStorage.getItem(PIXEL_KEY) === "1") enablePixelMode({ silent: true }); } catch (_) {}

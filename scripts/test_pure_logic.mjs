@@ -878,6 +878,10 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   const grupy = (regJson.links || []).find(l => l.id === 'link-instagram-grupy');
   assert.equal(grupy?.icon, 'instagram', 'Instagram GruPy-VCA must use canonical instagram icon');
   assert.equal(grupy?.accent, 'violet', 'Instagram GruPy-VCA must use canonical violet accent');
+
+  // v1.0.3 Cascade cleanup: composite search wrappers own focus/border/height and never receive .hub-field on inner input
+  assert.ok(dsJs.includes('compositeSearchSelector') && dsJs.includes('.searchbox') && dsJs.includes('.inline-search'), 'design-system.js must skip .hub-field inside composite search wrappers');
+  assert.ok(uiCss.includes('.searchbox:focus-within') && uiCss.includes('input:focus-visible'), 'css/hub-ui.css must move focus ring to composite search wrapper and suppress inner input ring');
 }
 
 // 13. Canonical VERSION SSOT synchronization

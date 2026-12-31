@@ -902,7 +902,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
   if (!pdfRuntimePromise) {
-    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.0.2").catch(err => {
+    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.0.3").catch(err => {
       pdfRuntimePromise = null;
       throw err;
     });
@@ -2307,7 +2307,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=1.0.2");
+    const worker = new Worker("js/search-worker.js?v=1.0.3");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2411,7 +2411,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.0.2");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.0.3");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -3991,26 +3991,26 @@ function exposeAppContext() {
 
 function ensureHomeDirectory() {
   exposeAppContext();
-  return loadHubScript("js/home-directory.js?v=1.0.2");
+  return loadHubScript("js/home-directory.js?v=1.0.3");
 }
 
 function ensurePreviewModal() {
   exposeAppContext();
-  return loadHubScript("js/home-preview-modal.js?v=1.0.2");
+  return loadHubScript("js/home-preview-modal.js?v=1.0.3");
 }
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("js/where-data.js?v=1.0.2").then(() => loadHubScript("js/home-tools.js?v=1.0.2"));
+  return loadHubScript("js/where-data.js?v=1.0.3").then(() => loadHubScript("js/home-tools.js?v=1.0.3"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
-    "js/enhancements.js?v=1.0.2",
-    "js/experience.js?v=1.0.2",
-    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.0.2"]),
-    "js/performance-monitor.js?v=1.0.2"
+    "js/enhancements.js?v=1.0.3",
+    "js/experience.js?v=1.0.3",
+    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.0.3"]),
+    "js/performance-monitor.js?v=1.0.3"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

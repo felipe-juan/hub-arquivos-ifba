@@ -7,16 +7,30 @@
   margin: 0 auto;
   padding: 10px 0 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+}
+
+.grade-shell > *,
+.grade-workspace > *,
+.grade-topbar-row,
+.grade-topbar-controls {
+  min-width: 0;
 }
 
 /* Unified compact workspace-first topbar (concentric R_outer = R_inner + padding) */
 .grade-topbar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: var(--pad-toolbar, 8px);
-  border-radius: var(--radius-toolbar, 14px);
+  border-radius: var(--radius-toolbar, 16px);
   overflow: visible;
+}
+
+.grade-topbar > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .grade-topbar-row {
@@ -32,6 +46,12 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.grade-topbar-controls .hub-segmented {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .grade-rule60-pill {
@@ -39,14 +59,17 @@
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  min-height: 36px;
-  padding: 5px 10px;
+  max-width: 100%;
+  height: var(--ctrl-md);
+  min-height: var(--ctrl-md);
+  padding: 4px 10px;
   border: 1px solid var(--ifba-border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-ctrl, 8px);
   background: var(--ifba-surface-2);
   color: var(--ifba-ink);
   text-decoration: none;
   white-space: nowrap;
+  overflow: hidden;
 }
 
 .grade-rule60-pill:hover {
@@ -58,6 +81,9 @@
   font-size: 0.74rem;
   font-weight: 700;
   line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .grade-rule60-track {
@@ -455,6 +481,8 @@
 /* Step 1: Left catalog panel */
 .grade-catalog {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 10px;
   padding: 14px;
 }
@@ -637,12 +665,15 @@
 /* Step 2: Right planner board */
 .grade-board-col {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
 
 .timetable-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 10px;
   padding: 14px;
 }
@@ -719,6 +750,8 @@
 }
 
 .timetable-grid-wrap {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--ifba-border);
   border-radius: var(--radius-md);
@@ -985,7 +1018,7 @@
 
 @media (max-width: 1080px) {
   .grade-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .grade-offerings-list {
     max-height: 400px;
@@ -1000,11 +1033,11 @@
     width: min(100% - 14px, 1420px);
     padding-top: 8px;
   }
-  .grade-topbar { padding: 8px 10px; }
+  .grade-topbar { padding: var(--pad-toolbar, 8px); }
   .grade-topbar-controls { width: 100%; }
-  .grade-topbar-controls .hub-segmented { flex: 1 1 auto; }
-  .grade-topbar-controls .hub-segmented button { min-height: 40px; flex: 1 1 auto; }
-  .grade-rule60-pill { width: 100%; min-height: 40px; }
+  .grade-topbar-controls .hub-segmented { flex: 1 1 auto; max-width: 100%; }
+  .grade-topbar-controls .hub-segmented button { flex: 1 1 auto; padding: 0 8px; font-size: 0.76rem; }
+  .grade-rule60-pill { width: 100%; }
   .grade-filter-row {
     grid-template-columns: 1fr;
   }

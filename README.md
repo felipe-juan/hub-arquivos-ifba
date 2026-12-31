@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.2** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.3** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.2**:
+Principais entregas acumuladas até a **v1.0.3**:
+
+- **Limpeza de cascata CSS e auditoria geométrica real (`v1.0.3`):** remoção do conflito de cascata em `js/design-system.js` (que injetava `.hub-field` dentro de campos compostos de busca como `.searchbox` no Barema e `.inline-search` no Fluxogramas, causando protrusão vertical do `<input>`); unificação estrutural dos wrappers compostos de busca (`[ícone] [input sem borda/sombra] [×]`) em `css/hub-ui.css` e `assets/pixel-mode.css` com destaque de foco exclusivamente no wrapper via `:focus-within`; alinhamento exato de altura (`--ctrl-md`: `38px` desktop / `42px` mobile) e raio concêntrico (`16px` externo / `8px` padding / `8px` interno) em todas as `.hub-toolbar`, `<select>`, `.hub-segmented` e `.view-toggle` (corrigindo também o chevron de `<select>` no tema claro do Barema e o overflow mobile `360px` em `apps/grade/` e `apps/calendario/`), validado por auditoria geométrica real em navegador headless (0 violações em 10 rotas × `1280px` e `360px`).
 
 - **Auditoria de micro-consistência visual (`v1.0.2`):** correção do ícone e destaque de **Instagram GruPy-VCA** (`instagram` + `violet`) e agrupamento coeso dos links irmãos de Instagram e Linktree em `sidebar/hub-registry.json` com trava automática por plataforma em `scripts/audit_consistency.py`; sistema matemático de **raios concêntricos** (`R_outer = R_inner + padding` via `--radius-toolbar`, `--radius-segmented`, `--radius-ctrl`, `--radius-card` em `css/hub-tokens.css`, zerando para `0px` no `Modo Pixel`) aplicado em toolbars, cards de filtro (como `Calendário 2027`), controles segmentados, popovers, toasts e sidebar; eliminação de corte de anéis `:focus-visible` (`overflow: visible` em `.hub-toolbar`); alinhamento uniforme de altura (`36px`) e chevron customizado consistente em todos os `<select>` do HUB; e documentação das regras de concentricidade e ícones de plataforma em `AGENTS.md`.
 

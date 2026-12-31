@@ -117,7 +117,7 @@
   --radius-lg: 12px;
   --radius-pill: 999px;
   --radius: var(--radius-md);
-  --radius-ctrl: var(--radius-sm);
+  --radius-ctrl: var(--radius-md);
   --pad-toolbar: 8px;
   --radius-toolbar: calc(var(--radius-ctrl) + var(--pad-toolbar));
   --pad-segmented: 3px;

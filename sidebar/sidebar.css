@@ -645,16 +645,16 @@
 
 /* Global search trigger input in sidebar */
 .sidebar-search-form {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: 4px;
   width: 100%;
   min-width: 0;
+  height: var(--ctrl-md);
   min-height: var(--ctrl-md);
-  padding: 3px 6px 3px 5px;
+  padding: 0 6px 0 4px;
   border: 1px solid var(--sb-search-border);
-  border-radius: var(--radius-segmented, 8px);
+  border-radius: var(--radius-ctrl, 8px);
   background: var(--sb-search-bg);
 }
 
@@ -698,13 +698,6 @@
 }
 
 .sidebar-search-form input {
-  width: 100%;
-  min-width: 0;
-  height: 30px;
-  padding: 2px 4px;
-  border: 0;
-  outline: 0;
-  background: transparent;
   color: var(--sb-ink);
   font: inherit;
   font-size: 0.78rem;
@@ -1171,13 +1164,6 @@ html.sidebar-icons-only-preload .sidebar-search-submit {
 }
 
 .hub-search-header input {
-  width: 100%;
-  min-width: 0;
-  height: 38px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  outline: 0;
-  background: transparent;
   color: inherit;
   font: inherit;
   font-size: 0.96rem;

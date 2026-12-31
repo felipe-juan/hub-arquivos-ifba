@@ -163,11 +163,23 @@ html.hub-pixel-mode .badge,
 html.hub-pixel-mode .doc-format,
 html.hub-pixel-mode .grade-chip,
 html.hub-pixel-mode .hub-field,
+html.hub-pixel-mode .hub-search,
+html.hub-pixel-mode .searchbox,
+html.hub-pixel-mode .inline-search,
+html.hub-pixel-mode .toolbar-search,
+html.hub-pixel-mode .main-search,
+html.hub-pixel-mode .sidebar-search-form,
 html.hub-pixel-mode input,
 html.hub-pixel-mode select,
 html.hub-pixel-mode textarea {
   border-radius: 0;
   border-width: 2px;
+}
+
+html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input {
+  border: 0;
+  outline: none;
+  box-shadow: none;
 }
 
 html.hub-pixel-mode .badge,
@@ -252,6 +264,19 @@ html.hub-pixel-mode .where-help-card:hover {
 html.hub-pixel-mode :is(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--ifba-primary);
   outline-offset: 2px;
+}
+
+html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box):focus-within {
+  border-color: var(--ifba-primary);
+  outline: 2px solid var(--ifba-primary);
+  outline-offset: 2px;
+}
+
+html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus,
+html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
 }
 
 /* Subtle blinking retro block cursor indicator in search & assistant prompts */

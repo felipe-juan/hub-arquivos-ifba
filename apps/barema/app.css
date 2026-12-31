@@ -71,16 +71,18 @@ h3 { font-size: 0.93rem; }
   justify-content: flex-start;
   gap: 7px;
   margin: 10px 0 12px;
+  padding: var(--pad-toolbar, 8px);
+  border-radius: var(--radius-toolbar, 16px);
   overflow: visible;
 }
 
 .barema-ctrl {
-  height: 36px;
-  min-height: 36px;
+  height: var(--ctrl-md);
+  min-height: var(--ctrl-md);
   border: 1px solid var(--ifba-input-border);
   background-color: var(--ifba-input-bg);
   color: var(--ink);
-  border-radius: var(--radius-ctrl, 6px);
+  border-radius: var(--radius-ctrl, 8px);
   padding: 0 28px 0 9px;
   font-size: 12px;
   outline: 0;
@@ -92,15 +94,19 @@ h3 { font-size: 0.93rem; }
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   gap: 3px;
-  height: 36px;
-  min-height: 36px;
+  height: var(--ctrl-md);
+  min-height: var(--ctrl-md);
   border: 1px solid var(--ifba-border);
   border-radius: var(--radius-segmented, 8px);
   padding: var(--pad-segmented, 3px);
   background: var(--ifba-surface-2);
 }
 .view-toggle button {
-  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -120,34 +126,22 @@ h3 { font-size: 0.93rem; }
   flex: 1 1 200px;
   min-width: 140px;
   max-width: 310px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  min-height: 36px;
-  border: 1px solid var(--ifba-input-border);
-  background: var(--ifba-input-bg);
-  border-radius: var(--radius-sm);
-  padding: 3px 4px 3px 8px;
 }
 .searchbox input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
   color: var(--ink);
   font-size: 12px;
-  min-width: 0;
 }
 .searchbox input::placeholder { color: var(--faint); }
-.searchbox .icon { display: inline-flex; color: var(--muted); }
+.searchbox .icon { display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--muted); }
 .clear {
+  flex: none;
   border: 0;
-  background: var(--surface2);
+  background: transparent;
   color: var(--muted);
   width: 26px;
   height: 26px;
+  min-width: 26px;
+  min-height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -155,7 +149,7 @@ h3 { font-size: 0.93rem; }
   padding: 0;
   line-height: 1;
 }
-.clear:hover { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.clear:hover { background: var(--surface2); color: var(--ink); }
 
 /* ── Calm 2-Column Workspace (~68% Main / ~32% Sticky CAAC) ───── */
 .barema-workspace {
@@ -701,13 +695,14 @@ html[data-theme="light"] .selected-item { background: var(--ifba-surface); }
 html[data-theme="light"] select,
 html[data-theme="light"] .searchbox,
 html[data-theme="light"] .btn,
-html[data-theme="light"] .clear,
-html[data-theme="light"] .cat-pill { background: var(--ifba-surface-2); color: var(--ink); }
+html[data-theme="light"] .cat-pill { background-color: var(--ifba-surface-2); color: var(--ink); }
+html[data-theme="light"] .clear { background-color: transparent; color: var(--muted); }
+html[data-theme="light"] .clear:hover { background-color: var(--ifba-surface-3); color: var(--ink); }
 html[data-theme="light"] .cat-pill.active { background: var(--ifba-primary-soft); color: var(--ifba-primary); }
 html[data-theme="light"] option,
 html[data-theme="light"] th { background: var(--ifba-bg-subtle); color: var(--ink); }
 html[data-theme="light"] .btn.primary,
-html[data-theme="light"] .progress > i { background: var(--ifba-primary-fill); color: var(--ifba-primary-ink); }
+html[data-theme="light"] .progress > i { background-color: var(--ifba-primary-fill); color: var(--ifba-primary-ink); }
 html[data-theme="light"] .view-toggle button.active { background: var(--ifba-surface); color: var(--ifba-ink); }
 
 /* ── Responsive Breakpoints ───────────────────────────────────── */
@@ -729,9 +724,9 @@ html[data-theme="light"] .view-toggle button.active { background: var(--ifba-sur
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    padding: 8px;
+    padding: var(--pad-toolbar, 8px);
   }
-  .barema-ctrl, .view-toggle, .searchbox, .cat-pill, .caac-secondary-actions .btn { min-height: 40px; }
+  .cat-pill, .caac-secondary-actions .btn { min-height: 40px; }
   .barema-ctrl--version, .barema-ctrl--mode { width: 100%; min-width: 0; }
   .barema-ctrl--search { grid-column: 1 / -1; max-width: none; width: 100%; }
   .category-pills {

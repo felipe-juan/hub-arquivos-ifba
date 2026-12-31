@@ -25,7 +25,6 @@ body {
 }
 button, input, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: none; box-shadow: var(--hub-focus); }
 
 .assistant-app {
   position: relative;

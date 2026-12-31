@@ -57,9 +57,10 @@ body {
 .filters label span { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
 .filters input {
   width: 100%;
-  min-height: 38px;
+  height: var(--ctrl-md);
+  min-height: var(--ctrl-md);
   border: 1px solid var(--ifba-input-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-ctrl, 8px);
   padding: 0 10px;
   background: var(--ifba-input-bg);
   color: var(--ink);
@@ -70,13 +71,13 @@ body {
 
 .form-actions { display: flex; gap: 6px; align-items: center; }
 .form-actions button {
-  height: 38px;
-  min-height: 38px;
+  height: var(--ctrl-md);
+  min-height: var(--ctrl-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-ctrl, 8px);
   padding: 0 14px;
   font: inherit;
   font-size: 0.84rem;
@@ -260,8 +261,6 @@ body {
   .status { min-height: 40px; }
   .filters { grid-template-columns: 1fr; }
   .filters .wide, .form-actions { grid-column: auto; }
-  .filters input,
-  .form-actions button,
   .actions a,
   .actions button.secondary-action { min-height: 40px; }
   .form-actions button { flex: 1 1 auto; }
