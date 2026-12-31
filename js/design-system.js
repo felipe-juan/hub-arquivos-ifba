@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HUB_VERSION = "1.0.0";
+  const HUB_VERSION = "1.0.1";
   const REPORT_WHATSAPP_NUMBER = "5577981357782";
   let reloadScheduled = false;
   let promptedWorker = null;
@@ -122,12 +122,27 @@
     let h = document.querySelector(".hub-update-toast-host");
     if (!h) { h = document.createElement("div"); h.className = "hub-update-toast-host"; h.setAttribute("aria-live", "polite"); document.body.appendChild(h); }
     const el = document.createElement("div"); el.className = "hub-update-toast";
+    el.setAttribute("role", "status");
     if (o.tone) el.dataset.tone = o.tone;
+    const ico = document.createElement("span");
+    ico.className = "hub-update-toast-icon";
+    ico.setAttribute("aria-hidden", "true");
+    ico.innerHTML = o.tone === "success"
+      ? '<svg class="hub-icon hub-icon--sm" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.4 2.4 4.8-5.2"/></svg>'
+      : '<svg class="hub-icon hub-icon--sm" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>';
+    el.appendChild(ico);
     const p = document.createElement("p"); p.textContent = msg; el.appendChild(p);
     if (o.actionLabel && typeof o.onAction === "function") {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = o.actionLabel;
+      const b = document.createElement("button"); b.type = "button"; b.className = "hub-update-toast-action"; b.textContent = o.actionLabel;
       b.addEventListener("click", () => o.onAction(el)); el.appendChild(b);
     }
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "hub-update-toast-close";
+    closeBtn.setAttribute("aria-label", "Fechar aviso");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", () => el.remove());
+    el.appendChild(closeBtn);
     h.appendChild(el);
     if (o.duration !== 0) setTimeout(() => el.remove(), Number(o.duration || 5000));
     return el;

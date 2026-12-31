@@ -1,8 +1,8 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "generatedBy": "scripts/build_production_assets.py",
   "files": {
-    "app.js": "assets/build/app.6ba7d2fbeb6a.js",
+    "app.js": "assets/build/app.8a7eb84f5af7.js",
     "apps/barema/app.css": "apps/build/barema-app.e8ff1173597d.css",
     "apps/barema/data/barema-data.js": "apps/build/barema-data.3e08590f218f.js",
     "apps/calendario/app.css": "apps/build/calendario-app.dbc9aa4edb5b.css",
@@ -18,21 +18,21 @@
     "apps/protocolos/app.js": "apps/build/protocolos-app.fcf041afeac1.js",
     "css/document-viewer.css": "assets/build/document-viewer.29e261357e7e.css",
     "css/hub-tokens.css": "assets/build/hub-tokens.43102c654a4f.css",
-    "css/hub-ui.css": "assets/build/hub-ui.832d7b46d4c3.css",
+    "css/hub-ui.css": "assets/build/hub-ui.9c2e148f7c61.css",
     "data.js": "assets/build/data.05673fbcbb62.js",
-    "js/design-system.js": "assets/build/design-system.6dcb5200d713.js",
+    "js/design-system.js": "assets/build/design-system.491da0610600.js",
     "js/enhancements.js": "assets/build/enhancements.261630d6d4cf.js",
     "js/experience.js": "assets/build/experience.7d359e3209c2.js",
     "js/home-directory.js": "assets/build/home-directory.ad3505d02a8a.js",
     "js/home-preview-modal.js": "assets/build/home-preview-modal.64cf6dbeee84.js",
     "js/home-tools.js": "assets/build/home-tools.64d97779bf50.js",
     "js/pdf-runtime.js": "assets/build/pdf-runtime.e2281cb8e3b9.js",
-    "js/performance-monitor.js": "assets/build/performance-monitor.b649f771471d.js",
+    "js/performance-monitor.js": "assets/build/performance-monitor.6eda0c4eee36.js",
     "js/search-engine.js": "assets/build/search-engine.ff9bb27945e5.js",
     "js/search-worker.js": "assets/build/search-worker.90e44ba025b1.js",
     "js/sidebar-quick-search.js": "assets/build/sidebar-quick-search.47faaa52db67.js",
     "js/storage.js": "assets/build/storage.788158b25090.js",
     "js/where-data.js": "assets/build/where-data.a73613f02048.js",
-    "styles.css": "assets/build/styles.7ac54159c193.css"
+    "styles.css": "assets/build/styles.5d10d36de92f.css"
   }
 }

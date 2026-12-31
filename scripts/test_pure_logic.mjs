@@ -856,6 +856,17 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   const viewerCss = fs.readFileSync(path.join(ROOT, 'css/document-viewer.css'), 'utf8');
   assert.ok(viewerHtml.includes('<h1 id="docTitle" class="viewer-title">'), 'document-viewer.html must expose semantic <h1 id="docTitle">');
   assert.ok(viewerCss.includes('--app-header-h'), 'css/document-viewer.css must align toolbar height to --app-header-h');
+
+  // v1.0.1 Home polish: compact toast, canonical footer labels, calm card CTAs, spacing above footer
+  const homeHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const dsJs = fs.readFileSync(path.join(ROOT, 'js/design-system.js'), 'utf8');
+  const appJsSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert.ok(uiCss.includes('width: fit-content') && uiCss.includes('.hub-update-toast-close'), 'Toast must hug content cleanly with close button styles');
+  assert.ok(dsJs.includes('aria-label", "Fechar aviso"') && dsJs.includes('hub-update-toast-icon'), 'Toast JS must render status icon and accessible close button');
+  for (const label of ['>Assistente<', '>Montador de Grade<', '>Protocolos<', '>Calendário 2027<', '>Barema (ACC)<', '>Fluxogramas<', '>TCCs BSI<', '>Média e Final<']) {
+    assert.ok(homeHtml.includes(label), `Footer nav must use canonical hub-registry label ${label}`);
+  }
+  assert.ok(appJsSrc.includes('small-action resource-card-cta'), 'Home resource/link cards must use calm .resource-card-cta styling');
 }
 
 // 13. Canonical VERSION SSOT synchronization

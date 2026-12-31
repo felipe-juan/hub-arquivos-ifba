@@ -111,7 +111,7 @@ button:hover, .small-action:hover { background: var(--accent-fill-hover); }
 .nav a:hover, .nav a.active { color: var(--ink); background: var(--ifba-glass-sm); }
 
 main { width: min(var(--max), calc(100% - 2rem)); margin: 0 auto; }
-.hub-home-page .page-main { padding-top: 12px; }
+.hub-home-page .page-main { padding-top: 12px; padding-bottom: var(--space-4, 16px); }
 .hub-home-page .hub-inst-strip { margin-bottom: var(--space-intra); }
 .section { padding: 0; margin-top: var(--space-section); scroll-margin-top: 74px; }
 .search-home { margin-top: 0; padding-top: 0; }
@@ -460,8 +460,8 @@ h2 { font-size: clamp(1.35rem, 4vw, 2rem); }
 }
 .footer {
   width: min(var(--max), calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.2rem 0 5rem;
+  margin: var(--space-3, 12px) auto 0;
+  padding: 1.2rem 0 4rem;
   color: var(--faint);
   font-size: .85rem;
 }
@@ -797,9 +797,21 @@ h2 { font-size: clamp(1.35rem, 4vw, 2rem); }
 }
 .resource-card .card-footer > * {
   width: 100%;
-  min-height: 34px;
-  padding: .45rem .55rem;
-  font-size: .8rem;
+  min-height: 36px;
+  padding: .45rem .65rem;
+  font-size: .82rem;
+}
+.resource-card .small-action.resource-card-cta {
+  border: 1px solid var(--ifba-border-strong);
+  background: var(--ifba-surface-2);
+  color: var(--ifba-ink);
+  font-weight: 700;
+}
+.resource-card .small-action.resource-card-cta:hover,
+.resource-card .small-action.resource-card-cta:focus-visible {
+  border-color: var(--ifba-primary);
+  background: var(--ifba-primary-soft);
+  color: var(--ifba-primary);
 }
 
 .directory-grid {
@@ -2922,7 +2934,8 @@ mark.exact {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: .8rem;
+  margin-top: var(--space-3, 12px);
+  margin-bottom: 0;
 }
 .compact-more-control[hidden],
 .compact-hidden { display: none; }
@@ -4157,7 +4170,7 @@ input::placeholder,textarea::placeholder{color:var(--faint);opacity:1}
 /* Light theme button & final-table parity */
 html[data-theme="light"] .main-search button[type="submit"],
 html[data-theme="light"] .final-grade-submit,
-html[data-theme="light"] .small-action:not(.secondary-button),
+html[data-theme="light"] .small-action:not(.secondary-button):not(.resource-card-cta),
 html[data-theme="light"] .directory-page-buttons button.active,
 html[data-theme="light"] .where-card-action:not(.muted-action),
 html[data-theme="light"] .type-icon,
@@ -4466,6 +4479,9 @@ html[data-theme="light"] .thumb-document canvas {
     height: 40px;
     min-height: 40px;
     font-size: 0.88rem;
+  }
+  .resource-card .small-action.resource-card-cta {
+    min-height: 40px;
   }
   .resource-card > .favorite-toggle {
     top: 0.5rem;

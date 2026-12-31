@@ -794,19 +794,24 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 6px 14px;
   width: 100%;
   font-size: 0.75rem;
 }
 
 .hub-footer-nav a {
+  padding: 2px 0;
+  border-radius: var(--radius-xs);
   color: var(--ifba-muted);
   text-decoration: none;
+  transition: color 0.14s ease;
 }
 
-.hub-footer-nav a:hover {
+.hub-footer-nav a:hover,
+.hub-footer-nav a:focus-visible {
   color: var(--ifba-primary);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Institutional offline status banner */
@@ -883,53 +888,100 @@ body {
   }
 }
 
-/* Update toast */
+/* Update toast (compact content-hugging notification) */
 .hub-update-toast-host {
   position: fixed;
   z-index: 10000;
   right: 16px;
   bottom: 16px;
-  width: min(390px, calc(100vw - 32px));
-  display: grid;
+  max-width: min(360px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   pointer-events: none;
 }
 
 .hub-update-toast {
   pointer-events: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  width: fit-content;
+  max-width: 100%;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--ifba-border);
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--ifba-border-strong);
   border-radius: var(--radius-md);
   background: var(--ifba-surface);
   color: var(--ifba-ink);
   box-shadow: var(--ifba-shadow-md);
 }
 
-.hub-update-toast p {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.4;
+.hub-update-toast-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ifba-info);
 }
 
-.hub-update-toast button {
-  min-height: 32px;
-  padding: 0 11px;
+.hub-update-toast[data-tone="success"] .hub-update-toast-icon {
+  color: var(--ifba-primary);
+}
+
+.hub-update-toast p {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.hub-update-toast-action {
+  min-height: 30px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--radius-xs);
   background: var(--ifba-primary-fill);
   color: var(--ifba-primary-ink);
   font: inherit;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
+.hub-update-toast-action:hover {
+  background: var(--ifba-primary-fill-hover);
+}
+
+.hub-update-toast-close {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ifba-muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hub-update-toast-close:hover {
+  border-color: var(--ifba-border);
+  background: var(--ifba-surface-2);
+  color: var(--ifba-ink);
+}
+
 .hub-update-toast[data-tone="success"] {
-  border-color: var(--ifba-primary);
+  border-color: color-mix(in srgb, var(--ifba-primary) 55%, var(--ifba-border));
 }
 
 /* Responsive shared shell */
@@ -941,13 +993,13 @@ body {
   .hub-update-toast-host {
     right: 12px;
     bottom: 12px;
-    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
   }
-  .hub-update-toast {
-    grid-template-columns: 1fr;
-  }
-  .hub-update-toast button {
-    width: 100%;
+  .hub-update-toast-close {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
   }
 }
 

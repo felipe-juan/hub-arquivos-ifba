@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.0** *(Major Release — fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.1** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.0**:
+Principais entregas acumuladas até a **v1.0.1**:
+
+- **Polimento visual & consistência da Home (`v1.0.1`):** espaçamento vertical equilibrado (`28px`) entre `Mostrar mais` / `Mostrar menos` (e a última grade) e a linha divisória do rodapé; toast de atualização compacto ajustado ao conteúdo (`width: fit-content`, ícone de status e botão acessível `×` para fechar); rótulos do rodapé sincronizados 1-para-1 com `sidebar/hub-registry.json` (`Assistente`, `Montador de Grade`, `Protocolos`, `Calendário 2027`, `Barema (ACC)`, `Fluxogramas`, `TCCs BSI`, `Média e Final`); e suavização dos botões repetidos `Abrir` nos cards de links/recursos da Home para superfície neutra com borda/hover de destaque e indicador `↗` em links externos (`>= 40px` no mobile).
 
 - **Release Major v1.0.0 — Sistema de Design Unificado (SSOT), Densidade Equilibrada & Blindagem contra Deriva em Todo o HUB:** consolidação definitiva dos primitivos compartilhados em [`css/hub-tokens.css`](css/hub-tokens.css) e [`css/hub-ui.css`](css/hub-ui.css) (`.hub-app-header`, `.hub-toolbar`, `.hub-button`/`.hub-btn` com variantes `--primary`/`--secondary`/`--ghost`/`--danger`, `.hub-segmented`, `.hub-card`, `.hub-empty`, `.hub-modal`, `.hub-badge`, `:visited` tokenizado globalmente e paridade integral com `Modo Pixel`), aplicados em **todas as superfícies** (`index.html` + `#media-final`, `Fluxogramas`, `Barema`, `Montador de Grade`, `Protocolos`, `Calendário 2027`, `TCCs BSI`, `Assistente`, `document-viewer.html` e `offline.html`). Adoção da regra de **no máximo 2 faixas compactas acima da área de trabalho** (`.hub-app-header` + `.hub-toolbar`), eliminação de CSS duplicado por app, alinhamento de `document-viewer.html` (`--app-header-h` + `<h1 id="docTitle">`) e `offline.html` (`.hub-app-header`), e contrato de UX/UI travado em CI via `scripts/validate_site.py`, `scripts/audit_consistency.py`, `scripts/audit_css.py` (`raw_colors=0`, `ids=0`), `scripts/audit_contrast.py` (`316/316` checks WCAG AA/AAA) e [`AGENTS.md`](AGENTS.md).
 

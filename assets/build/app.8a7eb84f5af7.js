@@ -3026,9 +3026,10 @@ function renderResourceCard(resource, kind) {
   const badge = reg?.badge?.(resource) || resource.category || "";
   const pdfHref = kind === "document" ? openPdfAtPage(resource) : "";
   const dlHref = kind === "document" ? (resource.pdfUrl || resource.sourceUrl || "#") : "";
+  const isExtLink = reg?.isExternal?.(resource) ?? /^(?:https?:)/i.test(String(resource.url || ""));
   const action = kind === "document"
     ? `<button type="button" class="doc-action-preview" data-doc-preview="${escapeHtml(resource.id)}">Prévia</button><a class="secondary-button doc-action-icon" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" aria-label="Abrir ${escapeHtml(displayTitle)}" title="Abrir PDF">↗</a><a class="secondary-button doc-action-icon" href="${escapeHtml(dlHref)}" download="${escapeHtml(documentDownloadName(resource))}" aria-label="Baixar ${escapeHtml(displayTitle)}" title="Baixar PDF">↓</a>`
-    : `<a class="small-action" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir</a>`;
+    : `<a class="small-action resource-card-cta" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir${isExtLink ? ' <span aria-hidden="true">↗</span>' : ""}</a>`;
   const subtitle = kind === "document"
     ? [resource.documentType || resource.kind || resource.category, resource.correspondent].filter(Boolean).join(" · ")
     : (reg?.subtitle?.(resource) || badge || "Atalho");
@@ -4009,7 +4010,7 @@ function loadDeferredFeatureScripts() {
     "assets/build/enhancements.261630d6d4cf.js",
     "assets/build/experience.7d359e3209c2.js",
     ...(window.HUB_SEARCH?.active ? [] : ["assets/build/sidebar-quick-search.47faaa52db67.js"]),
-    "assets/build/performance-monitor.b649f771471d.js"
+    "assets/build/performance-monitor.6eda0c4eee36.js"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

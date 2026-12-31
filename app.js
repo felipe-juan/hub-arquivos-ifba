@@ -902,7 +902,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
   if (!pdfRuntimePromise) {
-    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.0.0").catch(err => {
+    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.0.1").catch(err => {
       pdfRuntimePromise = null;
       throw err;
     });
@@ -2307,7 +2307,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=1.0.0");
+    const worker = new Worker("js/search-worker.js?v=1.0.1");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2411,7 +2411,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.0.0");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.0.1");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -3026,9 +3026,10 @@ function renderResourceCard(resource, kind) {
   const badge = reg?.badge?.(resource) || resource.category || "";
   const pdfHref = kind === "document" ? openPdfAtPage(resource) : "";
   const dlHref = kind === "document" ? (resource.pdfUrl || resource.sourceUrl || "#") : "";
+  const isExtLink = reg?.isExternal?.(resource) ?? /^(?:https?:)/i.test(String(resource.url || ""));
   const action = kind === "document"
     ? `<button type="button" class="doc-action-preview" data-doc-preview="${escapeHtml(resource.id)}">Prévia</button><a class="secondary-button doc-action-icon" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" aria-label="Abrir ${escapeHtml(displayTitle)}" title="Abrir PDF">↗</a><a class="secondary-button doc-action-icon" href="${escapeHtml(dlHref)}" download="${escapeHtml(documentDownloadName(resource))}" aria-label="Baixar ${escapeHtml(displayTitle)}" title="Baixar PDF">↓</a>`
-    : `<a class="small-action" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir</a>`;
+    : `<a class="small-action resource-card-cta" href="${escapeHtml(resource.url)}"${linkTargetAttrs(resource)}>Abrir${isExtLink ? ' <span aria-hidden="true">↗</span>' : ""}</a>`;
   const subtitle = kind === "document"
     ? [resource.documentType || resource.kind || resource.category, resource.correspondent].filter(Boolean).join(" · ")
     : (reg?.subtitle?.(resource) || badge || "Atalho");
@@ -3990,26 +3991,26 @@ function exposeAppContext() {
 
 function ensureHomeDirectory() {
   exposeAppContext();
-  return loadHubScript("js/home-directory.js?v=1.0.0");
+  return loadHubScript("js/home-directory.js?v=1.0.1");
 }
 
 function ensurePreviewModal() {
   exposeAppContext();
-  return loadHubScript("js/home-preview-modal.js?v=1.0.0");
+  return loadHubScript("js/home-preview-modal.js?v=1.0.1");
 }
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("js/where-data.js?v=1.0.0").then(() => loadHubScript("js/home-tools.js?v=1.0.0"));
+  return loadHubScript("js/where-data.js?v=1.0.1").then(() => loadHubScript("js/home-tools.js?v=1.0.1"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
-    "js/enhancements.js?v=1.0.0",
-    "js/experience.js?v=1.0.0",
-    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.0.0"]),
-    "js/performance-monitor.js?v=1.0.0"
+    "js/enhancements.js?v=1.0.1",
+    "js/experience.js?v=1.0.1",
+    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.0.1"]),
+    "js/performance-monitor.js?v=1.0.1"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),
