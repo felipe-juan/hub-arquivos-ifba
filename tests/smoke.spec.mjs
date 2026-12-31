@@ -108,6 +108,23 @@ async function attachGuards(page, origin) {
     if (url.startsWith(origin) || url.startsWith("data:") || url.startsWith("blob:")) {
       return route.continue();
     }
+    if (/workers\.dev\/api\/assistant\/popular/i.test(url)) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          mode: "rolling",
+          window: "all",
+          windows: {
+            "24h": [],
+            "7d": [{ subject: "Horários 2027.1", prompt: "Quero consultar salas e horários 2027.1", count: 4 }],
+            "30d": [{ subject: "Calendário Acadêmico 2027", prompt: "Me mostre o calendário acadêmico", count: 9 }],
+          },
+          items: [],
+        }),
+      });
+    }
     if (/workers\.dev\/api\//i.test(url)) {
       return route.fulfill({
         status: 200,
@@ -304,13 +321,26 @@ test("Assistente do HUB: Home enxuta, estado online/offline coerente, links tem�
   await page.goto(`${serverInfo.origin}${SUBPATH}/apps/assistente/`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(350);
 
-  // Max 6 starter cards and removed clutter blocks
+  // Max 6 starter cards and removed old bloated blocks; compact rolling-window #popularCuriosity present
   const starterCount = await page.locator("#promptGrid button[data-prompt]").count();
   expect(starterCount).toBeGreaterThanOrEqual(4);
   expect(starterCount).toBeLessThanOrEqual(6);
   await expect(page.locator("#favoritesPanel")).toHaveCount(0);
   await expect(page.locator("#popularPanel")).toHaveCount(0);
   await expect(page.locator(".welcome-examples")).toHaveCount(0);
+  await expect(page.locator("#popularCuriosity")).toBeVisible();
+  await expect(page.locator("#popularCuriosityGrid .popular-window-col")).toHaveCount(3);
+
+  // Mobile 360px: segmented selector visible, auto-selects non-empty 7d tab, zero overflow
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.waitForTimeout(150);
+  await expect(page.locator('#popularCuriosity [data-popular-period="7d"]')).toHaveAttribute("aria-selected", "true");
+  await page.locator('#popularCuriosity [data-popular-period="30d"]').click();
+  await expect(page.locator('#popularCuriosity [data-popular-period="30d"]')).toHaveAttribute("aria-selected", "true");
+  const mobOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(mobOverflow).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(100);
 
   // Empty history: Continue card hidden and offline banner hidden when online
   await expect(page.locator("#continueConversationCard")).toBeHidden();

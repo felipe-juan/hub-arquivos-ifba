@@ -766,6 +766,81 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.ok(sbJs.includes('id="sidebarFavoritesList" class="sidebar-submenu sidebar-favorites-list" aria-live="polite" hidden'), 'Sidebar empty Favoritos panel must start hidden');
 }
 
+// 12d. Assistant Home compact "Mais perguntadas" rolling-window widget (24h / 7d / 30d)
+{
+  const assistHtml = fs.readFileSync(path.join(ROOT, 'apps/assistente/index.html'), 'utf8');
+  const assistJs = fs.readFileSync(path.join(ROOT, 'apps/assistente/app.js'), 'utf8');
+  assert.ok(assistHtml.includes('id="popularCuriosity"') && assistHtml.includes('id="popularCuriosityGrid"'), 'Assistant Home must declare compact #popularCuriosity strip');
+  assert.ok(!assistHtml.includes('id="popularPanel"') && !assistHtml.includes('id="favoritesPanel"'), 'Assistant Home must not reintroduce old giant 2-column #popularPanel/#favoritesPanel');
+
+  // Extract and execute the rolling-window rendering + auto-tab selection helpers in a clean VM
+  const helperBlockMatch = assistJs.match(/const POPULAR_WINDOW_KEYS = \[[\s\S]*?function pickDefaultPopularWindow\([\s\S]*?\n  \}/);
+  const renderBlockMatch = assistJs.match(/function renderPopularWindowRows\([\s\S]*?function setPopularPeriod\([\s\S]*?\n  \}/);
+  assert.ok(helperBlockMatch && renderBlockMatch, 'Popular rolling-window helpers must exist in apps/assistente/app.js');
+
+  const tabButtons = ['24h', '7d', '30d'].map(p => ({
+    dataset: { popularPeriod: p },
+    classes: new Set(p === '24h' ? ['active'] : []),
+    attrs: {},
+    classList: { toggle(cls, on) { if (on) this._s.add(cls); else this._s.delete(cls); }, _s: null },
+    setAttribute(k, v) { this.attrs[k] = v; },
+  }));
+  tabButtons.forEach(b => { b.classList._s = b.classes; });
+  const fakeSection = { hidden: true, querySelectorAll: () => tabButtons };
+  const fakeGrid = { innerHTML: '' };
+  const popSb = {
+    state: {
+      popularWindows: {
+        '24h': [],
+        '7d': [{ subject: 'Calendário 2027', prompt: 'calendario 2027', count: 4 }],
+        '30d': [
+          { subject: 'Horários 2027.1', prompt: 'horarios 2027.1', count: 12 },
+          { subject: 'Protocolo SEI', prompt: 'link protocolo', count: 5 },
+          { subject: 'Estágio BSI', prompt: 'estagio', count: 3 },
+          { subject: 'Quarto item truncado', prompt: 'quarto', count: 2 },
+        ],
+      },
+      popularPeriod: '24h',
+      popularUserSelected: false,
+      popularLoaded: true,
+      popularQuestions: [],
+      offline: false,
+    },
+    $: id => (id === 'popularCuriosity' ? fakeSection : id === 'popularCuriosityGrid' ? fakeGrid : null),
+    escapeHtml: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+    localStorage: { setItem() {} },
+  };
+  vm.createContext(popSb);
+  vm.runInContext(`${helperBlockMatch[0]}\n${renderBlockMatch[0]}\nrenderPopularQuestions();`, popSb);
+
+  // Auto-selects first populated window (7d) when 24h is empty
+  assert.equal(fakeSection.hidden, false, 'Popular strip must be visible when loaded');
+  assert.equal(popSb.state.popularPeriod, '7d', 'Mobile default tab must auto-select first non-empty window (7d)');
+  assert.equal(tabButtons[1].attrs['aria-selected'], 'true', '7d tab must be marked aria-selected="true"');
+  // All 3 rolling columns rendered for desktop 3-col grid
+  assert.ok(fakeGrid.innerHTML.includes('data-popular-window="24h"'), 'Must render 24h column');
+  assert.ok(fakeGrid.innerHTML.includes('data-popular-window="7d"'), 'Must render 7d column');
+  assert.ok(fakeGrid.innerHTML.includes('data-popular-window="30d"'), 'Must render 30d column');
+  assert.ok(fakeGrid.innerHTML.includes('Sem consultas registradas nas últimas 24h'), 'Empty 24h column must render calm 1-line empty state');
+  assert.ok(fakeGrid.innerHTML.includes('data-popular-prompt="calendario 2027"'), 'Rows must expose data-popular-prompt for click-to-ask');
+  assert.ok(fakeGrid.innerHTML.includes('12×'), 'Rows must display compact count pill');
+  assert.ok(!fakeGrid.innerHTML.includes('Quarto item truncado'), 'Each column must cap visible rows at 3');
+
+  // Switching tab manually updates active column and preserves user selection
+  vm.runInContext(`setPopularPeriod('30d');`, popSb);
+  assert.equal(popSb.state.popularPeriod, '30d');
+  assert.equal(popSb.state.popularUserSelected, true);
+  assert.equal(tabButtons[2].attrs['aria-selected'], 'true');
+  assert.ok(fakeGrid.innerHTML.includes('class="popular-window-col is-active" data-popular-window="30d"'));
+
+  // Offline with no cached items stays cleanly hidden
+  popSb.state.popularWindows = { '24h': [], '7d': [], '30d': [] };
+  popSb.state.popularLoaded = false;
+  popSb.state.offline = true;
+  vm.runInContext(`renderPopularQuestions();`, popSb);
+  assert.equal(fakeSection.hidden, true, 'Popular strip must stay hidden when offline without cached snapshot');
+}
+
 // 13. Canonical VERSION SSOT synchronization
 {
   const canonicalVer = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();

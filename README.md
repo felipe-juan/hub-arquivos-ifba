@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v0.9.1** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v0.9.2** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v0.9.1**:
+Principais entregas acumuladas até a **v0.9.2**:
+
+- **Assistente — Faixa compacta "Mais perguntadas" com janelas deslizantes reais (`24h` / `7d` / `30d`):** reintrodução minimalista da curiosidade anônima abaixo dos 6 atalhos da Home do Assistente (`#popularCuriosity`), consumindo o endpoint `/api/assistant/popular?window=all` em uma única requisição leve com intervalos relativos verdadeiros em SQLite/D1 (`datetime('now', '-24 hours')`, `'-7 days'`, `'-30 days'`, sem reset por calendário fixo e filtrando fallbacks, saudações, humor, sessões anônimas e testes automatizados). No desktop (`>= 900px`), exibe as 3 janelas lado a lado (até 3 tópicos por coluna, clicáveis para perguntar no chat); no mobile (`< 900px`, testado até `360px`), alterna por seletor segmentado `24h | 7 dias | 30 dias` (`>= 40px`) com auto-seleção da primeira janela populada, fallback calmo por coluna vazia e ocultação limpa em modo offline sem cache.
 
 - **Padronização Canônica de Cabeçalhos (`.hub-app-header` SSOT):** criação do componente único e compacto `.hub-app-header` em `css/hub-ui.css` (`--app-header-h: 56px` em `css/hub-tokens.css`), aplicado uniformemente em **Fluxogramas**, **Barema (ACC)**, **Montador de Grade**, **Protocolos Acadêmicos**, **Calendário Acadêmico 2027**, **TCCs BSI** e **Média, Final e Faltas** (`#media-final`), com badge de ícone semântico (`data-icon-tone` sincronizado com `sidebar/hub-registry.json`), `<h1>` visível, 1 linha de subtítulo/metadados e até 2–3 ações compactas (máximo de 1 CTA verde primário; `>= 40px` no mobile), além de alinhamento direto da topbar conversacional do **Assistente** aos mesmos tokens. No **Fluxogramas Curriculares**, restauração da identidade de página e do resumo dinâmico da matriz acima da barra de filtros de linha única, com acesso direto a `Disponíveis agora`, pílula clicável de progresso + regra 60%, `Importar SUAP` e menu compacto `Meu BSI ▾` sem reintroduzir blocos empilhados. Blindagem automática contra regressões adicionada em `scripts/validate_site.py`, `scripts/audit_consistency.py`, `scripts/audit_contrast.py` e documentada em `AGENTS.md`.
 

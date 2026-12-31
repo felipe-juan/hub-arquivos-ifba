@@ -526,17 +526,22 @@ for path in [*(app / name for name in required_modules), sidebar / "sidebar.js",
     subprocess.run(["node", "--check", str(path)], check=True)
 subprocess.run(["node", str(scripts / "test_frontend_modules.js"), str(root)], check=True)
 
-# v2.0.2 — Mais perguntadas deve manter hierarquia e responsividade em telas estreitas.
+# v0.9.2 — Mais perguntadas compacto com 3 janelas deslizantes (24h / 7d / 30d).
 for marker in (
-    'class="popular-rank"', 'class="popular-item-content"', 'class="popular-item-title"',
-    'class="popular-item-stats"', 'class="popular-count ${trendClass}"', 'class="popular-item-chevron"',
+    'id="popularCuriosity"', 'id="popularCuriosityGrid"',
+    'data-popular-period="24h"', 'data-popular-period="7d"', 'data-popular-period="30d"',
+):
+    assert marker in html, marker
+for marker in (
+    'class="popular-rank"', 'class="popular-row"', 'class="popular-row-label"',
+    'class="popular-count"', 'class="popular-window-col', 'class="popular-window-empty"',
+    'Sem consultas registradas nas últimas 24h',
 ):
     assert marker in app_js, marker
 for marker in (
-    'grid-template-columns: 30px minmax(0, 1fr) auto 18px',
-    '@media (max-width: 680px)', '.popular-period-toggle { width: 100%',
-    'grid-template-columns: 28px minmax(0, 1fr) auto 14px',
-    '.popular-count-label { display: none; }', 'font-variant-numeric: tabular-nums',
+    '.popular-curiosity-grid', 'grid-template-columns: repeat(3, minmax(0, 1fr))',
+    '@media (max-width: 899px)', '.popular-window-col:not(.is-active)',
+    'font-variant-numeric: tabular-nums',
 ):
     assert marker in css, marker
 assert '.saved-item.popular-item {' not in css
@@ -566,8 +571,7 @@ assert 'id="anonymousModeToggle"' in html
 for marker in ('telemetryMode', 'toggleAnonymousMode()', "telemetryMode:'anonymous'", '60_000'):
     assert marker in app_js, marker
 assert 'id="testModeToggle"' not in html
-assert '/api/assistant/popular?period=' in app_js
-assert 'encodeURIComponent(period)' in app_js
+assert '/api/assistant/popular?window=all' in app_js
 assert '.anonymous-mode-toggle.selected' in css
 
 
@@ -602,11 +606,11 @@ assert '.continue-conversation-card' in css and '.assistant-local-nav' in css
 assert '.offline-banner[hidden]' in css and '.continue-conversation-card[hidden]' in css
 assert 'function resolveConnectionState(' in app_js
 
-# v1.9.1 — Mais perguntadas não aparenta reset em falha transitória/redeploy.
+# v1.9.1 / v0.9.2 — Mais perguntadas não aparenta reset em falha transitória/redeploy.
 assert "POPULAR_CACHE_KEY = 'hubAssistantPopularCacheV1'" in app_js
 assert 'savePopularCache(state.popularCache)' in app_js
 assert 'if (!response.ok) throw new Error' in app_js
-assert 'state.popularStale = Boolean(state.popularQuestions.length)' in app_js
+assert 'state.popularStale = true' in app_js
 
 
 # v2.0.0 — contexto visível, streaming incremental, histórico, offline acadêmico e modal próprio.

@@ -14,6 +14,52 @@
   const DB_MESSAGES = 'messages';
   const $ = id => document.getElementById(id);
 
+  const POPULAR_WINDOW_KEYS = ['24h', '7d', '30d'];
+  const POPULAR_LEGACY_TO_WINDOW = { today: '24h', '24h': '24h', week: '7d', '7d': '7d', month: '30d', '30d': '30d' };
+  const POPULAR_WINDOW_META = {
+    '24h': { heading: 'Últimas 24h', short: '24h', empty: 'Sem consultas registradas nas últimas 24h' },
+    '7d': { heading: 'Últimos 7 dias', short: '7 dias', empty: 'Sem consultas registradas nos últimos 7 dias' },
+    '30d': { heading: 'Últimos 30 dias', short: '30 dias', empty: 'Sem consultas registradas nos últimos 30 dias' }
+  };
+
+  function normalizePopularWindowKey(raw) {
+    return POPULAR_LEGACY_TO_WINDOW[String(raw || '').trim().toLowerCase()] || '24h';
+  }
+
+  function sanitizePopularList(items, limit = 5) {
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter(item => item && typeof item === 'object' && String(item.subject || item.prompt || '').trim())
+      .map(item => ({
+        subject: String(item.subject || item.title || item.prompt || '').trim(),
+        prompt: String(item.prompt || item.subject || item.title || '').trim(),
+        count: Math.max(1, Number(item.count || 0) || 1)
+      }))
+      .slice(0, limit);
+  }
+
+  function normalizePopularWindows(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    return {
+      '24h': sanitizePopularList(src['24h'] || src.today?.items || src.today),
+      '7d': sanitizePopularList(src['7d'] || src.week?.items || src.week),
+      '30d': sanitizePopularList(src['30d'] || src.month?.items || src.month)
+    };
+  }
+
+  function hasAnyPopularItems(windows) {
+    return POPULAR_WINDOW_KEYS.some(key => Array.isArray(windows?.[key]) && windows[key].length > 0);
+  }
+
+  function pickDefaultPopularWindow(windows, preferred = '24h') {
+    const clean = normalizePopularWindowKey(preferred);
+    if (Array.isArray(windows?.[clean]) && windows[clean].length > 0) return clean;
+    for (const key of POPULAR_WINDOW_KEYS) {
+      if (Array.isArray(windows?.[key]) && windows[key].length > 0) return key;
+    }
+    return clean;
+  }
+
   function loadPopularCache() {
     try {
       const value = JSON.parse(localStorage.getItem(POPULAR_CACHE_KEY) || '{}');
@@ -26,9 +72,10 @@
   }
 
   const storedPopularPeriod = (() => { try { return localStorage.getItem('hubPopularPeriodV1'); } catch { return null; } })();
-  const initialPopularPeriod = ['today','week','month'].includes(storedPopularPeriod) ? storedPopularPeriod : 'today';
   const initialPopularCache = loadPopularCache();
-  const initialPopularItems = Array.isArray(initialPopularCache?.[initialPopularPeriod]?.items) ? initialPopularCache[initialPopularPeriod].items.slice(0, 8) : [];
+  const initialPopularWindows = normalizePopularWindows(initialPopularCache?.windows || initialPopularCache);
+  const initialPopularPeriod = pickDefaultPopularWindow(initialPopularWindows, storedPopularPeriod || '24h');
+  const initialPopularItems = initialPopularWindows[initialPopularPeriod] || [];
   const state = {
     conversation: null,
     conversations: [],
@@ -41,9 +88,12 @@
     settings: loadSettings(),
     favorites: loadFavorites(),
     popularQuestions: initialPopularItems,
+    popularWindows: initialPopularWindows,
     popularPeriod: initialPopularPeriod,
+    popularUserSelected: false,
+    popularLoaded: hasAnyPopularItems(initialPopularWindows),
     popularCache: initialPopularCache,
-    popularStale: Boolean(initialPopularItems.length),
+    popularStale: hasAnyPopularItems(initialPopularWindows),
     offlineCatalog: null,
     offlineAcademic: null,
     historyQuery: '',
@@ -637,70 +687,67 @@
     showToast('Conversa excluída');
   }
 
-  function renderPopularQuestions() {
-    const panel = $('popularPanel');
-    const list = $('popularList');
-    if (!panel || !list) return;
-    panel.hidden = false;
-    document.querySelectorAll('[data-popular-period]').forEach(button => {
-      const active = button.dataset.popularPeriod === state.popularPeriod;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    const periodLabel = state.popularPeriod === 'month' ? 'nos últimos 30 dias' : state.popularPeriod === 'week' ? 'nos últimos 7 dias' : 'nas últimas 24 horas';
-    const title = $('popularTitle');
-    const subtitle = $('popularSubtitle');
-    if (title) title.textContent = state.popularPeriod === 'month' ? 'Mais perguntadas do mês' : state.popularPeriod === 'week' ? 'Mais perguntadas da semana' : 'Mais perguntadas hoje';
-    if (subtitle) subtitle.textContent = state.popularStale
-      ? 'Exibindo o último resultado salvo; a atualização global será retomada quando a API responder.'
-      : 'Perguntas acadêmicas agrupadas sem identificar usuários. Atualizações não apagam o histórico.';
-    if (!state.popularQuestions.length) {
-      list.innerHTML = state.popularPeriod === 'today'
-        ? '<div class="saved-empty">Ainda não há consultas classificadas nas últimas 24 horas. <button type="button" class="inline-link-button" data-popular-period="week">Ver 7 dias</button>.</div>'
-        : state.popularPeriod === 'week'
-          ? '<div class="saved-empty">Ainda não há perguntas suficientes nos últimos 7 dias. <button type="button" class="inline-link-button" data-popular-period="month">Ver 30 dias</button>.</div>'
-          : '<div class="saved-empty">Ainda não há perguntas suficientes nos últimos 30 dias. O histórico armazenado não é zerado por atualizações do HUB.</div>';
-      return;
+  function renderPopularWindowRows(windowKey, items) {
+    const meta = POPULAR_WINDOW_META[windowKey] || POPULAR_WINDOW_META['24h'];
+    if (!Array.isArray(items) || !items.length) {
+      return `<p class="popular-window-empty">${escapeHtml(meta.empty)}</p>`;
     }
-    list.innerHTML = state.popularQuestions.slice(0, 8).map((item, index) => {
-      const trend = Number(item.trend || 0);
-      const trendClass = trend > 0 ? 'up' : trend < 0 ? 'down' : 'same';
-      const trendArrow = trend > 0 ? '↑' : trend < 0 ? '↓' : '→';
-      const trendValue = trend === 0 ? '' : String(Math.abs(trend));
-      const trendLabel = trend > 0
-        ? `${trend} a mais que no período anterior`
-        : trend < 0
-          ? `${Math.abs(trend)} a menos que no período anterior`
-          : 'Mesmo número do período anterior';
-      const count = Number(item.count || 0);
+    return items.slice(0, 3).map((item, index) => {
+      const count = Math.max(1, Number(item.count || 0) || 1);
       const countLabel = count === 1 ? 'consulta' : 'consultas';
-      const subject = item.subject || item.title || 'Pergunta';
-      const prompt = item.prompt || item.subject || item.title || '';
-      return `
-      <button type="button" class="saved-item popular-item" data-popular-prompt="${escapeHtml(prompt)}" aria-label="${escapeHtml(`${index + 1}. ${subject}. ${count} ${countLabel} ${periodLabel}. ${trendLabel}.`)}">
+      const subject = item.subject || item.prompt || 'Pergunta';
+      const prompt = item.prompt || item.subject || '';
+      return `<button type="button" class="popular-row" data-popular-prompt="${escapeHtml(prompt)}" aria-label="${escapeHtml(`${index + 1}. ${subject}. ${count} ${countLabel} (${meta.heading}).`)}">
         <span class="popular-rank" aria-hidden="true">${index + 1}</span>
-        <span class="popular-item-content">
-          <strong class="popular-item-title">${escapeHtml(subject)}</strong>
-          <span class="popular-item-period">${escapeHtml(periodLabel)}</span>
-        </span>
-        <span class="popular-item-stats" aria-hidden="true">
-          <span class="popular-count ${trendClass}" title="${escapeHtml(trendLabel)}"><b>${count}</b><span class="popular-count-label">${countLabel}</span>${trend !== 0 ? `<span class="popular-count-trend ${trendClass}">${trendArrow}</span>` : ''}</span>
-        </span>
-        <span class="popular-item-chevron" aria-hidden="true">›</span>
+        <span class="popular-row-label">${escapeHtml(subject)}</span>
+        <span class="popular-count" aria-hidden="true">${count}×</span>
       </button>`;
     }).join('');
   }
 
+  function renderPopularQuestions() {
+    const section = $('popularCuriosity');
+    const grid = $('popularCuriosityGrid');
+    if (!section || !grid) return;
+    const windows = state.popularWindows || { '24h': [], '7d': [], '30d': [] };
+    const hasItems = hasAnyPopularItems(windows);
+    const showSection = state.popularLoaded && (hasItems || !state.offline);
+    section.hidden = !showSection;
+    if (!showSection) {
+      grid.innerHTML = '';
+      return;
+    }
+    if (!state.popularUserSelected) {
+      state.popularPeriod = pickDefaultPopularWindow(windows, state.popularPeriod);
+    }
+    const activeWindow = normalizePopularWindowKey(state.popularPeriod);
+    state.popularPeriod = activeWindow;
+    state.popularQuestions = windows[activeWindow] || [];
+
+    section.querySelectorAll('[data-popular-period]').forEach(button => {
+      const active = normalizePopularWindowKey(button.dataset.popularPeriod) === activeWindow;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+
+    grid.innerHTML = POPULAR_WINDOW_KEYS.map(key => {
+      const meta = POPULAR_WINDOW_META[key];
+      const active = key === activeWindow;
+      return `<div class="popular-window-col${active ? ' is-active' : ''}" data-popular-window="${key}" role="tabpanel" aria-label="${escapeHtml(meta.heading)}">
+        <h3 class="popular-window-label">${escapeHtml(meta.heading)}</h3>
+        <div class="popular-window-list">${renderPopularWindowRows(key, windows[key])}</div>
+      </div>`;
+    }).join('');
+  }
+
   function setPopularPeriod(period) {
-    const clean = ['today','week','month'].includes(period) ? period : 'today';
+    const clean = normalizePopularWindowKey(period);
+    state.popularUserSelected = true;
     if (state.popularPeriod === clean) return;
     state.popularPeriod = clean;
     try { localStorage.setItem('hubPopularPeriodV1', clean); } catch {}
-    const cached = state.popularCache?.[clean];
-    state.popularQuestions = Array.isArray(cached?.items) ? cached.items.slice(0, 8) : [];
-    state.popularStale = Boolean(state.popularQuestions.length);
+    state.popularQuestions = state.popularWindows?.[clean] || [];
     renderPopularQuestions();
-    loadPopularQuestions();
   }
 
   function renderPinnedAnswer() {
@@ -717,35 +764,52 @@
   }
 
   async function loadPopularQuestions() {
-    const period = state.popularPeriod;
-    const cached = state.popularCache?.[period];
-    if (!CONFIG.apiBaseUrl) {
-      state.popularQuestions = Array.isArray(cached?.items) ? cached.items.slice(0, 8) : state.popularQuestions;
-      state.popularStale = Boolean(state.popularQuestions.length);
+    if (!$('popularCuriosity')) return;
+    const cachedWindows = normalizePopularWindows(state.popularCache?.windows || state.popularCache);
+    if (!CONFIG.apiBaseUrl || navigator.onLine === false) {
+      if (hasAnyPopularItems(cachedWindows)) {
+        state.popularWindows = cachedWindows;
+        state.popularLoaded = true;
+        state.popularStale = true;
+      } else {
+        state.popularLoaded = false;
+        state.popularStale = false;
+      }
       renderPopularQuestions();
       return;
     }
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort('timeout'), 6000) : 0;
     try {
-      const response = await fetch(apiUrl(`/api/assistant/popular?period=${encodeURIComponent(period)}`), { cache:'no-store', signal: controller ? controller.signal : undefined });
+      const response = await fetch(apiUrl('/api/assistant/popular?window=all'), { cache:'no-store', signal: controller ? controller.signal : undefined });
       if (!response.ok) throw new Error(`Popular HTTP ${response.status}`);
       const data = await response.json().catch(() => null);
-      if (!data || typeof data !== 'object' || !Array.isArray(data.items)) throw new Error('Invalid popular payload');
-      if (period !== state.popularPeriod) return;
-      const items = data.items.slice(0, 8);
-      state.popularQuestions = items;
+      if (!data || typeof data !== 'object' || (typeof data.windows !== 'object' && !Array.isArray(data.items))) {
+        throw new Error('Invalid popular payload');
+      }
+      const nextWindows = data.windows && typeof data.windows === 'object'
+        ? normalizePopularWindows(data.windows)
+        : normalizePopularWindows({ [normalizePopularWindowKey(data.window || data.period)]: data.items || [] });
+      state.popularWindows = nextWindows;
+      state.popularLoaded = true;
       state.popularStale = false;
       state.popularCache = {
-        ...(state.popularCache || {}),
-        [period]: { items, fetchedAt: Date.now(), startIso:String(data.startIso || ''), series:String(data.series || 'human_question_v2') }
+        windows: nextWindows,
+        fetchedAt: Date.now(),
+        generatedAt: String(data.generatedAt || ''),
+        series: String(data.series || 'human_question_v3')
       };
       savePopularCache(state.popularCache);
       renderPopularQuestions();
     } catch {
-      const fallback = state.popularCache?.[period];
-      if (Array.isArray(fallback?.items)) state.popularQuestions = fallback.items.slice(0, 8);
-      state.popularStale = Boolean(state.popularQuestions.length);
+      if (hasAnyPopularItems(cachedWindows)) {
+        state.popularWindows = cachedWindows;
+        state.popularLoaded = true;
+        state.popularStale = true;
+      } else {
+        state.popularLoaded = false;
+        state.popularStale = false;
+      }
       renderPopularQuestions();
     } finally {
       if (timer) clearTimeout(timer);
@@ -4281,8 +4345,9 @@
       checkHealth();
       if (!state.offlineCatalog) loadOfflineCatalog();
       if (!state.offlineAcademic) loadOfflineAcademic();
+      loadPopularQuestions();
     });
-    window.addEventListener('offline', () => { state.healthSerial += 1; setConnection('offline', 'Modo offline disponível'); });
+    window.addEventListener('offline', () => { state.healthSerial += 1; setConnection('offline', 'Modo offline disponível'); renderPopularQuestions(); });
     window.addEventListener('pageshow', () => {
       ensureComposerAttached();
       syncSendingUi();
@@ -4365,10 +4430,11 @@
     const offlineAssetsPromise = Promise.all([loadOfflineCatalog(), loadOfflineAcademic()]);
     const [, draft] = await Promise.all([loadState(), loadDraft()]);
     bind();
-    if ($('popularPanel')) {
+    if ($('popularCuriosity')) {
+      renderPopularQuestions();
       loadPopularQuestions();
       if (!state.popularRefreshTimer) {
-        state.popularRefreshTimer = setInterval(() => { if (!document.hidden) loadPopularQuestions(); }, 60_000);
+        state.popularRefreshTimer = setInterval(() => { if (!document.hidden && navigator.onLine !== false) loadPopularQuestions(); }, 60_000);
       }
     }
     const input = $('messageInput');

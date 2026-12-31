@@ -460,6 +460,58 @@ if (fs.existsSync(workerPath)) {
   }), { DB: failingDb });
   assert.equal(popRes.status, 200, 'Popular endpoint must degrade gracefully on D1 outage');
   assert.equal(popRes.headers.get('access-control-allow-origin'), 'http://localhost:8000', 'Popular endpoint must reflect allowed Origin');
+  const popFailBody = await popRes.json();
+  assert.equal(popFailBody.mode, 'rolling', 'Popular fallback must still report rolling mode');
+  assert.deepEqual(popFailBody.windows, { '24h': [], '7d': [], '30d': [] }, 'Popular fallback must return empty rolling windows');
+
+  // /api/assistant/popular rolling windows (-24 hours, -7 days, -30 days) SQL & filtering invariants
+  const capturedPopularSql = [];
+  const rollingDb = {
+    prepare(sql) {
+      capturedPopularSql.push(sql);
+      return {
+        bind() { return this; },
+        async all() {
+          return {
+            results: [
+              { subject: 'Horários 2027.1', prompt_24h: 'horarios', prompt_7d: 'horarios', prompt_30d: 'horarios', count_24h: 2, count_7d: 5, count_30d: 11 },
+              { subject: 'Calendário 2027', prompt_24h: null, prompt_7d: 'calendario 2027', prompt_30d: 'calendario 2027', count_24h: 0, count_7d: 3, count_30d: 8 },
+              { subject: 'Estágio BSI', prompt_24h: null, prompt_7d: null, prompt_30d: 'regras de estagio', count_24h: 0, count_7d: 0, count_30d: 6 },
+              { subject: 'x', prompt_24h: 'x', prompt_7d: 'x', prompt_30d: 'x', count_24h: 99, count_7d: 99, count_30d: 99 },
+            ],
+          };
+        },
+      };
+    },
+  };
+  const popAllRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/popular?window=all', {
+    method: 'GET',
+    headers: { origin: 'http://localhost:8003' },
+  }), { DB: rollingDb });
+  assert.equal(popAllRes.status, 200);
+  const popAllBody = await popAllRes.json();
+  assert.equal(popAllBody.mode, 'rolling');
+  assert.equal(popAllBody.window, 'all');
+  assert.equal(popAllBody.windows['24h'].length, 1, '24h rolling window must only include topics with count_24h > 0 and length >= 3');
+  assert.equal(popAllBody.windows['24h'][0].subject, 'Horários 2027.1');
+  assert.equal(popAllBody.windows['7d'].length, 2, '7d rolling window must include 24h + 7d topics');
+  assert.equal(popAllBody.windows['30d'].length, 3, '30d rolling window must include all 3 valid topics');
+  const popSql = capturedPopularSql.join('\n');
+  assert.ok(popSql.includes("datetime('now', '-24 hours')"), 'Worker SQL must use rolling -24 hours interval');
+  assert.ok(popSql.includes("datetime('now', '-7 days')"), 'Worker SQL must use rolling -7 days interval');
+  assert.ok(popSql.includes("datetime('now', '-30 days')"), 'Worker SQL must use rolling -30 days interval');
+  assert.ok(!popSql.includes("date('now')"), 'Worker SQL must NEVER reset on fixed calendar date(now)');
+  assert.ok(popSql.includes("'humor'") && popSql.includes("'fallback'") && popSql.includes("'greeting'"), 'Worker SQL must exclude fallback, greeting, and humor intents');
+  assert.ok(popSql.includes('golden-live-smoke') && popSql.includes('live-smoke-check') && popSql.includes('verify-live-2027'), 'Worker SQL must exclude automated test sessions');
+
+  // Backward-compatible single-window query (?period=week)
+  const popWeekRes = await worker.fetch(new Request('https://hub-assistente-ifba.felipejuan.workers.dev/api/assistant/popular?period=week', {
+    method: 'GET',
+  }), { DB: rollingDb });
+  const popWeekBody = await popWeekRes.json();
+  assert.equal(popWeekBody.window, '7d');
+  assert.equal(popWeekBody.period, 'week');
+  assert.equal(popWeekBody.items.length, 2, 'Single-window ?period=week must populate backward-compatible items array');
 
   // Frontend <-> Worker canonical KB & manifest parity
   const feAcad = fs.readFileSync(path.join(ROOT, 'apps/assistente/offline-academic.json'), 'utf8');

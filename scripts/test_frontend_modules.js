@@ -45,8 +45,10 @@ assert.ok(html.includes('interactive-widget=resizes-content'));
 assert.ok(html.includes('../../sidebar/hub-url-resolver.js'));
 assert.ok(html.includes('../../sidebar/hub-user-state.js'));
 assert.ok(app.includes("const FAVORITES_KEY = 'hubFavoritesV2'"));
-assert.ok(app.includes("data-popular-period"));
-assert.ok(app.includes("period=${encodeURIComponent(period)}"), 'Mais perguntadas deve enviar o período efetivamente capturado pela requisição');
+for (const marker of ['data-prompt', 'data-favorite-prompt', 'data-popular-prompt', 'data-popular-period']) {
+  assert.ok(app.includes(marker), `Assistente sem manipulador esperado: ${marker}`);
+}
+assert.ok(app.includes("/api/assistant/popular?window=all"), 'Mais perguntadas deve carregar todas as janelas deslizantes em uma única requisição (?window=all)');
 assert.ok(app.includes('mailto:${email}'));
 assert.ok(app.includes('visualViewport?.addEventListener(\'scroll\''));
 for (const marker of [
@@ -83,7 +85,7 @@ for (const marker of [
   'function renderInterrupted(message)', 'data-retry-message', 'Tentar novamente',
   'DB_CONVERSATIONS', 'DB_MESSAGES', "database.createObjectStore(DB_MESSAGES, { keyPath:'id' })",
   'function openAssistantDialog(', 'function askAssistantText(', 'function confirmAssistantAction(',
-  'function smartConversationTitle(', 'popular-count-trend'
+  'function smartConversationTitle(', 'function renderPopularWindowRows('
 ]) assert.ok(app.includes(marker) || html.includes(marker), `contrato UX v2.0.0 ausente: ${marker}`);
 assert.ok(html.includes('id="anonymousModeToggle"') && app.includes('toggleAnonymousMode') && app.includes("telemetryMode:'anonymous'"));
 assert.equal(/\bprompt\s*\(/u.test(app), false, 'prompt() nativo não pode voltar');
@@ -102,12 +104,12 @@ assert.ok(app.includes('hasIntegratedSource') && app.includes('sourceDetails'), 
 
 assert.ok(search.includes("input.addEventListener('click'"), 'busca global deve abrir também por click sintético/acessível'); // ativação por click
 
-// v2.0.2 — Mais perguntadas responsivo e semanticamente estável.
-for (const marker of ['popular-rank','popular-item-content','popular-item-stats','popular-count','popular-item-chevron']) {
-  assert.ok(app.includes(marker), `Mais perguntadas sem estrutura responsiva: ${marker}`);
+// v0.9.2 — Mais perguntadas compacto com 3 janelas deslizantes (24h / 7d / 30d).
+for (const marker of ['popularCuriosity','popularCuriosityGrid','popular-window-col','popular-row','popular-rank','popular-count','/api/assistant/popular?window=all']) {
+  assert.ok(app.includes(marker) || html.includes(marker), `Mais perguntadas sem estrutura esperada: ${marker}`);
 }
-for (const marker of ['@media (max-width: 680px)','grid-template-columns: 28px minmax(0, 1fr) auto 14px','font-variant-numeric: tabular-nums']) {
-  assert.ok(css.includes(marker), `Mais perguntadas sem CSS responsivo: ${marker}`);
+for (const marker of ['grid-template-columns: repeat(3, minmax(0, 1fr))','@media (max-width: 899px)','.popular-window-col:not(.is-active)','font-variant-numeric: tabular-nums']) {
+  assert.ok(css.includes(marker), `Mais perguntadas sem CSS responsivo de 3 colunas/abas: ${marker}`);
 }
 assert.equal(css.includes('.saved-item.popular-item {'), false, 'Mais perguntadas não pode herdar o reset visual dos botões internos de Favoritos');
 
@@ -120,7 +122,8 @@ for (const marker of ['.conversation-history-head { grid-template-columns:1fr','
 }
 assert.ok(html.includes('id="conversationHistoryDrawer"') && html.includes('id="historyDrawerButton"'), 'Histórico de conversas deve estar acessível no drawer do cabeçalho');
 assert.equal(html.includes('id="favoritesPanel"'), false, 'Meus favoritos não deve duplicar na Home do Assistente');
-assert.equal(html.includes('id="popularPanel"'), false, 'Mais perguntadas não deve poluir a Home do Assistente');
+assert.equal(html.includes('id="popularPanel"'), false, 'Painel legado volumoso #popularPanel não deve voltar à Home do Assistente');
+assert.ok(html.includes('id="popularCuriosity"') && html.includes('data-popular-period="24h"') && html.includes('data-popular-period="7d"') && html.includes('data-popular-period="30d"'), 'Home do Assistente deve oferecer faixa compacta #popularCuriosity com janelas 24h, 7d e 30d');
 assert.equal(html.includes('class="welcome-examples"'), false, 'Experimente não deve poluir a Home do Assistente');
 assert.ok(css.includes('.offline-banner[hidden]') && css.includes('.continue-conversation-card[hidden]'), 'Banner offline e card Continuar conversa devem respeitar o atributo hidden');
 assert.ok(app.includes('function resolveConnectionState(') && app.includes('function savedConversations('), 'Estado online/offline e conversas salvas devem ter fonte única de verdade');
