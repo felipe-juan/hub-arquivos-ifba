@@ -250,6 +250,84 @@
     return best ? best.guide : null;
   }
 
+  function isFollowUpPrereqQuery(rawQuery) {
+    const q = normalizeQuery(rawQuery);
+    return /^(?:e\s+)?(?:(?:qual|quais|tem|ha|existe|existem|precisa(?:\s+de)?)\s+)?(?:o\s+|os\s+|a\s+|as\s+|de\s+)?pre\s+requisitos?(?:\s+(?:dela|dele|disso|dessa(?:\s+disciplina|\s+materia)?))?$/.test(q);
+  }
+
+  function isFollowUpDeadlineOrHowQuery(rawQuery) {
+    const q = normalizeQuery(rawQuery);
+    return /^(?:e\s+)?(?:(?:qual|quais|quando)\s+(?:e\s+|sao\s+|fica\s+)?)?(?:o\s+|os\s+)?(?:prazo|prazos|data|datas|limite|ate\s+quando|quando\s+termina|como\s+(?:pedir|solicitar|fazer|abrir|protocolar)|onde\s+(?:pedir|solicitar|abrir|protocolar))(?:\s+(?:disso|dela|dele))?$/.test(q);
+  }
+
+  function buildContextualDeepLinks({ intent = '', cardId = '', subject = '', text = '' } = {}) {
+    const hay = normalizeQuery(`${intent} ${cardId} ${subject} ${String(text || '').slice(0, 320)}`);
+    if (!hay || intent === 'greeting' || intent === 'humor' || intent === 'fallback') return [];
+    const links = [];
+    const push = (id, label, url) => {
+      if (links.length >= 2 || links.some(l => l.url === url)) return;
+      links.push({ id, label, kind: 'open-url', url });
+    };
+    if (/\b(?:segunda\s+chamada|2a\s+chamada|perdi\s+(?:a\s+)?prova)\b/.test(hay)) {
+      push('dl-proto-2ch', 'Abrir protocolo: 2ª Chamada', 'apps/protocolos/#segunda-chamada');
+    } else if (/\b(?:abono|abonar|atestado|exercicio\s+domiciliar|justificar\s+falta)\b/.test(hay)) {
+      push('dl-proto-abono', 'Abrir protocolo: Abono de Falta', 'apps/protocolos/#abono-falta');
+    } else if (/\b(?:acp|conhecimentos\s+previos|aproveitamento\s+de\s+estudos)\b/.test(hay)) {
+      push('dl-proto-acp', 'Consultar ACP / Protocolos', 'apps/protocolos/#acp');
+    } else if (/\b(?:revisao\s+de\s+(?:nota|prova)|revisar\s+nota)\b/.test(hay)) {
+      push('dl-proto-rev', 'Abrir protocolo: Revisão de Nota', 'apps/protocolos/#revisao-final');
+    } else if (/\b(?:trancamento|trancar)\b/.test(hay)) {
+      push('dl-proto-tranc', 'Abrir protocolo: Trancamento', 'apps/protocolos/#trancamento');
+      push('dl-cal-tranc', 'Ver prazos no Calendário 2027', 'apps/calendario/');
+    } else if (/\b(?:estagio|caens|tce)\b/.test(hay)) {
+      push('dl-proto-estagio', 'Formalizar Estágio (Protocolos)', 'apps/protocolos/#estagio-experiencia');
+    }
+    if (/\b(?:media|prova\s+final|nota\s+final|cap\b|75%|frequencia|faltas)\b/.test(hay)) {
+      push('dl-media', 'Abrir Média, Final e Faltas', 'index.html#media-final');
+    }
+    if (/\b(?:barema|acc\b|atividades?\s+complementares?|caac)\b/.test(hay)) {
+      push('dl-barema', 'Abrir Barema (ACC)', 'apps/barema/');
+    }
+    if (/\b(?:pre\s+requisito|fluxograma|matriz|equivalencia|migracao|optativa)\b/.test(hay)) {
+      push('dl-flux', 'Abrir Fluxogramas', 'apps/fluxogramas/');
+    }
+    if (intent === 'schedule' || /\b(?:horario|horarios|turma|sala|grade\s+2027)\b/.test(hay)) {
+      push('dl-grade', 'Abrir Montador de Grade', 'apps/grade/');
+    }
+    if (intent === 'calendar' || /\b(?:calendario|feriado|matricula|reajuste|colacao)\b/.test(hay)) {
+      push('dl-cal', 'Abrir Calendário 2027', 'apps/calendario/');
+    }
+    if (/\b(?:tcc|ri\s+ifba|monografia)\b/.test(hay)) {
+      push('dl-tccs', 'Buscar TCCs BSI', 'apps/tccs/');
+    }
+    return links;
+  }
+
+  function buildNextStepChips({ intent = '', cardId = '', context = null, subject = '' } = {}) {
+    if (!intent || intent === 'greeting' || intent === 'humor' || intent === 'fallback') return [];
+    const activeDisc = String(context?.discipline || context?.lastDiscipline || '').trim();
+    const activeProf = String(context?.professor || context?.lastProfessor || '').trim();
+    if (activeDisc) {
+      return [
+        { id: 'next-prereq', label: 'Ver pré-requisitos', value: 'E o pré-requisito?', kind: 'choice' },
+        { id: 'next-schedule', label: 'Sala e horário', value: 'Qual a sala e o horário?', kind: 'choice' },
+      ];
+    }
+    if (activeProf) {
+      return [
+        { id: 'next-email', label: 'Ver e-mail', value: 'Qual o e-mail?', kind: 'choice' },
+        { id: 'next-prof-sched', label: 'Aulas da semana', value: 'Quais horários nesta semana?', kind: 'choice' },
+      ];
+    }
+    const hay = normalizeQuery(`${intent} ${cardId} ${subject}`);
+    if (/\b(?:trancamento|segunda\s+chamada|acp|revisao|abono)\b/.test(hay)) {
+      return [
+        { id: 'next-deadline', label: 'Ver prazo no calendário', value: 'Qual o prazo no calendário acadêmico 2027?', kind: 'choice' },
+      ];
+    }
+    return [];
+  }
+
   function validateWorkerResponse(payload) {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       return { ok: false, reason: 'invalid-payload' };
@@ -268,6 +346,9 @@
   }
 
   return Object.freeze({
+    OFFLINE_STOP,
+    OFFLINE_PREFIX,
+    AMBIGUOUS_RULES,
     normalizeQuery,
     containsPhrase,
     hasWord,
@@ -275,6 +356,10 @@
     termMatches,
     detectAmbiguousTopic,
     matchFaqGuide,
+    isFollowUpPrereqQuery,
+    isFollowUpDeadlineOrHowQuery,
+    buildContextualDeepLinks,
+    buildNextStepChips,
     validateWorkerResponse,
   });
 });

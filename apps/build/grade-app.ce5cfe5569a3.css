@@ -1056,9 +1056,17 @@
 }
 
 @media print {
+  html, body {
+    color-scheme: light;
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+  }
   .site-sidebar,
   .mobile-topbar,
   .sidebar-reopen,
+  .hub-pixel-exit,
+  .hub-pixel-sfx,
+  .grade-topbar,
   .grade-catalog,
   .timetable-actions,
   .grade-drawers,
@@ -1076,6 +1084,14 @@
   }
   .grade-workspace {
     grid-template-columns: 1fr;
+  }
+  .timetable-panel,
+  .timetable-table th,
+  .timetable-table td,
+  .slot-card {
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+    box-shadow: none;
   }
 }
 

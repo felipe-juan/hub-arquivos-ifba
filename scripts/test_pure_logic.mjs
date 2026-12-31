@@ -933,6 +933,23 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.ok(fluxCss.includes('.pdf-placeholder[hidden]') && fluxCss.includes('.pdf-placeholder.hide'), 'fluxogramas/app.css must force .pdf-placeholder hidden when [hidden] or .hide');
   assert.ok(fluxHtml.includes('function fluxDocumentViewerUrl(') && fluxHtml.includes('buildFluxPdfFallbackCard('), 'fluxogramas must route fallback/mobile PDFs to document-viewer.html cleanly');
   assert.ok(calCss.includes('.calendar-pdf-frame.is-mobile-fallback'), 'calendario/app.css must collapse mobile PDF frame cleanly around fallback card');
+
+  // v1.1.0 Assistant deep-links, 2-turn follow-up helpers & @media print across 4 printable apps
+  const coreCtx = { globalThis: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'apps/assistente/assistant-core.js'), 'utf8'), coreCtx);
+  const coreMod = coreCtx.globalThis.HUB_ASSISTANT_CORE;
+  assert.equal(coreMod.isFollowUpPrereqQuery('e o pré-requisito?'), true);
+  assert.equal(coreMod.isFollowUpDeadlineOrHowQuery('qual o prazo?'), true);
+  assert.equal(coreMod.isFollowUpDeadlineOrHowQuery('como pedir?'), true);
+  const dl2ch = coreMod.buildContextualDeepLinks({ intent: 'faq', cardId: 'segunda-chamada', subject: 'Segunda chamada', text: 'Perdi a prova' });
+  assert.ok(dl2ch.some(a => a.url === 'apps/protocolos/#segunda-chamada'), 'Second-chance exam must deep-link to protocolos/#segunda-chamada');
+  const dlMedia = coreMod.buildContextualDeepLinks({ intent: 'faq', cardId: 'media-final', subject: 'Prova final', text: 'Quanto preciso tirar na prova final?' });
+  assert.ok(dlMedia.some(a => a.url === 'index.html#media-final'), 'Final grade must deep-link to index.html#media-final');
+  const nextChips = coreMod.buildNextStepChips({ intent: 'schedule', context: { discipline: 'Banco de Dados I' } });
+  assert.ok(nextChips.length >= 2 && nextChips.some(c => /pré-requisito/i.test(c.label)), 'Active discipline must offer prerequisite follow-up chip');
+  for (const printable of ['apps/grade/app.css', 'apps/protocolos/app.css', 'apps/barema/app.css', 'apps/calendario/app.css']) {
+    assert.ok(fs.readFileSync(path.join(ROOT, printable), 'utf8').includes('@media print'), `${printable} must include @media print`);
+  }
 }
 
 // 13. Canonical VERSION SSOT synchronization

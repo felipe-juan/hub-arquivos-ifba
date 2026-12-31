@@ -151,6 +151,15 @@
   --topbar-h: 64px;
   --app-header-h: 56px;
 
+  /* Unified z-index layer discipline */
+  --z-sticky: 30;
+  --z-sidebar: 900;
+  --z-backdrop: 950;
+  --z-modal: 1800;
+  --z-search: 2000;
+  --z-pixel-hud: 9980;
+  --z-toast: 10000;
+
   /* Focus ring */
   --hub-focus: 0 0 0 2px var(--ifba-bg), 0 0 0 4px var(--ifba-primary);
 

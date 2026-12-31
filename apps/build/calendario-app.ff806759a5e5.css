@@ -329,3 +329,28 @@ html[data-theme="light"] .event-sheet-actions .primary {
   .section.active { gap: .55rem; }
   .progress-mode-btn, .month-nav button { min-height: 40px; }
 }
+
+@media print {
+  html, body {
+    color-scheme: light;
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+  }
+  .site-sidebar,
+  .mobile-topbar,
+  .sidebar-reopen,
+  .hub-pixel-exit,
+  .hub-pixel-sfx,
+  .calendar-query-card,
+  .year-popover,
+  .event-sheet,
+  .month-nav,
+  .progress-mode-switch { display: none; }
+  .hub-app-shell-ready { padding-left: 0; }
+  .app { width: 100%; padding: 0; }
+  .panel, .calendar-wrap, .mini-month, .event-card, .month-group, .source-note {
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+    box-shadow: none;
+  }
+}

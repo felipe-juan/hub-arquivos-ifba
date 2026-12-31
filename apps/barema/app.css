@@ -742,3 +742,29 @@ html[data-theme="light"] .view-toggle button.active { background: var(--ifba-sur
   .caac-secondary-actions { grid-template-columns: 1fr 1fr; }
   .caac-secondary-actions .btn:last-child { grid-column: 1 / -1; }
 }
+
+@media print {
+  html, body {
+    color-scheme: light;
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+  }
+  .site-sidebar,
+  .mobile-topbar,
+  .sidebar-reopen,
+  .hub-pixel-exit,
+  .hub-pixel-sfx,
+  .barema-toolbar,
+  .category-pills,
+  .barema-reset-btn,
+  .caac-footer,
+  .qty-stepper { display: none; }
+  .hub-app-shell-ready { padding-left: 0; }
+  .page { width: 100%; padding: 0; }
+  .barema-workspace { grid-template-columns: 1fr; }
+  .panel, .activity-card, .selected-item {
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+    box-shadow: none;
+  }
+}

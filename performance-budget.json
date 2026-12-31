@@ -1,5 +1,5 @@
 {
-  "version": "1.0.6",
+  "version": "1.1.0",
   "initialPage": {
     "maxJavaScriptBytes": 370000,
     "maxJavaScriptGzipBytes": 90000,

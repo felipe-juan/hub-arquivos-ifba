@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.6** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.1.0** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.6**:
+Principais entregas acumuladas até a **v1.1.0**:
+
+- **Release Minor v1.1.0 — Assistente com Deep-Links & Contexto de 2 Turnos, Paridade Automatizada, Ergonomia Mobile/Print & Recuperação de Brotli:** enriquecimento automático das respostas do **Assistente** com atalhos diretos contextuais para os sub-apps do HUB (incluindo pré-seleção de situação em `apps/protocolos/#...` / `?situacao=...`, `index.html#media-final`, `apps/grade/`, `apps/barema/`, `apps/fluxogramas/`, `apps/calendario/` e `apps/tccs/`), chips sutis de próximo passo, contexto curto limitado a 2 turnos para continuações como *"e o pré-requisito?"*, *"qual o prazo?"* e *"como pedir?"* (com paridade Worker ↔ Offline + reconhecimento de `"okay"`), rodapé de resposta padronizado com botão **`Copiar` → `Copiado`** (`aria-live="polite"`) e citações PDF abrindo diretamente em `document-viewer.html?file=...&page=...`; guarda automática de paridade Worker ↔ Offline em [`scripts/check_assistant_parity.py`](scripts/check_assistant_parity.py); disciplina unificada de `z-index` em `css/hub-tokens.css` (evitando colisão do HUD do `Modo Pixel` com o compositor do Assistente), `100dvh` + `env(safe-area-inset-bottom)` no compositor mobile, `Esc` com restauração de foco em diálogos/sheets/popovers, folhas `@media print` limpas em fundo claro (token-pure, `raw_colors=0`) para **Grade**, **Protocolos**, **Barema** e **Calendário**, e poda de CSS legado morto em `styles.css` recuperando margem no orçamento Brotli da Home.
 
 - **Correção estrutural dos visualizadores de PDF embutidos (`v1.0.6`):** correção do modo **Documento** em `apps/fluxogramas/` (onde `.pdf-placeholder` com `display: grid` sobrescrevia `.hide` e ficava permanentemente visível com `420px` acima do PDF, fragmentando a frase em blocos verticais com ponto final órfão) e alinhamento em `apps/calendario/`; palco flexível em altura cheia (`clamp(540px, calc(100dvh - 230px), 920px)` no desktop), overlay `.pdf-placeholder[hidden]` ocultado imediatamente ao carregar, recarregamento automático ao abrir em modo Documento, barra de ações enxuta (`Abrir no Visualizador`, `Abrir PDF original`, `Baixar PDF`, `Recarregar`) e card compacto com 1 toque para `document-viewer.html` no mobile (`<= 760px`).
 

@@ -427,9 +427,16 @@ button.acp-disc--apta:focus-visible {
 }
 .proto-print-sheet { display: none; }
 @media print {
+  html, body {
+    color-scheme: light;
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+  }
   .skip-link,
   .site-sidebar,
   .mobile-topbar,
+  .hub-pixel-exit,
+  .hub-pixel-sfx,
   .hub-app-header,
   .proto-situations,
   .proto-nav-card,
@@ -441,11 +448,17 @@ button.acp-disc--apta:focus-visible {
   .proto-workspace {
     display: block;
   }
+  .proto-detail-card {
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
+    box-shadow: none;
+  }
   body.proto-printing-req .hub-app-header,
   body.proto-printing-req .proto-workspace { display: none; }
   body.proto-printing-req .proto-print-sheet {
     display: block;
-    color: var(--ifba-ink);
+    background: var(--ifba-on-accent);
+    color: var(--ifba-on-bright);
     font-family: var(--font-sans);
     padding: 12px;
   }

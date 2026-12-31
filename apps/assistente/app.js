@@ -1341,14 +1341,14 @@
       </div>` : '';
     return `
       <div class="message-toolbar" aria-label="Ações da resposta">
-        <button type="button" data-copy-message="${escapeHtml(message.id)}" class="${copiedClass}" title="Copiar resposta" aria-label="Copiar resposta">${toolbarIcon('copy')}</button>
+        <button type="button" data-copy-message="${escapeHtml(message.id)}" class="copy-action-btn ${copiedClass}" title="${copiedClass ? 'Resposta copiada' : 'Copiar resposta'}" aria-label="${copiedClass ? 'Copiado' : 'Copiar resposta'}">${toolbarIcon('copy')}<span>${copiedClass ? 'Copiado' : 'Copiar'}</span></button>
         <button type="button" data-regenerate-message="${escapeHtml(message.id)}" title="Gerar a resposta novamente" aria-label="Tentar novamente">${toolbarIcon('retry')}</button>
         <button type="button" data-favorite-message="${escapeHtml(message.id)}" class="favorite ${favoriteClass}" title="Salvar em Meus favoritos" aria-label="Salvar em Meus favoritos" aria-pressed="${isFavoriteMessage(message)}">${toolbarIcon('star')}</button>
         <button type="button" data-pin-message="${escapeHtml(message.id)}" class="pinned ${pinnedClass}" title="Fixar no topo desta conversa" aria-label="Fixar no topo desta conversa" aria-pressed="${currentConversation().pinnedMessageId === message.id}">${toolbarIcon('pin')}</button>
         <button type="button" data-feedback="helpful" data-message="${escapeHtml(message.id)}" class="${helpfulClass}" title="Resposta útil" aria-label="Resposta útil" aria-pressed="${message.feedback === 'helpful'}">${toolbarIcon('up')}</button>
         <button type="button" data-feedback="not-helpful" data-message="${escapeHtml(message.id)}" class="${negativeClass}" title="Há um problema nesta resposta" aria-label="Há um problema nesta resposta" aria-pressed="${message.feedback === 'not-helpful'}">${toolbarIcon('down')}</button>
         ${message.error ? `<button type="button" data-retry-message="${escapeHtml(message.id)}">Tentar novamente</button>` : ''}
-        ${feedbackLabel ? `<span class="message-action-status">${escapeHtml(feedbackLabel)}</span>` : ''}
+        ${feedbackLabel ? `<span class="message-action-status" role="status" aria-live="polite">${escapeHtml(feedbackLabel)}</span>` : ''}
       </div>${feedbackMenu}`;
   }
 
@@ -1366,7 +1366,11 @@
     const pending = state.dialogState;
     state.dialogState = null;
     if (overlay) overlay.hidden = true;
+    const returnEl = pending?.returnFocus;
     pending?.resolve?.(result);
+    if (returnEl && typeof returnEl.focus === 'function' && document.contains(returnEl)) {
+      requestAnimationFrame(() => returnEl.focus());
+    }
   }
 
   function openAssistantDialog({ title = 'Confirmar', message = '', input = false, value = '', placeholder = '', confirmLabel = 'Confirmar' } = {}) {
@@ -1377,6 +1381,7 @@
     const inputEl = $('assistantDialogInput');
     const confirm = $('assistantDialogConfirm');
     if (!overlay || !titleEl || !messageEl || !inputEl || !confirm) return Promise.resolve(null);
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     titleEl.textContent = title;
     messageEl.textContent = message;
     inputEl.hidden = !input;
@@ -1385,7 +1390,7 @@
     confirm.textContent = confirmLabel;
     overlay.hidden = false;
     return new Promise(resolve => {
-      state.dialogState = { resolve, input };
+      state.dialogState = { resolve, input, returnFocus };
       requestAnimationFrame(() => (input ? inputEl : confirm)?.focus());
     });
   }
@@ -1500,14 +1505,33 @@
   function sourceHref(source = {}) {
     const candidates = [source.url, source.pdfUrl].map(value => String(value || '').trim()).filter(Boolean);
     let raw = '';
+    let rawOriginal = '';
     for (const candidate of candidates) {
       const href = safeExternalUrl(candidate);
       if (!href || isAssistantSelfUrl(href)) continue;
       raw = href;
+      rawOriginal = candidate;
       break;
     }
     if (!raw) return '';
     const page = Number(source.page || 0);
+    // Route local HUB PDFs with page citations straight to document-viewer.html (subpath-safe & offline-ready)
+    try {
+      const parsed = new URL(raw, location.href);
+      if (parsed.origin === location.origin && /\.pdf$/iu.test(parsed.pathname) && page > 0) {
+        const rootUrl = new URL(window.HUB_URLS?.root || '../../', location.href);
+        const relFile = parsed.pathname.startsWith(rootUrl.pathname)
+          ? decodeURIComponent(parsed.pathname.slice(rootUrl.pathname.length))
+          : rawOriginal.replace(/^\.?\//, '');
+        if (relFile && !/^https?:/i.test(relFile)) {
+          const viewer = new URL('document-viewer.html', rootUrl);
+          viewer.searchParams.set('file', relFile);
+          viewer.searchParams.set('page', String(page));
+          if (source.title) viewer.searchParams.set('title', String(source.title).slice(0, 120));
+          return viewer.href;
+        }
+      }
+    } catch {}
     if (!page) return raw;
     if (window.HUB_URLS?.withPage) return window.HUB_URLS.withPage(raw, page, { root:window.HUB_URLS.root });
     try {
@@ -1706,12 +1730,41 @@
           ? `<figure class="attachment-preview" data-media-kind="${attachmentIsGif ? 'gif' : 'image'}"><a class="attachment-media-link" href="${escapeHtml(attachmentUrl)}" target="_blank" rel="noopener noreferrer" title="Abrir imagem em tela cheia"><img src="${escapeHtml(attachmentUrl)}" alt="${escapeHtml(message.attachment.alt || message.attachment.fileName || 'Imagem anexada à resposta')}" loading="eager"></a>${attachmentActionBar}</figure>`
           : `<a class="attachment-link" href="${escapeHtml(attachmentUrl)}" target="_blank" rel="noopener noreferrer">${window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('clip', 14) : ''} ${escapeHtml(message.attachment.fileName || 'Abrir anexo')}</a>`)
       : '';
-    const options = message.options?.length
-      ? `<div class="message-actions">${message.options.map(option => `<button type="button" class="${option.kind === 'exit' ? 'exit-option' : ''}" data-option-kind="${escapeHtml(option.kind)}" data-option-value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</button>`).join('')}</div>`
+    const existingActionUrls = new Set(
+      (Array.isArray(message.components) ? message.components : [])
+        .flatMap(c => Array.isArray(c?.actions) ? c.actions : [])
+        .map(a => String(a?.url || '').replace(/^\.?\//, '').replace(/\/$/, '').toLowerCase())
+    );
+    const enrichedDeepLinks = (!message.streaming && !message.error && !message.ambiguity && window.HUB_ASSISTANT_CORE?.buildContextualDeepLinks)
+      ? window.HUB_ASSISTANT_CORE.buildContextualDeepLinks({
+          intent: message.meta?.intent || message.intent || '',
+          cardId: message.meta?.cardId || message.cardId || '',
+          subject: message.subject || message.context?.title || '',
+          text: message.text || ''
+        }).filter(a => !existingActionUrls.has(String(a.url || '').replace(/^\.?\//, '').replace(/\/$/, '').toLowerCase()))
+      : [];
+    const deepLinkStrip = enrichedDeepLinks.length
+      ? renderComponents({
+          ...message,
+          components: [{ type: 'hub-actions', title: 'Atalho direto no HUB', actions: enrichedDeepLinks }]
+        })
+      : '';
+    const effectiveOptions = (Array.isArray(message.options) && message.options.length)
+      ? message.options
+      : ((!message.streaming && !message.error && !message.ambiguity && window.HUB_ASSISTANT_CORE?.buildNextStepChips)
+          ? window.HUB_ASSISTANT_CORE.buildNextStepChips({
+              intent: message.meta?.intent || message.intent || '',
+              cardId: message.meta?.cardId || message.cardId || '',
+              context: message.context,
+              subject: message.subject || ''
+            })
+          : []);
+    const options = effectiveOptions.length
+      ? `<div class="message-actions">${effectiveOptions.map(option => `<button type="button" class="${option.kind === 'exit' ? 'exit-option' : ''}" data-option-kind="${escapeHtml(option.kind)}" data-option-value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</button>`).join('')}</div>`
       : '';
     const streamingClass = message.streaming ? ' streaming-message' : '';
     const avatarSvg = window.HUB_ICONS?.svg ? window.HUB_ICONS.svg('chat', 18) : '';
-    return `<article class="message-row assistant${streamingClass}" data-message-id="${escapeHtml(message.id)}"><div class="assistant-avatar" aria-hidden="true">${avatarSvg}</div><div class="message-content ${message.error ? 'error-card' : ''}">${attachment}${renderContext(message)}<div class="assistant-response-text" data-assistant-text>${renderMessageBody(message)}</div>${message.streaming ? '<span class="stream-caret" aria-hidden="true"></span>' : ''}${renderInterrupted(message)}${renderAmbiguity(message)}${renderComponents(message)}${renderSources(message)}${renderKnowledge(message)}${options}${assistantActions(message)}</div></article>`;
+    return `<article class="message-row assistant${streamingClass}" data-message-id="${escapeHtml(message.id)}"><div class="assistant-avatar" aria-hidden="true">${avatarSvg}</div><div class="message-content ${message.error ? 'error-card' : ''}">${attachment}${renderContext(message)}<div class="assistant-response-text" data-assistant-text>${renderMessageBody(message)}</div>${message.streaming ? '<span class="stream-caret" aria-hidden="true"></span>' : ''}${renderInterrupted(message)}${renderAmbiguity(message)}${renderComponents(message)}${deepLinkStrip}${renderSources(message)}${renderKnowledge(message)}${options}${assistantActions(message)}</div></article>`;
   }
 
   function createNodeFromHtml(html) {
@@ -2567,7 +2620,7 @@
   }
 
   function isLocalGreetingQuery(query = '') {
-    return /^(?:oi|ola|bom\s+dia|boa\s+tarde|boa\s+noite|eae|e\s+ai|salve|hello|hi|tudo\s+bem|obrigado|obrigada|valeu|vlw|tchau|ate\s+mais|perfeito|beleza|blz|ok|certo|entendi|show|massa|legal)$/u.test(query);
+    return /^(?:oi|ola|bom\s+dia|boa\s+tarde|boa\s+noite|eae|e\s+ai|salve|hello|hi|tudo\s+bem|obrigado|obrigada|valeu|vlw|tchau|ate\s+mais|perfeito|beleza|blz|ok|okay|certo|entendi|show|massa|legal)$/u.test(query);
   }
 
   function isLocalHelpOverviewQuery(query = '') {
@@ -3133,11 +3186,56 @@
           intent: 'professor',
           cardId: 'professor',
           sources: localScheduleSources(data),
-          context: { ...priorContext, usedPrior: true },
+          context: { ...priorContext, usedPrior: true, turnAge: Number(priorContext.turnAge || 0) + 1 },
           titleHint: `Professor ${activeProf.split(' ')[0]}`,
           sync: true,
           subject: activeProf
         };
+      }
+    }
+
+    const turnAge = Number(priorContext.turnAge || 0);
+    if (turnAge < 2) {
+      const activeDisc = String(priorContext.discipline || priorContext.lastDiscipline || '').trim();
+      const activeProf = String(priorContext.professor || priorContext.lastProfessor || '').trim();
+      const activeSem = Number(priorContext.semester || 0);
+      const nextAge = turnAge + 1;
+
+      if (activeDisc && window.HUB_ASSISTANT_CORE?.isFollowUpPrereqQuery?.(query)) {
+        const res = formatLocalPrereqResponse(activeDisc, data, { usedPrior: true });
+        if (res) return { ...res, context: { ...(res.context || {}), usedPrior: true, turnAge: nextAge } };
+      }
+
+      if (window.HUB_ASSISTANT_CORE?.isFollowUpDeadlineOrHowQuery?.(query)) {
+        const topic = String(priorContext.topic || priorContext.title || priorContext.discipline || '').trim();
+        if (topic) {
+          const guide = matchLocalFaqGuide(`${query} ${topic}`, data);
+          if (guide) {
+            return {
+              text: guide.text,
+              intent: 'faq',
+              cardId: guide.id,
+              sources: localFaqSources(guide),
+              context: { ...priorContext, usedPrior: true, turnAge: nextAge },
+              sync: true,
+              subject: guide.subject || guide.title
+            };
+          }
+        }
+      }
+
+      const isFollowUp = /^(?:e\s+)?(?:(?:qual|quais)\s+)?(?:o\s+|a\s+|os\s+|as\s+)?(?:sala|salas|horario|horarios|email|e\s+mail|contato|professor|professora|hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b/u.test(query);
+      if (isFollowUp) {
+        if (activeProf) {
+          const res = localAcademicAnswer(`${query} professor ${activeProf}`, { allowShortcuts: false, context: {} });
+          if (res) return { ...res, context: { ...(res.context || {}), usedPrior: true, turnAge: nextAge } };
+        } else if (activeDisc) {
+          const res = localAcademicAnswer(`${query} ${activeDisc}`, { allowShortcuts: false, context: {} });
+          if (res) return { ...res, context: { ...(res.context || {}), usedPrior: true, turnAge: nextAge } };
+        } else if (activeSem) {
+          const res = localAcademicAnswer(`${query} ${activeSem}o semestre`, { allowShortcuts: false, context: {} });
+          if (res) return { ...res, context: { ...(res.context || {}), usedPrior: true, turnAge: nextAge } };
+        }
       }
     }
     return null;
@@ -3152,7 +3250,7 @@
     const localAction = (title, url, label = 'Abrir') => ({ type:'hub-actions', title, actions:[{ id:`local-${normalizeOffline(title).replace(/\s+/g,'-')}`, label, kind:'open-url', url }] });
 
     if (allowShortcuts && isLocalGreetingQuery(query)) {
-      const isThanks = /^(?:obrigado|obrigada|valeu|vlw|perfeito|beleza|blz|ok|certo|entendi|show|massa|legal|tchau|ate\s+mais)$/u.test(query);
+      const isThanks = /^(?:obrigado|obrigada|valeu|vlw|perfeito|beleza|blz|ok|okay|certo|entendi|show|massa|legal|tchau|ate\s+mais)$/u.test(query);
       return {
         text: isThanks
           ? 'De nada! Se precisar consultar **horários 2027.1**, **calendário acadêmico**, **estágio**, **TCC**, **Barema**, **protocolo** ou **professores**, é só mandar aqui.'
@@ -4192,6 +4290,7 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && state.dialogState) { event.preventDefault(); closeAssistantDialog(null); return; }
       if (event.key === 'Escape' && state.historyDrawerOpen) { event.preventDefault(); closeHistoryDrawer({ restoreFocus: true }); return; }
+      if (event.key === 'Escape' && state.feedbackMenuMessageId) { event.preventDefault(); closeNegativeFeedbackMenu(); return; }
       if (event.altKey && !event.ctrlKey && !event.metaKey && String(event.key).toLowerCase() === 'h') {
         event.preventDefault();
         closeHistoryDrawer();

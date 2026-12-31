@@ -638,8 +638,11 @@
 
   async function init() {
     loadCheckedDocs();
+    const params = new URLSearchParams(location.search);
+    const paramTarget = (params.get('situacao') || params.get('protocolo') || '').trim();
     const initialHash = location.hash.replace(/^#/, '').trim();
-    if (PROTOCOLS.some(p => p.id === initialHash)) state.activeId = initialHash;
+    const requested = paramTarget || initialHash;
+    if (PROTOCOLS.some(p => p.id === requested)) state.activeId = requested;
     bindEvents();
     renderNav();
     renderDetail();
