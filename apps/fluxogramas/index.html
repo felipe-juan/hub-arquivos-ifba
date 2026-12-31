@@ -39,7 +39,7 @@
 </script>
 <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="1.0.5-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="1.0.6-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.57391459b317.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.2576aea6f9a0.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.a647afc874e1.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.4020b3141487.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=a5bb2b14" />
 </head>
 <body>
@@ -253,7 +253,7 @@
       </details>
     </section>
     <section id="documentView" class="hide">
-      <div class="docs-layout"><aside class="panel"><div class="doc-list" id="docList"></div></aside><section class="panel"><div class="doc-actions"><a class="btn primary" id="openPdf" target="_blank" rel="noopener">Abrir PDF original</a><a class="btn" id="downloadPdf" download>Baixar PDF</a><button class="btn" id="backInteractive" type="button">Voltar ao interativo</button><button class="btn" id="fitDoc" type="button">Carregar visualização</button><span class="doc-page-hint" id="pageHint">Página recomendada: Fluxograma</span></div><div class="pdf-frame" id="pdfFrame"><div class="pdf-placeholder" id="pdfPlaceholder">A visualização do documento será carregada automaticamente. Se o navegador bloquear a incorporação, use <strong>Abrir PDF original</strong>.</div><div id="pdfEmbedHost" class="pdf-embed-host" hidden></div></div><div class="notice">Esta aba mostra o documento original enviado. Para decisões acadêmicas, use sempre esta fonte oficial quando houver dúvida.</div></section></div>
+      <div class="docs-layout"><aside class="panel"><div class="doc-list" id="docList"></div></aside><section class="panel docs-stage-panel"><div class="doc-actions"><a class="btn primary" id="openHubViewer" href="../../document-viewer.html">Abrir no Visualizador</a><a class="btn" id="openPdf" target="_blank" rel="noopener">Abrir PDF original</a><a class="btn" id="downloadPdf" download>Baixar PDF</a><button class="btn" id="fitDoc" type="button">Recarregar</button><span class="doc-page-hint" id="pageHint">Página recomendada: Fluxograma</span></div><div class="pdf-frame" id="pdfFrame"><div class="pdf-placeholder" id="pdfPlaceholder" hidden><p>Carregando documento oficial…</p></div><div id="pdfEmbedHost" class="pdf-embed-host" hidden></div></div><div class="notice">Esta aba mostra o documento oficial enviado. Para decisões acadêmicas, use sempre esta fonte oficial quando houver dúvida.</div></section></div>
     </section>
   </main>
 </section>
@@ -1225,7 +1225,7 @@ function updateBoardScrollCue(){
   const isOverflowing=board.dataset.wide==='true'&&wrap.scrollWidth>wrap.clientWidth+6;
   cue.hidden=!isOverflowing;
 }
-function renderToolbar(){const data=currentData();$('#interactiveBtn').classList.toggle('active',state.view==='interactive');$('#documentBtn').classList.toggle('active',state.view==='document');$('#interactiveView').classList.toggle('hide',state.view!=='interactive');$('#documentView').classList.toggle('hide',state.view!=='document')}
+function renderToolbar(){const isDoc=state.view==='document';$('#interactiveBtn').classList.toggle('active',!isDoc);$('#documentBtn').classList.toggle('active',isDoc);$('#interactiveView').classList.toggle('hide',isDoc);$('#documentView').classList.toggle('hide',!isDoc);document.querySelector('.flux-topbar')?.classList.toggle('flux-doc-mode',isDoc)}
 function renderBoard(){
   const data=currentData();
   const doneSet=loadDone();
@@ -1301,33 +1301,90 @@ function renderBoard(){
 function renderDetail(){}
 function recommendedPage(){const hints=DOC_PAGE_HINTS[state.version]||[]; return hints[state.docIndex]||1;}
 function absoluteDocUrl(path){return new URL(path, document.baseURI).href;}
+function fluxDocumentViewerUrl(path,title,page){
+  const cleanRel = `apps/fluxogramas/${String(path||'').replace(/^\.?\//,'')}`;
+  const u = new URL('../../document-viewer.html', document.baseURI);
+  u.searchParams.set('file', cleanRel);
+  if(title) u.searchParams.set('title', title);
+  if(page && page > 1) u.searchParams.set('page', String(page));
+  return u.href;
+}
 function pdfSrc(path,page){return `${absoluteDocUrl(path)}#page=${page}&zoom=page-width&toolbar=1&navpanes=0`;}
-function clearPdfPreview(){const host=$('#pdfEmbedHost');if(host){host.replaceChildren();host.hidden=true;host.removeAttribute('data-loaded')}const placeholder=$('#pdfPlaceholder');if(placeholder){placeholder.hidden=false;placeholder.classList.remove('hide');placeholder.innerHTML='A visualização do documento será carregada automaticamente. Se o navegador bloquear a incorporação, use <strong>Abrir PDF original</strong>.'}const trigger=$('#fitDoc');if(trigger)trigger.textContent='Carregar visualização'}
+function buildFluxPdfFallbackCard(viewerHref, rawPdfHref, headingText, bodyText){
+  const card=document.createElement('div');
+  card.className='pdf-mobile-fallback';
+  const strong=document.createElement('strong');
+  strong.textContent=headingText;
+  card.append(strong);
+  if(bodyText){
+    const p=document.createElement('p');
+    p.textContent=bodyText;
+    card.append(p);
+  }
+  const actions=document.createElement('div');
+  actions.className='pdf-mobile-fallback-actions';
+  const viewBtn=document.createElement('a');
+  viewBtn.className='btn primary';
+  viewBtn.href=viewerHref;
+  viewBtn.textContent='Abrir no Visualizador do HUB';
+  const dlBtn=document.createElement('a');
+  dlBtn.className='btn';
+  dlBtn.href=rawPdfHref;
+  dlBtn.setAttribute('download','');
+  dlBtn.textContent='Baixar PDF oficial';
+  actions.append(viewBtn, dlBtn);
+  card.append(actions);
+  return card;
+}
+function clearPdfPreview(){
+  const frame=$('#pdfFrame');
+  if(frame) frame.classList.remove('is-mobile-fallback');
+  const host=$('#pdfEmbedHost');
+  if(host){host.replaceChildren();host.hidden=true;host.removeAttribute('data-loaded')}
+  const placeholder=$('#pdfPlaceholder');
+  if(placeholder){placeholder.hidden=true;placeholder.classList.add('hide')}
+}
 function loadPdfPreview(){
   const docs=currentDocs();
   if(!docs.length)return;
   const doc=docs[state.docIndex]||docs[0];
   const page=recommendedPage();
   const src=pdfSrc(doc[1],page);
+  const rawPdfHref=absoluteDocUrl(doc[1]);
+  const viewerHref=fluxDocumentViewerUrl(doc[1],doc[0],page);
+  const frame=$('#pdfFrame');
   const host=$('#pdfEmbedHost');
   const placeholder=$('#pdfPlaceholder');
   if(!host)return;
   if(placeholder){placeholder.hidden=true;placeholder.classList.add('hide')}
+  const isMobileLike=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  if(isMobileLike){
+    if(frame) frame.classList.add('is-mobile-fallback');
+    host.replaceChildren(buildFluxPdfFallbackCard(
+      viewerHref,
+      rawPdfHref,
+      'Visualização otimizada para celular',
+      'Navegadores móveis não exibem PDFs embutidos com confiabilidade. Abra o documento no Visualizador integrado do HUB (funciona offline) ou baixe o arquivo oficial.'
+    ));
+    host.hidden=false;
+    host.dataset.loaded='true';
+    return;
+  }
+  if(frame) frame.classList.remove('is-mobile-fallback');
   const object=document.createElement('object');
   object.className='pdf-object';
   object.type='application/pdf';
   object.data=src;
   object.setAttribute('aria-label',`Documento: ${doc[0]}`);
-  const fallback=document.createElement('iframe');
-  fallback.className='pdf-fallback-frame';
-  fallback.src=src;
-  fallback.title=`Documento: ${doc[0]}`;
-  fallback.loading='eager';
-  object.append(fallback);
+  object.append(buildFluxPdfFallbackCard(
+    viewerHref,
+    rawPdfHref,
+    'Seu navegador bloqueou a visualização embutida.',
+    'Abra o documento no Visualizador integrado do HUB ou baixe o PDF oficial.'
+  ));
   host.replaceChildren(object);
   host.hidden=false;
   host.dataset.loaded='true';
-  $('#fitDoc').textContent='Recarregar visualização';
 }
 function renderDocs(){
   const docs=currentDocs();const list=$('#docList');
@@ -1337,12 +1394,12 @@ function renderDocs(){
   list.innerHTML=docs.map((d,i)=>`<button type="button" class="doc-btn ${i===state.docIndex?'active':''}" data-doc="${i}"><strong>${esc(d[0])}</strong><small>${esc(d[1].split('/').pop())}</small></button>`).join('');
   $$('.doc-btn').forEach(b=>b.onclick=()=>{state.docIndex=Number(b.dataset.doc);clearPdfPreview();safeSavePrefs();renderDocs();requestAnimationFrame(loadPdfPreview)});
   const doc=docs[state.docIndex]||docs[0];const page=recommendedPage();const src=pdfSrc(doc[1],page);
+  const viewerLink=$('#openHubViewer');if(viewerLink)viewerLink.href=fluxDocumentViewerUrl(doc[1],doc[0],page);
   $('#openPdf').href=src;$('#downloadPdf').href=absoluteDocUrl(doc[1]);$('#downloadPdf').setAttribute('download',doc[1].split('/').pop());
-  $('#pageHint').textContent=`Página recomendada: Fluxograma · p. ${page}`;
-  $('#backInteractive').onclick=()=>{state.view='interactive';clearPdfPreview();safeSavePrefs();renderToolbar();renderBoard()};
+  $('#pageHint').textContent=`Página recomendada: p. ${page}`;
   $('#fitDoc').onclick=loadPdfPreview;
 }
-function renderAll(){renderCourses();renderVersionSelect();renderMatrixSummary();if(state.query&&state.query.trim())focusSearchResult(false);renderToolbar();renderBoard();renderDetail();if(state.view==='document')renderDocs();else clearPdfPreview();$('#kindFilter').value=state.kind;const s=$('#fluxSearchInput');if(s)s.value=state.query||''}
+function renderAll(){renderCourses();renderVersionSelect();renderMatrixSummary();if(state.query&&state.query.trim())focusSearchResult(false);renderToolbar();renderBoard();renderDetail();if(state.view==='document'){renderDocs();requestAnimationFrame(loadPdfPreview)}else clearPdfPreview();$('#kindFilter').value=state.kind;const s=$('#fluxSearchInput');if(s)s.value=state.query||''}
 $('#fluxSearchInput').addEventListener('input',e=>setFluxQuery(e.target.value,true));$('#fluxSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter')setFluxQuery(e.target.value,true)});$('#fluxSearchClear').onclick=()=>{state.query='';selectedDisc=null;pathMode=false;safeSavePrefs();$('#fluxSearchInput').value='';renderBoard();renderDetail()};$('#kindFilter').onchange=e=>{state.kind=e.target.value;safeSavePrefs();renderBoard()};$('#interactiveBtn').onclick=()=>{state.view='interactive';safeSavePrefs();renderToolbar();renderBoard()};$('#documentBtn').onclick=()=>{state.view='document';clearPdfPreview();safeSavePrefs();renderToolbar();renderDocs();requestAnimationFrame(loadPdfPreview)};
 $('#filterAvailableBtn')?.addEventListener('click',()=>{filterOnlyAvailable=!filterOnlyAvailable;renderBoard()});
 $('#clearProgressBtn')?.addEventListener('click',()=>{closeMeuBsiPopover();saveProgress(new Set(),new Set());renderBoard();toast('Progresso da matriz limpo.')});
@@ -1695,7 +1752,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.2e5b8613fbb8.js"></script>
-<script defer src="../../assets/build/design-system.a9de81735278.js"></script>
+<script defer src="../../assets/build/design-system.388fd0426bb9.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=874ed1b6"></script>

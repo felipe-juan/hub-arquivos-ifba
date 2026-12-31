@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="1.0.5-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="1.0.6-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
   <link rel="stylesheet" href="../../assets/build/hub-tokens.57391459b317.css" />
   <link rel="stylesheet" href="../../assets/build/hub-ui.2576aea6f9a0.css" />
-  <link rel="stylesheet" href="../build/calendario-app.96fd22aa1d14.css" />
+  <link rel="stylesheet" href="../build/calendario-app.60f1e2028832.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=a5bb2b14" />
 </head>
 <body>
@@ -974,22 +974,25 @@ function buildCalendarPdfFallbackCard(viewerHref, rawPdfHref, headingText, bodyT
 }
 
 function ensureCalendarPdfLoaded(){
+  const frame = document.getElementById("calendarPdfFrame");
   const host = document.getElementById("calendarPdfHost");
   const placeholder = document.getElementById("calendarPdfPlaceholder");
   if(!host) return;
-  if(host.dataset.loaded !== "true"){
+  const isMobileLike = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+  const targetMode = isMobileLike ? "mobile" : "desktop";
+  if(host.dataset.loadedMode !== targetMode){
     const viewerHref = new URL("../../document-viewer.html?file=apps/calendario/docs/calendario-academico-ifba-vca-2027.pdf&title=Calend%C3%A1rio%20Acad%C3%AAmico%202027", document.baseURI).href;
     const rawPdfHref = new URL("docs/calendario-academico-ifba-vca-2027.pdf", document.baseURI).href;
-    const isMobileLike = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
     if(isMobileLike){
+      frame?.classList.add("is-mobile-fallback");
       host.replaceChildren(buildCalendarPdfFallbackCard(
         viewerHref,
         rawPdfHref,
         "Visualização otimizada para celular",
         "Navegadores móveis não exibem PDFs embutidos com confiabilidade. Abra o Calendário 2027 no Visualizador integrado do HUB (funciona offline) ou baixe o arquivo oficial."
       ));
-      host.dataset.loaded = "true";
     } else {
+      frame?.classList.remove("is-mobile-fallback");
       const src = new URL("docs/calendario-academico-ifba-vca-2027.pdf#page=1&zoom=page-width&toolbar=1&navpanes=0", document.baseURI).href;
       const object = document.createElement("object");
       object.type = "application/pdf";
@@ -1000,11 +1003,12 @@ function ensureCalendarPdfLoaded(){
         viewerHref,
         rawPdfHref,
         "Seu navegador não exibiu o PDF embutido.",
-        ""
+        "Abra o Calendário 2027 no Visualizador integrado do HUB ou baixe o arquivo oficial."
       ));
       host.replaceChildren(object);
-      host.dataset.loaded = "true";
     }
+    host.dataset.loaded = "true";
+    host.dataset.loadedMode = targetMode;
   }
   host.hidden = false;
   if(placeholder){ placeholder.hidden = true; placeholder.style.display = "none"; }
@@ -1241,7 +1245,7 @@ try {
 
 </script>
 <script defer src="../../assets/build/data.2e5b8613fbb8.js"></script>
-<script defer src="../../assets/build/design-system.a9de81735278.js"></script>
+<script defer src="../../assets/build/design-system.388fd0426bb9.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=874ed1b6"></script>

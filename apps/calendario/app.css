@@ -220,9 +220,12 @@ body.hub-app-shell-ready .app{padding-top:.72rem}
 .calendar-document-head p{margin:0;color:var(--muted);font-size:.78rem}
 .calendar-document-head .eyebrow{margin:0;padding:.28rem .48rem;font-size:.62rem}
 .calendar-document-actions{display:flex;gap:.42rem;flex-wrap:wrap}
-.calendar-pdf-frame{min-height:72vh;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:var(--ifba-shade-xs);position:relative}
-.calendar-pdf-placeholder{min-height:72vh;display:grid;place-items:center;color:var(--muted);padding:1rem;text-align:center}
-.calendar-pdf-host,.calendar-pdf-object,.calendar-pdf-fallback{display:block;width:100%;height:72vh;border:0;background:var(--ifba-on-accent)}
+.calendar-pdf-frame{position:relative;display:flex;flex-direction:column;height:clamp(520px,calc(100dvh - 240px),900px);min-height:500px;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:var(--ifba-shade-xs)}
+.calendar-pdf-frame.is-mobile-fallback{height:auto;min-height:0;border:0;background:transparent}
+.calendar-pdf-placeholder{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:1rem;text-align:center;background:var(--ifba-bg-subtle)}
+.calendar-pdf-host{position:relative;flex:1 1 auto;display:flex;flex-direction:column;width:100%;height:100%;border:0;background:var(--ifba-on-accent)}
+.calendar-pdf-frame.is-mobile-fallback .calendar-pdf-host{height:auto;background:transparent}
+.calendar-pdf-object,.calendar-pdf-fallback{display:block;flex:1 1 auto;width:100%;height:100%;border:0;background:var(--ifba-on-accent)}
 html[data-theme="light"] .year-popover{background:var(--ifba-surface);border-color:var(--ifba-border);box-shadow:var(--ifba-shadow-md);color:var(--text)}
 html[data-theme="light"] .year-popover-item,html[data-theme="light"] .official-status-line{background:var(--ifba-surface-2);border-color:var(--ifba-border)}
 html[data-theme="light"] .year-popover-emoji{background:var(--ifba-surface-3);border-color:var(--ifba-border)}
@@ -240,7 +243,8 @@ html[data-theme="light"] .calendar-pdf-frame{background:var(--ifba-bg-subtle)}
   .calendar-query-card{grid-template-columns:1fr;grid-template-areas:"track" "search" "views"}
   .calendar-overview-status,.calendar-overview-card .progress-wrap,.calendar-next-compact{padding:.58rem}
   .calendar-document-head{align-items:flex-start}
-  .calendar-pdf-frame,.calendar-pdf-placeholder,.calendar-pdf-host,.calendar-pdf-object,.calendar-pdf-fallback{height:68vh;min-height:68vh}
+  .calendar-pdf-frame{height:64vh;min-height:420px}
+  .calendar-pdf-frame.is-mobile-fallback{height:auto;min-height:0}
 }
 
 

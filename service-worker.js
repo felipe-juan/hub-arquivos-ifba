@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v1.0.5-5eb4ab72";
+const VERSION = "hub-ifba-v1.0.6-b0f52f65";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -15,9 +15,9 @@ const CORE = [
   "assets/build/hub-ui.2576aea6f9a0.css",
   "assets/build/styles.f1295ce11f4a.css",
   "assets/build/data.2e5b8613fbb8.js",
-  "assets/build/app.ddb50d47fa78.js",
+  "assets/build/app.69879ab494cf.js",
   "assets/build/storage.95c146ad6539.js",
-  "assets/build/design-system.a9de81735278.js",
+  "assets/build/design-system.388fd0426bb9.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -70,12 +70,12 @@ const CORE = [
   "assets/build/document-viewer.29e261357e7e.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendario-app.96fd22aa1d14.css",
+  "apps/build/calendario-app.60f1e2028832.css",
   "apps/build/calendar-data.8f90397a73e9.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.a647afc874e1.css",
+  "apps/build/fluxogramas-app.4020b3141487.css",
   "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
@@ -104,7 +104,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/hub-tokens.57391459b317.css", "assets/build/hub-ui.2576aea6f9a0.css", "assets/build/styles.f1295ce11f4a.css",
-  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.ddb50d47fa78.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.a9de81735278.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.69879ab494cf.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.388fd0426bb9.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

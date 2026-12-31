@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.5** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.6** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.5**:
+Principais entregas acumuladas até a **v1.0.6**:
+
+- **Correção estrutural dos visualizadores de PDF embutidos (`v1.0.6`):** correção do modo **Documento** em `apps/fluxogramas/` (onde `.pdf-placeholder` com `display: grid` sobrescrevia `.hide` e ficava permanentemente visível com `420px` acima do PDF, fragmentando a frase em blocos verticais com ponto final órfão) e alinhamento em `apps/calendario/`; palco flexível em altura cheia (`clamp(540px, calc(100dvh - 230px), 920px)` no desktop), overlay `.pdf-placeholder[hidden]` ocultado imediatamente ao carregar, recarregamento automático ao abrir em modo Documento, barra de ações enxuta (`Abrir no Visualizador`, `Abrir PDF original`, `Baixar PDF`, `Recarregar`) e card compacto com 1 toque para `document-viewer.html` no mobile (`<= 760px`).
 
 - **Botões de favorito 1:1 perfeitos e paginação de linhas completas no Acervo (`v1.0.5`):** padronização geométrica estrita `1:1` (`aspect-ratio: 1 / 1`, `padding: 0`, `line-height: 0`) em todos os botões de favorito (`.favorite-toggle`), ícones quadrados de ação (`.doc-action-icon`) e fechamento (`.modal-close`, `.hub-icon-button`) com estrela SVG centralizada matematicamente e recuo equilibrado (`top`/`right` simétricos + raio concêntrico dentro de `.doc-thumb`); paginação consciente do número real de colunas renderizadas (`window.HUB_GRID_PAGINATION` + `ResizeObserver` com `requestAnimationFrame`) no **Acervo**, **Links** e **Apps**, garantindo linhas sempre completas na carga inicial, em `Ver mais`, em `Mostrar menos` e ao alternar colunas (`Automático`, `2`–`6+`), redimensionar a janela ou recolher/expandir a sidebar.
 

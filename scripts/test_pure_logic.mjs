@@ -925,6 +925,14 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   // Final-page cap never exceeds totalItems
   assert.equal(gp.nextCount(50, totalDocs, 6, 2, 2, 4), totalDocs);
   assert.equal(gp.snapToFullRows(55, totalDocs, 6, 2, 4), totalDocs);
+
+  // v1.0.6 Embedded PDF viewer contract (Fluxogramas & Calendário Documento mode)
+  const fluxHtml = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/index.html'), 'utf8');
+  const fluxCss = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/app.css'), 'utf8');
+  const calCss = fs.readFileSync(path.join(ROOT, 'apps/calendario/app.css'), 'utf8');
+  assert.ok(fluxCss.includes('.pdf-placeholder[hidden]') && fluxCss.includes('.pdf-placeholder.hide'), 'fluxogramas/app.css must force .pdf-placeholder hidden when [hidden] or .hide');
+  assert.ok(fluxHtml.includes('function fluxDocumentViewerUrl(') && fluxHtml.includes('buildFluxPdfFallbackCard('), 'fluxogramas must route fallback/mobile PDFs to document-viewer.html cleanly');
+  assert.ok(calCss.includes('.calendar-pdf-frame.is-mobile-fallback'), 'calendario/app.css must collapse mobile PDF frame cleanly around fallback card');
 }
 
 // 13. Canonical VERSION SSOT synchronization
