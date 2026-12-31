@@ -1,13 +1,13 @@
-# Design System Institucional IFBA — HUB Acadêmico BSI
+# Design System Institucional IFBA — HUB Acadêmico BSI (v1.0.0)
 
-## Fonte única de verdade
-- [`css/hub-tokens.css`](css/hub-tokens.css): tokens de cor (Dark e Light com contraste WCAG AA+), tipografia (`Inter` / system sans + `tabular-nums`), escala de raios concêntricos (`4px / 6px / 8px / 12px`), alturas de controle (`32px / 38px / 44px`), espaçamento e aliases de compatibilidade.
-- [`css/hub-ui.css`](css/hub-ui.css): primitivos compartilhados de interface — faixa institucional (`.hub-inst-strip`), cabeçalho de página (`.hub-page-header`), botões (`.hub-button`, `.hub-icon-button`), cards (`.hub-card`), campos (`.hub-field`), controle segmentado (`.hub-segmented`), badges (`.hub-badge`), callouts (`.hub-callout`), KPIs (`.hub-kpi-grid`), tabelas (`.hub-table-shell`), barra de fonte oficial (`.hub-source-bar`), rodapé institucional (`.hub-inst-footer`), estados vazios e toasts.
-- [`sidebar/sidebar.css`](sidebar/sidebar.css) e [`sidebar/sidebar.js`](sidebar/sidebar.js): shell canônico lateral/móvel, marca geométrica institucional IFBA e conjunto uniforme de ícones SVG (`window.HUB_ICONS`).
+## Fonte única de verdade (SSOT)
+- [`css/hub-tokens.css`](css/hub-tokens.css): tokens de cor Dark Mode "Barely Green" (`#0C0F0D`, `#131715`, `#1A201D`, `#0A0D0B`, `#262F2A`, `#333F39`, `#EFF3F1`, `#BFC8C3`, `#8E9B94`) e Light Mode com contraste WCAG AA/AAA, tipografia (`IBM Plex Sans` + `IBM Plex Mono` + `tabular-nums`), escala de raios concêntricos (`4px / 6px / 8px / 12px`), alturas de controle (`32px / 38px / 44px`), geometria do shell (`--app-header-h: 56px`, `--app-max-w`, `--app-gap`) e tokens semânticos de ícones.
+- [`css/hub-ui.css`](css/hub-ui.css): primitivos compartilhados de interface consumidos em todas as rotas — cabeçalho canônico (`.hub-app-header`), barra de controles de linha única (`.hub-toolbar`), botões (`.hub-button` / `.hub-btn` com variantes `--primary`, `--secondary`, `--ghost`, `--danger`, `--sm`, `--lg`), controle segmentado (`.hub-segmented`), cards (`.hub-card`), campos (`.hub-field`), badges (`.hub-badge`), callouts (`.hub-callout`), estados vazios compactos (`.hub-empty` / `.hub-empty-state`), modais (`.hub-modal`), barra de fonte oficial (`.hub-source-bar`), rodapé institucional (`.hub-inst-footer`) e toasts.
+- [`sidebar/sidebar.css`](sidebar/sidebar.css), [`sidebar/sidebar.js`](sidebar/sidebar.js) e [`sidebar/hub-registry.json`](sidebar/hub-registry.json): shell canônico lateral/móvel, marca geométrica institucional IFBA e registro único de apps, rotas, ícones SVG (`window.HUB_ICONS`) e tons semânticos (`data-icon-tone`).
 
 ## Regras de consistência (verificadas automaticamente)
-1. Toda página pública (`index.html`, `document-viewer.html`, `offline.html` e cada app em `apps/*/`) carrega `css/hub-tokens.css` e `css/hub-ui.css`.
-2. Nenhum gradiente decorativo (`linear-gradient`, `radial-gradient`, `conic-gradient`) ou `backdrop-filter` fora do Easter Egg isolado `apps/doom/`.
-3. Nenhum bloco `<style>` inline acima de 2 KB.
-4. Zero `!important` e zero seletores `#id` nas folhas do design system e dos apps unificados.
-5. Verificação automatizada via `python3 scripts/audit_consistency.py` e `python3 scripts/audit_css.py`.
+1. Toda página pública (`index.html`, `document-viewer.html`, `offline.html` e cada sub-app em `apps/*/`) carrega `css/hub-tokens.css` e `css/hub-ui.css`.
+2. Todo sub-app padrão (`fluxogramas`, `barema`, `grade`, `protocolos`, `calendario`, `tccs`) e `offline.html` usa exatamente `<header class="hub-app-header">` com `<h1>` visível, subtítulo de 1 linha (`.hub-app-header-sub`) e ícone/tom canônico; `#media-final` na Home adota `.hub-app-header` com `<h2>`; `apps/assistente/` e `document-viewer.html` alinham suas topbars diretamente ao token `--app-header-h`.
+3. Regra de **no máximo 2 faixas acima da área de trabalho** (`.hub-app-header` + `.hub-toolbar` opcional) e **no máximo 1 CTA verde primário** por tela/painel.
+4. Zero `← HUB` redundantes, zero eyebrows institucionais repetidos em sub-apps, zero gradientes/blur fora de `apps/doom/`, zero cores literais fora de `css/hub-tokens.css` (`raw_colors=0`), zero seletores `#id` (`ids=0`) e contraste WCAG AA/AAA 100% aprovado.
+5. Verificação automatizada via `scripts/validate_site.py`, `scripts/audit_consistency.py`, `scripts/audit_css.py`, `scripts/audit_contrast.py` e `scripts/check_performance_budget.py`.

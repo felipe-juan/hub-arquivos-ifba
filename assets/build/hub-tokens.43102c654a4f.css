@@ -133,8 +133,11 @@
   --ctrl-md: 38px;
   --ctrl-lg: 44px;
 
-  /* Shell geometry */
+  /* Shell geometry & workspace rhythm */
   --max: 1120px;
+  --app-max-w: 1440px;
+  --app-gap: 10px;
+  --app-pad-x: 10px;
   --sidebar-w: 296px;
   --sidebar-compact-w: 58px;
   --mobile-topbar-h: 54px;

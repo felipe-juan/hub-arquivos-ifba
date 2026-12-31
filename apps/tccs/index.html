@@ -41,7 +41,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.2-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="1.0.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -68,8 +68,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.7194aeaf0bdd.css">
-  <link rel="stylesheet" href="../../assets/build/hub-ui.48af521dd593.css">
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.43102c654a4f.css">
+  <link rel="stylesheet" href="../../assets/build/hub-ui.832d7b46d4c3.css">
   <link rel="stylesheet" href="app.css?v=2.0.51">
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
@@ -89,7 +89,7 @@
         <a class="hub-button hub-button--ghost hub-button--sm" href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum ↗</a>
       </div>
     </header>
-    <section class="search-panel" aria-labelledby="tccPageTitle">
+    <section class="hub-card search-panel" aria-labelledby="tccPageTitle">
       <form id="searchForm" class="filters">
         <label class="wide"><span>Tema ou palavra-chave</span><input id="query" name="q" type="search" autocomplete="off" placeholder="ex.: inteligência artificial, redes, acessibilidade"></label>
         <label><span>Orientador</span><input id="advisor" name="advisor" type="search" autocomplete="off" placeholder="ex.: Pablo Matos"></label>
@@ -105,21 +105,21 @@
       </div>
     </section>
 
-    <section class="results-section" aria-live="polite" aria-busy="false" id="resultsSection">
+    <section class="hub-card results-section" aria-live="polite" aria-busy="false" id="resultsSection">
       <div class="results-head">
         <div><h2>Resultados</h2><p id="summary">Busque acima ou explore os registros mais recentes do RI-IFBA.</p></div>
       </div>
       <div id="notice" class="notice"><strong>Verificação:</strong> o selo <em>BSI/VC confirmado</em> aparece apenas quando o registro no RI-IFBA comprova curso e campus; demais itens são candidatos.</div>
       <div id="results" class="result-grid"></div>
-      <div id="empty" class="empty" hidden><strong>Nenhum resultado encontrado.</strong><span>Tente menos palavras, outro filtro ou abra a busca oficial do RI-IFBA.</span></div>
-      <div id="error" class="error" hidden><strong>Não foi possível consultar o RI-IFBA agora.</strong><span>Você ainda pode usar os links oficiais abaixo.</span><div><a href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Coleção de TCCs — Vitória da Conquista</a><a href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum IFBA</a></div></div>
+      <div id="empty" class="hub-empty empty" hidden><strong>Nenhum resultado encontrado.</strong><span>Tente menos palavras, outro filtro ou abra a busca oficial do RI-IFBA.</span></div>
+      <div id="error" class="hub-empty error" hidden><strong>Não foi possível consultar o RI-IFBA agora.</strong><span>Você ainda pode usar os links oficiais abaixo.</span><div><a href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">Coleção de TCCs — Vitória da Conquista</a><a href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum IFBA</a></div></div>
     </section>
 
     <footer class="source-note">Fonte: Repositório Institucional do IFBA (RI-IFBA) · confirme sempre no registro oficial ou PDF.</footer>
   </main>
 
   <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-  <script defer src="../../assets/build/design-system.15c54eb3660a.js"></script>
+  <script defer src="../../assets/build/design-system.6dcb5200d713.js"></script>
   <script defer src="../assistente/config.js?v=2.0.51"></script>
   <script defer src="app.js?v=2.0.51"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>

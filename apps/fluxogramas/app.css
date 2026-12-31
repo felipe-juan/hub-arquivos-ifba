@@ -78,13 +78,8 @@ button { cursor: pointer; }
 .btn:hover { background: var(--ifba-surface-3); border-color: var(--ifba-border-strong); }
 .btn.primary:hover { filter: brightness(1.06); }
 
-/* ── Single Compact Top Control Bar ───────────────────────────── */
+/* ── Single Compact Top Control Bar (extends shared .hub-toolbar) ── */
 .flux-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
   overflow: visible;
   position: relative;
   z-index: 30;

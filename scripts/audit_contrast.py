@@ -489,8 +489,10 @@ def main() -> int:
                     for tone in ("emerald", "amber", "teal", "coral", "blue", "gold", "violet", "sky", "orange", "slate")
                 ],
                 {"label": "Botão primário (.hub-button--primary)", "chain": [make_el("button", ["hub-button", "hub-button--primary"])], "min_ratio": 4.5},
+                {"label": "Botão secundário (.hub-btn--secondary)", "chain": [make_el("button", ["hub-btn", "hub-btn--secondary"])], "min_ratio": 4.5},
                 {"label": "Botão ghost (.hub-button--ghost)", "chain": [make_el("button", ["hub-button", "hub-button--ghost"])], "min_ratio": 4.5},
                 {"label": "Botão danger (.hub-button--danger)", "chain": [make_el("button", ["hub-button", "hub-button--danger"])], "min_ratio": 4.5},
+                {"label": "Estado vazio compartilhado (.hub-empty)", "chain": [make_el("div", ["hub-empty"])], "min_ratio": 4.5},
                 {"label": "Campo input (.hub-field)", "chain": [make_el("input", ["hub-field"])], "min_ratio": 7.0},
                 {"label": "Placeholder input (.hub-field::placeholder)", "chain": [make_el("input", ["hub-field"], is_placeholder=True)], "min_ratio": 4.5},
                 {"label": "Segmented ativo (.hub-segmented button.active)", "chain": [make_el("div", ["hub-segmented"]), make_el("button", ["active"])], "min_ratio": 4.5},
@@ -650,6 +652,16 @@ def main() -> int:
                 {"label": "Link útil header (.hub-app-header-actions .hub-button--ghost)", "chain": [make_el("header", ["hub-app-header"]), make_el("div", ["hub-app-header-actions"]), make_el("a", ["hub-button", "hub-button--ghost", "hub-button--sm"])], "min_ratio": 4.5},
                 {"label": "Status RI-IFBA (.status)", "chain": [make_el("header", ["hub-app-header"]), make_el("div", ["hub-app-header-actions"]), make_el("span", ["status"])], "min_ratio": 4.5},
                 {"label": "Link abrir PDF (.actions .primary-link)", "chain": [make_el("article", ["tcc-card"]), make_el("div", ["actions"]), make_el("a", ["primary-link"])], "min_ratio": 4.5},
+            ],
+        ),
+        (
+            "Visualizador PDF",
+            ["css/hub-tokens.css", "css/hub-ui.css", "css/document-viewer.css"],
+            [
+                {"label": "Título documento (.viewer-title)", "chain": [make_el("header", ["toolbar"]), make_el("div", ["title"]), make_el("div", ["title-copy"]), make_el("h1", ["viewer-title"])], "min_ratio": 7.0},
+                {"label": "Meta documento (.title small)", "chain": [make_el("header", ["toolbar"]), make_el("div", ["title"]), make_el("div", ["title-copy"]), make_el("small")], "min_ratio": 4.5},
+                {"label": "Ação neutra toolbar (.actions button)", "chain": [make_el("header", ["toolbar"]), make_el("div", ["actions"]), make_el("button")], "min_ratio": 4.5},
+                {"label": "Ação primária baixar (.actions .primary)", "chain": [make_el("header", ["toolbar"]), make_el("div", ["actions"]), make_el("a", ["primary"])], "min_ratio": 4.5},
             ],
         ),
     ]

@@ -77,6 +77,12 @@ def main() -> int:
                     errors.append(f"{rel}: contém gradiente em <style> inline")
                 if BLUR_RE.search(clean):
                     errors.append(f"{rel}: contém backdrop-filter em <style> inline")
+            if rel.startswith("apps/"):
+                if "← HUB" in text or "Voltar ao HUB" in text:
+                    errors.append(f"{rel}: botão legado proibido '← HUB' / 'Voltar ao HUB' dentro do shell")
+                for hdr in re.findall(r"<header\b[^>]*>(.*?)</header>", text, re.S | re.I):
+                    if re.search(r"IFBA\s*[·\-–]\s*CAMPUS\s+VIT[ÓO]RIA", hdr, re.I):
+                        errors.append(f"{rel}: eyebrow institucional duplicado dentro de <header>")
 
     css_files = [
         ROOT / "css/hub-tokens.css",

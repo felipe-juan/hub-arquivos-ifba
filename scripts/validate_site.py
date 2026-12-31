@@ -657,6 +657,24 @@ if "← HUB" in assist_html or "Voltar ao HUB" in assist_html:
 if 'data-icon-tone="emerald"' not in assist_html or "--app-header-h" not in assist_css:
     errors.append("apps/assistente: topbar do chat deve permanecer alinhada aos tokens de .hub-app-header (--app-header-h e data-icon-tone)")
 
+# Contrato v1.0.0 de primitivos compartilhados SSOT + alinhamento de offline.html e document-viewer.html.
+hub_ui_raw = (ROOT / "css/hub-ui.css").read_text(encoding="utf-8")
+for primitive in (".hub-app-header", ".hub-toolbar", ".hub-btn", ".hub-button", ".hub-segmented", ".hub-card", ".hub-empty", ".hub-modal"):
+    if primitive not in hub_ui_raw:
+        errors.append(f"css/hub-ui.css: primitivo compartilhado obrigatório ausente ({primitive})")
+
+for toolbar_app in ("apps/fluxogramas/index.html", "apps/barema/index.html", "apps/grade/index.html", "apps/calendario/index.html"):
+    if "hub-toolbar" not in (ROOT / toolbar_app).read_text(encoding="utf-8"):
+        errors.append(f"{toolbar_app}: barra superior de controles deve usar o primitivo compartilhado .hub-toolbar")
+
+offline_html = (ROOT / "offline.html").read_text(encoding="utf-8")
+if '<header class="hub-app-header">' not in offline_html or "<h1" not in offline_html:
+    errors.append("offline.html: deve adotar o cabeçalho compartilhado .hub-app-header com <h1> visível")
+
+viewer_css = (ROOT / "css/document-viewer.css").read_text(encoding="utf-8")
+if "--app-header-h" not in viewer_css or '<h1 id="docTitle"' not in viewer_text:
+    errors.append("document-viewer.html/css: topbar deve alinhar altura ao token --app-header-h e usar <h1 id=\"docTitle\">")
+
 print(f"Validação concluída: {len(errors)} erro(s), {len(warnings)} aviso(s).")
 for message in warnings[:100]:
     print("AVISO:", message)

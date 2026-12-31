@@ -24,17 +24,24 @@
 
 ---
 
-## Padrão Obrigatório de Cabeçalho dos Sub-Apps (`.hub-app-header`)
+## Contrato de UX/UI do HUB (`v1.0.0` — Auditado em CI)
 
-> **TODO sub-app do HUB DEVE usar exatamente o componente compartilhado `.hub-app-header` definido em `css/hub-ui.css` (`--app-header-h: 56px` em `css/hub-tokens.css`), auditado automaticamente por `scripts/validate_site.py` e `scripts/audit_consistency.py`:**
+> **TODAS as superfícies (`index.html`, `apps/*`, `document-viewer.html`, `offline.html`) DEVEM seguir o Design System unificado em `css/hub-tokens.css` + `css/hub-ui.css`, validado automaticamente por `scripts/validate_site.py`, `scripts/audit_consistency.py`, `scripts/audit_css.py` e `scripts/audit_contrast.py`:**
 >
-> 1. **Anatomia única (sem overrides por app):**
+> 1. **Cabeçalho obrigatório `.hub-app-header` (sem overrides por app):**
 >    - **Slot esquerdo (`.hub-app-header-main`):** badge de ícone canônico (`.hub-app-header-icon` com `data-icon-tone` e SVG iguais aos de `sidebar/hub-registry.json`), título visível (`<h1 class="hub-app-header-title">`; em painéis embutidos na Home como `#media-final`, usar `<h2>` para preservar `<h1>` único) e **exatamente 1 linha** de subtítulo/metadados concisos (`<p class="hub-app-header-sub">`).
->    - **Slot direito (`.hub-app-header-actions`):** no máximo **2 a 3 ações/pílulas compactas** centralizadas verticalmente no desktop e com área de toque `>= 40px` no mobile, respeitando o teto de **no máximo 1 CTA verde primário** (`.hub-button--primary`).
-> 2. **Proibições explícitas:**
->    - Nunca repetir eyebrow institucional (`IFBA · Campus Vitória da Conquista...`, já presente na sidebar e na barra mobile).
->    - Nunca adicionar botões redundantes `← HUB` / `Voltar ao HUB`.
->    - Nunca deixar um sub-app sem cabeçalho/título visível (`<h1>`).
->    - Nunca sobrescrever padding, tamanho de título ou borda de `.hub-app-header` em `apps/*/app.css`.
-> 3. **Regra do Assistente (`apps/assistente/`):**
->    - Mantém a topbar conversacional `.assistant-header` funcional para o chat, mas obrigatoriamente alinhada aos mesmos tokens de `.hub-app-header` (`--app-header-h`, badge `36×36` com `data-icon-tone="emerald"`, tipografia `1.08rem/800`, subtítulo `0.78rem` e borda inferior `1px solid var(--ifba-border)`).
+>    - **Slot direito (`.hub-app-header-actions`):** no máximo **2 a 3 ações/pílulas compactas** centralizadas verticalmente no desktop (`min-height: var(--app-header-h, 56px)`) e com área de toque `>= 40px` no mobile.
+> 2. **Regra das 2 Faixas Acima do Espaço de Trabalho & 1 CTA Verde Primário:**
+>    - No máximo **2 faixas compactas** acima do workspace principal: `(1) .hub-app-header` + `(2) .hub-toolbar` opcional de linha única.
+>    - No máximo **1 CTA verde primário** (`.hub-button--primary` / `.hub-btn--primary`) por tela ou painel; nunca criar paredes de botões verdes em cards repetidos.
+> 3. **Primitivos compartilhados primeiro (zero duplicação ad-hoc):**
+>    - Use sempre `.hub-app-header`, `.hub-toolbar`, `.hub-button`/`.hub-btn` (`--primary`, `--secondary`, `--ghost`, `--danger`, `--sm`, `--lg`), `.hub-segmented`, `.hub-card`, `.hub-field`, `.hub-badge`, `.hub-callout`, `.hub-empty` e `.hub-modal` antes de criar classes locais.
+>    - Números, horas, notas e datas devem usar `font-variant-numeric: tabular-nums`; links nunca podem cair no roxo padrão do navegador (`:visited` sempre tokenizado).
+> 4. **Proibições explícitas:**
+>    - Nunca repetir eyebrow institucional (`IFBA · Campus Vitória da Conquista...`) dentro de `<header>` de sub-apps (já exibido na sidebar/barra mobile).
+>    - Nunca adicionar botões redundantes `← HUB` / `Voltar ao HUB` dentro do shell.
+>    - Nunca deixar um sub-app sem cabeçalho/título visível (`<h1>`), nem sobrescrever padding/título/borda de `.hub-app-header` em `apps/*/app.css`.
+>    - Nunca introduzir cores literais fora de `css/hub-tokens.css` (`raw_colors=0`), seletores `#id` (`ids=0`), gradientes ou `backdrop-filter` fora de `apps/doom/`.
+> 5. **Paridade de Superfícies Especiais, Mobile (`360px`) & Temas:**
+>    - `apps/assistente/` (`.assistant-header`) e `document-viewer.html` (`.toolbar` + `<h1 id="docTitle">`) mantêm suas barras operacionais alinhadas ao token `--app-header-h` (`56px`), tipografia e borda inferior `--ifba-border`; `offline.html` usa `.hub-app-header`.
+>    - Toda tela deve manter zero overflow horizontal e zero recorte à direita em desktop (`1280px–1440px`) e mobile (`360px–412px`, alvos touch `>= 40px`), com paridade total entre Dark Mode ("Barely Green"), Light Mode e `Modo Pixel`.

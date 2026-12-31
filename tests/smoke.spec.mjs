@@ -35,6 +35,8 @@ const PAGES = [
   { name: "Calendário 2027", route: `${SUBPATH}/apps/calendario/` },
   { name: "Protocolos", route: `${SUBPATH}/apps/protocolos/` },
   { name: "TCCs", route: `${SUBPATH}/apps/tccs/` },
+  { name: "Visualizador", route: `${SUBPATH}/document-viewer.html` },
+  { name: "Offline", route: `${SUBPATH}/offline.html` },
 ];
 
 const VIEWPORTS = [

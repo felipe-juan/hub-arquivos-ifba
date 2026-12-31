@@ -733,7 +733,7 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
 
   const gradeHtml = fs.readFileSync(path.join(ROOT, 'apps/grade/index.html'), 'utf8');
   assert.ok(gradeHtml.includes('<header class="hub-app-header">') && gradeHtml.includes('data-icon-tone="blue"'), 'Grade must use shared .hub-app-header with canonical blue tone');
-  assert.ok(gradeHtml.includes('class="hub-card grade-topbar"'), 'Grade must use consolidated .grade-topbar');
+  assert.ok(gradeHtml.includes('class="hub-card hub-toolbar grade-topbar"'), 'Grade must use consolidated .hub-toolbar .grade-topbar');
   assert.ok(!gradeHtml.includes('← HUB'), 'Grade must not duplicate a ← HUB link');
   assert.ok(gradeHtml.includes('id="exportIcsBtn" class="hub-button hub-button--primary'), 'Grade #exportIcsBtn must remain the primary workspace CTA');
   assert.ok(gradeHtml.includes('id="gradeRule60Strip"'), 'Grade must keep live 60% rule pill');
@@ -839,6 +839,23 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   popSb.state.offline = true;
   vm.runInContext(`renderPopularQuestions();`, popSb);
   assert.equal(fakeSection.hidden, true, 'Popular strip must stay hidden when offline without cached snapshot');
+}
+
+// 12e. v1.0.0 Unified SSOT Primitives + document-viewer.html & offline.html parity
+{
+  const uiCss = fs.readFileSync(path.join(ROOT, 'css/hub-ui.css'), 'utf8');
+  for (const prim of ['.hub-app-header', '.hub-toolbar', '.hub-btn', '.hub-btn--primary', '.hub-btn--secondary', '.hub-btn--ghost', '.hub-btn--danger', '.hub-segmented', '.hub-card', '.hub-empty', '.hub-modal']) {
+    assert.ok(uiCss.includes(prim), `css/hub-ui.css must define shared v1.0.0 primitive ${prim}`);
+  }
+  for (const appRel of ['apps/fluxogramas/index.html', 'apps/barema/index.html', 'apps/grade/index.html', 'apps/calendario/index.html']) {
+    assert.ok(fs.readFileSync(path.join(ROOT, appRel), 'utf8').includes('hub-toolbar'), `${appRel} must consume shared .hub-toolbar`);
+  }
+  const offlineHtml = fs.readFileSync(path.join(ROOT, 'offline.html'), 'utf8');
+  assert.ok(offlineHtml.includes('<header class="hub-app-header">') && offlineHtml.includes('class="hub-app-header-title"'), 'offline.html must adopt shared .hub-app-header');
+  const viewerHtml = fs.readFileSync(path.join(ROOT, 'document-viewer.html'), 'utf8');
+  const viewerCss = fs.readFileSync(path.join(ROOT, 'css/document-viewer.css'), 'utf8');
+  assert.ok(viewerHtml.includes('<h1 id="docTitle" class="viewer-title">'), 'document-viewer.html must expose semantic <h1 id="docTitle">');
+  assert.ok(viewerCss.includes('--app-header-h'), 'css/document-viewer.css must align toolbar height to --app-header-h');
 }
 
 // 13. Canonical VERSION SSOT synchronization

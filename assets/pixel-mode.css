@@ -97,6 +97,8 @@ html.hub-pixel-mode .site-sidebar {
 
 /* Stepped/notched pixel frames & hard offset shadows (4px 4px 0) */
 html.hub-pixel-mode .hub-card,
+html.hub-pixel-mode .hub-toolbar,
+html.hub-pixel-mode .hub-modal,
 html.hub-pixel-mode .hub-page-header,
 html.hub-pixel-mode .hub-inst-strip,
 html.hub-pixel-mode .search-shell,
@@ -277,7 +279,8 @@ html.hub-pixel-mode .hub-px-flash {
 }
 
 html.hub-pixel-mode .hub-app-header,
-html.hub-pixel-mode .assistant-header {
+html.hub-pixel-mode .assistant-header,
+html.hub-pixel-mode .viewer .toolbar {
   border-bottom-width: 2px;
   border-bottom-color: var(--ifba-border-strong);
 }

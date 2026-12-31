@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v0.9.2** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.0** *(Major Release — fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v0.9.2**:
+Principais entregas acumuladas até a **v1.0.0**:
+
+- **Release Major v1.0.0 — Sistema de Design Unificado (SSOT), Densidade Equilibrada & Blindagem contra Deriva em Todo o HUB:** consolidação definitiva dos primitivos compartilhados em [`css/hub-tokens.css`](css/hub-tokens.css) e [`css/hub-ui.css`](css/hub-ui.css) (`.hub-app-header`, `.hub-toolbar`, `.hub-button`/`.hub-btn` com variantes `--primary`/`--secondary`/`--ghost`/`--danger`, `.hub-segmented`, `.hub-card`, `.hub-empty`, `.hub-modal`, `.hub-badge`, `:visited` tokenizado globalmente e paridade integral com `Modo Pixel`), aplicados em **todas as superfícies** (`index.html` + `#media-final`, `Fluxogramas`, `Barema`, `Montador de Grade`, `Protocolos`, `Calendário 2027`, `TCCs BSI`, `Assistente`, `document-viewer.html` e `offline.html`). Adoção da regra de **no máximo 2 faixas compactas acima da área de trabalho** (`.hub-app-header` + `.hub-toolbar`), eliminação de CSS duplicado por app, alinhamento de `document-viewer.html` (`--app-header-h` + `<h1 id="docTitle">`) e `offline.html` (`.hub-app-header`), e contrato de UX/UI travado em CI via `scripts/validate_site.py`, `scripts/audit_consistency.py`, `scripts/audit_css.py` (`raw_colors=0`, `ids=0`), `scripts/audit_contrast.py` (`316/316` checks WCAG AA/AAA) e [`AGENTS.md`](AGENTS.md).
 
 - **Assistente — Faixa compacta "Mais perguntadas" com janelas deslizantes reais (`24h` / `7d` / `30d`):** reintrodução minimalista da curiosidade anônima abaixo dos 6 atalhos da Home do Assistente (`#popularCuriosity`), consumindo o endpoint `/api/assistant/popular?window=all` em uma única requisição leve com intervalos relativos verdadeiros em SQLite/D1 (`datetime('now', '-24 hours')`, `'-7 days'`, `'-30 days'`, sem reset por calendário fixo e filtrando fallbacks, saudações, humor, sessões anônimas e testes automatizados). No desktop (`>= 900px`), exibe as 3 janelas lado a lado (até 3 tópicos por coluna, clicáveis para perguntar no chat); no mobile (`< 900px`, testado até `360px`), alterna por seletor segmentado `24h | 7 dias | 30 dias` (`>= 40px`) com auto-seleção da primeira janela populada, fallback calmo por coluna vazia e ocultação limpa em modo offline sem cache.
 

@@ -66,12 +66,10 @@ h3 { font-size: 0.93rem; }
 }
 .btn.primary:hover { filter: brightness(1.06); }
 
-/* ── Compact filter toolbar (identity lives in the shared .hub-app-header) ── */
+/* ── Compact filter toolbar (extends shared .hub-toolbar) ── */
 .barema-toolbar {
-  display: flex;
-  align-items: center;
+  justify-content: flex-start;
   gap: 7px;
-  padding: 8px 10px;
   margin: 10px 0 12px;
   overflow: visible;
 }

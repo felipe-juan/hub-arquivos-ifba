@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.9.2-67ea4e99";
+const VERSION = "hub-ifba-v1.0.0-775e8fd2";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,13 +11,13 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.7194aeaf0bdd.css",
-  "assets/build/hub-ui.48af521dd593.css",
+  "assets/build/hub-tokens.43102c654a4f.css",
+  "assets/build/hub-ui.832d7b46d4c3.css",
   "assets/build/styles.7ac54159c193.css",
   "assets/build/data.05673fbcbb62.js",
-  "assets/build/app.8a86d28e15ac.js",
+  "assets/build/app.6ba7d2fbeb6a.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.15c54eb3660a.js",
+  "assets/build/design-system.6dcb5200d713.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -67,7 +67,7 @@ const CORE = [
   "./sidebar/hub-academic-search.json",
   "./sidebar/hub-registry.json",
   "./sidebar/apps-registry.json",
-  "assets/build/document-viewer.1c8d127a04f1.css",
+  "assets/build/document-viewer.29e261357e7e.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
   "apps/build/calendario-app.dbc9aa4edb5b.css",
@@ -75,12 +75,12 @@ const CORE = [
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.5f3911e5ac56.css",
+  "apps/build/fluxogramas-app.803f9f1d45e9.css",
   "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-app.f0f2fcf07925.css",
+  "apps/build/barema-app.e8ff1173597d.css",
   "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
@@ -103,8 +103,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.7194aeaf0bdd.css", "assets/build/hub-ui.48af521dd593.css", "assets/build/styles.7ac54159c193.css",
-  "assets/build/data.05673fbcbb62.js", "assets/build/app.8a86d28e15ac.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.15c54eb3660a.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.43102c654a4f.css", "assets/build/hub-ui.832d7b46d4c3.css", "assets/build/styles.7ac54159c193.css",
+  "assets/build/data.05673fbcbb62.js", "assets/build/app.6ba7d2fbeb6a.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.6dcb5200d713.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {
