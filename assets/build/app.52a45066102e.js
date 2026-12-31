@@ -1369,6 +1369,59 @@ async function loadManifestDocuments() {
   return normalizedDocs.length;
 }
 
+function linkResource(item) {
+  const isExt = item.kind === "external" || (item.kind !== "internal" && /^(?:https?:|mailto:|tel:)/i.test(String(item.url || "")));
+  const badge = item.badge || item.category || "Link";
+  const tags = unique([...(item.keywords || []), ...(item.tags || []), ...(item.aliases || []), item.shortLabel].filter(Boolean));
+  return {
+    type: "link",
+    id: item.id,
+    title: item.label || item.title,
+    subtitle: `${item.subtitle || badge} · ${isExt ? "Link externo" : "Ferramenta do HUB"}`,
+    text: item.description || "",
+    tags,
+    status: item.status || "review",
+    url: item.url,
+    scoreBase: 4,
+    fileFormat: item.fileFormat || item.format || "Link",
+    correspondent: item.correspondent || (isExt ? "Link externo" : "HUB SI")
+  };
+}
+
+function appResource(item) {
+  const badge = item.badge || item.category || "App";
+  const tags = unique([...(item.keywords || []), ...(item.tags || []), ...(item.aliases || []), item.shortLabel].filter(Boolean));
+  return {
+    type: "app",
+    id: item.id,
+    title: item.label || item.title,
+    subtitle: `${item.subtitle || badge} · Ferramenta do HUB`,
+    text: item.description || "",
+    tags,
+    status: item.status || "verified",
+    url: item.url,
+    scoreBase: 5,
+    fileFormat: "App",
+    correspondent: "HUB SI"
+  };
+}
+
+function answerResource(item) {
+  return {
+    type: "answer",
+    id: item.id,
+    title: item.title,
+    subtitle: item.category || "Resposta direta",
+    text: `${item.answer || ""}. ${item.description || ""}`,
+    tags: item.tags || [],
+    status: "verified",
+    url: item.url || "#",
+    scoreBase: 6,
+    fileFormat: "Info",
+    correspondent: item.sourceLabel || "HUB SI"
+  };
+}
+
 function buildBrowseResources() {
   const docResources = documents.map(doc => {
     const firstChunk = (doc.chunks || [])[0] || { id: "main", page: 1, heading: doc.documentType || doc.kind || "Documento", text: doc.summary || "" };
@@ -1632,7 +1685,7 @@ function applySearchNavigationSnapshot(snapshot, { replaceEntry = false } = {}) 
       state.previewDocId = "";
       state.previewPage = "";
       state.previewHistoryPushed = false;
-      setPreviewModalOpen(false);
+      closePreviewModal({ historyMode: "none" });
     }
     document.querySelectorAll("details[data-result-passages]").forEach(details => {
       details.open = state.expandedSearchResults.includes(details.dataset.resultPassages || "");
@@ -4122,7 +4175,7 @@ function loadDeferredFeatureScripts() {
     "assets/build/enhancements.64b0079e5546.js",
     "assets/build/experience.7d359e3209c2.js",
     ...(window.HUB_SEARCH?.active ? [] : ["assets/build/sidebar-quick-search.47faaa52db67.js"]),
-    "assets/build/performance-monitor.0f085bdae4fb.js"
+    "assets/build/performance-monitor.4f53b11d0f82.js"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

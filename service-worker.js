@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v1.2.1-dac4f1c5";
+const VERSION = "hub-ifba-v1.2.2-5ca73649";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -13,11 +13,11 @@ const CORE = [
   "./document-viewer.html",
   "assets/build/hub-tokens.750bfd127811.css",
   "assets/build/hub-ui.2576aea6f9a0.css",
-  "assets/build/styles.ae906c965e98.css",
+  "assets/build/styles.1e01f5286c9a.css",
   "assets/build/data.2e5b8613fbb8.js",
-  "assets/build/app.407ce1b029d9.js",
+  "assets/build/app.52a45066102e.js",
   "assets/build/storage.95c146ad6539.js",
-  "assets/build/design-system.e1642e0ac378.js",
+  "assets/build/design-system.4cb2c3c0a2b4.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -75,36 +75,36 @@ const CORE = [
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.4020b3141487.css",
+  "apps/build/fluxogramas-app.5613fa8eb536.css",
   "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-app.46203742a0cb.css",
+  "apps/build/barema-app.b7cf07734ae7.css",
   "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
   "./apps/grade/index.html",
   "apps/build/grade-app.ce5cfe5569a3.css",
   "apps/build/planner-core.f9fbeda63dcf.js",
-  "apps/build/grade-app.c285429d5ea4.js",
+  "apps/build/grade-app.be8de05e926a.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
   "apps/build/protocolos-app.1295e3982060.css",
-  "apps/build/protocolos-app.0c835f51a07f.js",
+  "apps/build/protocolos-app.2bcff1083f57.js",
   "./apps/protocolos/generator.js",
   "./apps/doom/",
   "./apps/doom/index.html",
   "apps/build/doom.e0a943095748.css",
-  "apps/build/doom.98841ed189c1.js",
+  "apps/build/doom.5727502c5620.js",
   "./apps/doom/vendor/runtime-manifest.json",
   "./apps/doom/coi-serviceworker.js",
 ];
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.750bfd127811.css", "assets/build/hub-ui.2576aea6f9a0.css", "assets/build/styles.ae906c965e98.css",
-  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.407ce1b029d9.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.e1642e0ac378.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.750bfd127811.css", "assets/build/hub-ui.2576aea6f9a0.css", "assets/build/styles.1e01f5286c9a.css",
+  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.52a45066102e.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.4cb2c3c0a2b4.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

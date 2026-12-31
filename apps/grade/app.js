@@ -1003,8 +1003,10 @@
     refreshPrereqs();
     bindEvents();
 
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 8000) : 0;
     try {
-      const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache' });
+      const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache', signal: controller?.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const academic = await res.json();
       state.period = academic.period || '2027.1';
@@ -1040,6 +1042,8 @@
       if (sharedLoaded) showToast('Grade compartilhada carregada em modo visualização.');
     } catch (error) {
       els.offeringsList.innerHTML = `<div class="hub-empty-state"><strong>Não foi possível carregar as ofertas ${escapeHtml(state.period)}</strong><span>${escapeHtml(error.message || 'Erro de rede')}</span></div>`;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 

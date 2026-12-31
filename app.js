@@ -975,7 +975,7 @@ function thumbnailHtml(resource, type = "document", options = {}) {
 let pdfRuntimePromise = null;
 function getPdfRuntime() {
   if (!pdfRuntimePromise) {
-    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.2.1").catch(err => {
+    pdfRuntimePromise = import("./js/pdf-runtime.js?v=1.2.2").catch(err => {
       pdfRuntimePromise = null;
       throw err;
     });
@@ -1369,6 +1369,59 @@ async function loadManifestDocuments() {
   return normalizedDocs.length;
 }
 
+function linkResource(item) {
+  const isExt = item.kind === "external" || (item.kind !== "internal" && /^(?:https?:|mailto:|tel:)/i.test(String(item.url || "")));
+  const badge = item.badge || item.category || "Link";
+  const tags = unique([...(item.keywords || []), ...(item.tags || []), ...(item.aliases || []), item.shortLabel].filter(Boolean));
+  return {
+    type: "link",
+    id: item.id,
+    title: item.label || item.title,
+    subtitle: `${item.subtitle || badge} · ${isExt ? "Link externo" : "Ferramenta do HUB"}`,
+    text: item.description || "",
+    tags,
+    status: item.status || "review",
+    url: item.url,
+    scoreBase: 4,
+    fileFormat: item.fileFormat || item.format || "Link",
+    correspondent: item.correspondent || (isExt ? "Link externo" : "HUB SI")
+  };
+}
+
+function appResource(item) {
+  const badge = item.badge || item.category || "App";
+  const tags = unique([...(item.keywords || []), ...(item.tags || []), ...(item.aliases || []), item.shortLabel].filter(Boolean));
+  return {
+    type: "app",
+    id: item.id,
+    title: item.label || item.title,
+    subtitle: `${item.subtitle || badge} · Ferramenta do HUB`,
+    text: item.description || "",
+    tags,
+    status: item.status || "verified",
+    url: item.url,
+    scoreBase: 5,
+    fileFormat: "App",
+    correspondent: "HUB SI"
+  };
+}
+
+function answerResource(item) {
+  return {
+    type: "answer",
+    id: item.id,
+    title: item.title,
+    subtitle: item.category || "Resposta direta",
+    text: `${item.answer || ""}. ${item.description || ""}`,
+    tags: item.tags || [],
+    status: "verified",
+    url: item.url || "#",
+    scoreBase: 6,
+    fileFormat: "Info",
+    correspondent: item.sourceLabel || "HUB SI"
+  };
+}
+
 function buildBrowseResources() {
   const docResources = documents.map(doc => {
     const firstChunk = (doc.chunks || [])[0] || { id: "main", page: 1, heading: doc.documentType || doc.kind || "Documento", text: doc.summary || "" };
@@ -1632,7 +1685,7 @@ function applySearchNavigationSnapshot(snapshot, { replaceEntry = false } = {}) 
       state.previewDocId = "";
       state.previewPage = "";
       state.previewHistoryPushed = false;
-      setPreviewModalOpen(false);
+      closePreviewModal({ historyMode: "none" });
     }
     document.querySelectorAll("details[data-result-passages]").forEach(details => {
       details.open = state.expandedSearchResults.includes(details.dataset.resultPassages || "");
@@ -2380,7 +2433,7 @@ function ensureSearchWorker() {
   if (!("Worker" in window)) return Promise.reject(new Error("Web Worker indisponível"));
 
   searchWorkerInitPromise = new Promise((resolve, reject) => {
-    const worker = new Worker("js/search-worker.js?v=1.2.1");
+    const worker = new Worker("js/search-worker.js?v=1.2.2");
     searchWorker = worker;
     const initId = ++searchRequestId;
     let settled = false;
@@ -2484,7 +2537,7 @@ async function searchInWorker(query, filters) {
       worker.postMessage({ type: "search", id, query, filters });
     });
   } catch (workerError) {
-    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.2.1");
+    if (!window.HubSearchEngine) await import("./js/search-engine.js?v=1.2.2");
     if (!mainThreadSearchEngine) mainThreadSearchEngine = new window.HubSearchEngine(searchWorkerPayload());
     else mainThreadSearchEngine.update(searchWorkerPayload());
     const id = ++searchRequestId;
@@ -4103,26 +4156,26 @@ function exposeAppContext() {
 
 function ensureHomeDirectory() {
   exposeAppContext();
-  return loadHubScript("js/home-directory.js?v=1.2.1");
+  return loadHubScript("js/home-directory.js?v=1.2.2");
 }
 
 function ensurePreviewModal() {
   exposeAppContext();
-  return loadHubScript("js/home-preview-modal.js?v=1.2.1");
+  return loadHubScript("js/home-preview-modal.js?v=1.2.2");
 }
 
 function ensureHomeTools() {
   exposeAppContext();
-  return loadHubScript("js/where-data.js?v=1.2.1").then(() => loadHubScript("js/home-tools.js?v=1.2.1"));
+  return loadHubScript("js/where-data.js?v=1.2.2").then(() => loadHubScript("js/home-tools.js?v=1.2.2"));
 }
 
 function loadDeferredFeatureScripts() {
   exposeAppContext();
   const scripts = [
-    "js/enhancements.js?v=1.2.1",
-    "js/experience.js?v=1.2.1",
-    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.2.1"]),
-    "js/performance-monitor.js?v=1.2.1"
+    "js/enhancements.js?v=1.2.2",
+    "js/experience.js?v=1.2.2",
+    ...(window.HUB_SEARCH?.active ? [] : ["js/sidebar-quick-search.js?v=1.2.2"]),
+    "js/performance-monitor.js?v=1.2.2"
   ];
   const run = () => Promise.all([
     ensureHomeTools(),

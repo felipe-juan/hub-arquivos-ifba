@@ -648,8 +648,10 @@
     renderDetail();
 
     academicReadyPromise = (async () => {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort('timeout'), 8000) : 0;
       try {
-        const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache' });
+        const res = await fetch(ACADEMIC_JSON_URL, { cache: 'no-cache', signal: controller?.signal });
         if (res.ok) {
           const academic = await res.json();
           state.academic = academic;
@@ -657,7 +659,9 @@
           renderDetail();
           state.generatorMounted?.refreshActiveCourses?.();
         }
-      } catch (_) {}
+      } catch (_) {} finally {
+        if (timer) clearTimeout(timer);
+      }
     })();
     await academicReadyPromise;
   }

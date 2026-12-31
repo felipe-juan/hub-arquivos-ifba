@@ -176,7 +176,7 @@ html.hub-pixel-mode textarea {
   border-width: 2px;
 }
 
-html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input {
+html.hub-pixel-mode :is(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input {
   border: 0;
   outline: none;
   box-shadow: none;
@@ -272,8 +272,8 @@ html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-sea
   outline-offset: 2px;
 }
 
-html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus,
-html.hub-pixel-mode :where(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus-visible {
+html.hub-pixel-mode :is(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus,
+html.hub-pixel-mode :is(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus-visible {
   border: 0;
   outline: none;
   box-shadow: none;

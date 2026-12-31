@@ -156,14 +156,18 @@
       render();
       return;
     }
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 7000) : 0;
     try {
-      const response = await fetch(offlineUrl, { cache: 'default' });
+      const response = await fetch(offlineUrl, { cache: 'default', signal: controller?.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (data?.updatedAt) saveUpdated(data.updatedAt);
       else saveStore(CHECKED_AT_KEY, String(Date.now()));
       if (announce) showToast('HUB atualizado', 'online');
     } catch {
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     render();
   }

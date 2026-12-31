@@ -657,14 +657,17 @@
     if (!localRuntimePromise) {
       const manifestUrl = new URL(LOCAL.manifest);
       manifestUrl.searchParams.set("runtimeCheck", String(Date.now()));
-      localRuntimePromise = fetch(manifestUrl, { cache: "no-store" })
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort("timeout"), 7000) : 0;
+      localRuntimePromise = fetch(manifestUrl, { cache: "no-store", signal: controller?.signal })
         .then(response => response.ok ? response.json() : null)
         .then(manifest => Boolean(
           manifest?.localAssets === true
           && String(manifest?.jsDosVersion || manifest?.runtimeVersion || "") === "8.4.1"
           && String(manifest?.emulatorsVersion || "") === "8.4.1"
         ))
-        .catch(() => false);
+        .catch(() => false)
+        .finally(() => { if (timer) clearTimeout(timer); });
     }
     return localRuntimePromise;
   }

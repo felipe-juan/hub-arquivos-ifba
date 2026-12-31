@@ -43,8 +43,8 @@ button { cursor: pointer; }
   padding: 8px 0 24px;
 }
 
-.layout.flux-full { display: block; }
-.flux-full .content { width: 100%; max-width: none; display: grid; gap: 10px; }
+.layout.flux-full { display: block; min-width: 0; }
+.flux-full .content { width: 100%; max-width: none; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 
 .panel {
   border: 1px solid var(--line);
@@ -1086,6 +1086,11 @@ html[data-theme="light"] .view-toggle button.active {
 html[data-theme="light"] .pdf-frame { background: var(--ifba-bg-subtle); }
 
 /* ── Responsive Breakpoints ───────────────────────────────────── */
+@media (max-width: 1380px) {
+  .flux-topbar { flex-wrap: wrap; }
+  .flux-topbar-controls { flex-wrap: wrap; }
+}
+
 @media (max-width: 1160px) {
   .flux-topbar { flex-wrap: wrap; }
   .flux-topbar-controls { flex-wrap: wrap; }

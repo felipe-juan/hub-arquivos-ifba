@@ -4300,7 +4300,7 @@
   function bindViewport() {
     syncViewportHeight();
     globalThis.visualViewport?.addEventListener('resize', () => scheduleViewportSync(16));
-    globalThis.visualViewport?.addEventListener('scroll', () => scheduleViewportSync(16));
+    globalThis.visualViewport?.addEventListener('scroll', () => scheduleViewportSync(16), { passive: true });
     globalThis.addEventListener('resize', () => scheduleViewportSync(16));
     globalThis.addEventListener('orientationchange', () => { viewportBaselineHeight = 0; scheduleViewportSync(160); });
     $('messageInput')?.addEventListener('focus', settleKeyboardViewport);

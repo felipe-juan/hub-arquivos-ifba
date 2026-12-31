@@ -130,6 +130,19 @@ assert(stylesCss.includes("body.home-search-active .hoje-ifba-strip"), "CSS deve
 assert(stylesCss.includes("-webkit-line-clamp: 3;"), "Snippets de busca devem ser limitados a 3 linhas.");
 assert(app.includes("function validPageNumber(") && app.includes("function syncActiveSearchUi("), "app.js precisa de validPageNumber e syncActiveSearchUi.");
 
+// Regressões da auditoria full-system (v1.2.2): P0 ReferenceErrors, Modo Pixel overflow/focus, AbortController timeouts
+const pixelCss = fs.readFileSync("assets/pixel-mode.css", "utf8");
+const fluxCss = fs.readFileSync("apps/fluxogramas/app.css", "utf8");
+const baremaCss = fs.readFileSync("apps/barema/app.css", "utf8");
+const hubNetwork = fs.readFileSync("sidebar/hub-network.js", "utf8");
+assert(app.includes("function linkResource(") && app.includes("function appResource(") && app.includes("function answerResource("), "app.js precisa definir linkResource/appResource/answerResource para buildBrowseResources().");
+assert(!app.includes("setPreviewModalOpen("), "app.js não deve chamar setPreviewModalOpen() (extraído para js/home-preview-modal.js); usar closePreviewModal().");
+assert(pixelCss.includes("html.hub-pixel-mode :is(.hub-search, .searchbox, .inline-search, .toolbar-search, .main-search, .sidebar-search-form, .hub-search-header, .command-palette-search, .search-box) input:focus-visible"), "Modo Pixel deve usar :is(...) para zerar outline do input interno de busca composta.");
+assert(fluxCss.includes("grid-template-columns: minmax(0, 1fr);"), "apps/fluxogramas/app.css precisa de minmax(0, 1fr) em .flux-full .content para evitar overflow no Modo Pixel.");
+assert(baremaCss.includes("grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);"), "apps/barema/app.css precisa de minmax(0, 1fr) na toolbar móvel para evitar overflow em 360px no Modo Pixel.");
+assert(sidebar.includes("controller.abort('timeout')") && hubNetwork.includes("controller.abort('timeout')") && gradeApp.includes("controller.abort('timeout')") && protocolos.includes("controller.abort('timeout')") && doom.includes('controller.abort("timeout")'), "Fetches de inicialização devem usar AbortController timeout.");
+assert(assistant.includes("{ passive: true }"), "Listener de scroll em visualViewport do Assistente deve ser passivo.");
+
 if (failures.length) {
   console.error(`Runtime regression test failed with ${failures.length} issue(s):`);
   failures.forEach(item => console.error(`- ${item}`));

@@ -379,13 +379,17 @@
   }
 
   async function loadRegistry() {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort('timeout'), 7000) : 0;
     try {
-      const response = await fetch(registryUrl, { cache: 'no-store' });
+      const response = await fetch(registryUrl, { cache: 'no-store', signal: controller?.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const parsed = await response.json();
       if (parsed && Array.isArray(parsed.apps)) registry = parsed;
     } catch (error) {
       console.warn('Registro compartilhado da sidebar indisponível:', error);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     refresh();
   }
