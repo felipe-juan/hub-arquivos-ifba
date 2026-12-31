@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.3** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.4** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.3**:
+Principais entregas acumuladas até a **v1.0.4**:
+
+- **Reordenação canônica dos Apps por frequência real de uso (`v1.0.4`):** lista oficial de aplicativos internos reorganizada em `sidebar/hub-registry.json` (e propagada para `sidebar/apps-registry.json`, `sidebar/sidebar.js`, `data.js`, `apps/catalog.json`, rodapé de `index.html` e tabela do `README.md`) na ordem: **Assistente → Média e Final → Calendário 2027 → Fluxogramas → Montador de Grade → Protocolos → Barema (ACC) → TCCs BSI**, preservando integralmente IDs, URLs, ícones, tons e ordens customizadas do usuário no `localStorage`.
 
 - **Limpeza de cascata CSS e auditoria geométrica real (`v1.0.3`):** remoção do conflito de cascata em `js/design-system.js` (que injetava `.hub-field` dentro de campos compostos de busca como `.searchbox` no Barema e `.inline-search` no Fluxogramas, causando protrusão vertical do `<input>`); unificação estrutural dos wrappers compostos de busca (`[ícone] [input sem borda/sombra] [×]`) em `css/hub-ui.css` e `assets/pixel-mode.css` com destaque de foco exclusivamente no wrapper via `:focus-within`; alinhamento exato de altura (`--ctrl-md`: `38px` desktop / `42px` mobile) e raio concêntrico (`16px` externo / `8px` padding / `8px` interno) em todas as `.hub-toolbar`, `<select>`, `.hub-segmented` e `.view-toggle` (corrigindo também o chevron de `<select>` no tema claro do Barema e o overflow mobile `360px` em `apps/grade/` e `apps/calendario/`), validado por auditoria geométrica real em navegador headless (0 violações em 10 rotas × `1280px` e `360px`).
 
@@ -57,13 +59,13 @@ A interface, a busca documental, o visualizador de PDF, o importador SUAP, o mon
 | App | Rota | O que resolve |
 |---|---|---|
 | **Assistente do HUB** | `apps/assistente/` | Consulta conversacional de horários 2027.1, professores, e-mails, estágio, PAAE, CAPNE, matrícula, protocolo, TCC, ACC e documentos, com desambiguação por chips, atribuição de fontes e feedback anônimo 👍/👎. |
-| **Montador de Grade BSI** | `apps/grade/` | Montagem da grade semanal 2027.1 (incluindo `PE` T3/T4 separadas), detecção de choques (Art. 76), integração com Fluxograma (*Liberada* / *Travada* / *Concluída*), progresso da regra dos 60% (`1.854h`), link compacto `#g=` para WhatsApp e exportação `.ics`. |
+| **Média, Final, Faltas & CAP** | `index.html#media-final` | Média parcial/final, tabela rápida da prova final, **rastreador persistente de faltas em encontros reais (`+1 falta hoje`)** sincronizado com a grade e calculadora de CAP (Art. 120). |
+| **Calendário Acadêmico 2027** | `apps/calendario/` | Visualizações por ano, mês, linha do tempo, cards e PDF oficial (Graduação, Subsequente e Integrado), com busca e exportação `.ics`. |
 | **Fluxogramas Curriculares** | `apps/fluxogramas/` | Matrizes interativas PPC 2024 e 2017, desmarcação inteligente de pré-requisitos + `Desfazer`, importador local de histórico SUAP com revisão interativa, backup/QR Code **"Meu BSI"** e painel **"Rumo à Colação"**. |
+| **Montador de Grade BSI** | `apps/grade/` | Montagem da grade semanal 2027.1 (incluindo `PE` T3/T4 separadas), detecção de choques (Art. 76), integração com Fluxograma (*Liberada* / *Travada* / *Concluída*), progresso da regra dos 60% (`1.854h`), link compacto `#g=` para WhatsApp e exportação `.ics`. |
 | **Protocolos & Requerimentos** | `apps/protocolos/` | Atalhos por situação real, prazos do Calendário 2027, consulta oficial de disciplinas aptas ao ACP (Res. CONSEPE 153/2024), checklist interativo de anexos e gerador pré-preenchido sob demanda (cópia + PDF/impressão). |
 | **Barema de ACC** | `apps/barema/` | Simulador de horas complementares (`110h` no PPC 2024; `200h` no PPC 2017), validador CAAC e **Montador de PDF dos comprovantes** no navegador (`pdf-lib` sob demanda). |
-| **Calendário Acadêmico 2027** | `apps/calendario/` | Visualizações por ano, mês, linha do tempo, cards e PDF oficial (Graduação, Subsequente e Integrado), com busca e exportação `.ics`. |
 | **Repositório de TCCs BSI** | `apps/tccs/` | Busca de monografias e trabalhos de conclusão de curso integrados ao Repositório Institucional do IFBA (RI-IFBA) por tema, aluno, orientador ou ano. |
-| **Média, Final, Faltas & CAP** | `index.html#media-final` | Média parcial/final, tabela rápida da prova final, **rastreador persistente de faltas em encontros reais (`+1 falta hoje`)** sincronizado com a grade e calculadora de CAP (Art. 120). |
 | **Hoje no IFBA & Onde resolvo** | `index.html#hojeNoIfba` / `#onde-resolvo` | Resumo diário acima da dobra (Hoje + Amanhã, professores, alertas de falta e próximo prazo) + guia rápido de setores, contatos e documentos. |
 
 ## Recursos principais

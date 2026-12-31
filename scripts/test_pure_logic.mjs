@@ -882,6 +882,15 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   // v1.0.3 Cascade cleanup: composite search wrappers own focus/border/height and never receive .hub-field on inner input
   assert.ok(dsJs.includes('compositeSearchSelector') && dsJs.includes('.searchbox') && dsJs.includes('.inline-search'), 'design-system.js must skip .hub-field inside composite search wrappers');
   assert.ok(uiCss.includes('.searchbox:focus-within') && uiCss.includes('input:focus-visible'), 'css/hub-ui.css must move focus ring to composite search wrapper and suppress inner input ring');
+
+  // v1.0.4 Canonical Apps order by usage frequency (SSOT registry + footer nav)
+  const expectedAppIds = ['app-assistente-hub', 'app-media-final', 'calendario', 'fluxogramas', 'grade', 'protocolos', 'barema', 'app-tccs-bsi'];
+  assert.deepEqual((regJson.apps || []).map(a => a.id), expectedAppIds, 'hub-registry.json apps must follow canonical usage-frequency order');
+  assert.deepEqual((regJson.apps || []).map(a => a.order), [1, 2, 3, 4, 5, 6, 7, 8], 'hub-registry.json apps order fields must be 1..8');
+  const footerMatch = homeHtml.match(/<nav class="hub-footer-nav"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(footerMatch, 'index.html must contain .hub-footer-nav');
+  const footerLabels = [...footerMatch[1].matchAll(/>([^<]+)<\/a>/g)].map(m => m[1].trim());
+  assert.deepEqual(footerLabels, ['Assistente', 'Média e Final', 'Calendário 2027', 'Fluxogramas', 'Montador de Grade', 'Protocolos', 'Barema (ACC)', 'TCCs BSI'], 'Footer nav must match canonical usage-frequency order');
 }
 
 // 13. Canonical VERSION SSOT synchronization

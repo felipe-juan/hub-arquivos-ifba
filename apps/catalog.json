@@ -14,31 +14,6 @@
       "icon": "🤖"
     },
     {
-      "id": "tccs-bsi",
-      "title": "TCCs BSI — RI-IFBA",
-      "url": "apps/tccs/",
-      "internalVersion": "2.0.51",
-      "sourceFiles": [],
-      "status": "uses-independent-assistant-api",
-      "reviewedAt": "2026-08-23",
-      "emoji": "📜",
-      "icon": "📜"
-    },
-    {
-      "id": "barema",
-      "title": "Barema de Atividades Complementares",
-      "url": "apps/barema/",
-      "internalVersion": "0.1.12",
-      "sourceFiles": [
-        "apps/barema/docs/barema-ppc-2024.xlsx",
-        "apps/barema/docs/barema-ppc-2010-2017.xlsx"
-      ],
-      "status": "curated",
-      "reviewedAt": "2026-07-10",
-      "emoji": "🎓",
-      "icon": "🎓"
-    },
-    {
       "id": "calendario",
       "title": "Calendário Acadêmico 2027",
       "url": "apps/calendario/",
@@ -92,6 +67,31 @@
       "reviewedAt": "2026-12-21",
       "emoji": "📋",
       "icon": "📋"
+    },
+    {
+      "id": "barema",
+      "title": "Barema de Atividades Complementares",
+      "url": "apps/barema/",
+      "internalVersion": "0.1.12",
+      "sourceFiles": [
+        "apps/barema/docs/barema-ppc-2024.xlsx",
+        "apps/barema/docs/barema-ppc-2010-2017.xlsx"
+      ],
+      "status": "curated",
+      "reviewedAt": "2026-07-10",
+      "emoji": "🎓",
+      "icon": "🎓"
+    },
+    {
+      "id": "tccs-bsi",
+      "title": "TCCs BSI — RI-IFBA",
+      "url": "apps/tccs/",
+      "internalVersion": "2.0.51",
+      "sourceFiles": [],
+      "status": "uses-independent-assistant-api",
+      "reviewedAt": "2026-08-23",
+      "emoji": "📜",
+      "icon": "📜"
     }
   ]
 }

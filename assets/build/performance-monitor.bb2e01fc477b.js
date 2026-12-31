@@ -20,7 +20,7 @@
   }
   const startedAt = performance.timeOrigin || Date.now();
   const metrics = {
-    version: "1.0.3",
+    version: "1.0.4",
     capturedAt: new Date().toISOString(),
     device: {
       userAgent: navigator.userAgent,
