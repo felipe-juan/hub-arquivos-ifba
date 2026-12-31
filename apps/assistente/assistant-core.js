@@ -268,7 +268,9 @@
       if (links.length >= 2 || links.some(l => l.url === url)) return;
       links.push({ id, label, kind: 'open-url', url });
     };
-    if (/\b(?:segunda\s+chamada|2a\s+chamada|perdi\s+(?:a\s+)?prova)\b/.test(hay)) {
+    if (/\b(?:quebra\s+(?:de\s+)?pre\s*requisito|quebra\s+(?:de\s+)?requisito|sem\s+pre\s*requisito)\b/.test(hay)) {
+      push('dl-proto-quebra', 'Abrir protocolo: Quebra de Pré-requisito', 'apps/protocolos/#quebra-requisito');
+    } else if (/\b(?:segunda\s+chamada|2a\s+chamada|perdi\s+(?:a\s+)?prova)\b/.test(hay)) {
       push('dl-proto-2ch', 'Abrir protocolo: 2ª Chamada', 'apps/protocolos/#segunda-chamada');
     } else if (/\b(?:abono|abonar|atestado|exercicio\s+domiciliar|justificar\s+falta)\b/.test(hay)) {
       push('dl-proto-abono', 'Abrir protocolo: Abono de Falta', 'apps/protocolos/#abono-falta');

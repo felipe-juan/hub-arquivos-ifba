@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.2.0** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.2.1** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.2.0**:
+Principais entregas acumuladas até a **v1.2.1**:
+
+- **Atualização de Cards do Assistente baseada em logs reais do D1 (`v1.2.1` — IDs `C1`–`C6`, paridade Worker ↔ Offline):** rebalanceamento dos **6 atalhos da Home** destacando **Horários e grade 2027.1** e **Aulas de hoje e docentes** (mantendo o teto de 6 cards + faixa compacta *Mais perguntadas* em janelas deslizantes); adição de atalhos diretos (`hub-actions` para `Montador de Grade` / `Fluxogramas`) e chips rápidos de próximo passo nas respostas de **docente**, **semestre** e **disciplina**; paridade completa Worker ↔ Offline no follow-up de **nomes das optativas** (*"o nome?"* e *"Qual o nome real das optativas?"*, zerando o último fallback real offline) + chip preventivo nas ofertas de Optativas; criação do card dedicado **`quebra-pre-requisito`** (Art. 77 · CONSEPE Res. 23/2019) com deep-link direto para `apps/protocolos/#quebra-requisito`; enriquecimento da clarificação `"aula hoje/amanhã"` (`schedule-clarification`) orientando busca direta por docente/disciplina e sincronização com **Hoje no IFBA**; ampliação de aliases canônicos de disciplinas (`PE`, `Redes 1`, `Cálculo 1`, `PFC I/II`, `ED1`, `DDI`, `MPC` e correção do falso bloqueio `"horário de PE"` no motor offline) e atalhos úteis no card `calculo-humor`.
 
 - **Release Minor v1.2.0 — Assistente em Timeline Única (Sem Multi-Conversas):** simplificação arquitetural e visual do **Assistente do HUB** para um fluxo único e contínuo de conversa, removendo o botão `+ Nova conversa` da sidebar e do cabeçalho, o drawer lateral de histórico multi-conversa, renomeação e troca de threads; cabeçalho enxuto alinhado aos tokens de `.hub-app-header` com apenas **Início** (`Alt+H`), **Modo anônimo** e **Limpar conversa** (desabilitado quando vazio, reiniciando `sessionId`, contexto curto de 2 turnos e retornando à Home com confirmação); persistência simplificada e versionada em `hubAssistantTimelineV1` (limite de 80 mensagens + contexto curto de 2 turnos), migração única retrocompatível a partir das chaves legadas `hubAssistantStateV1` / `hubAssistantHistoryV1` preservando a conversa não vazia mais recente, integração completa com `HUB_USER_STATE.reset({ apps: true })` e poda do CSS/JS morto de gerenciamento multi-thread.
 

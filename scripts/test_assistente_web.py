@@ -131,7 +131,7 @@ for removed_multi in ("historyDrawerButton", "conversationHistoryDrawer", "newCo
     assert f'id="{removed_multi}"' not in html, f"Controle multi-conversa não deve permanecer no HTML: {removed_multi}"
 starter_buttons = re.findall(r'<button\b[^>]*\bdata-prompt="[^"]+"', html)
 assert 4 <= len(starter_buttons) <= 6, f"Home deve ter entre 4 e 6 atalhos consolidados (encontrado: {len(starter_buttons)})"
-for label in ("Horários e salas", "Calendário e matrícula", "Protocolos e estágio", "Notas, faltas e Barema", "Matriz, optativas e TCC", "SUAP, acessos e auxílios"):
+for label in ("Horários e grade 2027.1", "Aulas de hoje e docentes", "Calendário e matrícula", "Protocolos, SUAP e estágio", "Notas, faltas e Barema", "Matriz, optativas e TCC"):
     assert label in html, label
 for removed_home_block in ('id="favoritesPanel"', 'id="popularPanel"', 'class="welcome-examples"'):
     assert removed_home_block not in html, f"Bloco de ruído deve permanecer fora da Home do Assistente: {removed_home_block}"

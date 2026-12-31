@@ -125,8 +125,8 @@ const CASES = [
   {
     q: 'como pedir quebra de pré-requisito',
     intent: 'faq',
-    cardId: 'matricula-reajuste',
-    mustInclude: ['pré-requisito']
+    cardId: 'quebra-pre-requisito',
+    mustInclude: ['pré-requisito', 'Colegiado']
   },
   {
     q: 'quero trancar materia',
@@ -1216,7 +1216,7 @@ const CASES = [
   {
     q: 'quebra pre req',
     intent: 'faq',
-    cardId: 'matricula-reajuste',
+    cardId: 'quebra-pre-requisito',
     mustInclude: ['Colegiado', 'csi.vdc@ifba.edu.br']
   },
   {
@@ -1639,12 +1639,49 @@ async function run() {
     assert.equal(apr.cardId, 'aproveitamento-conhecimentos-previos', `[${engineName}] aproveitamento cardId`);
     assert.ok(apr.text.includes('01/03/2027') && apr.text.includes('31/03/2027') && apr.text.includes('09/08/2027') && apr.text.includes('08/09/2027'), `[${engineName}] aproveitamento full windows`);
 
-    // 6. Typos (#14, #49) & campus slang
+    // 6. Typos (#14, #49) & campus slang + C6 calculo-humor actions
     assert.equal((await exec('qual link protoclo')).cardId, 'protocolo-setores', `[${engineName}] protoclo typo`);
-    assert.equal((await exec('como [assar em calculo')).cardId, 'calculo-humor', `[${engineName}] [assar typo`);
+    const calcRes = await exec('como [assar em calculo');
+    assert.equal(calcRes.cardId, 'calculo-humor', `[${engineName}] [assar typo`);
+    assert.ok((calcRes.components || []).some(c => c.type === 'hub-actions' && (c.actions || []).some(a => a.url === 'index.html#media-final')), `[${engineName}] C6 calculo-humor must include Média e Final shortcut`);
+    assert.ok((calcRes.options || []).length >= 1, `[${engineName}] C6 calculo-humor must include quick study chip`);
     assert.equal((await exec('wi-fi')).cardId, 'email-institucional-beneficios', `[${engineName}] wi-fi`);
     assert.equal((await exec('bandejao')).cardId, 'rotina-onibus-campus', `[${engineName}] bandejao`);
     assert.equal((await exec('busu')).cardId, 'rotina-onibus-campus', `[${engineName}] busu`);
+
+    // 7. C2/C3/C4/C5/C6 real D1 card upgrades (parity on both Worker & Offline)
+    const profRes = await exec('allan');
+    assert.equal(profRes.cardId, 'professor', `[${engineName}] C2 professor cardId`);
+    assert.ok((profRes.components || []).some(c => c.type === 'hub-actions' && (c.actions || []).some(a => a.url === 'apps/grade/')), `[${engineName}] C2 professor must include Montador de Grade action`);
+    assert.ok((profRes.options || []).length >= 2, `[${engineName}] C2 professor must include today/tomorrow quick chips`);
+
+    const semRes = await exec('semestre 1');
+    assert.equal(semRes.cardId, 'schedule-semester', `[${engineName}] C2 semester cardId`);
+    assert.ok((semRes.components || []).some(c => c.type === 'hub-actions' && (c.actions || []).some(a => a.url === 'apps/grade/')), `[${engineName}] C2 semester must include Montador de Grade action`);
+    assert.ok((semRes.options || []).length >= 1, `[${engineName}] C2 semester must include quick chip`);
+
+    const redesRes = await exec('disciplina redes');
+    assert.equal(redesRes.cardId, 'schedule-discipline', `[${engineName}] C2 discipline cardId`);
+    assert.ok((redesRes.components || []).some(c => c.type === 'hub-actions' && (c.actions || []).some(a => a.url === 'apps/grade/')), `[${engineName}] C2 discipline must include Montador de Grade action`);
+    assert.ok((redesRes.options || []).some(o => /pr[eé]-requisito/i.test(o.label)), `[${engineName}] C2 discipline must include prereq chip`);
+
+    const optNameStandalone = await exec('Qual o nome real das optativas?');
+    assert.equal(optNameStandalone.cardId, 'optativas-nomes-colegiado', `[${engineName}] C3 standalone optativa real names cardId`);
+
+    const quebraRes = await exec('quebra de pré-requisito');
+    assert.equal(quebraRes.cardId, 'quebra-pre-requisito', `[${engineName}] C4 dedicated quebra-pre-requisito cardId`);
+    assert.ok((quebraRes.components || []).some(c => c.type === 'hub-actions' && (c.actions || []).some(a => a.url === 'apps/protocolos/#quebra-requisito')), `[${engineName}] C4 quebra must deep-link to protocolos/#quebra-requisito`);
+
+    const clarRes = await exec('aula hoje');
+    assert.equal(clarRes.cardId, 'schedule-clarification', `[${engineName}] C5 schedule-clarification cardId`);
+    assert.ok(/Hoje no IFBA/i.test(clarRes.text) && /Montador de Grade/i.test(clarRes.text), `[${engineName}] C5 clarification must mention Hoje no IFBA + Montador de Grade`);
+
+    const peRes = await exec('horário de PE');
+    assert.equal(peRes.cardId, 'schedule-discipline', `[${engineName}] C6 PE alias`);
+    assert.ok(/Probabilidade e Estatística/i.test(peRes.text), `[${engineName}] C6 PE resolves to Probabilidade e Estatística`);
+    const redes1Res = await exec('horário de redes 1');
+    assert.equal(redes1Res.cardId, 'schedule-discipline', `[${engineName}] C6 Redes 1 alias`);
+    assert.ok(/Redes de Computadores/i.test(redes1Res.text), `[${engineName}] C6 Redes 1 resolves to Redes de Computadores`);
 
     // 7. Standalone professor first names
     for (const [q, expected] of [['allan', 'Allan de Sousa Soares'], ['bruno', 'Bruno Silvério Costa'], ['alexandre', 'Alexandro dos Santos Silva'], ['andrique', 'Andrique Figueirêdo Amorim']]) {

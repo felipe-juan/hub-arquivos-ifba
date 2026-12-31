@@ -476,9 +476,10 @@
           "user": "quebra de pré-requisito",
           "expect": {
             "intent": "faq",
-            "cardId": "matricula-reajuste",
+            "cardId": "quebra-pre-requisito",
             "mustInclude": ["Colegiado", "CONSEPE Res. 23/2019", "Art. 77", "csi.vdc@ifba.edu.br"],
-            "mustNotInclude": ["Eleicao Representantes", "Guarda Religiosa"]
+            "mustNotInclude": ["Eleicao Representantes", "Guarda Religiosa"],
+            "mustIncludeUrls": ["apps/protocolos/#quebra-requisito"]
           }
         }
       ]
@@ -492,9 +493,9 @@
           "user": "como pedir quebra de pré-requisito",
           "expect": {
             "intent": "faq",
-            "cardId": "matricula-reajuste",
+            "cardId": "quebra-pre-requisito",
             "mustInclude": ["Colegiado", "Protocolo", "Fluxograma"],
-            "mustIncludeUrls": ["documents/05_normas_ifba/ifba_consepe_resolucao-023-2019_normas-academicas-ensino-superior.pdf"]
+            "mustIncludeUrls": ["apps/protocolos/#quebra-requisito", "documents/05_normas_ifba/ifba_consepe_resolucao-023-2019_normas-academicas-ensino-superior.pdf"]
           }
         }
       ]
@@ -797,9 +798,10 @@
           "user": "quebra pre req",
           "expect": {
             "intent": "faq",
-            "cardId": "matricula-reajuste",
-            "mustInclude": ["Colegiado", "csi.vdc@ifba.edu.br"],
-            "mustNotInclude": ["Guarda Religiosa", "Eleicao"]
+            "cardId": "quebra-pre-requisito",
+            "mustInclude": ["Colegiado", "csi.vdc@ifba.edu.br", "Art. 77"],
+            "mustNotInclude": ["Guarda Religiosa", "Eleicao"],
+            "mustIncludeUrls": ["apps/protocolos/#quebra-requisito"]
           }
         }
       ]
@@ -856,6 +858,48 @@
             "intent": "faq",
             "cardId": "estagio-caens",
             "mustInclude": ["chat.whatsapp.com/IvQ2I6TAmdtLBzPnKUL6Jh", "IEL Bahia", "CAENS", "60%"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-turn-optativas-c-e-d-nome-real",
+      "category": "multi_turn",
+      "liveEligible": true,
+      "turns": [
+        {
+          "user": "qual serao as disciplinas ofertadas optativa c e d no semestre 2027.1",
+          "expect": {
+            "intent": "schedule",
+            "cardId": "schedule-discipline",
+            "minOptions": 1,
+            "mustInclude": ["Optativa C", "Optativa D"]
+          }
+        },
+        {
+          "user": "Qual o nome real das optativas?",
+          "expect": {
+            "intent": "faq",
+            "cardId": "optativas-nomes-colegiado",
+            "mustInclude": ["Colegiado do BSI", "Optativa A", "csi.vdc@ifba.edu.br"],
+            "mustIncludeUrls": ["apps/fluxogramas/#sistemas-de-informacao/matriz-2024"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "schedule-aliases-pe-e-redes1",
+      "category": "schedule",
+      "liveEligible": true,
+      "turns": [
+        {
+          "user": "horário de PE",
+          "expect": {
+            "intent": "schedule",
+            "cardId": "schedule-discipline",
+            "minOptions": 1,
+            "mustInclude": ["Probabilidade e Estatística"],
+            "mustIncludeUrls": ["apps/grade/"]
           }
         }
       ]
