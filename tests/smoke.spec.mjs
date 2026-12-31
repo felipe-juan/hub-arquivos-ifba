@@ -334,3 +334,125 @@ test("Assistente do HUB: Home enxuta, estado online/offline coerente, links tem�
   expect(guards.consoleErrors).toEqual([]);
   expect(guards.local404s).toEqual([]);
 });
+
+test("Cabeçalho compartilhado (.hub-app-header) consistente em todos os sub-apps e Fluxograma 8/10 semestres", async ({ page }) => {
+  const guards = await attachGuards(page, serverInfo.origin);
+  const stdSubApps = [
+    { name: "Fluxogramas", route: `${SUBPATH}/apps/fluxogramas/` },
+    { name: "Barema", route: `${SUBPATH}/apps/barema/` },
+    { name: "Montador de Grade", route: `${SUBPATH}/apps/grade/` },
+    { name: "Protocolos", route: `${SUBPATH}/apps/protocolos/` },
+    { name: "Calendário 2027", route: `${SUBPATH}/apps/calendario/` },
+    { name: "TCCs", route: `${SUBPATH}/apps/tccs/` },
+  ];
+
+  for (const vp of [
+    { label: "desktop-1280", width: 1280, height: 800 },
+    { label: "desktop-1440", width: 1440, height: 900 },
+    { label: "mobile-360", width: 360, height: 800 },
+    { label: "mobile-412", width: 412, height: 915 },
+  ]) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const isDesktop = vp.width >= 1280;
+    const headerHeights = [];
+
+    for (const app of stdSubApps) {
+      await page.goto(`${serverInfo.origin}${app.route}`, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(220);
+
+      const info = await page.evaluate(() => {
+        const hdr = document.querySelector(".hub-app-header");
+        const icon = hdr?.querySelector(".hub-app-header-icon");
+        const h1 = hdr?.querySelector("h1.hub-app-header-title");
+        const sub = hdr?.querySelector(".hub-app-header-sub");
+        const hdrRect = hdr?.getBoundingClientRect();
+        const h1Rect = h1?.getBoundingClientRect();
+        const iconRect = icon?.getBoundingClientRect();
+        const h1Style = h1 ? getComputedStyle(h1) : null;
+        return {
+          hasHeader: Boolean(hdr),
+          headerHeight: hdrRect ? Math.round(hdrRect.height) : 0,
+          iconWidth: iconRect ? Math.round(iconRect.width) : 0,
+          h1Visible: Boolean(h1Rect && h1Rect.width > 0 && h1Rect.height > 0),
+          h1FontSize: h1Style?.fontSize || "",
+          subText: (sub?.textContent || "").trim(),
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+
+      expect(info.hasHeader, `${app.name} (${vp.label}) sem .hub-app-header`).toBe(true);
+      expect(info.h1Visible, `${app.name} (${vp.label}) sem <h1> visível`).toBe(true);
+      expect(info.iconWidth, `${app.name} (${vp.label}) ícone desalinhado`).toBe(36);
+      expect(info.subText.length, `${app.name} (${vp.label}) sem subtítulo`).toBeGreaterThan(0);
+      expect(info.scrollWidth, `${app.name} (${vp.label}) overflow horizontal`).toBeLessThanOrEqual(info.innerWidth);
+      if (isDesktop) {
+        expect(info.headerHeight, `${app.name} (${vp.label}) altura fora do ritmo compacto`).toBeGreaterThanOrEqual(48);
+        expect(info.headerHeight, `${app.name} (${vp.label}) altura excessiva`).toBeLessThanOrEqual(72);
+        headerHeights.push(info.headerHeight);
+      }
+    }
+
+    if (isDesktop) {
+      const spread = Math.max(...headerHeights) - Math.min(...headerHeights);
+      expect(spread, `Ritmo de altura do cabeçalho divergiu demais em ${vp.label}: ${headerHeights.join(", ")}`).toBeLessThanOrEqual(12);
+    }
+  }
+
+  // Verify Fluxogramas 8-semester BSI fits cleanly at 1280x800 and non-BSI 10-semester matrix hides BSI tools without right-edge clipping
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${serverInfo.origin}${SUBPATH}/apps/fluxogramas/`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".disc-card", { timeout: 8000 });
+
+  const bsiCheck = await page.evaluate(() => {
+    const board = document.getElementById("board");
+    const wrap = document.getElementById("boardWrap");
+    const bsiTools = document.getElementById("fluxBsiTools");
+    const availBtn = document.getElementById("filterAvailableBtn");
+    const sub = document.getElementById("fluxHeaderSub");
+    const cols = board ? board.querySelectorAll(".sem-col").length : 0;
+    return {
+      cols,
+      wrapScrollW: wrap ? wrap.scrollWidth : 0,
+      wrapClientW: wrap ? wrap.clientWidth : 0,
+      bsiToolsHidden: Boolean(bsiTools?.hidden),
+      availBtnHidden: Boolean(availBtn?.hidden),
+      subText: (sub?.textContent || "").trim(),
+    };
+  });
+  expect(bsiCheck.cols).toBe(8);
+  expect(bsiCheck.wrapScrollW).toBeLessThanOrEqual(bsiCheck.wrapClientW + 2);
+  expect(bsiCheck.bsiToolsHidden).toBe(false);
+  expect(bsiCheck.availBtnHidden).toBe(false);
+  expect(bsiCheck.subText).toContain("Sistemas de Informação");
+
+  // Switch to Engenharia Mecânica (10 semesters) -> BSI tools hidden, zero right-edge clipping
+  await page.locator("#courseSelect").selectOption({ label: "Engenharia Mecânica" });
+  await page.waitForTimeout(250);
+  const mecCheck = await page.evaluate(() => {
+    const board = document.getElementById("board");
+    const bsiTools = document.getElementById("fluxBsiTools");
+    const availBtn = document.getElementById("filterAvailableBtn");
+    const cols = board ? board.querySelectorAll(".sem-col") : [];
+    const lastCol = cols[cols.length - 1];
+    const lastHours = lastCol?.querySelector(".disc-hours")?.getBoundingClientRect();
+    const lastCard = lastCol?.querySelector(".disc-card")?.getBoundingClientRect();
+    return {
+      cols: cols.length,
+      bsiToolsHidden: Boolean(bsiTools?.hidden),
+      availBtnHidden: Boolean(availBtn?.hidden),
+      hoursClipped: Boolean(lastHours && lastCard && lastHours.right > lastCard.right + 1),
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    };
+  });
+  expect(mecCheck.cols).toBeGreaterThanOrEqual(9);
+  expect(mecCheck.bsiToolsHidden).toBe(true);
+  expect(mecCheck.availBtnHidden).toBe(true);
+  expect(mecCheck.hoursClipped).toBe(false);
+  expect(mecCheck.scrollWidth).toBeLessThanOrEqual(mecCheck.innerWidth);
+
+  expect(guards.pageErrors).toEqual([]);
+  expect(guards.consoleErrors).toEqual([]);
+  expect(guards.local404s).toEqual([]);
+});

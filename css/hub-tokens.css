@@ -139,6 +139,7 @@
   --sidebar-compact-w: 58px;
   --mobile-topbar-h: 54px;
   --topbar-h: 64px;
+  --app-header-h: 56px;
 
   /* Focus ring */
   --hub-focus: 0 0 0 2px var(--ifba-bg), 0 0 0 4px var(--ifba-primary);

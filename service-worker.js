@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v0.9.0-dc7e8727";
+const VERSION = "hub-ifba-v0.9.1-2216dbd7";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -11,13 +11,13 @@ const CORE = [
   "./index.html",
   "./offline.html",
   "./document-viewer.html",
-  "assets/build/hub-tokens.1d8c6d91c93c.css",
-  "assets/build/hub-ui.a61c4f37a242.css",
-  "assets/build/styles.42c0c2d77f40.css",
+  "assets/build/hub-tokens.7194aeaf0bdd.css",
+  "assets/build/hub-ui.48af521dd593.css",
+  "assets/build/styles.7ac54159c193.css",
   "assets/build/data.05673fbcbb62.js",
-  "assets/build/app.e3113a3244fb.js",
+  "assets/build/app.81b37825fae7.js",
   "assets/build/storage.788158b25090.js",
-  "assets/build/design-system.f17cc6c923ba.js",
+  "assets/build/design-system.7b653ad6d49d.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -70,27 +70,27 @@ const CORE = [
   "assets/build/document-viewer.1c8d127a04f1.css",
   "./apps/calendario/",
   "./apps/calendario/index.html",
-  "apps/build/calendario-app.46156e9f1ff0.css",
+  "apps/build/calendario-app.dbc9aa4edb5b.css",
   "apps/build/calendar-data.8f90397a73e9.js",
   "./apps/calendario/data/source-metadata.json",
   "./apps/fluxogramas/",
   "./apps/fluxogramas/index.html",
-  "apps/build/fluxogramas-app.d5c3b4359289.css",
+  "apps/build/fluxogramas-app.5f3911e5ac56.css",
   "apps/build/fluxogramas-data.b3d19d40588d.js",
   "./apps/fluxogramas/data/source-metadata.json",
   "./apps/barema/",
   "./apps/barema/index.html",
-  "apps/build/barema-app.57335395ef92.css",
+  "apps/build/barema-app.f0f2fcf07925.css",
   "apps/build/barema-data.3e08590f218f.js",
   "./apps/barema/data/source-metadata.json",
   "./apps/grade/",
   "./apps/grade/index.html",
-  "apps/build/grade-app.e271c99c5dd7.css",
+  "apps/build/grade-app.676498ebb4f5.css",
   "apps/build/planner-core.f9fbeda63dcf.js",
   "apps/build/grade-app.c285429d5ea4.js",
   "./apps/protocolos/",
   "./apps/protocolos/index.html",
-  "apps/build/protocolos-app.41e80ae4b4b6.css",
+  "apps/build/protocolos-app.c8f6cac74225.css",
   "apps/build/protocolos-app.fcf041afeac1.js",
   "./apps/protocolos/generator.js",
   "./apps/doom/",
@@ -103,8 +103,8 @@ const CORE = [
 
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
-  "assets/build/hub-tokens.1d8c6d91c93c.css", "assets/build/hub-ui.a61c4f37a242.css", "assets/build/styles.42c0c2d77f40.css",
-  "assets/build/data.05673fbcbb62.js", "assets/build/app.e3113a3244fb.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.f17cc6c923ba.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/hub-tokens.7194aeaf0bdd.css", "assets/build/hub-ui.48af521dd593.css", "assets/build/styles.7ac54159c193.css",
+  "assets/build/data.05673fbcbb62.js", "assets/build/app.81b37825fae7.js", "assets/build/storage.788158b25090.js", "assets/build/design-system.7b653ad6d49d.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

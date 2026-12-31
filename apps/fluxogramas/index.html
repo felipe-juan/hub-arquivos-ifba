@@ -39,7 +39,7 @@
 </script>
 <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.1-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -67,17 +67,62 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/fluxogramas-app.d5c3b4359289.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.7194aeaf0bdd.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.48af521dd593.css" />
+  <link rel="stylesheet" href="../build/fluxogramas-app.5f3911e5ac56.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
 <div class="app">
 <section class="layout flux-full">
   <main class="content">
-    <h1 class="sr-only">Fluxogramas Curriculares — IFBA Vitória da Conquista</h1>
-    <header class="panel flux-topbar" aria-label="Controles do fluxograma">
+    <header class="hub-app-header">
+      <div class="hub-app-header-main">
+        <span class="hub-app-header-icon" data-icon-tone="teal" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M18 8.5v7M6 8.5V15a3 3 0 0 0 3 3h6.5"/></svg></span>
+        <div class="hub-app-header-text">
+          <h1 class="hub-app-header-title">Fluxogramas Curriculares</h1>
+          <p class="hub-app-header-sub" id="fluxHeaderSub">Matrizes curriculares e pré-requisitos</p>
+        </div>
+      </div>
+      <div class="hub-app-header-actions">
+        <div id="fluxBsiTools" class="flux-bsi-tools">
+          <button type="button" id="fluxProgressPill" class="flux-progress-pill" aria-label="Abrir progresso curricular e Rumo à Colação">
+            <span class="flux-pill-row"><span class="flux-pill-text tabular-nums" id="fluxProgressPillText">0/51 · 0%</span><span class="flux-pill-hint tabular-nums" id="fluxProgressPillHint">60%: 0%</span></span>
+            <span class="flux-pill-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fluxProgressBarWrap"><i id="fluxProgressBar"></i></span>
+          </button>
+          <button type="button" id="openSuapImportBtn" class="hub-button hub-button--ghost hub-button--sm">Importar SUAP</button>
+          <div class="flux-menu-wrap">
+            <button type="button" id="meuBsiMenuBtn" class="flux-menu-trigger" aria-expanded="false" aria-haspopup="menu" aria-controls="meuBsiPopover">
+              <span>Meu BSI</span>
+              <span class="flux-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="meuBsiPopover" class="flux-popover" role="menu" hidden>
+              <div class="flux-pop-head">
+                <strong id="fluxPopoverTitle">Progresso BSI</strong>
+                <small id="fluxPopoverMeta">Regra 60%: 0%</small>
+              </div>
+              <button type="button" id="openColacaoBtn" class="flux-pop-item" role="menuitem">
+                <span>Rumo à Colação &amp; 60%</span>
+                <span class="flux-pop-badge tabular-nums" id="fluxPop60Badge">0%</span>
+              </button>
+              <button type="button" id="openMeuBsiSyncBtn" class="flux-pop-item" role="menuitem">
+                <span>Backup / QR</span>
+              </button>
+              <button type="button" id="copyMatrixLink" class="flux-pop-item" role="menuitem">
+                <span>Copiar link da matriz</span>
+              </button>
+              <a class="hub-button hub-button--ghost hub-button--sm flux-pop-cta" href="../grade/" role="menuitem">Montar Grade 2027.1</a>
+              <div class="flux-pop-sep" role="separator"></div>
+              <button type="button" id="clearProgressBtn" class="flux-pop-item flux-pop-item--danger" role="menuitem">
+                <span>Limpar concluídas</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="copyMatrixLinkAlt" class="hub-button hub-button--ghost hub-button--sm" hidden>Copiar link</button>
+      </div>
+    </header>
+    <section class="panel flux-topbar" aria-label="Controles do fluxograma">
       <div class="flux-topbar-controls">
         <select id="courseSelect" class="flux-ctrl flux-ctrl--course" aria-label="Curso"></select>
         <select id="versionSelect" class="flux-ctrl flux-ctrl--version" aria-label="Matriz ou versão"></select>
@@ -99,49 +144,12 @@
         </div>
       </div>
       <div class="flux-topbar-right">
-        <div id="fluxBsiTools" class="flux-bsi-tools">
-          <button type="button" id="fluxProgressPill" class="flux-progress-pill" aria-label="Abrir progresso curricular e Rumo à Colação">
-            <span class="flux-pill-text tabular-nums" id="fluxProgressPillText">0/51 · 0%</span>
-            <span class="flux-pill-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fluxProgressBarWrap"><i id="fluxProgressBar"></i></span>
-          </button>
-          <div class="flux-menu-wrap">
-            <button type="button" id="meuBsiMenuBtn" class="flux-menu-trigger" aria-expanded="false" aria-haspopup="menu" aria-controls="meuBsiPopover">
-              <span>Meu BSI</span>
-              <span class="flux-caret" aria-hidden="true">▾</span>
-            </button>
-            <div id="meuBsiPopover" class="flux-popover" role="menu" hidden>
-              <div class="flux-pop-head">
-                <strong id="fluxPopoverTitle">Progresso BSI</strong>
-                <small id="fluxPopoverMeta">Regra 60%: 0%</small>
-              </div>
-              <button type="button" id="openColacaoBtn" class="flux-pop-item" role="menuitem">
-                <span>Rumo à Colação &amp; 60%</span>
-                <span class="flux-pop-badge tabular-nums" id="fluxPop60Badge">0%</span>
-              </button>
-              <button type="button" id="filterAvailableBtn" class="flux-pop-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
-                <span>Disponíveis agora</span>
-                <span class="flux-pop-badge tabular-nums" id="fluxPopAvailBadge">0</span>
-              </button>
-              <button type="button" id="openSuapImportBtn" class="flux-pop-item" role="menuitem">
-                <span>Importar SUAP</span>
-              </button>
-              <button type="button" id="openMeuBsiSyncBtn" class="flux-pop-item" role="menuitem">
-                <span>Backup / QR</span>
-              </button>
-              <button type="button" id="copyMatrixLink" class="flux-pop-item" role="menuitem">
-                <span>Copiar link da matriz</span>
-              </button>
-              <div class="flux-pop-sep" role="separator"></div>
-              <a class="hub-button hub-button--primary hub-button--sm flux-pop-cta" href="../grade/" role="menuitem">Montar Grade 2027.1</a>
-              <button type="button" id="clearProgressBtn" class="flux-pop-item flux-pop-item--danger" role="menuitem">
-                <span>Limpar concluídas</span>
-              </button>
-            </div>
-          </div>
-        </div>
-        <button type="button" id="copyMatrixLinkAlt" class="btn flux-copy-alt" hidden>Copiar link</button>
+        <button type="button" id="filterAvailableBtn" class="flux-chip-toggle" aria-pressed="false" hidden>
+          <span>Disponíveis agora</span>
+          <span class="flux-pop-badge tabular-nums" id="fluxPopAvailBadge">0</span>
+        </button>
       </div>
-    </header>
+    </section>
     <div id="meuBsiRestoreBanner" class="meubsi-restore-banner" role="region" aria-label="Backup Meu BSI detectado" hidden>
       <div class="meubsi-restore-copy">
         <strong id="meuBsiRestoreTitle">Backup Meu BSI detectado neste link</strong>
@@ -904,6 +912,8 @@ function renderProgressPanel(){
   const bsiTools=$('#fluxBsiTools');
   const altCopy=$('#copyMatrixLinkAlt');
   if(bsiTools)bsiTools.hidden=!isBsi;
+  const availEarly=$('#filterAvailableBtn');
+  if(availEarly)availEarly.hidden=!isBsi;
   if(altCopy)altCopy.hidden=isBsi;
   if(!isBsi){
     if(filterOnlyAvailable)filterOnlyAvailable=false;
@@ -922,11 +932,15 @@ function renderProgressPanel(){
   if(!isBsi)return;
   const m=computeProgressMetrics(done);
   const pillText=$('#fluxProgressPillText');
+  const pillHint=$('#fluxProgressPillHint');
+  const availToggle=$('#filterAvailableBtn');
+  if(availToggle)availToggle.hidden=!isBsi;
   const bar=$('#fluxProgressBar');
   const wrap=$('#fluxProgressBarWrap');
   const badges=$('#fluxProgressBadges');
   const pctRound=Math.round(m.pctTotal);
   if(pillText)pillText.textContent=`${m.doneCount}/${m.totalCount} · ${pctRound}%`;
+  if(pillHint){pillHint.textContent=`60%: ${Math.round(m.pct60)}%`;pillHint.classList.toggle('is-ok',m.pct60>=60);}
   if(bar)bar.style.width=`${m.pctTotal.toFixed(1)}%`;
   if(wrap)wrap.setAttribute('aria-valuenow',String(pctRound));
   const ok60=m.pct60>=60;
@@ -943,7 +957,6 @@ function renderProgressPanel(){
   const availBtn=$('#filterAvailableBtn');
   if(availBtn){
     availBtn.setAttribute('aria-pressed',String(filterOnlyAvailable));
-    availBtn.setAttribute('aria-checked',String(filterOnlyAvailable));
     availBtn.classList.toggle('is-active',filterOnlyAvailable);
   }
   const menuBtn=$('#meuBsiMenuBtn');
@@ -1177,7 +1190,16 @@ function recordRecentMatrix(data){
   }catch(_){}
 }
 function renderMatrixSummary(){
-  recordRecentMatrix(currentData());
+  const data=currentData();
+  recordRecentMatrix(data);
+  const sub=$('#fluxHeaderSub');
+  if(!sub)return;
+  const total=matrixTotals();
+  const fallbackHours=data.semesters.flat().reduce((a,b)=>a+(Number(b.h)||0),0);
+  const hours=total.hours||fallbackHours;
+  const credits=total.credits||Math.round(hours/15);
+  sub.textContent=`${data.course} · ${data.title} · ${formatNum(hours)}h · ${formatNum(credits)} créditos`;
+  sub.title=sub.textContent;
 }
 function matrixTypeCodes(){
   const seen=new Set(); const out=[];
@@ -1191,11 +1213,8 @@ function legendChip(code){const meta=typeMeta(code);return `<span class="legend-
 function renderMatrixLegend(){
   const box=$('#matrixLegend'); if(!box) return;
   const data=currentData(); const codes=matrixTypeCodes(); const total=matrixTotals();
-  const fallbackHours=data.semesters.flat().reduce((a,b)=>a+(Number(b.h)||0),0);
-  const hours=total.hours||fallbackHours;
-  const credits=total.credits||Math.round(hours/15);
   const officialCount=currentDocs().length;
-  const metaLine=`${data.course} · ${data.title} · ${formatNum(hours)}h · ${formatNum(credits)} créditos${officialCount?` · ${officialCount} doc(s)`:''}${total.extra?` · ${total.extra}`:''}`;
+  const metaLine=[officialCount?`${officialCount} documento(s) oficial(is) vinculado(s)`:'',total.extra||''].filter(Boolean).join(' · ')||'Cores dos códigos desta matriz.';
   box.innerHTML=`<div class="legend-head"><div><h4>Legenda da matriz</h4><p>${metaLine}</p></div></div><div class="legend-block"><b>Relações ao selecionar uma disciplina</b><div class="legend-row"><span class="legend-chip relation-selected"><span class="swatch"></span><code>Foco</code><span>disciplina selecionada</span></span><span class="legend-chip relation-prereq"><span class="swatch"></span><code>Pré</code><span>pré-requisito</span></span><span class="legend-chip relation-after"><span class="swatch"></span><code>Depois</code><span>disciplinas liberadas</span></span></div></div><div class="legend-block"><b>Códigos / núcleos / eixos</b><div class="legend-row">${codes.map(legendChip).join('')}</div></div>`;
 }
 function updateBoardScrollCue(){
@@ -1676,7 +1695,7 @@ try {
 }
 </script>
 <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-<script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
+<script defer src="../../assets/build/design-system.7b653ad6d49d.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=7cb356e9"></script>

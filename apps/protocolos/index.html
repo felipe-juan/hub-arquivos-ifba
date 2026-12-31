@@ -40,7 +40,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.1-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -67,9 +67,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/protocolos-app.41e80ae4b4b6.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.7194aeaf0bdd.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.48af521dd593.css" />
+  <link rel="stylesheet" href="../build/protocolos-app.c8f6cac74225.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
@@ -77,14 +77,17 @@
   <div id="hubSidebarMount"></div>
 
   <main id="mainContent" class="proto-shell" tabindex="-1">
-    <header class="hub-card proto-topbar">
-      <h1 class="proto-topbar-title">
-        <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg>
-        <span>Protocolos &amp; Requerimentos</span>
-      </h1>
-      <div class="proto-topbar-actions">
+    <header class="hub-app-header">
+      <div class="hub-app-header-main">
+        <span class="hub-app-header-icon" data-icon-tone="amber" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6m-11 6 2 2 4-4"/></svg></span>
+        <div class="hub-app-header-text">
+          <h1 class="hub-app-header-title">Protocolos Acadêmicos</h1>
+          <p class="hub-app-header-sub">Atalhos por situação, prazos e requerimentos</p>
+        </div>
+      </div>
+      <div class="hub-app-header-actions">
         <a class="hub-button hub-button--ghost hub-button--sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfLEx2SPGF76TRT7I31dQ8ZR3N8k038rKTqti36rOpWCVjynQ/viewform?pli=1" target="_blank" rel="noopener noreferrer">Protocolo Oficial ↗</a>
-        <a class="hub-button hub-button--ghost hub-button--sm" href="https://sei.ifba.edu.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0" target="_blank" rel="noopener noreferrer">Consultar SEI ↗</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="https://sei.ifba.edu.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&amp;acao_origem_externa=protocolo_pesquisar&amp;id_orgao_acesso_externo=0" target="_blank" rel="noopener noreferrer">Consultar SEI ↗</a>
       </div>
     </header>
 
@@ -231,7 +234,7 @@
   <div id="protoToast" class="proto-toast" role="status" aria-live="polite" hidden></div>
 
   <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-  <script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
+  <script defer src="../../assets/build/design-system.7b653ad6d49d.js"></script>
   <script defer src="../build/protocolos-app.fcf041afeac1.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>

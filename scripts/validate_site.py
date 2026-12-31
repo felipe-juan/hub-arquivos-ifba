@@ -605,6 +605,58 @@ try:
 except Exception as exc:
     errors.append(f"Falha ao validar PE/Assistant KB: {exc}")
 
+# Contrato obrigatório do cabeçalho compartilhado (.hub-app-header) em todos os sub-apps.
+STANDARD_SUBAPPS = (
+    ("apps/fluxogramas/index.html", "teal"),
+    ("apps/barema/index.html", "gold"),
+    ("apps/grade/index.html", "blue"),
+    ("apps/protocolos/index.html", "amber"),
+    ("apps/calendario/index.html", "coral"),
+    ("apps/tccs/index.html", "sky"),
+)
+for rel_subapp, expected_tone in STANDARD_SUBAPPS:
+    sub_path = ROOT / rel_subapp
+    if not sub_path.is_file():
+        errors.append(f"Sub-app padrão ausente: {rel_subapp}")
+        continue
+    sub_html = sub_path.read_text(encoding="utf-8")
+    hdr_match = re.search(r'<header\b[^>]*class=["\'][^"\']*\bhub-app-header\b[^"\']*["\'][^>]*>(.*?)</header>', sub_html, re.S | re.I)
+    if not hdr_match:
+        errors.append(f"{rel_subapp}: cabeçalho compartilhado <header class=\"hub-app-header\"> ausente")
+    else:
+        hdr_body = hdr_match.group(1)
+        if "hub-app-header-main" not in hdr_body:
+            errors.append(f"{rel_subapp}: .hub-app-header sem .hub-app-header-main")
+        if f'data-icon-tone="{expected_tone}"' not in hdr_body or "<svg" not in hdr_body:
+            errors.append(f"{rel_subapp}: .hub-app-header-icon deve declarar data-icon-tone=\"{expected_tone}\" e ícone SVG canônico")
+        h1_match = re.search(r"<h1\b([^>]*)>(.*?)</h1>", hdr_body, re.S | re.I)
+        if not h1_match or "sr-only" in h1_match.group(1) or "hidden" in h1_match.group(1) or not re.sub(r"<[^>]+>", "", h1_match.group(2)).strip():
+            errors.append(f"{rel_subapp}: .hub-app-header deve conter um <h1> visível com título do app")
+        if "hub-app-header-sub" not in hdr_body:
+            errors.append(f"{rel_subapp}: .hub-app-header sem subtítulo .hub-app-header-sub")
+        if "hub-app-header-actions" not in hdr_body:
+            errors.append(f"{rel_subapp}: .hub-app-header sem slot .hub-app-header-actions")
+        primary_ctas = len(re.findall(r"\b(?:hub-button--primary|primary-btn)\b", hdr_body))
+        if primary_ctas > 1:
+            errors.append(f"{rel_subapp}: .hub-app-header contém mais de 1 CTA verde primário ({primary_ctas})")
+        if re.search(r"IFBA\s*[·\-–]\s*CAMPUS\s+VIT[ÓO]RIA", hdr_body, re.I):
+            errors.append(f"{rel_subapp}: .hub-app-header não deve repetir eyebrow institucional")
+    if "← HUB" in sub_html or "Voltar ao HUB" in sub_html:
+        errors.append(f"{rel_subapp}: botão legado proibido '← HUB' / 'Voltar ao HUB' reintroduzido")
+
+# Ferramenta Média, Final e Faltas na Home também adota .hub-app-header (com <h2> para manter <h1> único na Home).
+media_block_match = re.search(r'id=["\']media-final["\'][^>]*>(.*?)<div id=["\']calcPanelMedia["\']', index_text, re.S)
+if not media_block_match or "hub-app-header" not in media_block_match.group(1) or "hub-app-header-sub" not in media_block_match.group(1):
+    errors.append("index.html (#media-final): deve adotar o cabeçalho compartilhado .hub-app-header")
+
+# Assistente mantém topbar conversacional alinhada aos tokens de .hub-app-header.
+assist_html = (ROOT / "apps/assistente/index.html").read_text(encoding="utf-8")
+assist_css = (ROOT / "apps/assistente/app.css").read_text(encoding="utf-8")
+if "← HUB" in assist_html or "Voltar ao HUB" in assist_html:
+    errors.append("apps/assistente/index.html: botão legado proibido '← HUB' reintroduzido")
+if 'data-icon-tone="emerald"' not in assist_html or "--app-header-h" not in assist_css:
+    errors.append("apps/assistente: topbar do chat deve permanecer alinhada aos tokens de .hub-app-header (--app-header-h e data-icon-tone)")
+
 print(f"Validação concluída: {len(errors)} erro(s), {len(warnings)} aviso(s).")
 for message in warnings[:100]:
     print("AVISO:", message)

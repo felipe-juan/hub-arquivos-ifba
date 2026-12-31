@@ -66,37 +66,15 @@ h3 { font-size: 0.93rem; }
 }
 .btn.primary:hover { filter: brightness(1.06); }
 
-/* ── Compact Single-Row Header / Filter Bar ───────────────────── */
-.barema-topbar {
+/* ── Compact filter toolbar (identity lives in the shared .hub-app-header) ── */
+.barema-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
   padding: 8px 10px;
-  margin-bottom: 12px;
+  margin: 10px 0 12px;
   overflow: visible;
 }
-
-.barema-topbar-main {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1 1 auto;
-  min-width: 0;
-  flex-wrap: nowrap;
-}
-
-.barema-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 1rem;
-  font-weight: 800;
-  white-space: nowrap;
-  flex: 0 0 auto;
-  padding-right: 4px;
-}
-.barema-title svg { color: var(--ifba-primary); flex: none; }
 
 .barema-ctrl {
   height: 36px;
@@ -109,7 +87,7 @@ h3 { font-size: 0.93rem; }
   font-size: 12px;
   outline: 0;
 }
-.barema-ctrl--version { flex: 0 1 185px; min-width: 135px; }
+.barema-ctrl--version { flex: 0 1 200px; min-width: 135px; }
 
 .view-toggle {
   flex: 0 0 auto;
@@ -180,13 +158,6 @@ h3 { font-size: 0.93rem; }
   line-height: 1;
 }
 .clear:hover { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
-
-.barema-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-}
 
 /* ── Calm 2-Column Workspace (~68% Main / ~32% Sticky CAAC) ───── */
 .barema-workspace {
@@ -743,8 +714,7 @@ html[data-theme="light"] .view-toggle button.active { background: var(--ifba-sur
 
 /* ── Responsive Breakpoints ───────────────────────────────────── */
 @media (max-width: 1180px) {
-  .barema-topbar { flex-wrap: wrap; }
-  .barema-topbar-main { flex-wrap: wrap; }
+  .barema-toolbar { flex-wrap: wrap; }
   .searchbox { max-width: none; }
   .barema-workspace { grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); }
 }
@@ -757,25 +727,15 @@ html[data-theme="light"] .view-toggle button.active { background: var(--ifba-sur
 
 @media (max-width: 680px) {
   .page { width: min(100% - 14px, var(--maxw)); padding: 8px 0 22px; }
-  .barema-topbar { padding: 8px; gap: 7px; }
-  .barema-topbar-main {
+  .barema-toolbar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    width: 100%;
+    padding: 8px;
   }
-  .barema-title { grid-column: 1 / -1; }
-  .barema-ctrl, .view-toggle, .searchbox, .barema-topbar-actions .btn,
-  .cat-pill, .caac-secondary-actions .btn { min-height: 40px; }
+  .barema-ctrl, .view-toggle, .searchbox, .cat-pill, .caac-secondary-actions .btn { min-height: 40px; }
   .barema-ctrl--version, .barema-ctrl--mode { width: 100%; min-width: 0; }
   .barema-ctrl--search { grid-column: 1 / -1; max-width: none; width: 100%; }
-  .barema-topbar-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .barema-topbar-actions .btn { padding: 4px 6px; font-size: 11.5px; min-width: 0; white-space: normal; text-align: center; line-height: 1.15; }
   .category-pills {
     flex-wrap: nowrap;
     overflow-x: auto;

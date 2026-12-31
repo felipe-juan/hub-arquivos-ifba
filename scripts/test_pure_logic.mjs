@@ -550,7 +550,7 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   // B3: Calendário visible <h1> and #downloadIcsBtn must live inside <main class="app">, outside hidden <header class="topbar">
   const calHtml = fs.readFileSync(path.join(ROOT, 'apps/calendario/index.html'), 'utf8');
   const mainSlice = calHtml.slice(calHtml.indexOf('<main class="app">'));
-  assert.ok(mainSlice.includes('<h1>Calendário Acadêmico 2027</h1>'), 'Calendário visible <h1> must be inside <main class="app">');
+  assert.ok(/<h1\b[^>]*>Calendário Acadêmico 2027<\/h1>/.test(mainSlice), 'Calendário visible <h1> must be inside <main class="app">');
   assert.ok(mainSlice.includes('id="downloadIcsBtn"'), 'Calendário #downloadIcsBtn must be inside <main class="app">');
   assert.equal((calHtml.match(/id="downloadIcsBtn"/g) || []).length, 1, 'Calendário must have exactly one #downloadIcsBtn');
   assert.equal((calHtml.match(/<h1\b/g) || []).length, 1, 'Calendário must have exactly one <h1>');
@@ -722,21 +722,31 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.equal(simSb.computeTotals().used, 2, 'Removing an item must immediately update active category count');
 }
 
-// 12c. Release 2 "Less is More" regressions across Grade, Protocolos, Calendário, TCCs, Home & Sidebar
+// 12c. Shared .hub-app-header standardization & "Less is More" regressions across all sub-apps, Home & Sidebar
 {
+  const fluxHtml = fs.readFileSync(path.join(ROOT, 'apps/fluxogramas/index.html'), 'utf8');
+  assert.ok(fluxHtml.includes('<header class="hub-app-header">') && fluxHtml.includes('data-icon-tone="teal"'), 'Fluxogramas must use shared .hub-app-header with canonical teal tone');
+  assert.ok(fluxHtml.includes('id="fluxHeaderSub"') && fluxHtml.includes('id="filterAvailableBtn"'), 'Fluxogramas must expose dynamic subtitle and quick Disponíveis agora filter');
+
+  const baremaHtml = fs.readFileSync(path.join(ROOT, 'apps/barema/index.html'), 'utf8');
+  assert.ok(baremaHtml.includes('<header class="hub-app-header">') && baremaHtml.includes('data-icon-tone="gold"'), 'Barema must use shared .hub-app-header with canonical gold tone');
+
   const gradeHtml = fs.readFileSync(path.join(ROOT, 'apps/grade/index.html'), 'utf8');
+  assert.ok(gradeHtml.includes('<header class="hub-app-header">') && gradeHtml.includes('data-icon-tone="blue"'), 'Grade must use shared .hub-app-header with canonical blue tone');
   assert.ok(gradeHtml.includes('class="hub-card grade-topbar"'), 'Grade must use consolidated .grade-topbar');
   assert.ok(!gradeHtml.includes('← HUB'), 'Grade must not duplicate a ← HUB link');
   assert.ok(gradeHtml.includes('id="exportIcsBtn" class="hub-button hub-button--primary'), 'Grade #exportIcsBtn must remain the primary workspace CTA');
   assert.ok(gradeHtml.includes('id="gradeRule60Strip"'), 'Grade must keep live 60% rule pill');
 
   const protoHtml = fs.readFileSync(path.join(ROOT, 'apps/protocolos/index.html'), 'utf8');
-  assert.ok(protoHtml.includes('class="hub-card proto-topbar"'), 'Protocolos must use compact .proto-topbar');
+  assert.ok(protoHtml.includes('<header class="hub-app-header">') && protoHtml.includes('data-icon-tone="amber"'), 'Protocolos must use shared .hub-app-header with canonical amber tone');
   assert.ok(!protoHtml.includes('← HUB'), 'Protocolos must not duplicate a ← HUB link');
-  const protoTopbarSlice = protoHtml.slice(protoHtml.indexOf('proto-topbar'), protoHtml.indexOf('</header>'));
-  assert.ok(!protoTopbarSlice.includes('hub-button--primary'), 'Protocolos topbar utilities must stay neutral/ghost (One Primary Green CTA rule)');
+  const protoHeaderSlice = protoHtml.slice(protoHtml.indexOf('<header class="hub-app-header">'), protoHtml.indexOf('</header>'));
+  assert.ok(!protoHeaderSlice.includes('hub-button--primary'), 'Protocolos header utilities must stay neutral/ghost (One Primary Green CTA rule)');
 
   const calHtml = fs.readFileSync(path.join(ROOT, 'apps/calendario/index.html'), 'utf8');
+  assert.ok(calHtml.includes('<header class="hub-app-header">') && calHtml.includes('data-icon-tone="coral"'), 'Calendário must use shared .hub-app-header with canonical coral tone');
+  assert.ok(calHtml.includes('id="headerTodayBtn"') && calHtml.includes('id="downloadIcsBtn"'), 'Calendário header must include Hoje and Exportar .ics actions');
   assert.ok(!calHtml.includes('<header class="topbar">'), 'Calendário must remove redundant hidden .topbar');
   assert.ok(!calHtml.includes('← HUB'), 'Calendário must not duplicate a ← HUB link');
   assert.ok(!calHtml.includes('class="year-summary-head"'), 'Calendário #yearView must not repeat title/filler above year grid');
@@ -744,8 +754,12 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   const tccHtml = fs.readFileSync(path.join(ROOT, 'apps/tccs/index.html'), 'utf8');
   const tccCss = fs.readFileSync(path.join(ROOT, 'apps/tccs/app.css'), 'utf8');
   assert.ok(!tccHtml.includes('<header class="hero">'), 'TCCs must remove tall .hero banner');
-  assert.ok(tccHtml.includes('class="tcc-topbar"'), 'TCCs must use compact .tcc-topbar inside .search-panel');
+  assert.ok(tccHtml.includes('<header class="hub-app-header">') && tccHtml.includes('data-icon-tone="sky"'), 'TCCs must use shared .hub-app-header with canonical sky tone');
   assert.ok(!tccCss.includes('.actions .primary-link {\n  font-weight: 700;\n  background: var(--accent-fill)'), 'TCC card PDF links must not compete with #searchButton green CTA');
+
+  const assistHtml = fs.readFileSync(path.join(ROOT, 'apps/assistente/index.html'), 'utf8');
+  const assistCss = fs.readFileSync(path.join(ROOT, 'apps/assistente/app.css'), 'utf8');
+  assert.ok(assistHtml.includes('data-icon-tone="emerald"') && assistCss.includes('--app-header-h'), 'Assistente topbar must align with shared .hub-app-header tokens');
 
   const sbJs = fs.readFileSync(path.join(ROOT, 'sidebar/sidebar.js'), 'utf8');
   assert.ok(sbJs.includes('id="favoritesMenuToggle" class="sidebar-menu-toggle" type="button" aria-expanded="false"'), 'Sidebar Favoritos must start collapsed when empty');

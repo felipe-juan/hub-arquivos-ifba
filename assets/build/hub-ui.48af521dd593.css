@@ -229,6 +229,79 @@ body {
   flex-wrap: wrap;
 }
 
+/* Canonical compact app header (single anatomy for every sub-app) */
+.hub-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  min-height: var(--app-header-h, 56px);
+  margin: 0;
+  padding: 6px 2px 10px;
+  border-bottom: 1px solid var(--ifba-border);
+}
+
+.hub-app-header-main {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-app-header-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tone-fg, var(--ifba-primary)) 32%, var(--ifba-border));
+  border-radius: var(--radius-md);
+  background: var(--tone-bg, var(--ifba-surface-2));
+  color: var(--tone-fg, var(--ifba-primary));
+}
+
+.hub-app-header-text {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.hub-app-header-title {
+  margin: 0;
+  color: var(--ifba-ink);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hub-app-header-sub {
+  margin: 0;
+  color: var(--ifba-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hub-app-header-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hub-app-header-actions[hidden],
+.hub-app-header-actions [hidden] {
+  display: none;
+}
+
 /* Shared button system */
 .hub-button,
 :where(.primary-button, .secondary-button, .reset-preferences, .campus-portal, .report-issue-button) {
@@ -825,6 +898,27 @@ body {
 }
 
 @media (max-width: 768px) {
+  .hub-app-header {
+    padding-bottom: 8px;
+  }
+  .hub-app-header-main {
+    flex-basis: 100%;
+  }
+  .hub-app-header-sub {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .hub-app-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .hub-app-header-actions > .hub-button,
+  .hub-app-header-actions > a,
+  .hub-app-header-actions > button {
+    min-height: 40px;
+  }
   .hub-page-header {
     padding: 12px 13px;
   }

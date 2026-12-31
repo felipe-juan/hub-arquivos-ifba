@@ -21,3 +21,20 @@
 - **Subpath GitHub Pages:** Todas as rotas, manifests, ícones e Service Worker devem funcionar sob `/hub-arquivos-ifba/`.
 - **Orçamento Brotli:** Mantenha o bundle crítico da Home confortavelmente abaixo de `72,000 B` (`scripts/check_performance_budget.py`). Recursos pesados (`assets/pixel-mode.css`, `js/offline-runner.js`, `js/home-tools.js`, `apps/protocolos/generator.js`, `pdf-lib`, parser SUAP, QR Code) devem permanecer estritamente sob demanda.
 - **Limpeza:** Remova `scripts/__pycache__` antes de commitar.
+
+---
+
+## Padrão Obrigatório de Cabeçalho dos Sub-Apps (`.hub-app-header`)
+
+> **TODO sub-app do HUB DEVE usar exatamente o componente compartilhado `.hub-app-header` definido em `css/hub-ui.css` (`--app-header-h: 56px` em `css/hub-tokens.css`), auditado automaticamente por `scripts/validate_site.py` e `scripts/audit_consistency.py`:**
+>
+> 1. **Anatomia única (sem overrides por app):**
+>    - **Slot esquerdo (`.hub-app-header-main`):** badge de ícone canônico (`.hub-app-header-icon` com `data-icon-tone` e SVG iguais aos de `sidebar/hub-registry.json`), título visível (`<h1 class="hub-app-header-title">`; em painéis embutidos na Home como `#media-final`, usar `<h2>` para preservar `<h1>` único) e **exatamente 1 linha** de subtítulo/metadados concisos (`<p class="hub-app-header-sub">`).
+>    - **Slot direito (`.hub-app-header-actions`):** no máximo **2 a 3 ações/pílulas compactas** centralizadas verticalmente no desktop e com área de toque `>= 40px` no mobile, respeitando o teto de **no máximo 1 CTA verde primário** (`.hub-button--primary`).
+> 2. **Proibições explícitas:**
+>    - Nunca repetir eyebrow institucional (`IFBA · Campus Vitória da Conquista...`, já presente na sidebar e na barra mobile).
+>    - Nunca adicionar botões redundantes `← HUB` / `Voltar ao HUB`.
+>    - Nunca deixar um sub-app sem cabeçalho/título visível (`<h1>`).
+>    - Nunca sobrescrever padding, tamanho de título ou borda de `.hub-app-header` em `apps/*/app.css`.
+> 3. **Regra do Assistente (`apps/assistente/`):**
+>    - Mantém a topbar conversacional `.assistant-header` funcional para o chat, mas obrigatoriamente alinhada aos mesmos tokens de `.hub-app-header` (`--app-header-h`, badge `36×36` com `data-icon-tone="emerald"`, tipografia `1.08rem/800`, subtítulo `0.78rem` e borda inferior `1px solid var(--ifba-border)`).

@@ -62,7 +62,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.1-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=ab8060f4" />
   <link rel="icon" href="favicon.ico?v=d285f23d" sizes="any" />
@@ -89,9 +89,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="assets/build/hub-tokens.1d8c6d91c93c.css" />
-  <link rel="stylesheet" href="assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="assets/build/styles.42c0c2d77f40.css" />
+  <link rel="stylesheet" href="assets/build/hub-tokens.7194aeaf0bdd.css" />
+  <link rel="stylesheet" href="assets/build/hub-ui.48af521dd593.css" />
+  <link rel="stylesheet" href="assets/build/styles.7ac54159c193.css" />
   <link rel="stylesheet" href="sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body class="hub-home-page">
@@ -332,15 +332,21 @@
       <div class="calculator-panel media-final-app" id="media-final">
         <span id="calc-media" class="legacy-anchor" aria-hidden="true"></span>
         <span id="tabela-final" class="legacy-anchor" aria-hidden="true"></span>
-        <div class="section-heading inline">
-          <div>
-            <h2><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg> Média, Final, Faltas &amp; CAP</h2>
+        <header class="hub-app-header">
+          <div class="hub-app-header-main">
+            <span class="hub-app-header-icon" data-icon-tone="blue" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg></span>
+            <div class="hub-app-header-text">
+              <h2 class="hub-app-header-title">Média, Final e Faltas</h2>
+              <p class="hub-app-header-sub">Aprovação, CAP e margem real de encontros</p>
+            </div>
           </div>
-          <div class="hub-segmented" role="tablist" aria-label="Modo da calculadora acadêmica">
-            <button type="button" role="tab" id="calcTabMedia" class="active" aria-selected="true" aria-controls="calcPanelMedia" data-calc-tab="media">Média e Final</button>
-            <button type="button" role="tab" id="calcTabFaltas" aria-selected="false" aria-controls="calcPanelFaltas" data-calc-tab="faltas">Faltas (75%) &amp; CAP</button>
+          <div class="hub-app-header-actions">
+            <div class="hub-segmented" role="tablist" aria-label="Modo da calculadora acadêmica">
+              <button type="button" role="tab" id="calcTabMedia" class="active" aria-selected="true" aria-controls="calcPanelMedia" data-calc-tab="media">Média e Final</button>
+              <button type="button" role="tab" id="calcTabFaltas" aria-selected="false" aria-controls="calcPanelFaltas" data-calc-tab="faltas">Faltas (75%) &amp; CAP</button>
+            </div>
           </div>
-        </div>
+        </header>
         <div id="calcPanelMedia" class="media-final-grid" role="tabpanel" aria-labelledby="calcTabMedia">
           <article class="tool-card final-grade-card">
             <h3>Cálculo de média final</h3>
@@ -524,7 +530,7 @@
 
   <footer class="footer hub-inst-footer">
     <span><strong>IFBA · Campus Vitória da Conquista</strong> · Bacharelado em Sistemas de Informação</span>
-    <span>HUB SI · v0.9.0 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
+    <span>HUB SI · v0.9.1 · iniciativa estudantil independente · sempre confira a fonte oficial.</span>
     <nav class="hub-footer-nav" aria-label="Ferramentas do HUB SI">
       <a href="apps/assistente/">Assistente BSI</a>
       <a href="apps/grade/">Montador de Grade 2027.1</a>
@@ -539,8 +545,8 @@
 
   <script defer src="assets/build/data.05673fbcbb62.js"></script>
   <script defer src="assets/build/storage.788158b25090.js"></script>
-  <script defer src="assets/build/design-system.f17cc6c923ba.js"></script>
-  <script defer src="assets/build/app.e3113a3244fb.js"></script>
+  <script defer src="assets/build/design-system.7b653ad6d49d.js"></script>
+  <script defer src="assets/build/app.81b37825fae7.js"></script>
   <script defer src="sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="sidebar/sidebar.js?v=7cb356e9"></script>

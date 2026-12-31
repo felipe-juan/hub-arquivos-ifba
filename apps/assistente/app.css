@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   --assistant-window-height: 100dvh;
-  --assistant-header-h: 64px;
+  --assistant-header-h: var(--app-header-h, 56px);
   --assistant-composer-max: 860px;
   --assistant-content-max: 860px;
 }
@@ -55,13 +55,24 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
   min-height: var(--assistant-header-h);
   display: flex;
   align-items: center;
-  gap: .65rem;
-  padding: .55rem clamp(.7rem, 2vw, 1.2rem);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-2);
+  gap: 10px;
+  padding: 6px clamp(12px, 2vw, 20px);
+  border-bottom: 1px solid var(--ifba-border);
+  background: var(--ifba-bg);
   z-index: 10;
 }
-.assistant-header-avatar,
+.assistant-header-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tone-fg, var(--ifba-primary)) 32%, var(--ifba-border));
+  border-radius: var(--radius-md);
+  background: var(--tone-bg, var(--ifba-primary-soft));
+  color: var(--tone-fg, var(--ifba-primary));
+  box-shadow: none;
+}
 .assistant-avatar {
   width: 34px;
   height: 34px;
@@ -75,9 +86,9 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
   box-shadow: none;
   font-size: 1rem;
 }
-.header-copy { min-width: 0; flex: 1; display: grid; gap: .15rem; }
-.header-copy strong { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .94rem; }
-.connection-state { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .66rem; }
+.header-copy { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.header-copy strong { color: var(--ifba-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.connection-state { display: flex; align-items: center; gap: .35rem; color: var(--ifba-muted); font-size: 0.78rem; line-height: 1.35; }
 .connection-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
 .connection-state[data-state="online"] i { background: var(--green); }
 .connection-state[data-state="offline"] i { background: var(--red); }

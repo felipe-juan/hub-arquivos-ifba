@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.1-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -67,36 +67,40 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/barema-app.57335395ef92.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.7194aeaf0bdd.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.48af521dd593.css" />
+  <link rel="stylesheet" href="../build/barema-app.f0f2fcf07925.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
   <main class="page">
-    <header class="panel barema-topbar" aria-label="Controles do barema">
-      <div class="barema-topbar-main">
-        <h1 class="barema-title">
-          <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.8 8 21l4-2 4 2-1.5-7.2"/></svg>
-          <span>Barema (ACC)</span>
-        </h1>
-        <select id="versionSelect" class="barema-ctrl barema-ctrl--version" aria-label="Versão do barema"></select>
-        <div class="view-toggle barema-ctrl--mode" role="group" aria-label="Modo de visualização">
-          <button id="modeInteractiveBtn" class="active" type="button">Interativo</button>
-          <button id="modeSheetBtn" type="button">Planilha</button>
-        </div>
-        <div class="searchbox barema-ctrl--search">
-          <span class="icon" aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
-          <input id="searchInput" type="search" placeholder="Buscar atividade..." aria-label="Buscar atividade complementar" autocomplete="off" />
-          <button id="clearSearch" class="clear" type="button" aria-label="Limpar busca" title="Limpar busca">×</button>
+    <header class="hub-app-header">
+      <div class="hub-app-header-main">
+        <span class="hub-app-header-icon" data-icon-tone="gold" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.8 8 21l4-2 4 2-1.5-7.2"/></svg></span>
+        <div class="hub-app-header-text">
+          <h1 class="hub-app-header-title">Barema (ACC)</h1>
+          <p class="hub-app-header-sub">110h no PPC 2024 · 200h nas matrizes 2010–2017</p>
         </div>
       </div>
-      <div class="barema-topbar-actions">
-        <a id="xlsxLink" class="btn" href="#" download>Baixar XLSX</a>
-        <a class="btn" href="http://certificados.conquista.ifba.edu.br/" target="_blank" rel="noopener noreferrer">Certificados ↗</a>
-        <button id="copyLink" class="btn" type="button">Copiar link</button>
+      <div class="hub-app-header-actions">
+        <a id="xlsxLink" class="hub-button hub-button--ghost hub-button--sm" href="#" download>Baixar XLSX</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="http://certificados.conquista.ifba.edu.br/" target="_blank" rel="noopener noreferrer">Certificados ↗</a>
+        <button id="copyLink" class="hub-button hub-button--ghost hub-button--sm" type="button">Copiar link</button>
       </div>
     </header>
+
+    <section class="panel barema-toolbar" aria-label="Filtros do barema">
+      <select id="versionSelect" class="barema-ctrl barema-ctrl--version" aria-label="Versão do barema"></select>
+      <div class="view-toggle barema-ctrl--mode" role="group" aria-label="Modo de visualização">
+        <button id="modeInteractiveBtn" class="active" type="button">Interativo</button>
+        <button id="modeSheetBtn" type="button">Planilha</button>
+      </div>
+      <div class="searchbox barema-ctrl--search">
+        <span class="icon" aria-hidden="true"><svg class="hub-icon hub-icon--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+        <input id="searchInput" type="search" placeholder="Buscar atividade..." aria-label="Buscar atividade complementar" autocomplete="off" />
+        <button id="clearSearch" class="clear" type="button" aria-label="Limpar busca" title="Limpar busca">×</button>
+      </div>
+    </section>
 
     <section id="interactiveView" class="barema-workspace">
       <section class="barema-main" aria-label="Lista de atividades do barema">
@@ -614,7 +618,7 @@
     window.addEventListener("storage",e=>{if(e.key==="hubThemeMode")syncSharedTheme();if(e.key==="hubBsiProgressMetaV1")renderSummary();});
   </script>
   <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-  <script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
+  <script defer src="../../assets/build/design-system.7b653ad6d49d.js"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=7cb356e9"></script>

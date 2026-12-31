@@ -10,38 +10,6 @@
   gap: 10px;
 }
 
-.proto-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
-}
-
-.proto-topbar-title {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 1.02rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ifba-ink);
-}
-
-.proto-topbar-title svg {
-  color: var(--ifba-primary);
-  flex: none;
-}
-
-.proto-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
 .proto-workspace {
   display: grid;
   grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
@@ -462,6 +430,7 @@ button.acp-disc--apta:focus-visible {
   .skip-link,
   .site-sidebar,
   .mobile-topbar,
+  .hub-app-header,
   .proto-situations,
   .proto-nav-card,
   .proto-actions-row,
@@ -472,8 +441,7 @@ button.acp-disc--apta:focus-visible {
   .proto-workspace {
     display: block;
   }
-  body.proto-printing-req .proto-topbar,
-  body.proto-printing-req .hub-page-header,
+  body.proto-printing-req .hub-app-header,
   body.proto-printing-req .proto-workspace { display: none; }
   body.proto-printing-req .proto-print-sheet {
     display: block;
@@ -494,9 +462,6 @@ button.acp-disc--apta:focus-visible {
     width: min(100% - 14px, 1320px);
     padding-top: 8px;
   }
-  .proto-topbar { padding: 8px 10px; }
-  .proto-topbar-actions { width: 100%; }
-  .proto-topbar-actions .hub-button { flex: 1 1 auto; min-height: 40px; }
   .proto-situation-grid {
     grid-template-columns: minmax(0, 1fr);
   }

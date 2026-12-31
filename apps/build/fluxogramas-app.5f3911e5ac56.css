@@ -226,11 +226,45 @@ button { cursor: pointer; }
   border-color: var(--ifba-primary);
   background: var(--ifba-surface-3);
 }
+.flux-pill-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
 .flux-pill-text {
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.01em;
+}
+.flux-pill-hint {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+}
+.flux-pill-hint.is-ok { color: var(--ifba-primary); }
+.flux-chip-toggle {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--ifba-surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.flux-chip-toggle[hidden] { display: none; }
+.flux-chip-toggle:hover { border-color: var(--ifba-primary); background: var(--ifba-surface-3); }
+.flux-chip-toggle.is-active {
+  border-color: color-mix(in srgb, var(--ifba-primary) 55%, var(--line));
+  background: var(--ifba-primary-soft);
+  color: var(--ifba-primary);
 }
 .flux-pill-track {
   display: block;
@@ -249,7 +283,7 @@ button { cursor: pointer; }
   transition: width 0.2s ease;
 }
 
-.flux-menu-wrap { position: relative; }
+.flux-menu-wrap { position: relative; z-index: 40; }
 .flux-menu-trigger {
   height: 36px;
   min-height: 36px;
@@ -344,8 +378,6 @@ button { cursor: pointer; }
 .flux-pop-sep { height: 1px; background: var(--line); margin: 3px 0; }
 .flux-pop-cta { width: 100%; justify-content: center; margin: 2px 0; }
 
-.flux-copy-alt { min-height: 36px; padding: 0 10px; }
-.flux-copy-alt[hidden] { display: none; }
 
 /* ── Board & Anti-Clipping 8–10+ Semester Grid ────────────────── */
 .board-scroll-cue {
@@ -1011,7 +1043,7 @@ html[data-theme="light"] .pdf-frame { background: var(--ifba-bg-subtle); }
     width: 100%;
   }
   .flux-ctrl, .inline-search, .view-toggle,
-  .flux-progress-pill, .flux-menu-trigger, .flux-copy-alt {
+  .flux-progress-pill, .flux-menu-trigger {
     min-height: 40px;
     height: 40px;
   }
@@ -1019,10 +1051,13 @@ html[data-theme="light"] .pdf-frame { background: var(--ifba-bg-subtle); }
   .flux-ctrl--kind, .flux-ctrl--search, .flux-ctrl--view { grid-column: 1 / -1; }
   .inline-search { max-width: none; width: 100%; }
   .view-toggle { width: 100%; }
-  .flux-topbar-right { width: 100%; justify-content: space-between; }
-  .flux-bsi-tools { width: 100%; justify-content: space-between; }
-  .flux-progress-pill { flex: 1 1 auto; }
-  .flux-copy-alt { width: 100%; }
+  .flux-topbar-right { width: 100%; }
+  .flux-chip-toggle { width: 100%; min-height: 40px; height: 40px; justify-content: space-between; }
+  .flux-bsi-tools { width: 100%; flex-wrap: wrap; }
+  .flux-progress-pill { flex: 1 1 100%; }
+  .flux-bsi-tools > .hub-button, .flux-menu-wrap { flex: 1 1 auto; }
+  .flux-bsi-tools > .hub-button, .flux-menu-trigger { min-height: 40px; }
+  .flux-menu-trigger { width: 100%; justify-content: center; }
   .flux-popover { right: 0; width: min(280px, calc(100vw - 24px)); }
 
   .mobile-semester-nav {

@@ -106,6 +106,13 @@ def main() -> int:
         if rel in STRICT_ZERO_IMPORTANT_CSS and "!important" in clean:
             errors.append(f"{rel}: contém !important ({clean.count('!important')} ocorrência(s))")
 
+        if rel.startswith("apps/") and not rel.startswith("apps/doom/"):
+            for sel in re.findall(r"([^{}]+)\{", clean):
+                if re.search(r"\.hub-app-header(?:-main|-icon|-text|-title|-sub|-actions)?\b", sel) and not sel.strip().startswith("@"):
+                    # Allow @media print hiding of .hub-app-header only
+                    if ".proto-printing-req" not in sel and ".skip-link" not in sel:
+                        errors.append(f"{rel}: override proibido de '{sel.strip()}' fora de css/hub-ui.css")
+
     # Verify zero raw emojis inside sidebar shellMarkup()
     sidebar_js = (ROOT / "sidebar/sidebar.js").read_text(encoding="utf-8")
     m = re.search(r"function shellMarkup\(\)\s*\{(.*?)\n  \}", sidebar_js, re.S)

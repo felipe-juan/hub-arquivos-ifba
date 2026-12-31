@@ -39,7 +39,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.1-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -67,20 +67,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css" />
-  <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css" />
-  <link rel="stylesheet" href="../build/calendario-app.46156e9f1ff0.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.7194aeaf0bdd.css" />
+  <link rel="stylesheet" href="../../assets/build/hub-ui.48af521dd593.css" />
+  <link rel="stylesheet" href="../build/calendario-app.dbc9aa4edb5b.css" />
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
   <main class="app">
-    <header class="panel calendar-page-header">
-      <div class="calendar-page-heading">
-        <svg class="hub-icon hub-icon--md calendar-title-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-        <h1>Calendário Acadêmico 2027</h1>
+    <header class="hub-app-header">
+      <div class="hub-app-header-main">
+        <span class="hub-app-header-icon" data-icon-tone="coral" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+        <div class="hub-app-header-text">
+          <h1 class="hub-app-header-title">Calendário Acadêmico 2027</h1>
+          <p class="hub-app-header-sub">Datas letivas, matrícula, trancamento e feriados</p>
+        </div>
       </div>
-      <div class="calendar-page-actions">
-        <button class="primary-btn" id="downloadIcsBtn" type="button">Exportar .ics</button>
+      <div class="hub-app-header-actions">
+        <button class="hub-button hub-button--ghost hub-button--sm" id="headerTodayBtn" type="button" title="Ir para hoje no calendário">Hoje</button>
+        <button class="hub-button hub-button--primary hub-button--sm" id="downloadIcsBtn" type="button">Exportar .ics</button>
       </div>
     </header>
     <section class="panel calendar-overview-card" aria-live="polite">
@@ -1175,14 +1179,20 @@ function bindEvents(){
     todayMonthBtn.textContent = "Início 2027.1";
     todayMonthBtn.title = "Ir para o início do semestre 2027.1 (março/2027)";
   }
-  todayMonthBtn.addEventListener("click", () => {
+  const jumpToToday = (switchToMonth = false) => {
     const t = getToday();
     state.calendarDate = t.getFullYear() < 2027
       ? new Date(2027, 2, 1)
       : (t.getFullYear() > 2027 ? new Date(2027, 11, 1) : new Date(t.getFullYear(), t.getMonth(), 1));
+    if (switchToMonth) state.view = "calendar";
     safeSavePrefs();
     renderAll();
-  });
+    if (switchToMonth) {
+      document.getElementById("calendarView")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+  todayMonthBtn.addEventListener("click", () => jumpToToday(false));
+  document.getElementById("headerTodayBtn")?.addEventListener("click", () => jumpToToday(true));
   document.getElementById("downloadIcsBtn").addEventListener("click", exportICS);
 }
 
@@ -1231,7 +1241,7 @@ try {
 
 </script>
 <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-<script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
+<script defer src="../../assets/build/design-system.7b653ad6d49d.js"></script>
 <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
   <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
   <script defer src="../../sidebar/sidebar.js?v=7cb356e9"></script>

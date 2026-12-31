@@ -275,6 +275,13 @@ html.hub-pixel-mode .hub-px-flash {
   animation: hubPxFlash 0.18s steps(2) 1;
 }
 
+html.hub-pixel-mode .hub-app-header,
+html.hub-pixel-mode .assistant-header {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--ifba-border-strong);
+}
+
+html.hub-pixel-mode .hub-app-header-icon,
 html.hub-pixel-mode .brand-mark,
 html.hub-pixel-mode .hub-inst-mark,
 html.hub-pixel-mode .nav-icon,

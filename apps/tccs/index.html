@@ -41,7 +41,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="0.9.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="0.9.1-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -68,25 +68,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-  <link rel="stylesheet" href="../../assets/build/hub-tokens.1d8c6d91c93c.css">
-  <link rel="stylesheet" href="../../assets/build/hub-ui.a61c4f37a242.css">
+  <link rel="stylesheet" href="../../assets/build/hub-tokens.7194aeaf0bdd.css">
+  <link rel="stylesheet" href="../../assets/build/hub-ui.48af521dd593.css">
   <link rel="stylesheet" href="app.css?v=2.0.51">
   <link rel="stylesheet" href="../../sidebar/sidebar.css?v=0919b7e1" />
 </head>
 <body>
   <main class="tcc-app">
-    <section class="search-panel" aria-labelledby="tccPageTitle">
-      <header class="tcc-topbar">
-        <h1 id="tccPageTitle">
-          <svg class="hub-icon hub-icon--md" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/></svg>
-          <span>TCCs de BSI</span>
-        </h1>
-        <div class="tcc-topbar-right">
-          <span class="status" id="status" data-state="idle">Pronto</span>
-          <a id="officialSearch" class="tcc-util-link" href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">RI-IFBA ↗</a>
-          <a class="tcc-util-link" href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum ↗</a>
+    <header class="hub-app-header">
+      <div class="hub-app-header-main">
+        <span class="hub-app-header-icon" data-icon-tone="sky" aria-hidden="true"><svg class="hub-icon hub-icon--md" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22ZM8 7h8M8 11h6"/></svg></span>
+        <div class="hub-app-header-text">
+          <h1 class="hub-app-header-title" id="tccPageTitle">TCCs BSI</h1>
+          <p class="hub-app-header-sub">Trabalhos defendidos no BSI e busca no RI-IFBA</p>
         </div>
-      </header>
+      </div>
+      <div class="hub-app-header-actions">
+        <span class="status" id="status" data-state="idle">Pronto</span>
+        <a id="officialSearch" class="hub-button hub-button--ghost hub-button--sm" href="https://repositorio.ifba.edu.br/jspui/handle/120/114" target="_blank" rel="noopener noreferrer">RI-IFBA ↗</a>
+        <a class="hub-button hub-button--ghost hub-button--sm" href="https://biblioteca.ifba.edu.br/biblioteca/index.php" target="_blank" rel="noopener noreferrer">Pergamum ↗</a>
+      </div>
+    </header>
+    <section class="search-panel" aria-labelledby="tccPageTitle">
       <form id="searchForm" class="filters">
         <label class="wide"><span>Tema ou palavra-chave</span><input id="query" name="q" type="search" autocomplete="off" placeholder="ex.: inteligência artificial, redes, acessibilidade"></label>
         <label><span>Orientador</span><input id="advisor" name="advisor" type="search" autocomplete="off" placeholder="ex.: Pablo Matos"></label>
@@ -116,7 +119,7 @@
   </main>
 
   <script defer src="../../assets/build/data.05673fbcbb62.js"></script>
-  <script defer src="../../assets/build/design-system.f17cc6c923ba.js"></script>
+  <script defer src="../../assets/build/design-system.7b653ad6d49d.js"></script>
   <script defer src="../assistente/config.js?v=2.0.51"></script>
   <script defer src="app.js?v=2.0.51"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
