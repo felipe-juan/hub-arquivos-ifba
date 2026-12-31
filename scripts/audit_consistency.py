@@ -125,6 +125,28 @@ def main() -> int:
     if m and EMOJI_RE.search(m.group(1)):
         errors.append("sidebar/sidebar.js: shellMarkup() ainda contém emoji em vez de ícone SVG")
 
+    # Verify platform-based icon/accent consistency in sidebar/hub-registry.json
+    import json
+    reg_path = ROOT / "sidebar/hub-registry.json"
+    if reg_path.is_file():
+        reg_data = json.loads(reg_path.read_text(encoding="utf-8"))
+        for bucket in ("apps", "links", "externalLinks"):
+            for item in reg_data.get(bucket, []):
+                iid = str(item.get("id") or "")
+                url = str(item.get("url") or "").lower()
+                label = str(item.get("label") or "").lower()
+                icon = str(item.get("icon") or "")
+                accent = str(item.get("accent") or "")
+                if "instagram.com" in url or label.startswith("instagram "):
+                    if icon != "instagram" or accent != "violet":
+                        errors.append(f"hub-registry.json ({iid}): link Instagram deve usar icon='instagram' e accent='violet' (encontrado: {icon}/{accent})")
+                if "wa.me/" in url or "chat.whatsapp.com" in url or label.startswith("whatsapp "):
+                    if icon != "phone" or accent != "emerald":
+                        errors.append(f"hub-registry.json ({iid}): link WhatsApp deve usar icon='phone' e accent='emerald' (encontrado: {icon}/{accent})")
+                if url.startswith("mailto:"):
+                    if icon != "mail":
+                        errors.append(f"hub-registry.json ({iid}): link mailto: deve usar icon='mail' (encontrado: {icon})")
+
     if errors:
         print(f"Auditoria de consistência falhou com {len(errors)} problema(s):", file=sys.stderr)
         for err in errors:

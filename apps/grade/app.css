@@ -10,11 +10,13 @@
   gap: 10px;
 }
 
-/* Unified compact workspace-first topbar */
+/* Unified compact workspace-first topbar (concentric R_outer = R_inner + padding) */
 .grade-topbar {
   display: grid;
   gap: 8px;
-  padding: 9px 12px;
+  padding: var(--pad-toolbar, 8px);
+  border-radius: var(--radius-toolbar, 14px);
+  overflow: visible;
 }
 
 .grade-topbar-row {

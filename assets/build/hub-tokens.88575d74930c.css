@@ -110,13 +110,20 @@
   --sb-brand-bg: #12221a;
   --sb-brand-border: #2b4437;
 
-  /* Restrained concentric radius scale */
+  /* Mathematical concentric radius scale (R_outer = R_inner + padding) */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-pill: 999px;
   --radius: var(--radius-md);
+  --radius-ctrl: var(--radius-sm);
+  --pad-toolbar: 8px;
+  --radius-toolbar: calc(var(--radius-ctrl) + var(--pad-toolbar));
+  --pad-segmented: 3px;
+  --radius-segmented-item: 5px;
+  --radius-segmented: calc(var(--radius-segmented-item) + var(--pad-segmented));
+  --radius-card: calc(var(--radius-md) + 6px);
 
   /* Spacing scale */
   --space-1: 4px;

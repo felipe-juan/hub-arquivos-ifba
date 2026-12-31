@@ -867,6 +867,17 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
     assert.ok(homeHtml.includes(label), `Footer nav must use canonical hub-registry label ${label}`);
   }
   assert.ok(appJsSrc.includes('small-action resource-card-cta'), 'Home resource/link cards must use calm .resource-card-cta styling');
+
+  // v1.0.2 Visual micro-consistency: concentric radius tokens, uniform select caret, Instagram GruPy-VCA icon/accent
+  const tokensCss = fs.readFileSync(path.join(ROOT, 'css/hub-tokens.css'), 'utf8');
+  for (const tok of ['--radius-ctrl:', '--pad-toolbar:', '--radius-toolbar: calc(', '--radius-segmented: calc(']) {
+    assert.ok(tokensCss.includes(tok), `css/hub-tokens.css must define concentric radius token ${tok}`);
+  }
+  assert.ok(uiCss.includes(':where(select)') && uiCss.includes('appearance: none'), 'css/hub-ui.css must standardize custom <select> chevron');
+  const regJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'sidebar/hub-registry.json'), 'utf8'));
+  const grupy = (regJson.links || []).find(l => l.id === 'link-instagram-grupy');
+  assert.equal(grupy?.icon, 'instagram', 'Instagram GruPy-VCA must use canonical instagram icon');
+  assert.equal(grupy?.accent, 'violet', 'Instagram GruPy-VCA must use canonical violet accent');
 }
 
 // 13. Canonical VERSION SSOT synchronization

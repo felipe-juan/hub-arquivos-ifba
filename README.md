@@ -9,9 +9,11 @@ O projeto é uma iniciativa estudantil independente e complementar. Para decisõ
 
 ## Versão atual
 
-**v1.0.1** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
+**v1.0.2** *(fonte canônica única em [`VERSION`](VERSION), propagada automaticamente no build e validada em CI)*
 
-Principais entregas acumuladas até a **v1.0.1**:
+Principais entregas acumuladas até a **v1.0.2**:
+
+- **Auditoria de micro-consistência visual (`v1.0.2`):** correção do ícone e destaque de **Instagram GruPy-VCA** (`instagram` + `violet`) e agrupamento coeso dos links irmãos de Instagram e Linktree em `sidebar/hub-registry.json` com trava automática por plataforma em `scripts/audit_consistency.py`; sistema matemático de **raios concêntricos** (`R_outer = R_inner + padding` via `--radius-toolbar`, `--radius-segmented`, `--radius-ctrl`, `--radius-card` em `css/hub-tokens.css`, zerando para `0px` no `Modo Pixel`) aplicado em toolbars, cards de filtro (como `Calendário 2027`), controles segmentados, popovers, toasts e sidebar; eliminação de corte de anéis `:focus-visible` (`overflow: visible` em `.hub-toolbar`); alinhamento uniforme de altura (`36px`) e chevron customizado consistente em todos os `<select>` do HUB; e documentação das regras de concentricidade e ícones de plataforma em `AGENTS.md`.
 
 - **Polimento visual & consistência da Home (`v1.0.1`):** espaçamento vertical equilibrado (`28px`) entre `Mostrar mais` / `Mostrar menos` (e a última grade) e a linha divisória do rodapé; toast de atualização compacto ajustado ao conteúdo (`width: fit-content`, ícone de status e botão acessível `×` para fechar); rótulos do rodapé sincronizados 1-para-1 com `sidebar/hub-registry.json` (`Assistente`, `Montador de Grade`, `Protocolos`, `Calendário 2027`, `Barema (ACC)`, `Fluxogramas`, `TCCs BSI`, `Média e Final`); e suavização dos botões repetidos `Abrir` nos cards de links/recursos da Home para superfície neutra com borda/hover de destaque e indicador `↗` em links externos (`>= 40px` no mobile).
 

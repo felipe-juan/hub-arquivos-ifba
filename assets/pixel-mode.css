@@ -19,6 +19,11 @@ html.hub-pixel-mode {
   --radius-lg: 0px;
   --radius-pill: 0px;
   --radius: 0px;
+  --radius-ctrl: 0px;
+  --radius-toolbar: 0px;
+  --radius-segmented-item: 0px;
+  --radius-segmented: 0px;
+  --radius-card: 0px;
   --px-shadow: #050806;
   --px-rim: #3b4f44;
   --px-glow: rgba(46, 160, 102, 0.28);

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "version": "2.0.51",
-  "hubVersion": "1.0.1",
+  "hubVersion": "1.0.2",
   "sourceOfTruth": true,
   "generatedBy": "hub-assistente-v2.0.51",
   "apps": [
@@ -927,8 +927,8 @@
       "badge": "Rede social",
       "category": "Rede social",
       "group": "Comunidade",
-      "icon": "code",
-      "accent": "sky",
+      "icon": "instagram",
+      "accent": "violet",
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
@@ -952,45 +952,7 @@
         "eventos",
         "estudantes"
       ],
-      "emoji": "🐍"
-    },
-    {
-      "id": "link-coletivo-lovelace",
-      "label": "Coletivo Lovelace",
-      "shortLabel": "Coletivo Lovelace",
-      "title": "Coletivo Lovelace",
-      "subtitle": "Linktree",
-      "description": "Links e ações do Coletivo Lovelace voltado às mulheres na computação.",
-      "url": "https://linktr.ee/coletivo.lovelace",
-      "kind": "external",
-      "openMode": "new-tab",
-      "badge": "Linktree",
-      "category": "Linktree",
-      "group": "Comunidade",
-      "icon": "link",
-      "accent": "violet",
-      "showInSidebar": true,
-      "showInLinks": true,
-      "showInFerramentas": false,
-      "order": 13,
-      "keywords": [
-        "Coletivo Lovelace",
-        "lovelace",
-        "mulheres na computação",
-        "comunidade",
-        "linktree",
-        "estudantes"
-      ],
-      "aliases": [],
-      "tags": [
-        "Coletivo Lovelace",
-        "lovelace",
-        "mulheres na computação",
-        "comunidade",
-        "linktree",
-        "estudantes"
-      ],
-      "emoji": "💻"
+      "emoji": "📸"
     },
     {
       "id": "link-instagram-enac",
@@ -1010,7 +972,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 14,
+      "order": 13,
       "keywords": [
         "instagram",
         "ENAC",
@@ -1044,7 +1006,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 15,
+      "order": 14,
       "keywords": [
         "CAENS",
         "estágio",
@@ -1080,7 +1042,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 16,
+      "order": 15,
       "keywords": [
         "CAPNE",
         "whatsapp",
@@ -1116,7 +1078,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 17,
+      "order": 16,
       "keywords": [
         "CAENS",
         "whatsapp",
@@ -1150,7 +1112,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 18,
+      "order": 17,
       "keywords": [
         "CORES",
         "whatsapp",
@@ -1182,7 +1144,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 19,
+      "order": 18,
       "keywords": [
         "serviços sociais",
         "assistência estudantil",
@@ -1218,7 +1180,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 20,
+      "order": 19,
       "keywords": [
         "DASI",
         "diretório acadêmico",
@@ -1254,7 +1216,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 21,
+      "order": 20,
       "keywords": [
         "BTECH",
         "empresa júnior",
@@ -1290,7 +1252,7 @@
       "showInSidebar": true,
       "showInLinks": true,
       "showInFerramentas": false,
-      "order": 22,
+      "order": 21,
       "keywords": [
         "SINISTRA",
         "atlética",
@@ -1307,6 +1269,44 @@
         "instagram"
       ],
       "emoji": "🌳"
+    },
+    {
+      "id": "link-coletivo-lovelace",
+      "label": "Coletivo Lovelace",
+      "shortLabel": "Coletivo Lovelace",
+      "title": "Coletivo Lovelace",
+      "subtitle": "Linktree",
+      "description": "Links e ações do Coletivo Lovelace voltado às mulheres na computação.",
+      "url": "https://linktr.ee/coletivo.lovelace",
+      "kind": "external",
+      "openMode": "new-tab",
+      "badge": "Linktree",
+      "category": "Linktree",
+      "group": "Comunidade",
+      "icon": "link",
+      "accent": "violet",
+      "showInSidebar": true,
+      "showInLinks": true,
+      "showInFerramentas": false,
+      "order": 22,
+      "keywords": [
+        "Coletivo Lovelace",
+        "lovelace",
+        "mulheres na computação",
+        "comunidade",
+        "linktree",
+        "estudantes"
+      ],
+      "aliases": [],
+      "tags": [
+        "Coletivo Lovelace",
+        "lovelace",
+        "mulheres na computação",
+        "comunidade",
+        "linktree",
+        "estudantes"
+      ],
+      "emoji": "💻"
     },
     {
       "id": "link-ensalamento-professores",
