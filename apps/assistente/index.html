@@ -41,7 +41,7 @@
   </script>
   <!-- HUB_PARTIAL:HEAD_ICONS_THEME -->
   <meta name="theme-color" content="#0C0F0D" />
-  <meta name="hub-sync" content="1.1.0-6a7de032" data-sync-date="25/12" />
+  <meta name="hub-sync" content="1.2.0-6a7de032" data-sync-date="25/12" />
   <link rel="manifest" href="../../manifest.webmanifest?v=b4dffd28" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=ab8060f4" />
   <link rel="icon" href="../../favicon.ico?v=d285f23d" sizes="any" />
@@ -86,17 +86,10 @@
           <button class="assistant-icon-button" id="homeViewButton" data-assistant-home type="button" aria-label="Início do Assistente" title="Início do Assistente (Alt+H)" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10.5V20h13v-9.5"></path><path d="M9.5 20v-6h5v6"></path></svg>
           </button>
-          <button class="assistant-icon-button history-drawer-trigger" id="historyDrawerButton" data-assistant-history type="button" aria-label="Conversas salvas" title="Conversas salvas" aria-expanded="false" aria-controls="conversationHistoryDrawer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg>
-            <span class="history-count-badge" id="historyCountBadge" hidden>0</span>
-          </button>
-          <button class="assistant-icon-button" id="newConversationButton" data-assistant-new type="button" aria-label="Nova conversa" title="Nova conversa">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-          </button>
           <button class="assistant-icon-button anonymous-mode-toggle" id="anonymousModeToggle" type="button" aria-label="Ativar modo anônimo neste dispositivo" title="Modo anônimo" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5c1.8-2.6 4.4-4 8-4s6.2 1.4 8 4"></path><path d="M7.5 14.5a2.5 2.5 0 1 0 5 0"></path><path d="M11.5 14.5a2.5 2.5 0 1 0 5 0"></path><path d="M3.5 9.5 6 5h12l2.5 4.5"></path></svg>
           </button>
-          <button class="assistant-icon-button" id="clearConversation" type="button" aria-label="Limpar conversa" title="Limpar conversa">⌫</button>
+          <button class="assistant-icon-button" id="clearConversation" type="button" aria-label="Limpar conversa" title="Limpar conversa" disabled aria-disabled="true">⌫</button>
         </div>
       </header>
 
@@ -147,23 +140,6 @@
     </main>
   </div>
 
-  <div class="history-drawer-backdrop" id="conversationHistoryDrawer" hidden>
-    <aside class="history-drawer" id="conversationHistoryPanel" role="dialog" aria-modal="true" aria-labelledby="conversationHistoryTitle">
-      <header class="history-drawer-header">
-        <div>
-          <strong id="conversationHistoryTitle">Conversas</strong>
-          <small>Salvas localmente neste dispositivo.</small>
-        </div>
-        <button type="button" class="history-drawer-close" id="closeHistoryDrawer" aria-label="Fechar histórico de conversas">×</button>
-      </header>
-      <label class="conversation-history-search" for="conversationHistorySearch">
-        <span class="sr-only">Pesquisar em todas as conversas</span>
-        <input id="conversationHistorySearch" type="search" inputmode="search" autocomplete="off" placeholder="Pesquisar conversas" aria-label="Pesquisar em todas as conversas">
-      </label>
-      <div class="saved-list conversation-history-list" id="conversationHistoryList"></div>
-    </aside>
-  </div>
-
   <div id="actionToast" class="action-toast" role="status" aria-live="polite" hidden></div>
 
   <div class="assistant-dialog-backdrop" id="assistantDialog" hidden>
@@ -184,12 +160,12 @@
 
   <script defer src="../../assets/build/storage.95c146ad6539.js"></script>
   <script defer src="../../assets/build/data.2e5b8613fbb8.js"></script>
-  <script defer src="../../assets/build/design-system.56ce8b720fb1.js"></script>
+  <script defer src="../../assets/build/design-system.4d35b1ca8bf3.js"></script>
   <script defer src="config.js?v=2.0.51"></script>
   <script defer src="assistant-core.js?v=77797fab"></script>
   <script defer src="app.js?v=2.0.51"></script>
   <script defer src="../../sidebar/hub-url-resolver.js?v=508c7c25"></script>
-  <script defer src="../../sidebar/hub-user-state.js?v=bb3a31a8"></script>
+  <script defer src="../../sidebar/hub-user-state.js?v=2aea1ee1"></script>
   <script defer src="../../sidebar/sidebar.js?v=874ed1b6"></script>
   <script defer src="../../sidebar/hub-search.js?v=90b19934"></script>
   <script defer src="../../sidebar/hub-network.js?v=a47a5475"></script>

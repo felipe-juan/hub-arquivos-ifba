@@ -263,22 +263,11 @@ function cleanupTemp(dir){if(!dir)return;for(let attempt=0;attempt<8;attempt++){
         if(await cdp.eval("document.querySelectorAll('#messages .message-row').length")!==messageCountBeforeHome)throw new Error('Home alterou as mensagens da conversa');
       });
 
-      await checkpoint('histórico + rename + IndexedDB',async()=>{
+      await checkpoint('timeline única persistida em localStorage',async()=>{
         if(await cdp.eval("!document.querySelector('#welcome').hidden"))await cdp.eval("document.querySelector('#continueConversationCard')?.click()");
-        await cdp.eval("document.querySelector('#newConversationButton')?.click()");
-        await cdp.waitJs("!document.querySelector('#welcome').hidden&&document.querySelectorAll('#messages .message-row').length===0",5000);
-        await cdp.eval("document.querySelector('#historyDrawerButton')?.click()");
-        await cdp.waitJs("!document.querySelector('#conversationHistoryDrawer').hidden",4000);
-        await cdp.eval("(()=>{const input=document.querySelector('#conversationHistorySearch');input.value='calendário';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
-        await cdp.waitJs("document.querySelectorAll('#conversationHistoryList [data-conversation-id]').length>=1",4000);
-        await cdp.eval("document.querySelector('#conversationHistoryList [data-rename-conversation]')?.click()");
-        await cdp.waitJs("!document.querySelector('#assistantDialog').hidden&&!document.querySelector('#assistantDialogInput').hidden",3000);
-        await cdp.eval("(()=>{const input=document.querySelector('#assistantDialogInput');input.value='Calendário e sala do Leo';document.querySelector('#assistantDialogConfirm').click()})()");
-        await cdp.waitJs("/Calendário e sala do Leo/i.test(document.querySelector('#conversationHistoryList')?.textContent||'')",4000);
-        const stores=await cdp.eval("new Promise(resolve=>{const r=indexedDB.open('hubAssistantHistoryV1');r.onsuccess=()=>{resolve([...r.result.objectStoreNames]);r.result.close()};r.onerror=()=>resolve([])})");
-        if(!stores.includes('conversations')||!stores.includes('messages'))throw new Error(`persistência estruturada ausente: ${JSON.stringify(stores)}`);
-        await cdp.eval("document.querySelector('#conversationHistoryList [data-conversation-id]')?.click()");
-        await cdp.waitJs("document.querySelector('#welcome').hidden&&document.querySelectorAll('#messages .message-row').length>0",5000);
+        if(await cdp.eval("Boolean(document.querySelector('#newConversationButton')||document.querySelector('#historyDrawerButton')||document.querySelector('#conversationHistoryDrawer'))"))throw new Error('controles multi-conversa legados ainda presentes');
+        const saved=await cdp.eval("JSON.parse(localStorage.getItem('hubAssistantTimelineV1')||'null')");
+        if(!saved||saved.schemaVersion!==4||!Array.isArray(saved.conversation?.messages)||!saved.conversation.messages.length)throw new Error(`persistência de timeline única ausente: ${JSON.stringify(saved)}`);
       });
 
       await checkpoint('limpeza preserva favoritos e remove pin',async()=>{

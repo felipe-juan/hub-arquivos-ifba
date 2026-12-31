@@ -117,7 +117,7 @@ assert(runner.includes("GROUND_Y - 22"), "Obstáculo aéreo baixo do F-Runner pr
 assert(!homeTools.includes("Aprovado após a final</strong>${base}<span class=\"calc-detail\">PF: <strong>${formatGrade(pf)}</strong> · MF: <strong>${formatGrade(mf)}</strong></span>${rule}</div>`, mp)"), "Resultado pós-final não deve reutilizar cor de faixa da MP.");
 assert(hubSearch.includes("controller.abort('timeout')") && hubSearch.includes("if (event.defaultPrevented) return;"), "sidebar/hub-search.js precisa de timeout e respeito a event.defaultPrevented.");
 assert(sidebar.includes("renderLinks, rootUrl") && sidebar.includes(">Redefinir<"), "sidebar/sidebar.js deve exportar renderLinks e usar rótulo Redefinir sem truncamento.");
-assert(assistant.includes("stateStore.delete('main')"), "apps/assistente/app.js deve limpar chave legada 'main' ao persistir estado v3.");
+assert(assistant.includes("cleanupLegacyMultiThreadStorage()") && assistant.includes("indexedDB.deleteDatabase(LEGACY_DB_NAME)") && assistant.includes("localStorage.removeItem(LEGACY_STORAGE_KEY)"), "apps/assistente/app.js deve limpar chaves legadas multi-conversa ao migrar para timeline única.");
 
 // Regressões Home acima da dobra, busca e ícones recentes (v0.6.1)
 const homeHtml = fs.readFileSync("index.html", "utf8");

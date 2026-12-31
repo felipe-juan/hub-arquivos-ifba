@@ -5,7 +5,12 @@
   const FAVORITES_KEY = 'hubFavoritesV2';
   const LEGACY_FAVORITES = ['hubFavoritesV1', 'hubAssistantFavoritesV1'];
   const ASSISTANT_DB = 'hubAssistantHistoryV1';
-  const ASSISTANT_LOCAL_KEYS = ['hubAssistantStateV1', 'hubAssistantStateV1:draft', 'hubAssistantSettingsV1', 'hubAssistantPopularCacheV1'];
+  const ASSISTANT_TIMELINE_KEYS = ['hubAssistantTimelineV1', 'hubAssistantTimelineV1:draft'];
+  const ASSISTANT_LOCAL_KEYS = [
+    ...ASSISTANT_TIMELINE_KEYS,
+    'hubAssistantStateV1', 'hubAssistantStateV1:draft',
+    'hubAssistantSettingsV1', 'hubAssistantPopularCacheV1'
+  ];
   const INTERFACE_KEYS = [
     'hubSidebarCollapsed','hubSidebarWidth','hubSidebarAppsOpen','hubSidebarFavoritesOpen','hubSidebarLinksOpen',
     'hubThemeMode','hubPopularPeriodV1','hubPixelModeV1','hubPixelSfxV1',
@@ -137,6 +142,8 @@
     }
     if (all || selection.apps) {
       removeByPrefix(APP_KEY_PREFIXES);
+      for (const key of ASSISTANT_TIMELINE_KEYS) { try { localStorage.removeItem(key); } catch {} }
+      try { localStorage.removeItem('hubAssistantStateV1'); localStorage.removeItem('hubAssistantStateV1:draft'); } catch {}
       await deleteDatabasesByPrefix(['hub','barema','flux'], all || selection.assistant ? [] : [ASSISTANT_DB]);
     }
     if (all) {

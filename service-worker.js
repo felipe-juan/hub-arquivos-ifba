@@ -1,4 +1,4 @@
-const VERSION = "hub-ifba-v1.1.0-7adf46d5";
+const VERSION = "hub-ifba-v1.2.0-e7edf6c5";
 const STATIC_CACHE = `${VERSION}-static`;
 const METADATA_CACHE = `${VERSION}-metadata`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -15,9 +15,9 @@ const CORE = [
   "assets/build/hub-ui.2576aea6f9a0.css",
   "assets/build/styles.ae906c965e98.css",
   "assets/build/data.2e5b8613fbb8.js",
-  "assets/build/app.6c9da599f8a3.js",
+  "assets/build/app.81b0963691a6.js",
   "assets/build/storage.95c146ad6539.js",
-  "assets/build/design-system.56ce8b720fb1.js",
+  "assets/build/design-system.4d35b1ca8bf3.js",
   "assets/build/where-data.a73613f02048.js",
   "assets/build/home-tools.64d97779bf50.js",
   "assets/build/home-preview-modal.64cf6dbeee84.js",
@@ -104,7 +104,7 @@ const CORE = [
 const REQUIRED_CORE = new Set([
   "./", "./index.html", "./offline.html", "./document-viewer.html",
   "assets/build/hub-tokens.750bfd127811.css", "assets/build/hub-ui.2576aea6f9a0.css", "assets/build/styles.ae906c965e98.css",
-  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.6c9da599f8a3.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.56ce8b720fb1.js", "assets/build/where-data.a73613f02048.js",
+  "assets/build/data.2e5b8613fbb8.js", "assets/build/app.81b0963691a6.js", "assets/build/storage.95c146ad6539.js", "assets/build/design-system.4d35b1ca8bf3.js", "assets/build/where-data.a73613f02048.js",
 ]);
 
 async function installCoreResources() {

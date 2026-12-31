@@ -2,16 +2,15 @@
   'use strict';
 
   const CONFIG = window.HUB_ASSISTANT_CONFIG || {};
-  const FRONTEND_RELEASE = '2.0.51-ux-offline-history-v2';
-  const STORAGE_KEY = 'hubAssistantStateV1';
+  const FRONTEND_RELEASE = '2.0.51-single-timeline';
+  const STORAGE_KEY = 'hubAssistantTimelineV1';
+  const LEGACY_STORAGE_KEY = 'hubAssistantStateV1';
   const SETTINGS_KEY = 'hubAssistantSettingsV1';
   const FAVORITES_KEY = 'hubFavoritesV2';
   const POPULAR_CACHE_KEY = 'hubAssistantPopularCacheV1';
-  const DB_NAME = 'hubAssistantHistoryV1';
-  const DB_VERSION = 3;
-  const DB_STORE = 'state';
-  const DB_CONVERSATIONS = 'conversations';
-  const DB_MESSAGES = 'messages';
+  const LEGACY_DB_NAME = 'hubAssistantHistoryV1';
+  const TIMELINE_SCHEMA_VERSION = 4;
+  const MAX_TIMELINE_MESSAGES = Math.min(80, Math.max(20, Number(CONFIG.maxMessagesPerConversation || 80)));
   const $ = id => document.getElementById(id);
 
   const POPULAR_WINDOW_KEYS = ['24h', '7d', '30d'];
@@ -78,8 +77,6 @@
   const initialPopularItems = initialPopularWindows[initialPopularPeriod] || [];
   const state = {
     conversation: null,
-    conversations: [],
-    currentId: '',
     view: 'home',
     sending: false,
     activeRequest: null,
@@ -96,7 +93,6 @@
     popularStale: hasAnyPopularItems(initialPopularWindows),
     offlineCatalog: null,
     offlineAcademic: null,
-    historyQuery: '',
     dialogState: null,
     toastTimer: 0,
     renderLimit: 80,
@@ -106,17 +102,13 @@
     feedbackDraft: { reason: '', note: '' },
     connectionStatus: navigator.onLine === false ? 'offline' : 'checking',
     healthSerial: 0,
-    historyDrawerOpen: false,
     offline: navigator.onLine === false
   };
-  const historyStore = {
-    dbPromise: null,
-    queue: Promise.resolve(),
+  const timelineStore = {
     persistTimer: 0,
     pendingState: null,
     draftTimer: 0,
-    pendingDraft: '',
-    structuredReady: false
+    pendingDraft: ''
   };
   const composerGuard = {
     area: null,
@@ -129,316 +121,233 @@
     return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
-  function openHistoryDatabase() {
-    if (!('indexedDB' in globalThis)) return Promise.resolve(null);
-    if (historyStore.dbPromise) return historyStore.dbPromise;
-    historyStore.dbPromise = new Promise(resolve => {
-      let request;
-      let settled = false;
-      const finish = value => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (!value) historyStore.dbPromise = null;
-        resolve(value || null);
-      };
-      const timer = setTimeout(() => finish(null), 1800);
-      try { request = indexedDB.open(DB_NAME, DB_VERSION); } catch { finish(null); return; }
-      request.onupgradeneeded = () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(DB_STORE)) database.createObjectStore(DB_STORE);
-        if (!database.objectStoreNames.contains(DB_CONVERSATIONS)) database.createObjectStore(DB_CONVERSATIONS, { keyPath:'id' });
-        if (!database.objectStoreNames.contains(DB_MESSAGES)) {
-          const messages = database.createObjectStore(DB_MESSAGES, { keyPath:'id' });
-          messages.createIndex('conversationId', 'conversationId', { unique:false });
-        } else {
-          const messages = request.transaction.objectStore(DB_MESSAGES);
-          if (!messages.indexNames.contains('conversationId')) messages.createIndex('conversationId', 'conversationId', { unique:false });
-        }
-      };
-      request.onsuccess = () => {
-        const database = request.result;
-        database.onversionchange = () => { try { database.close(); } catch {} historyStore.dbPromise = null; };
-        finish(database);
-      };
-      request.onerror = () => finish(null);
-      request.onblocked = () => finish(null);
-    });
-    return historyStore.dbPromise;
-  }
-
-  async function databaseGet(key) {
-    const database = await openHistoryDatabase();
-    if (!database) return null;
-    return new Promise(resolve => {
-      try {
-        const transaction = database.transaction(DB_STORE, 'readonly');
-        const request = transaction.objectStore(DB_STORE).get(key);
-        request.onsuccess = () => resolve(request.result ?? null);
-        request.onerror = () => resolve(null);
-        transaction.onabort = () => resolve(null);
-      } catch { resolve(null); }
-    });
-  }
-
-  function enqueueDatabaseWrite(operation, fallback) {
-    historyStore.queue = historyStore.queue.then(async () => {
-      const database = await openHistoryDatabase();
-      if (!database) { fallback?.(); return; }
-      await new Promise((resolve, reject) => {
-        try {
-          const transaction = database.transaction(DB_STORE, 'readwrite');
-          operation(transaction.objectStore(DB_STORE));
-          transaction.oncomplete = resolve;
-          transaction.onerror = () => reject(transaction.error || new Error('Falha ao gravar no IndexedDB'));
-          transaction.onabort = () => reject(transaction.error || new Error('Gravação IndexedDB abortada'));
-        } catch (error) { reject(error); }
-      });
-    }).catch(() => fallback?.());
-    return historyStore.queue;
-  }
-
-  async function databaseGetAll(storeName) {
-    const database = await openHistoryDatabase();
-    if (!database || !database.objectStoreNames.contains(storeName)) return [];
-    return new Promise(resolve => {
-      try {
-        const transaction = database.transaction(storeName, 'readonly');
-        const request = transaction.objectStore(storeName).getAll();
-        request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
-        request.onerror = () => resolve([]);
-        transaction.onabort = () => resolve([]);
-      } catch { resolve([]); }
-    });
-  }
-
-  async function loadStructuredState() {
-    const database = await openHistoryDatabase();
-    if (!database || !database.objectStoreNames.contains(DB_CONVERSATIONS) || !database.objectStoreNames.contains(DB_MESSAGES)) return null;
-    const [meta, conversations, messages] = await Promise.all([
-      databaseGet('main-v3'), databaseGetAll(DB_CONVERSATIONS), databaseGetAll(DB_MESSAGES)
-    ]);
-    if (!conversations.length) return null;
-    const byConversation = new Map();
-    for (const message of messages) {
-      const id = String(message?.conversationId || '');
-      if (!id) continue;
-      if (!byConversation.has(id)) byConversation.set(id, []);
-      byConversation.get(id).push({ ...message });
-    }
-    for (const list of byConversation.values()) list.sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
-    historyStore.structuredReady = true;
-    return {
-      currentId:String(meta?.currentId || ''),
-      view:meta?.view === 'home' ? 'home' : 'conversation',
-      conversations:conversations.map(item => ({ ...item, messages:byConversation.get(String(item.id || '')) || [] }))
-    };
-  }
-
-  function readLocalStorageState() {
+  function readStorageJson(key) {
     try {
       if (window.HUB_STORAGE?.getJson) {
-        const val = window.HUB_STORAGE.getJson(STORAGE_KEY, null);
+        const val = window.HUB_STORAGE.getJson(key, null);
         return val && typeof val === 'object' ? val : null;
       }
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       const parsed = raw ? JSON.parse(raw) : null;
       return parsed && typeof parsed === 'object' ? parsed : null;
     } catch { return null; }
   }
 
-  function writeLocalStorageState(payload) {
+  function writeStorageJson(key, value) {
     try {
-      const compact = {
-        schemaVersion: 3,
-        currentId: String(payload?.currentId || ''),
-        view: payload?.view === 'home' ? 'home' : 'conversation',
-        conversations: (Array.isArray(payload?.conversations) ? payload.conversations : []).slice(0, MAX_CONVERSATIONS)
-      };
-      if (window.HUB_STORAGE?.setJson) window.HUB_STORAGE.setJson(STORAGE_KEY, compact);
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+      if (window.HUB_STORAGE?.setJson) window.HUB_STORAGE.setJson(key, value);
+      else localStorage.setItem(key, JSON.stringify(value));
     } catch {}
   }
 
-  function mergeConversationLists(...lists) {
-    const byId = new Map();
-    for (const list of lists) {
-      for (const raw of Array.isArray(list) ? list : []) {
-        if (!raw || typeof raw !== 'object') continue;
-        const item = normalizeConversation(raw);
-        const existing = byId.get(item.id);
-        if (!existing) {
-          byId.set(item.id, item);
-          continue;
-        }
-        if (item.updatedAt > existing.updatedAt || (item.updatedAt === existing.updatedAt && item.messages.length > existing.messages.length)) {
-          byId.set(item.id, item);
-        }
-      }
+  function readLegacyIndexedDbState() {
+    if (!('indexedDB' in globalThis)) return Promise.resolve(null);
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value || null);
+      };
+      const timer = setTimeout(() => finish(null), 1200);
+      let request;
+      try { request = indexedDB.open(LEGACY_DB_NAME); } catch { finish(null); return; }
+      request.onupgradeneeded = () => {
+        // Fresh DB (no legacy data existed): abort so we don't create an empty legacy database
+        try { request.transaction?.abort(); } catch {}
+      };
+      request.onerror = () => finish(null);
+      request.onblocked = () => finish(null);
+      request.onsuccess = () => {
+        const database = request.result;
+        const names = [...(database.objectStoreNames || [])];
+        if (!names.length) { try { database.close(); } catch {} finish(null); return; }
+        const readOne = (storeName, key) => new Promise(res => {
+          if (!names.includes(storeName)) return res(null);
+          try {
+            const tx = database.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).get(key);
+            req.onsuccess = () => res(req.result ?? null);
+            req.onerror = () => res(null);
+            tx.onabort = () => res(null);
+          } catch { res(null); }
+        });
+        const readAll = storeName => new Promise(res => {
+          if (!names.includes(storeName)) return res([]);
+          try {
+            const tx = database.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => res([]);
+            tx.onabort = () => res([]);
+          } catch { res([]); }
+        });
+        Promise.all([
+          readOne('state', 'main-v3'),
+          readOne('state', 'main'),
+          readOne('state', 'draft'),
+          readAll('conversations'),
+          readAll('messages')
+        ]).then(([metaV3, legacyMain, legacyDraft, conversations, messages]) => {
+          try { database.close(); } catch {}
+          const byConversation = new Map();
+          for (const msg of messages) {
+            const cid = String(msg?.conversationId || '');
+            if (!cid) continue;
+            if (!byConversation.has(cid)) byConversation.set(cid, []);
+            byConversation.get(cid).push({ ...msg });
+          }
+          for (const list of byConversation.values()) list.sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+          const structuredConversations = conversations.map(item => ({
+            ...item,
+            messages: byConversation.get(String(item.id || '')) || []
+          }));
+          finish({
+            view: metaV3?.view || legacyMain?.view || '',
+            draft: typeof legacyDraft === 'string' ? legacyDraft : '',
+            conversations: [
+              ...structuredConversations,
+              ...(Array.isArray(legacyMain?.conversations) ? legacyMain.conversations : []),
+              ...(legacyMain?.conversation ? [legacyMain.conversation] : [])
+            ]
+          });
+        }).catch(() => { try { database.close(); } catch {} finish(null); });
+      };
+    });
+  }
+
+  function cleanupLegacyMultiThreadStorage() {
+    try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch {}
+    try { localStorage.removeItem(`${LEGACY_STORAGE_KEY}:draft`); } catch {}
+    if ('indexedDB' in globalThis) {
+      try { indexedDB.deleteDatabase(LEGACY_DB_NAME); } catch {}
     }
-    return [...byId.values()];
+  }
+
+  function pickMostRecentNonEmptyConversation(candidates = []) {
+    const valid = candidates
+      .filter(item => item && typeof item === 'object')
+      .map(normalizeConversation)
+      .filter(item => item.messages.length > 0);
+    if (!valid.length) return null;
+    valid.sort((a, b) => {
+      const aLast = Number(a.messages.at(-1)?.createdAt || a.updatedAt || 0);
+      const bLast = Number(b.messages.at(-1)?.createdAt || b.updatedAt || 0);
+      const aTime = Math.max(Number(a.updatedAt || 0), aLast);
+      const bTime = Math.max(Number(b.updatedAt || 0), bLast);
+      if (bTime !== aTime) return bTime - aTime;
+      return b.messages.length - a.messages.length;
+    });
+    return valid[0];
+  }
+
+  function writeTimelineState(payload) {
+    const conv = normalizeConversation(payload?.conversation);
+    const compact = {
+      schemaVersion: TIMELINE_SCHEMA_VERSION,
+      view: payload?.view === 'conversation' && conv.messages.length > 0 ? 'conversation' : 'home',
+      conversation: {
+        ...conv,
+        messages: conv.messages.slice(-MAX_TIMELINE_MESSAGES)
+      }
+    };
+    writeStorageJson(STORAGE_KEY, compact);
+    return compact;
   }
 
   async function loadSavedState() {
-    const [structured, legacyDb] = await Promise.all([loadStructuredState(), databaseGet('main')]);
-    const localSnapshot = readLocalStorageState();
-    if (structured) {
-      const merged = localSnapshot?.schemaVersion >= 3
-        ? mergeConversationLists(structured.conversations, localSnapshot.conversations)
-        : structured.conversations;
+    const currentSnapshot = readStorageJson(STORAGE_KEY);
+    if (currentSnapshot && Number(currentSnapshot.schemaVersion || 0) >= TIMELINE_SCHEMA_VERSION && currentSnapshot.conversation) {
       return {
-        currentId: String(structured.currentId || localSnapshot?.currentId || ''),
-        view: structured.view || localSnapshot?.view || '',
-        conversations: merged
+        migrated: false,
+        view: currentSnapshot.view === 'conversation' ? 'conversation' : 'home',
+        conversation: normalizeConversation(currentSnapshot.conversation)
       };
     }
-    if (localSnapshot?.schemaVersion >= 3) {
-      return {
-        currentId: String(localSnapshot.currentId || ''),
-        view: localSnapshot.view || '',
-        conversations: mergeConversationLists(localSnapshot.conversations)
-      };
+
+    // One-time safe migration from legacy multi-thread localStorage / IndexedDB
+    const legacyLocal = readStorageJson(LEGACY_STORAGE_KEY);
+    const legacyDb = await readLegacyIndexedDbState();
+    const legacyCandidates = [
+      ...(Array.isArray(legacyLocal?.conversations) ? legacyLocal.conversations : []),
+      ...(legacyLocal?.conversation ? [legacyLocal.conversation] : []),
+      ...(Array.isArray(legacyDb?.conversations) ? legacyDb.conversations : [])
+    ];
+    const migratedConv = pickMostRecentNonEmptyConversation(legacyCandidates);
+    const hadLegacy = Boolean(legacyLocal || legacyDb);
+
+    if (legacyDb?.draft) {
+      try {
+        if (!localStorage.getItem(`${STORAGE_KEY}:draft`)) {
+          localStorage.setItem(`${STORAGE_KEY}:draft`, String(legacyDb.draft).slice(0, 3000));
+        }
+      } catch {}
+    } else {
+      try {
+        const legacyDraft = localStorage.getItem(`${LEGACY_STORAGE_KEY}:draft`);
+        if (legacyDraft && !localStorage.getItem(`${STORAGE_KEY}:draft`)) {
+          localStorage.setItem(`${STORAGE_KEY}:draft`, String(legacyDraft).slice(0, 3000));
+        }
+      } catch {}
     }
-    const primary = legacyDb || localSnapshot || {};
-    const merged = mergeConversationLists(
-      legacyDb?.conversations,
-      legacyDb?.conversation ? [legacyDb.conversation] : [],
-      localSnapshot?.conversations,
-      localSnapshot?.conversation ? [localSnapshot.conversation] : []
-    );
-    return {
-      currentId: String(primary?.currentId || primary?.conversation?.id || ''),
-      view: primary?.view || '',
-      conversations: merged
-    };
+
+    if (hadLegacy) {
+      const target = migratedConv || freshConversation();
+      const view = target.messages.length > 0
+        ? (legacyLocal?.view === 'home' || legacyDb?.view === 'home' ? 'home' : 'conversation')
+        : 'home';
+      writeTimelineState({ conversation: target, view });
+      cleanupLegacyMultiThreadStorage();
+      return { migrated: true, view, conversation: target };
+    }
+
+    return { migrated: false, view: 'home', conversation: freshConversation() };
   }
 
   async function loadDraft() {
-    const saved = await databaseGet('draft');
-    if (typeof saved === 'string') return saved;
     try { return localStorage.getItem(`${STORAGE_KEY}:draft`) || ''; } catch { return ''; }
   }
 
-  function conversationMetadata(conversation = {}) {
-    const { messages, ...metadata } = conversation;
-    return metadata;
-  }
-
-  function persistStructuredState(payload) {
-    historyStore.queue = historyStore.queue.then(async () => {
-      const database = await openHistoryDatabase();
-      if (!database) throw new Error('IndexedDB indisponível');
-      await new Promise((resolve, reject) => {
-        try {
-          const transaction = database.transaction([DB_STORE, DB_CONVERSATIONS, DB_MESSAGES], 'readwrite');
-          const stateStore = transaction.objectStore(DB_STORE);
-          const conversationStore = transaction.objectStore(DB_CONVERSATIONS);
-          const messageStore = transaction.objectStore(DB_MESSAGES);
-          stateStore.put({ currentId:String(payload.currentId || ''), view:payload.view === 'home' ? 'home' : 'conversation' }, 'main-v3');
-          try { stateStore.delete('main'); } catch {}
-          const conversations = Array.isArray(payload.conversations) ? payload.conversations : [];
-          const keepConversationIds = new Set(conversations.map(item => String(item.id || '')).filter(Boolean));
-          for (const conversation of conversations) conversationStore.put(conversationMetadata(conversation));
-          const staleConversationCursor = conversationStore.openCursor();
-          staleConversationCursor.onsuccess = event => {
-            const cursor = event.target.result;
-            if (!cursor) return;
-            if (!keepConversationIds.has(String(cursor.key || ''))) cursor.delete();
-            cursor.continue();
-          };
-          const staleMessageCursor = messageStore.openCursor();
-          staleMessageCursor.onsuccess = event => {
-            const cursor = event.target.result;
-            if (!cursor) return;
-            if (!keepConversationIds.has(String(cursor.value?.conversationId || ''))) cursor.delete();
-            cursor.continue();
-          };
-          for (const conversation of conversations) {
-            const keep = new Set((conversation.messages || []).map(message => String(message.id || '')));
-            let cursorRequest = null;
-            try { cursorRequest = messageStore.index('conversationId').openCursor(IDBKeyRange.only(conversation.id)); } catch {}
-            if (cursorRequest) cursorRequest.onsuccess = event => {
-              const cursor = event.target.result;
-              if (!cursor) return;
-              if (!keep.has(String(cursor.value?.id || ''))) cursor.delete();
-              cursor.continue();
-            };
-            for (const message of conversation.messages || []) messageStore.put({ ...message, conversationId:conversation.id });
-          }
-          transaction.oncomplete = () => { historyStore.structuredReady = true; resolve(); };
-          transaction.onerror = () => reject(transaction.error || new Error('Falha ao persistir histórico'));
-          transaction.onabort = () => reject(transaction.error || new Error('Persistência de histórico abortada'));
-        } catch (error) { reject(error); }
-      });
-    }).catch(() => {
-      writeLocalStorageState(payload);
-    });
-    return historyStore.queue;
-  }
-
   function persistSavedState(value, { immediate = false } = {}) {
-    writeLocalStorageState(value);
-    historyStore.pendingState = value;
-    clearTimeout(historyStore.persistTimer);
+    timelineStore.pendingState = value;
+    clearTimeout(timelineStore.persistTimer);
     const flush = () => {
-      const payload = historyStore.pendingState;
-      historyStore.pendingState = null;
-      if (!payload) return historyStore.queue;
-      return persistStructuredState(payload);
+      const payload = timelineStore.pendingState;
+      timelineStore.pendingState = null;
+      if (payload) writeTimelineState(payload);
+      return Promise.resolve();
     };
     if (immediate) return flush();
-    historyStore.persistTimer = setTimeout(flush, 120);
-    return historyStore.queue;
+    timelineStore.persistTimer = setTimeout(flush, 80);
+    return Promise.resolve();
   }
 
   function persistDraft(value, { immediate = false } = {}) {
-    historyStore.pendingDraft = String(value || '').slice(0, 3000);
-    clearTimeout(historyStore.draftTimer);
+    timelineStore.pendingDraft = String(value || '').slice(0, 3000);
+    clearTimeout(timelineStore.draftTimer);
     const flush = () => {
-      const payload = historyStore.pendingDraft;
-      return enqueueDatabaseWrite(store => store.put(payload, 'draft'), () => {
-        try { localStorage.setItem(`${STORAGE_KEY}:draft`, payload); } catch {}
-      });
+      try {
+        if (timelineStore.pendingDraft) localStorage.setItem(`${STORAGE_KEY}:draft`, timelineStore.pendingDraft);
+        else localStorage.removeItem(`${STORAGE_KEY}:draft`);
+      } catch {}
+      return Promise.resolve();
     };
     if (immediate) return flush();
-    historyStore.draftTimer = setTimeout(flush, 160);
-    return historyStore.queue;
-  }
-
-  async function deleteConversationPersistence(conversationId) {
-    const database = await openHistoryDatabase();
-    if (!database || !conversationId) return;
-    await new Promise(resolve => {
-      try {
-        const transaction = database.transaction([DB_CONVERSATIONS, DB_MESSAGES], 'readwrite');
-        transaction.objectStore(DB_CONVERSATIONS).delete(conversationId);
-        const messageStore = transaction.objectStore(DB_MESSAGES);
-        const cursorRequest = messageStore.index('conversationId').openCursor(IDBKeyRange.only(conversationId));
-        cursorRequest.onsuccess = event => { const cursor = event.target.result; if (!cursor) return; cursor.delete(); cursor.continue(); };
-        transaction.oncomplete = resolve; transaction.onerror = resolve; transaction.onabort = resolve;
-      } catch { resolve(); }
-    });
+    timelineStore.draftTimer = setTimeout(flush, 120);
+    return Promise.resolve();
   }
 
   async function clearSavedState() {
-    clearTimeout(historyStore.persistTimer);
-    clearTimeout(historyStore.draftTimer);
-    historyStore.pendingState = null;
-    historyStore.pendingDraft = '';
-    const database = await openHistoryDatabase();
-    if (database) {
-      await new Promise(resolve => {
-        try {
-          const transaction = database.transaction([DB_STORE, DB_CONVERSATIONS, DB_MESSAGES], 'readwrite');
-          transaction.objectStore(DB_STORE).clear();
-          transaction.objectStore(DB_CONVERSATIONS).clear();
-          transaction.objectStore(DB_MESSAGES).clear();
-          transaction.oncomplete = resolve; transaction.onerror = resolve; transaction.onabort = resolve;
-        } catch { resolve(); }
-      });
-    }
-    historyStore.structuredReady = false;
-    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(`${STORAGE_KEY}:draft`); } catch {}
+    clearTimeout(timelineStore.persistTimer);
+    clearTimeout(timelineStore.draftTimer);
+    timelineStore.pendingState = null;
+    timelineStore.pendingDraft = '';
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(`${STORAGE_KEY}:draft`);
+    } catch {}
+    cleanupLegacyMultiThreadStorage();
   }
 
   function defaultSettings() {
@@ -559,132 +468,20 @@
     }).join('');
   }
 
-  function conversationSearchText(conversation = {}) {
-    return normalizeOffline([
-      conversation.title || '',
-      ...(Array.isArray(conversation.messages) ? conversation.messages.map(message => message.text || '') : [])
-    ].join(' '));
-  }
-
-  function savedConversations() {
-    return state.conversations
-      .filter(conversation => Array.isArray(conversation?.messages) && conversation.messages.length > 0)
-      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
-  }
-
-  function openHistoryDrawer() {
-    const drawer = $('conversationHistoryDrawer');
-    if (!drawer) return;
-    state.historyDrawerOpen = true;
-    drawer.hidden = false;
-    $('historyDrawerButton')?.setAttribute('aria-expanded', 'true');
-    renderHomeConversationPanels();
-    requestAnimationFrame(() => $('conversationHistorySearch')?.focus({ preventScroll: true }));
-  }
-
-  function closeHistoryDrawer({ restoreFocus = false } = {}) {
-    const drawer = $('conversationHistoryDrawer');
-    state.historyDrawerOpen = false;
-    if (drawer) drawer.hidden = true;
-    $('historyDrawerButton')?.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) $('historyDrawerButton')?.focus({ preventScroll: true });
-  }
-
   function renderHomeConversationPanels() {
     const current = currentConversation();
-    const saved = savedConversations();
-    const resumeTarget = current.messages.length ? current : (saved[0] || null);
+    const hasMessages = Array.isArray(current?.messages) && current.messages.length > 0;
     const continueCard = $('continueConversationCard');
     const continueText = $('continueConversationText');
     if (continueCard) {
-      continueCard.hidden = !resumeTarget;
-      continueCard.dataset.continueConversation = resumeTarget ? resumeTarget.id : '';
+      continueCard.hidden = !hasMessages;
+      continueCard.dataset.continueConversation = hasMessages ? current.id : '';
       if (continueText) {
-        continueText.textContent = resumeTarget
-          ? conversationPreview(resumeTarget)
+        continueText.textContent = hasMessages
+          ? conversationPreview(current)
           : 'Retomar exatamente de onde você parou.';
       }
     }
-    const badge = $('historyCountBadge');
-    const trigger = $('historyDrawerButton');
-    if (badge) {
-      badge.hidden = saved.length === 0;
-      badge.textContent = saved.length > 99 ? '99+' : String(saved.length);
-    }
-    if (trigger) {
-      const label = saved.length ? `Conversas salvas (${saved.length})` : 'Conversas salvas';
-      trigger.setAttribute('aria-label', label);
-      trigger.title = label;
-    }
-    const panel = $('conversationHistoryPanel');
-    const list = $('conversationHistoryList');
-    const search = $('conversationHistorySearch');
-    if (!panel || !list) return;
-    if (search && document.activeElement !== search && search.value !== state.historyQuery) search.value = state.historyQuery;
-    const query = normalizeOffline(state.historyQuery);
-    const history = saved.filter(conversation => !query || conversationSearchText(conversation).includes(query));
-    if (!history.length) {
-      list.innerHTML = query
-        ? `<div class="saved-empty">Não encontrei conversa com “${escapeHtml(state.historyQuery)}”. A busca verifica títulos e todas as mensagens salvas.</div>`
-        : '<div class="saved-empty">Ainda não há conversas salvas. Envie uma pergunta para iniciar seu histórico local.</div>';
-      return;
-    }
-    list.innerHTML = history.map(conversation => {
-      const isCurrent = conversation.id === current.id;
-      const actionLabel = isCurrent ? 'Continuar' : 'Abrir';
-      return `
-      <article class="conversation-card${isCurrent ? ' current' : ''}" data-conversation-row="${escapeHtml(conversation.id)}">
-        <div class="conversation-card-copy">
-          <div class="conversation-card-title-row">
-            <strong class="conversation-card-title">${escapeHtml(conversation.title || 'Conversa')}</strong>
-            ${isCurrent ? '<span class="conversation-current-badge">Atual</span>' : ''}
-          </div>
-          <span class="conversation-card-preview">${escapeHtml(conversationPreview(conversation))}</span>
-        </div>
-        <div class="conversation-card-actions">
-          <button type="button" class="conversation-open-button" data-conversation-id="${escapeHtml(conversation.id)}">${actionLabel}</button>
-          <details class="conversation-actions-menu">
-            <summary aria-label="Mais opções para ${escapeHtml(conversation.title || 'conversa')}" title="Mais opções"><span aria-hidden="true">⋯</span></summary>
-            <div class="conversation-actions-popover">
-              <button type="button" data-rename-conversation="${escapeHtml(conversation.id)}">Renomear</button>
-              <button type="button" class="danger" data-delete-conversation="${escapeHtml(conversation.id)}">Excluir</button>
-            </div>
-          </details>
-        </div>
-      </article>`;
-    }).join('');
-  }
-
-  async function renameConversation(conversationId) {
-    const conversation = state.conversations.find(item => item.id === conversationId);
-    if (!conversation) return;
-    const title = await askAssistantText({ title:'Renomear conversa', message:'Escolha um título curto para localizar esta conversa depois.', value:conversation.title || '', placeholder:'Título da conversa', confirmLabel:'Salvar' });
-    if (!title) return;
-    conversation.title = title.slice(0,100);
-    conversation.updatedAt = Date.now();
-    await saveState({ immediate:true });
-    renderHomeConversationPanels();
-    showToast('Conversa renomeada');
-  }
-
-  async function deleteConversation(conversationId) {
-    const conversation = state.conversations.find(item => item.id === conversationId);
-    if (!conversation) return;
-    const confirmed = await confirmAssistantAction({ title:'Excluir conversa', message:`Excluir “${conversation.title || 'Conversa'}”? Esta ação remove as mensagens salvas neste dispositivo.`, confirmLabel:'Excluir' });
-    if (!confirmed) return;
-    const wasCurrent = conversation.id === state.currentId;
-    state.conversations = state.conversations.filter(item => item.id !== conversation.id);
-    await deleteConversationPersistence(conversation.id);
-    if (!state.conversations.length) state.conversations = [freshConversation()];
-    if (wasCurrent) {
-      const next = state.conversations[0];
-      state.currentId = next.id;
-      state.conversation = next;
-      state.view = next.messages.length ? 'conversation' : 'home';
-    }
-    await saveState({ immediate:true });
-    render();
-    showToast('Conversa excluída');
   }
 
   function renderPopularWindowRows(windowKey, items) {
@@ -846,17 +643,15 @@
     return normalized;
   }
 
-  const MAX_CONVERSATIONS = 30;
-
   function freshConversation() {
     return {
-      id: `conversation-${uuid()}`,
+      id: 'timeline',
       sessionId: uuid().replace(/-/g, ''),
-      title: 'Nova conversa',
       createdAt: Date.now(),
       updatedAt: Date.now(),
       pinnedMessageId: '',
       contextClearedAt: 0,
+      topicContext: null,
       messages: []
     };
   }
@@ -864,15 +659,15 @@
   function normalizeConversation(value) {
     if (!value || typeof value !== 'object') return freshConversation();
     return {
-      id: String(value.id || `conversation-${uuid()}`),
+      id: 'timeline',
       sessionId: String(value.sessionId || uuid().replace(/-/g, '')),
-      title: String(value.title || 'Nova conversa').slice(0, 100),
       createdAt: Number(value.createdAt || Date.now()),
       updatedAt: Number(value.updatedAt || Date.now()),
       pinnedMessageId: String(value.pinnedMessageId || ''),
       contextClearedAt: Number(value.contextClearedAt || 0),
+      topicContext: value.topicContext && typeof value.topicContext === 'object' ? value.topicContext : null,
       messages: Array.isArray(value.messages)
-        ? value.messages.slice(-Number(CONFIG.maxMessagesPerConversation || 250)).map(message => ({
+        ? value.messages.slice(-MAX_TIMELINE_MESSAGES).map(message => ({
             ...message,
             options: normalizeOptions(message.options)
           }))
@@ -880,52 +675,27 @@
     };
   }
 
-  function trimConversations(items, currentId = '') {
-    const normalized = [...items]
-      .filter(Boolean)
-      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
-    const current = normalized.find(item => item.id === currentId);
-    const kept = normalized.filter(item => item.id !== currentId).slice(0, Math.max(0, MAX_CONVERSATIONS - (current ? 1 : 0)));
-    return current ? [current, ...kept] : kept.slice(0, MAX_CONVERSATIONS);
-  }
-
   async function loadState() {
     const saved = await loadSavedState();
-    const candidates = Array.isArray(saved?.conversations) && saved.conversations.length
-      ? saved.conversations
-      : (saved?.conversation ? [saved.conversation] : []);
-    state.conversations = candidates.map(normalizeConversation);
-    if (!state.conversations.length) state.conversations = [freshConversation()];
-    const requestedId = String(saved?.currentId || saved?.conversation?.id || '');
-    state.currentId = state.conversations.some(item => item.id === requestedId) ? requestedId : state.conversations[0].id;
-    state.conversations = trimConversations(state.conversations, state.currentId);
-    state.conversation = state.conversations.find(item => item.id === state.currentId) || state.conversations[0];
+    state.conversation = normalizeConversation(saved?.conversation);
     const savedView = saved?.view === 'home' || saved?.view === 'conversation' ? saved.view : '';
-    state.view = savedView || (state.conversation.messages.length ? 'conversation' : 'home');
-    if (!historyStore.structuredReady && candidates.length) await saveState({ immediate:true });
+    state.view = state.conversation.messages.length ? (savedView || 'conversation') : 'home';
   }
 
   function saveState(options = {}) {
     const current = currentConversation();
     state.conversation = current;
-    state.conversations = trimConversations(state.conversations, current.id);
     return persistSavedState({
       conversation: current,
-      conversations: state.conversations,
-      currentId: current.id,
       view: state.view
     }, options);
   }
 
   function currentConversation() {
-    let conversation = state.conversations.find(item => item.id === state.currentId);
-    if (!conversation) {
-      conversation = state.conversation ? normalizeConversation(state.conversation) : freshConversation();
-      state.conversations.unshift(conversation);
-      state.currentId = conversation.id;
+    if (!state.conversation || typeof state.conversation !== 'object') {
+      state.conversation = freshConversation();
     }
-    state.conversation = conversation;
-    return conversation;
+    return state.conversation;
   }
 
   window.HUB_REPORT_CONTEXT = () => {
@@ -942,15 +712,15 @@
       mode:String(meta.mode || ''),
       detectedIntent:String(meta.intent || ''),
       entity,
-      conversationTitle:String(conversation?.title || ''),
+      conversationTitle:'Conversa do Assistente',
       lastUserMessage:String(lastUser?.text || ''),
       lastAssistantMessage:String(lastAssistant?.text || '')
     };
   };
 
-  function findConversationContainingMessage(messageId) {
-    if (!messageId) return null;
-    return state.conversations.find(conversation => conversation.messages.some(message => message.id === messageId || message.serverId === messageId)) || null;
+  function hasTimelineMessage(messageId) {
+    if (!messageId) return false;
+    return currentConversation().messages.some(message => message.id === messageId || message.serverId === messageId);
   }
 
   function conversationPreview(conversation) {
@@ -960,52 +730,28 @@
     return safeText(lastUser?.text || lastAny?.text || 'Conversa sem mensagens').replace(/\s+/g, ' ').trim().slice(0, 120);
   }
 
-  function smartConversationTitle(text, context = null) {
-    const query = normalizeOffline(text);
-    const ctx = context && typeof context === 'object' ? context : {};
-    const discipline = String(ctx.discipline || ctx.lastDiscipline || '').trim();
-    const professor = String(ctx.professor || ctx.lastProfessor || '').trim();
-    const semester = Number(ctx.semester || 0);
-    if (/\b(?:auxilio|auxilios|paae|assistencia estudantil)\b/u.test(query)) return 'Auxílios estudantis';
-    if (/\bcalendario\b/u.test(query)) return 'Calendário acadêmico';
-    if (/\bbarema\b/u.test(query)) return 'Barema de atividades complementares';
-    if (/\bppc\b|projeto pedagogico/u.test(query)) return 'PPC do BSI';
-    if (/\bsuap\b/u.test(query)) return 'SUAP';
-    if (professor) return `Professor ${professor.split(' ').slice(0,2).join(' ')}`.slice(0,100);
-    if (discipline && /\bsala\b/u.test(query)) return `Sala de ${discipline}`.slice(0,100);
-    if (discipline && /\b(?:professor|professora|quem da)\b/u.test(query)) return `Professor de ${discipline}`.slice(0,100);
-    if (discipline) return `Horários de ${discipline}`.slice(0,100);
-    if (semester) return `Horários do ${semester}º semestre`;
-    const localProfessor = state.offlineAcademic ? localProfessorFor(query) : null;
-    const titleAcademicCue = hasLocalAcademicCue(query);
-    if (localProfessor && titleAcademicCue) return `Professor ${localProfessor.name.split(' ').slice(0,2).join(' ')}`.slice(0,100);
-    const localDiscipline = state.offlineAcademic ? localDisciplineFor(query) : null;
-    if (localDiscipline && titleAcademicCue) return (/\b(?:sala|classroom)\b/u.test(query) ? `Sala de ${localDiscipline}` : `Horários de ${localDiscipline}`).slice(0,100);
-    const localSemester = localSemesterFor(query);
-    if (localSemester && /\b(?:horario|horarios|aula|aulas|semestre)\b/u.test(query)) return `Horários do ${localSemester}º semestre`;
-    return safeText(text).replace(/\s+/g,' ').trim().slice(0,72) || 'Nova conversa';
-  }
-
-  function refineConversationTitle(text, context = null, hint = '') {
-    const conversation = currentConversation();
-    if (!conversation.messages.some(message => message.role === 'user')) return;
-    const next = String(hint || smartConversationTitle(text, context)).trim().slice(0,100);
-    if (next && (conversation.title === 'Nova conversa' || conversation.messages.filter(message=>message.role==='user').length <= 1 || conversation.title.length <= 12)) {
-      conversation.title = next;
-      conversation.updatedAt = Date.now();
-    }
+  function contextLabelFor(context) {
+    if (!context || typeof context !== 'object') return '';
+    return String(context.discipline || context.lastDiscipline || context.professor || context.lastProfessor || context.title || context.summary || '').trim();
   }
 
   function activeContextFromConversation() {
     const conversation = currentConversation();
     const clearedAt = Number(conversation.contextClearedAt || 0);
-    for (let index=conversation.messages.length-1; index>=0; index-=1) {
-      const message=conversation.messages[index];
+    let assistantTurnsSeen = 0;
+    for (let index = conversation.messages.length - 1; index >= 0; index -= 1) {
+      const message = conversation.messages[index];
       if (Number(message.createdAt || 0) <= clearedAt) break;
-      const context=message.context;
-      if (!context || typeof context !== 'object') continue;
-      const label=String(context.discipline || context.lastDiscipline || context.professor || context.lastProfessor || context.title || context.summary || '').trim();
-      if (label) return { label, context };
+      if (message.role === 'assistant') {
+        assistantTurnsSeen += 1;
+        if (assistantTurnsSeen > 2) break;
+      }
+      const label = contextLabelFor(message.context);
+      if (label) return { label, context: message.context };
+    }
+    const storedLabel = contextLabelFor(conversation.topicContext);
+    if (storedLabel && Number(conversation.updatedAt || 0) > clearedAt && conversation.messages.length > 0 && assistantTurnsSeen <= 2) {
+      return { label: storedLabel, context: conversation.topicContext };
     }
     return null;
   }
@@ -1022,6 +768,7 @@
   async function clearActiveContext() {
     const conversation=currentConversation();
     conversation.contextClearedAt=Date.now();
+    conversation.topicContext=null;
     await clearRemoteContext(conversation.sessionId);
     await saveState({immediate:true});
     syncActiveContextUi();
@@ -1031,6 +778,7 @@
   function markLocalContextBoundary(conversation = currentConversation(), at = Date.now()) {
     if (!conversation) return;
     conversation.contextClearedAt=Math.max(Number(conversation.contextClearedAt || 0), Number(at || Date.now()));
+    conversation.topicContext=null;
   }
 
   function responseClosesContext(data = null) {
@@ -1040,9 +788,16 @@
 
   function syncViewUi() {
     const home = state.view === 'home';
+    const hasMessages = currentConversation().messages.length > 0;
     $('homeViewButton')?.classList.toggle('selected', home);
     $('homeViewButton')?.setAttribute('aria-pressed', String(home));
     document.querySelectorAll('[data-assistant-home]').forEach(button => button.classList.toggle('active', home));
+    const clearBtn = $('clearConversation');
+    if (clearBtn) {
+      const disableClear = !hasMessages || state.sending;
+      clearBtn.disabled = disableClear;
+      clearBtn.setAttribute('aria-disabled', String(disableClear));
+    }
   }
 
   function showHome({ persist = true } = {}) {
@@ -1054,11 +809,10 @@
     requestAnimationFrame(() => { if ($('messageScroll')) $('messageScroll').scrollTop = 0; });
   }
 
-  function showConversation(conversationId = state.currentId, { persist = true, messageId = '' } = {}) {
-    closeHistoryDrawer();
-    const target = state.conversations.find(item => item.id === conversationId) || currentConversation();
-    state.currentId = target.id;
-    state.conversation = target;
+  function showConversation(optionsOrId = {}, maybeOptions = null) {
+    const opts = (optionsOrId && typeof optionsOrId === 'object') ? optionsOrId : (maybeOptions || {});
+    const { persist = true, messageId = '' } = opts;
+    const target = currentConversation();
     state.view = target.messages.length ? 'conversation' : 'home';
     state.editingMessageId = '';
     state.feedbackMenuMessageId = '';
@@ -1068,27 +822,6 @@
       if (messageId) document.querySelector(`[data-message-id="${CSS.escape(messageId)}"]`)?.scrollIntoView({ behavior:'smooth', block:'center' });
       else if (state.view === 'conversation') scrollToBottom(false);
     });
-  }
-
-  async function startNewConversation() {
-    if (state.sending) return;
-    closeHistoryDrawer();
-    const conversation = freshConversation();
-    state.conversations.unshift(conversation);
-    state.currentId = conversation.id;
-    state.conversation = conversation;
-    state.view = 'home';
-    state.renderLimit = 80;
-    state.editingMessageId = '';
-    state.feedbackMenuMessageId = '';
-    state.messageFingerprints.clear();
-    const input = $('messageInput');
-    if (input) input.value = '';
-    await persistDraft('', { immediate:true });
-    await saveState({ immediate:true });
-    render();
-    showToast('Nova conversa criada');
-    requestAnimationFrame(() => $('messageInput')?.focus({ preventScroll:true }));
   }
 
   function apiUrl(path) {
@@ -1281,10 +1014,11 @@
       presentation: extras.presentation && typeof extras.presentation === 'object' ? extras.presentation : null,
       meta: extras.meta && typeof extras.meta === 'object' ? extras.meta : null
     };
-    const firstUserMessage = role === 'user' && !conversation.messages.some(item => item.role === 'user');
     conversation.messages.push(message);
-    if (firstUserMessage) conversation.title = smartConversationTitle(text);
-    conversation.messages = conversation.messages.slice(-Number(CONFIG.maxMessagesPerConversation || 250));
+    if (message.context && contextLabelFor(message.context)) {
+      conversation.topicContext = message.context;
+    }
+    conversation.messages = conversation.messages.slice(-MAX_TIMELINE_MESSAGES);
     conversation.updatedAt = Date.now();
     saveState();
     return message;
@@ -1866,6 +1600,12 @@
       if (icon) icon.textContent = stopping ? '■' : '↑';
     }
     $('messageScroll')?.setAttribute('aria-busy', state.sending ? 'true' : 'false');
+    const clearBtn = $('clearConversation');
+    if (clearBtn) {
+      const disableClear = state.sending || !(state.conversation?.messages?.length > 0);
+      clearBtn.disabled = disableClear;
+      clearBtn.setAttribute('aria-disabled', String(disableClear));
+    }
     const hint = $('composerHint');
     if (hint) hint.textContent = state.sending
       ? 'Digite outra pergunta e envie para substituir a resposta atual, ou deixe o campo vazio e use ■ para interromper.'
@@ -3628,14 +3368,15 @@
 
   function syncLocalAnswerWithServer(text, local) {
     if (!local?.sync || navigator.onLine === false || !CONFIG.apiBaseUrl) return Promise.resolve();
-    const conversationId=currentConversation().id;
+    const sessionSnapshot = currentConversation().sessionId;
     state.localSyncQueue = state.localSyncQueue.then(async () => {
       if (navigator.onLine === false || !CONFIG.apiBaseUrl) return;
-      const conversation=state.conversations.find(item=>item.id===conversationId);
-      if (!conversation) return;
+      const conversation = currentConversation();
+      if (!conversation || conversation.sessionId !== sessionSnapshot) return;
       const startedAt=Date.now();
       try {
         const data=await request(CONFIG.messagePath || '/api/assistant/message', { sessionId:conversation.sessionId, message:text, senderName:state.settings.senderName }, { timeoutMs:12000 });
+        if (currentConversation().sessionId !== sessionSnapshot) return;
         if (data?.sessionId) conversation.sessionId=data.sessionId;
         if (responseClosesContext(data)) markLocalContextBoundary(conversation);
         const last=[...conversation.messages].reverse().find(message=>message.role==='assistant' && message.meta?.localInstant && !message.meta?.localSynced);
@@ -3653,13 +3394,14 @@
           last.components=Array.isArray(data?.components) ? data.components : [];
           last.sources=Array.isArray(data?.sources) ? data.sources : [];
           last.context=data?.context && typeof data.context==='object' ? data.context : null;
+          if (last.context && contextLabelFor(last.context)) conversation.topicContext = last.context;
           last.ambiguity=data?.ambiguity && typeof data.ambiguity==='object' ? data.ambiguity : null;
           last.knowledge=data?.knowledge && typeof data.knowledge==='object' ? data.knowledge : null;
           last.citation=data?.citation && typeof data.citation==='object' ? data.citation : null;
         }
         if (last) { last.meta={...(last.meta||{}), localSynced:true}; renderMessages(); saveState(); }
         saveState();
-        if (conversation.id===state.currentId) syncActiveContextUi();
+        syncActiveContextUi();
       } catch {}
     }).catch(() => {});
     return state.localSyncQueue;
@@ -3832,12 +3574,11 @@
         knowledge:local.knowledge || null, presentation:local.presentation || null,
         meta:{ localInstant:true, localSynced:false, subject:local.subject || '' }
       });
-      refineConversationTitle(text, local.context, local.titleHint);
       saveState({ immediate:true });
       renderMessages();
       setConnection(navigator.onLine === false ? 'offline' : 'online', navigator.onLine === false ? 'Resposta local · offline' : 'Resposta local instantânea');
       syncLocalAnswerWithServer(text, local).then(() => {
-        if (message.context) { refineConversationTitle(text, message.context, local.titleHint); saveState(); }
+        if (message.context) saveState();
       });
       return;
     }
@@ -3891,7 +3632,8 @@
         if (!streamedMessages.length) appendJsonResponse(data);
         else applyEnvelopeToLastMessage(data, streamedMessages);
       } else appendJsonResponse(data);
-      refineConversationTitle(text, data.context || streamedMessages.at(-1)?.context || null);
+      const nextContext = data.context || streamedMessages.at(-1)?.context || null;
+      if (nextContext && contextLabelFor(nextContext)) conversation.topicContext = nextContext;
       syncActiveContextUi();
       setConnection('online', 'Conectado');
     } catch (error) {
@@ -3941,10 +3683,6 @@
     abortMessageRequest('reset');
     try { await request(CONFIG.resetPath || '/api/assistant/reset', { sessionId: previous.sessionId }, 8000); } catch {}
     const cleared = freshConversation();
-    cleared.id = previous.id;
-    cleared.createdAt = previous.createdAt;
-    state.conversations = state.conversations.map(item => item.id === previous.id ? cleared : item);
-    state.currentId = cleared.id;
     state.conversation = cleared;
     state.view = 'home';
     state.renderLimit = 80;
@@ -3956,6 +3694,7 @@
     await persistDraft('', { immediate:true });
     await saveState({ immediate:true });
     render();
+    showToast('Conversa limpa');
   }
 
 
@@ -4267,8 +4006,7 @@
     group.className = 'assistant-local-nav';
     group.setAttribute('aria-label', 'Navegação do Assistente');
     group.innerHTML = `
-      <button type="button" data-assistant-home><span class="nav-icon" aria-hidden="true">⌂</span><span class="sidebar-label">Início do Assistente</span></button>
-      <button type="button" data-assistant-new><span class="nav-icon" aria-hidden="true">＋</span><span class="sidebar-label">Nova conversa</span></button>`;
+      <button type="button" data-assistant-home><span class="nav-icon" aria-hidden="true">⌂</span><span class="sidebar-label">Início do Assistente</span></button>`;
     if (nav) nav.prepend(group);
     else search.insertAdjacentElement('afterend', group);
     syncViewUi();
@@ -4277,23 +4015,13 @@
   function bind() {
     document.addEventListener('click', event => {
       const homeButton = event.target.closest('[data-assistant-home]');
-      const newButton = event.target.closest('[data-assistant-new]');
-      const historyButton = event.target.closest('[data-assistant-history]');
-      if (homeButton) { event.preventDefault(); closeHistoryDrawer(); showHome(); }
-      else if (newButton) { event.preventDefault(); startNewConversation(); }
-      else if (historyButton) {
-        event.preventDefault();
-        if (state.historyDrawerOpen) closeHistoryDrawer({ restoreFocus: true });
-        else openHistoryDrawer();
-      }
+      if (homeButton) { event.preventDefault(); showHome(); }
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && state.dialogState) { event.preventDefault(); closeAssistantDialog(null); return; }
-      if (event.key === 'Escape' && state.historyDrawerOpen) { event.preventDefault(); closeHistoryDrawer({ restoreFocus: true }); return; }
       if (event.key === 'Escape' && state.feedbackMenuMessageId) { event.preventDefault(); closeNegativeFeedbackMenu(); return; }
       if (event.altKey && !event.ctrlKey && !event.metaKey && String(event.key).toLowerCase() === 'h') {
         event.preventDefault();
-        closeHistoryDrawer();
         showHome();
       }
     });
@@ -4316,25 +4044,17 @@
       const popularPeriod = event.target.closest('[data-popular-period]');
       const removeFavorite = event.target.closest('[data-remove-home-favorite]');
       const continueConversation = event.target.closest('[data-continue-conversation]');
-      const historyConversation = event.target.closest('[data-conversation-id]');
-      const renameHistory = event.target.closest('[data-rename-conversation]');
-      const deleteHistory = event.target.closest('[data-delete-conversation]');
       if (popularPeriod) setPopularPeriod(popularPeriod.dataset.popularPeriod);
       else if (removeFavorite) {
         const id = removeFavorite.dataset.removeHomeFavorite;
         if (window.HUB_USER_STATE?.removeFavorite) window.HUB_USER_STATE.removeFavorite(id);
         else { state.favorites = state.favorites.filter(item => String(item.id || '') !== id); saveFavorites(); render(); }
         showToast('Removido dos favoritos');
-      } else if (continueConversation) showConversation(continueConversation.dataset.continueConversation || state.currentId);
-      else if (renameHistory) renameConversation(renameHistory.dataset.renameConversation);
-      else if (deleteHistory) deleteConversation(deleteHistory.dataset.deleteConversation);
-      else if (historyConversation) showConversation(historyConversation.dataset.conversationId);
+      } else if (continueConversation) showConversation();
       else if (button && !state.sending) send(button.dataset.prompt);
       else if (favorite && !state.sending) {
-        if (favorite.dataset.favoriteMessageId) {
-          const conversation = findConversationContainingMessage(favorite.dataset.favoriteMessageId);
-          if (conversation) showConversation(conversation.id, { messageId:favorite.dataset.favoriteMessageId });
-          else if (favorite.dataset.favoritePrompt) send(favorite.dataset.favoritePrompt);
+        if (favorite.dataset.favoriteMessageId && hasTimelineMessage(favorite.dataset.favoriteMessageId)) {
+          showConversation({ messageId: favorite.dataset.favoriteMessageId });
         } else if (favorite.dataset.favoritePrompt) send(favorite.dataset.favoritePrompt);
       } else if (popular && !state.sending) send(popular.dataset.popularPrompt);
     });
@@ -4410,17 +4130,6 @@
     });
     $('anonymousModeToggle')?.addEventListener('click', toggleAnonymousMode);
     $('clearActiveContext')?.addEventListener('click', clearActiveContext);
-    $('conversationHistorySearch')?.addEventListener('input', event => { state.historyQuery = String(event.currentTarget.value || '').slice(0,120); renderHomeConversationPanels(); });
-    $('closeHistoryDrawer')?.addEventListener('click', () => closeHistoryDrawer({ restoreFocus: true }));
-    $('conversationHistoryDrawer')?.addEventListener('click', event => {
-      if (event.target === $('conversationHistoryDrawer')) { closeHistoryDrawer({ restoreFocus: true }); return; }
-      const renameHistory = event.target.closest('[data-rename-conversation]');
-      const deleteHistory = event.target.closest('[data-delete-conversation]');
-      const historyConversation = event.target.closest('[data-conversation-id]');
-      if (renameHistory) renameConversation(renameHistory.dataset.renameConversation);
-      else if (deleteHistory) deleteConversation(deleteHistory.dataset.deleteConversation);
-      else if (historyConversation) showConversation(historyConversation.dataset.conversationId);
-    });
     $('assistantDialogClose')?.addEventListener('click', () => closeAssistantDialog(null));
     $('assistantDialogCancel')?.addEventListener('click', () => closeAssistantDialog(null));
     $('assistantDialogConfirm')?.addEventListener('click', () => {
@@ -4436,8 +4145,8 @@
     window.addEventListener('hub:favorites-changed', () => { state.favorites = loadFavorites(); render(); });
     document.addEventListener('hub:sidebar-ready', ensureAssistantSidebarNav);
     $('clearConversation').addEventListener('click', async () => {
-      if (state.sending) return;
-      const confirmed = await confirmAssistantAction({ title:'Limpar conversa', message:'Remover todas as mensagens desta conversa? Favoritos globais e outras conversas serão preservados.', confirmLabel:'Limpar conversa' });
+      if (state.sending || !currentConversation().messages.length) return;
+      const confirmed = await confirmAssistantAction({ title:'Limpar conversa', message:'Remover todas as mensagens e reiniciar o contexto? Favoritos globais serão preservados.', confirmLabel:'Limpar conversa' });
       if (confirmed) resetCurrent();
     });
     window.addEventListener('online', () => {
@@ -4518,7 +4227,7 @@
       }
     });
     window.addEventListener('pagehide', () => {
-      if (historyStore.pendingState) persistSavedState(historyStore.pendingState, { immediate: true });
+      if (timelineStore.pendingState) persistSavedState(timelineStore.pendingState, { immediate: true });
       persistDraft($('messageInput')?.value || '', { immediate: true });
     });
   }
@@ -4546,9 +4255,8 @@
     checkHealth();
     const searchParams = new URLSearchParams(location.search);
     const favoriteMessageId = searchParams.get('favorite');
-    if (favoriteMessageId) {
-      const conversation = findConversationContainingMessage(favoriteMessageId);
-      if (conversation) showConversation(conversation.id, { persist:false, messageId:favoriteMessageId });
+    if (favoriteMessageId && hasTimelineMessage(favoriteMessageId)) {
+      showConversation({ persist:false, messageId:favoriteMessageId });
     }
     const sharedSearchPrompt = safeText(searchParams.get('q') || '').trim().slice(0, 3000);
     if (sharedSearchPrompt && !state.sending) {

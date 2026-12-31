@@ -76,17 +76,16 @@ assert.ok(app.includes("searchParams.get('q')"));
 assert.ok(html.includes('../../sidebar/hub-search.js') && html.includes('../../sidebar/hub-network.js'));
 assert.equal(html.includes('sidebar-quick-search.js'), false);
 
-// v2.0.0 — qualidade percebida, offline acadêmico e histórico estruturado.
+// Qualidade percebida, offline acadêmico e timeline única versionada.
 for (const marker of [
   'function syncActiveContextUi()', 'id="activeContextBar"', 'id="clearActiveContext"',
   'function patchStreamingMessage(message)', 'data-assistant-text',
-  'function renameConversation(', 'function deleteConversation(', 'conversationHistorySearch',
   'function localAcademicAnswer(', 'function syncLocalAnswerWithServer(',
   'function renderInterrupted(message)', 'data-retry-message', 'Tentar novamente',
-  'DB_CONVERSATIONS', 'DB_MESSAGES', "database.createObjectStore(DB_MESSAGES, { keyPath:'id' })",
+  'hubAssistantTimelineV1', 'TIMELINE_SCHEMA_VERSION', 'pickMostRecentNonEmptyConversation',
   'function openAssistantDialog(', 'function askAssistantText(', 'function confirmAssistantAction(',
-  'function smartConversationTitle(', 'function renderPopularWindowRows('
-]) assert.ok(app.includes(marker) || html.includes(marker), `contrato UX v2.0.0 ausente: ${marker}`);
+  'function renderPopularWindowRows('
+]) assert.ok(app.includes(marker) || html.includes(marker), `contrato UX do Assistente ausente: ${marker}`);
 assert.ok(html.includes('id="anonymousModeToggle"') && app.includes('toggleAnonymousMode') && app.includes("telemetryMode:'anonymous'"));
 assert.equal(/\bprompt\s*\(/u.test(app), false, 'prompt() nativo não pode voltar');
 assert.equal(/\bconfirm\s*\(/u.test(app), false, 'confirm() nativo não pode voltar');
@@ -113,20 +112,17 @@ for (const marker of ['grid-template-columns: repeat(3, minmax(0, 1fr))','@media
 }
 assert.equal(css.includes('.saved-item.popular-item {'), false, 'Mais perguntadas não pode herdar o reset visual dos botões internos de Favoritos');
 
-// v2.0.5 — cards de conversa compactos e cabeçalho de populares consistente.
-for (const marker of ['conversation-card-title-row','conversation-current-badge','conversation-card-preview','conversation-open-button','conversation-actions-menu','conversation-actions-popover']) {
-  assert.ok(app.includes(marker), `Histórico sem componente esperado: ${marker}`);
-}
-for (const marker of ['.conversation-history-head { grid-template-columns:1fr','.conversation-history-search { width:100%','.conversation-card {','.conversation-card-preview {','.conversation-actions-popover {']) {
-  assert.ok(css.includes(marker), `Histórico sem CSS responsivo: ${marker}`);
-}
-assert.ok(html.includes('id="conversationHistoryDrawer"') && html.includes('id="historyDrawerButton"'), 'Histórico de conversas deve estar acessível no drawer do cabeçalho');
+// Modelo de timeline única: sem controles multi-conversa nem ruído na Home.
+assert.equal(html.includes('id="conversationHistoryDrawer"'), false, 'Drawer multi-conversa não deve existir no modelo de timeline única');
+assert.equal(html.includes('id="historyDrawerButton"'), false, 'Botão de histórico multi-conversa não deve existir no cabeçalho');
+assert.equal(html.includes('id="newConversationButton"'), false, 'Botão Nova conversa não deve existir no cabeçalho');
+assert.equal(app.includes('Nova conversa'), false, 'Rótulo Nova conversa não deve existir na sidebar/app do Assistente');
 assert.equal(html.includes('id="favoritesPanel"'), false, 'Meus favoritos não deve duplicar na Home do Assistente');
 assert.equal(html.includes('id="popularPanel"'), false, 'Painel legado volumoso #popularPanel não deve voltar à Home do Assistente');
 assert.ok(html.includes('id="popularCuriosity"') && html.includes('data-popular-period="24h"') && html.includes('data-popular-period="7d"') && html.includes('data-popular-period="30d"'), 'Home do Assistente deve oferecer faixa compacta #popularCuriosity com janelas 24h, 7d e 30d');
 assert.equal(html.includes('class="welcome-examples"'), false, 'Experimente não deve poluir a Home do Assistente');
 assert.ok(css.includes('.offline-banner[hidden]') && css.includes('.continue-conversation-card[hidden]'), 'Banner offline e card Continuar conversa devem respeitar o atributo hidden');
-assert.ok(app.includes('function resolveConnectionState(') && app.includes('function savedConversations('), 'Estado online/offline e conversas salvas devem ter fonte única de verdade');
+assert.ok(app.includes('function resolveConnectionState(') && app.includes('function pickMostRecentNonEmptyConversation('), 'Estado online/offline e migração para timeline única devem ter fonte única de verdade');
 assert.equal(app.includes('class="saved-item conversation-history-row"'), false, 'Conversas não devem herdar o layout genérico de saved-item');
 
 for (const marker of ['/api/assistant/tccs', 'advisor', 'author', 'year', 'BSI/VC confirmado', 'Conferir curso']) {

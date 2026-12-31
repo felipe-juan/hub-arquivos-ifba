@@ -1356,9 +1356,7 @@ function loadFrontendEngine(root) {
   assert.ok(hook && typeof hook.localAcademicAnswer === 'function', 'failed to initialize frontend offline hook');
   hook.state.offlineAcademic = academic;
   hook.state.offlineCatalog = catalog;
-  hook.state.conversation = { id: 'test', sessionId: 'test', title: 'Teste', messages: [] };
-  hook.state.conversations = [hook.state.conversation];
-  hook.state.currentId = 'test';
+  hook.state.conversation = { id: 'timeline', sessionId: 'test', messages: [], contextClearedAt: 0, topicContext: null };
 
   return {
     runQuery: (query, opts = {}) => {

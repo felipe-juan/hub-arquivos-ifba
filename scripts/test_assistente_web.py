@@ -87,7 +87,9 @@ for marker in (
 ):
     assert marker in css, f"layout estrutural ausente: {marker}"
 assert 'MutationObserver' in app_js
-assert "indexedDB.open(DB_NAME, DB_VERSION)" in app_js
+assert "const STORAGE_KEY = 'hubAssistantTimelineV1';" in app_js
+assert "indexedDB.open(LEGACY_DB_NAME)" in app_js
+assert "cleanupLegacyMultiThreadStorage()" in app_js
 assert 'loadDraft()' in app_js and 'persistDraft(' in app_js
 assert 'loadOfflineCatalog()' in app_js and 'offlineAnswer(text,' in app_js
 assert 'renderComponents(message)' in app_js and 'renderKnowledge(message)' in app_js
@@ -97,7 +99,7 @@ assert "postFeedbackPayload(message, 'not-helpful'," in app_js and "sessionId: c
 assert 'streamIdleTimeoutMs' in config_js and 'requestStartTimeoutMs' in config_js
 assert 'touchMessageRequest(active.id)' in app_js and 'onActivity?.()' in app_js
 assert 'data-continue-interrupted' not in app_js and 'Continuar resposta' not in app_js
-assert "transaction.onerror = () => reject" in app_js and "transaction.onabort = () => reject" in app_js
+assert "tx.onabort = () => res(" in app_js and "req.onerror = () => res(" in app_js
 assert 'data-feedback[^>]*>👍' not in app_js and 'data-feedback[^>]*>👎' not in app_js
 assert '.message-toolbar button.helpful.selected' in css
 assert '.message-toolbar button.negative.selected' in css
@@ -122,9 +124,11 @@ assert 'function uniqueSources' in app_js
 assert 'document-card-actions' in app_js and '.document-card-actions' in css
 assert 'component.pdfUrl || matchingSource?.pdfUrl' in app_js
 
-# v1.6.0 — UX integrada: streaming, edição/regeneração, fontes, cards, contexto e offline.
-for identifier in ("offlineBanner", "promptGrid", "historyDrawerButton", "conversationHistoryDrawer"):
+# v1.6.0 / v2.1.0 — UX integrada: streaming, edição/regeneração, fontes, cards, contexto, timeline única e offline.
+for identifier in ("offlineBanner", "promptGrid", "homeViewButton", "clearConversation", "continueConversationCard"):
     assert f'id="{identifier}"' in html, identifier
+for removed_multi in ("historyDrawerButton", "conversationHistoryDrawer", "newConversationButton", "conversationHistorySearch"):
+    assert f'id="{removed_multi}"' not in html, f"Controle multi-conversa não deve permanecer no HTML: {removed_multi}"
 starter_buttons = re.findall(r'<button\b[^>]*\bdata-prompt="[^"]+"', html)
 assert 4 <= len(starter_buttons) <= 6, f"Home deve ter entre 4 e 6 atalhos consolidados (encontrado: {len(starter_buttons)})"
 for label in ("Horários e salas", "Calendário e matrícula", "Protocolos e estágio", "Notas, faltas e Barema", "Matriz, optativas e TCC", "SUAP, acessos e auxílios"):
@@ -140,7 +144,7 @@ for marker in (
     "Enviar no WhatsApp", "5577981357782", "buildFeedbackWhatsAppUrl",
     "renderSources(message)", "pdf-page-preview", "integrated-source", "context-chip",
     "hub-actions", "hub-results", "schedule-mini-table", "bestOfflineSnippet",
-    "Modo offline disponível", f"FRONTEND_RELEASE = '{APP_VERSION}-ux-offline-history-v2'",
+    "Modo offline disponível", f"FRONTEND_RELEASE = '{APP_VERSION}-single-timeline'",
 ):
     assert marker in app_js or marker in css, marker
 for marker in ("feedback-reasons", "feedback-chips", "feedback-note-input", "feedback-whatsapp-btn", "visual-card", "integrated-sources", "pdf-page-preview", "offline-banner"):
@@ -547,21 +551,17 @@ for marker in (
 assert '.saved-item.popular-item {' not in css
 
 # v2.0.5 — Conversas com hierarquia compacta e Mais perguntadas com emoji consistente.
-for marker in (
-    'class="conversation-card', 'class="conversation-card-title-row"', 'class="conversation-current-badge"',
-    'class="conversation-card-preview"', 'class="conversation-open-button"', 'class="conversation-actions-menu"',
-    'class="conversation-actions-popover"',
+# Timeline única: sem cards/drawer/menus de multi-conversa.
+for removed_marker in (
+    'class="conversation-card', 'class="conversation-actions-menu"', 'data-assistant-new', 'Nova conversa',
+    'function renameConversation(', 'function deleteConversation(', 'function startNewConversation(',
 ):
-    assert marker in app_js, marker
-for marker in (
-    '.conversation-history-head { grid-template-columns:1fr', '.conversation-history-search { width:100%',
-    '.conversation-card {', '.conversation-card-preview {', '.conversation-current-badge {',
-    '.conversation-actions-popover {', '@media (max-width:620px)',
-    '.conversation-card-actions { display:grid; grid-template-columns:minmax(0,1fr) 36px',
-):
-    assert marker in css, marker
-assert 'id="conversationHistoryDrawer"' in html
-assert 'id="historyDrawerButton"' in html
+    assert removed_marker not in app_js, f"Resquício multi-conversa encontrado em app.js: {removed_marker}"
+for removed_css in ('.conversation-card {', '.history-drawer {', '.history-count-badge {', '#conversationHistorySearch'):
+    assert removed_css not in css, f"CSS multi-conversa morto encontrado em app.css: {removed_css}"
+assert 'id="conversationHistoryDrawer"' not in html
+assert 'id="historyDrawerButton"' not in html
+assert 'id="newConversationButton"' not in html
 assert 'class="saved-item conversation-history-row"' not in app_js
 
 print(f"Assistente web v{APP_VERSION} / HUB v{HUB_VERSION} instalado: OK")
@@ -575,26 +575,23 @@ assert '/api/assistant/popular?window=all' in app_js
 assert '.anonymous-mode-toggle.selected' in css
 
 
-# v1.9.0 — Home do Assistente é uma view independente da conversa.
+# Home do Assistente + timeline única.
 for marker in (
     "view: 'home'",
     "function showHome(",
     "function showConversation(",
-    "async function startNewConversation(",
     "function renderHomeConversationPanels(",
-    "findConversationContainingMessage",
+    "hasTimelineMessage",
     "data-assistant-home",
-    "data-assistant-new",
+    "hubAssistantTimelineV1",
+    "pickMostRecentNonEmptyConversation",
     "event.altKey",
 ):
     assert marker in app_js, marker
 for marker in (
     'id="homeViewButton"',
-    'id="historyDrawerButton"',
-    'id="newConversationButton"',
+    'id="clearConversation"',
     'id="continueConversationCard"',
-    'id="conversationHistoryPanel"',
-    'id="conversationHistoryList"',
     'data-prompt="Quero consultar salas e horários 2027.1"',
 ):
     assert marker in html, marker
@@ -613,17 +610,16 @@ assert 'if (!response.ok) throw new Error' in app_js
 assert 'state.popularStale = true' in app_js
 
 
-# v2.0.0 — contexto visível, streaming incremental, histórico, offline acadêmico e modal próprio.
+# Contexto visível, streaming incremental, offline acadêmico, migração segura e modal próprio.
 for marker in (
-    'id="activeContextBar"', 'id="clearActiveContext"', 'id="conversationHistorySearch"',
+    'id="activeContextBar"', 'id="clearActiveContext"',
     'id="assistantDialog"', 'id="assistantDialogInput"', 'id="anonymousModeToggle"',
 ):
     assert marker in html, marker
 for marker in (
     'function syncActiveContextUi()', 'function patchStreamingMessage(message)',
-    'function localAcademicAnswer(', 'function renameConversation(', 'function deleteConversation(',
-    'function renderInterrupted(message)', 'DB_CONVERSATIONS', 'DB_MESSAGES',
-    'function smartConversationTitle(', 'function openAssistantDialog(',
+    'function localAcademicAnswer(', 'function renderInterrupted(message)',
+    'TIMELINE_SCHEMA_VERSION', 'MAX_TIMELINE_MESSAGES', 'function openAssistantDialog(',
 ):
     assert marker in app_js, marker
 assert 'prompt(' not in app_js

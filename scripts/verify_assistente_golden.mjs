@@ -124,9 +124,7 @@ function loadFrontendEngine(root) {
   const hook = sandbox.__ASSISTANT_GOLDEN__;
   hook.state.offlineAcademic = academic;
   hook.state.offlineCatalog = catalog;
-  hook.state.conversation = { id: 'golden', sessionId: 'golden', title: 'Golden', messages: [] };
-  hook.state.conversations = [hook.state.conversation];
-  hook.state.currentId = 'golden';
+  hook.state.conversation = { id: 'timeline', sessionId: 'golden', messages: [], contextClearedAt: 0, topicContext: null };
 
   return {
     name: 'offline',

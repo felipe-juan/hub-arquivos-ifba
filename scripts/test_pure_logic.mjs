@@ -268,12 +268,12 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   const marker = 'bootstrap().catch(error => {';
   const idx = src.lastIndexOf(marker);
   assert.ok(idx > 0, 'bootstrap hook marker missing in apps/assistente/app.js');
-  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_UNIT__ = { state, resolveConnectionState, setConnection, savedConversations, mergeConversationLists, renderHomeConversationPanels, loadSavedState, saveState };\n})();\n`;
+  const instrumented = `${src.slice(0, idx)}\n  globalThis.__ASSISTANT_UNIT__ = { state, resolveConnectionState, setConnection, renderHomeConversationPanels, loadSavedState, loadState, saveState, addMessage, resetCurrent, activeContextFromConversation, syncViewUi, showHome, showConversation, ensureAssistantSidebarNav, pickMostRecentNonEmptyConversation };\n})();\n`;
 
   const elems = new Map();
   const makeEl = (id, extra = {}) => {
     const el = {
-      id, hidden: false, textContent: '', innerHTML: '', value: '',
+      id, hidden: false, disabled: false, textContent: '', innerHTML: '', value: '',
       dataset: {}, childNodes: [], attrs: {},
       setAttribute(k, v) { this.attrs[k] = String(v); },
       getAttribute(k) { return this.attrs[k] ?? null; },
@@ -290,10 +290,14 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   const bannerEl = makeEl('offlineBanner', { hidden: true });
   const continueEl = makeEl('continueConversationCard', { hidden: true });
   const continueTextEl = makeEl('continueConversationText');
-  const badgeEl = makeEl('historyCountBadge', { hidden: true });
-  const triggerEl = makeEl('historyDrawerButton');
-  const panelEl = makeEl('conversationHistoryPanel');
-  const listEl = makeEl('conversationHistoryList');
+  const clearBtnEl = makeEl('clearConversation', { disabled: true });
+  const homeBtnEl = makeEl('homeViewButton');
+  const welcomeEl = makeEl('welcome');
+  const messagesEl = makeEl('messages');
+  const scrollEl = makeEl('messageScroll', { scrollTop: 0, scrollHeight: 400, clientHeight: 400 });
+  const inputEl = makeEl('messageInput');
+  const sendBtnEl = makeEl('sendMessage');
+  const toastEl = makeEl('actionToast', { hidden: true });
 
   const lsMap = new Map();
   const sandbox = {
@@ -346,36 +350,99 @@ assert.equal(assistantCore.validateWorkerResponse({}).ok, false);
   assert.equal(bannerEl.hidden, false);
   assert.ok(bannerEl.innerHTML.includes('indisponível'));
 
-  // 9b. Conversation persistence sync: empty state hides Continue card & badge; non-empty syncs everywhere
-  u.state.conversations = [{ id: 'c-empty', sessionId: 's0', title: 'Nova conversa', createdAt: 100, updatedAt: 100, messages: [] }];
-  u.state.currentId = 'c-empty';
+  // 9b. Single-conversation timeline: empty state hides Continue card & disables Clear; non-empty shows preview & enables Clear
+  u.state.conversation = { id: 'timeline', sessionId: 's0', createdAt: 100, updatedAt: 100, pinnedMessageId: '', contextClearedAt: 0, topicContext: null, messages: [] };
+  u.state.view = 'home';
   u.renderHomeConversationPanels();
+  u.syncViewUi();
   assert.equal(continueEl.hidden, true, 'Continuar conversa deve ficar oculto sem mensagens salvas');
-  assert.equal(badgeEl.hidden, true, 'Badge de histórico deve ficar oculto com 0 conversas');
+  assert.equal(clearBtnEl.disabled, true, 'Botão Limpar deve ficar desabilitado quando a conversa está vazia');
 
-  const convA = {
-    id: 'c-1', sessionId: 's1', title: 'Horários 2027.1', createdAt: 200, updatedAt: 500,
-    messages: [{ id: 'm1', role: 'user', text: 'Quais aulas hoje?', createdAt: 500 }],
-  };
-  u.state.conversations = [
-    { id: 'c-empty', sessionId: 's0', title: 'Nova conversa', createdAt: 600, updatedAt: 600, messages: [] },
-    convA,
-  ];
-  u.state.currentId = 'c-empty';
+  // Appending messages from Home/chat updates the single timeline, enables Clear, and persists
+  u.addMessage('user', 'Quais aulas do Allan?');
+  u.addMessage('assistant', 'Horários do Prof. Allan...', { context: { professor: 'Allan de Sousa Soares' } });
   u.renderHomeConversationPanels();
-  assert.equal(continueEl.hidden, false, 'Continuar conversa deve apontar para a conversa salva mais recente mesmo se rascunho atual estiver vazio');
-  assert.equal(continueEl.dataset.continueConversation, 'c-1');
-  assert.equal(badgeEl.hidden, false);
-  assert.equal(badgeEl.textContent, '1');
-  assert.ok(listEl.innerHTML.includes('Horários 2027.1'), 'Histórico deve listar a mesma conversa exibida em Continuar conversa');
+  u.syncViewUi();
+  assert.equal(continueEl.hidden, false, 'Continuar conversa deve aparecer com mensagens na timeline');
+  assert.ok(continueTextEl.textContent.includes('Quais aulas do Allan?'), 'Preview deve refletir a última pergunta');
+  assert.equal(clearBtnEl.disabled, false, 'Botão Limpar deve ficar habilitado quando há mensagens');
+  assert.equal(u.activeContextFromConversation()?.label, 'Allan de Sousa Soares', 'Contexto curto deve estar ativo após resposta');
 
-  // Newer updatedAt wins on merge (so truncated/edited conversation is not resurrected by stale larger copy)
-  const merged = u.mergeConversationLists(
-    [{ id: 'c-1', updatedAt: 900, messages: [{ id: 'm1', role: 'user', text: 'editada' }] }],
-    [{ id: 'c-1', updatedAt: 500, messages: [{ id: 'm1', role: 'user', text: 'antiga' }, { id: 'm2', role: 'assistant', text: 'velha' }] }]
-  );
-  assert.equal(merged.length, 1);
-  assert.equal(merged[0].messages.length, 1, 'Cópia mais recente deve vencer na mesclagem de conversas');
+  // Bounded 2-turn follow-up context: 3 unrelated turns later, stale context expires cleanly
+  u.addMessage('user', 'Calendário');
+  u.addMessage('assistant', 'Datas 2027', { context: null });
+  u.addMessage('user', 'Protocolo');
+  u.addMessage('assistant', 'Link CORES', { context: null });
+  u.addMessage('user', 'Estágio');
+  u.addMessage('assistant', 'CAENS', { context: null });
+  assert.equal(u.activeContextFromConversation(), null, 'Contexto curto deve expirar após mais de 2 turnos sem contexto');
+
+  // 9c. Legacy multi-conversation localStorage one-time migration into single timeline
+  lsMap.clear();
+  lsMap.set('hubAssistantStateV1', JSON.stringify({
+    schemaVersion: 3,
+    currentId: 'c-empty',
+    view: 'conversation',
+    conversations: [
+      { id: 'c-empty', sessionId: 's-empty', title: 'Nova conversa', updatedAt: 900, messages: [] },
+      { id: 'c-old', sessionId: 's-old', title: 'Antiga', updatedAt: 400, messages: [{ id: 'm-old', role: 'user', text: 'Antiga', createdAt: 400 }] },
+      { id: 'c-recent', sessionId: 's-recent', title: 'Recente', updatedAt: 700, messages: [{ id: 'm-new', role: 'user', text: 'Quando abre matrícula?', createdAt: 700 }] },
+    ],
+  }));
+  lsMap.set('hubAssistantStateV1:draft', 'rascunho antigo');
+  const migrated = await u.loadSavedState();
+  assert.equal(migrated.migrated, true, 'Migração única de multi-conversa deve ser acionada');
+  assert.equal(migrated.conversation.sessionId, 's-recent', 'Deve migrar a conversa não-vazia mais recente');
+  assert.equal(migrated.conversation.messages.length, 1);
+  assert.equal(migrated.conversation.messages[0].text, 'Quando abre matrícula?');
+  assert.equal(lsMap.has('hubAssistantStateV1'), false, 'Chave legada hubAssistantStateV1 deve ser limpa após migração');
+  assert.equal(lsMap.has('hubAssistantStateV1:draft'), false, 'Rascunho legado deve ser limpo após migração');
+  assert.equal(lsMap.get('hubAssistantTimelineV1:draft'), 'rascunho antigo', 'Rascunho legado deve migrar para hubAssistantTimelineV1:draft');
+  const persistedTimeline = JSON.parse(lsMap.get('hubAssistantTimelineV1'));
+  assert.equal(persistedTimeline.schemaVersion, 4);
+  assert.equal(persistedTimeline.conversation.messages[0].text, 'Quando abre matrícula?');
+
+  // 9d. Limpar conversa wipes messages, rotates sessionId, resets follow-up context, and returns to Home
+  u.state.conversation = migrated.conversation;
+  u.state.conversation.topicContext = { discipline: 'Redes de Computadores' };
+  u.state.view = 'conversation';
+  const prevSession = u.state.conversation.sessionId;
+  // Ensure fresh UUID for rotation check
+  sandbox.crypto.randomUUID = () => '22222222-2222-4222-8222-222222222222';
+  await u.resetCurrent();
+  assert.equal(u.state.conversation.messages.length, 0, 'Limpar conversa deve zerar as mensagens');
+  assert.notEqual(u.state.conversation.sessionId, prevSession, 'Limpar conversa deve gerar novo sessionId');
+  assert.equal(u.activeContextFromConversation(), null, 'Limpar conversa deve resetar o contexto de follow-up');
+  assert.equal(u.state.view, 'home', 'Limpar conversa deve voltar para a Home do Assistente');
+  assert.equal(clearBtnEl.disabled, true, 'Botão Limpar deve ficar desabilitado após limpar');
+  assert.equal(continueEl.hidden, true, 'Continuar conversa deve sumir após limpar');
+}
+
+// 9e. HUB_USER_STATE.reset({ apps: true }) clears single-conversation timeline key
+{
+  const userStateCode = fs.readFileSync(path.join(ROOT, 'sidebar/hub-user-state.js'), 'utf8');
+  const store = new Map([
+    ['hubAssistantTimelineV1', '{"schemaVersion":4}'],
+    ['hubAssistantTimelineV1:draft', 'ola'],
+    ['hubBsiGradeDraftV1', '{}'],
+  ]);
+  const usSandbox = {
+    window: null,
+    localStorage: {
+      get length() { return store.size; },
+      key: i => [...store.keys()][i] || null,
+      getItem: k => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: k => store.delete(k),
+    },
+    CustomEvent: class CustomEvent { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+  };
+  usSandbox.window = usSandbox;
+  usSandbox.window.dispatchEvent = () => {};
+  vm.runInNewContext(userStateCode, usSandbox);
+  await usSandbox.window.HUB_USER_STATE.reset({ apps: true });
+  assert.equal(store.has('hubAssistantTimelineV1'), false, 'reset({ apps: true }) deve limpar hubAssistantTimelineV1');
+  assert.equal(store.has('hubAssistantTimelineV1:draft'), false, 'reset({ apps: true }) deve limpar draft da timeline');
 }
 
 // 10. Home search layout, null-page omission, loading status clearing & canonical recent icons
